@@ -51,7 +51,7 @@ public struct RefreshIndicator: View {
 
     public var body: some View {
         GeometryReader { proxy in
-            // At rest, nothing (vNext): no canvas and no gradient over the top of the screen. The
+            // At rest, nothing (8.23.0): no canvas and no gradient over the top of the screen. The
             // window's metrics are still read, so a pull starts at the island.
             if phase != .idle {
                 let resolved = sourceRect(width: proxy.size.width)

@@ -25,7 +25,7 @@ import DesignSupport
 /// Fills the frame it is given (a tile, a grid cell, a card's image) and does not clip: the
 /// container gives the shape. With no URL, or when loading fails, the photo symbol stands in.
 /// A photo the app already holds (`DesignKitPhotoLoader.cached`) shows at once, and the view keeps
-/// it from then on (vNext), so it does not go back to the skeleton when the app's cache lets it
+/// it from then on (8.23.0), so it does not go back to the skeleton when the app's cache lets it
 /// go. A slow load of a large photo brings it into focus; a quick one (from the app's disk) and a
 /// small photo (an icon, a thumbnail) fade in briefly, so a list of them does not blur in at once.
 public struct RemotePhoto: View {
@@ -37,7 +37,7 @@ public struct RemotePhoto: View {
     /// The photo once seen, with the key it was loaded for.
     @State private var loaded: RemotePhotoLoaded?
     @State private var failed = false
-    /// How the loaded photo comes in: into focus, or a short fade (vNext).
+    /// How the loaded photo comes in: into focus, or a short fade (8.23.0).
     @State private var focuses = true
     @Environment(\.remotePhotoLoading) private var loading
 
@@ -126,7 +126,7 @@ private struct RemotePhotoRequest: Hashable {
 }
 
 /// The photo comes into focus as content replacing its skeleton does (`.skeletonReveal`), or,
-/// after a quick load or for a small photo, only fades in (vNext).
+/// after a quick load or for a small photo, only fades in (8.23.0).
 private struct RemotePhotoRevealTransition: Transition {
     let focuses: Bool
 
@@ -138,12 +138,12 @@ private struct RemotePhotoRevealTransition: Transition {
 enum RemotePhotoMetrics {
     /// The photo coming into focus: as long as `SkeletonReveal`.
     static let reveal: Double = 0.45
-    /// The fade of a photo that loaded quickly or is small (vNext).
+    /// The fade of a photo that loaded quickly or is small (8.23.0).
     static let quickReveal: Double = 0.15
-    /// A load this quick came from the app's disk, not the network (vNext): the photo fades in
+    /// A load this quick came from the app's disk, not the network (8.23.0): the photo fades in
     /// instead of coming into focus.
     static let quickLoad: Duration = .milliseconds(150)
-    /// A photo no larger than this on its longer side, in pixels, is small (vNext): an icon, an
+    /// A photo no larger than this on its longer side, in pixels, is small (8.23.0): an icon, an
     /// avatar, a thumbnail, often dozens on a screen at once. It fades in.
     static let smallSide: CGFloat = 640
     /// The small version under a `.still` photo: blurred so its few pixels read as colours.

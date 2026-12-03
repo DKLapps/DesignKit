@@ -8,7 +8,7 @@
 //  it in the tab bar's accessory (iOS 26.1). Ported from Dalada's TripMiniPlayer; the recorder
 //  stays in the app.
 //
-//  It stays on screen for hours over Liquid Glass (vNext): the dot is still between its beats,
+//  It stays on screen for hours over Liquid Glass (8.23.0): the dot is still between its beats,
 //  and the system counts the clock, so nothing redraws the bar every frame or every second.
 //
 
@@ -62,7 +62,7 @@ public struct LiveSessionBar: View {
         } label: {
             HStack(spacing: AppSpacing.md) {
                 // A few beats when the bar appears and when the session resumes, then a still dot
-                // (vNext): no loop recomposites the glass under it for the hours a session runs.
+                // (8.23.0): no loop recomposites the glass under it for the hours a session runs.
                 // Reduce Motion, the system's request to save resources and
                 // `.designKitMotion(false)` keep it still, as they keep the loops still.
                 AmbientMotionGate { allowsAmbientMotion in
@@ -73,7 +73,7 @@ public struct LiveSessionBar: View {
                             if !paused && allowsAmbientMotion && designKitMotion { beats += 1 }
                         }
                 }
-                // The system counts it (vNext): no timeline redraws the bar every second.
+                // The system counts it (8.23.0): no timeline redraws the bar every second.
                 Group {
                     if let startedAt {
                         Text(timerInterval: startedAt...Date.distantFuture, countsDown: false)

@@ -2008,7 +2008,7 @@ init(title: String)
 
 ### LiveSessionBar
 
-Something going on above the tabs: a pulsing recording dot (a pause sign when paused), the running time, a detail; a tap opens it.
+Something going on above the tabs: a recording dot (a pause sign when paused), the running time, a detail; a tap opens it.
 
 Since 2.8.0 · Apps: Dalada, Platina
 
@@ -2020,6 +2020,7 @@ init(startedAt: Date?, isPaused: Bool = false, detail: String? = nil, accessibil
 ```
 
 - .liveSessionAccessory(isEnabled:) puts it in the tab bar's bottom accessory (iOS 26.1). On iOS 26.0 nothing is shown: offer another way back (LiveSessionAccessory.isAvailable).
+- The dot beats three times when the bar appears and when the session resumes, then stays still; the system counts the clock (“12:05”, “1:02:34”). Nothing redraws the bar's glass every frame for the hours a session runs (8.23.0). Turn “Paused” off to see the beats.
 
 ### PagerArrows
 
@@ -2275,6 +2276,7 @@ init(key: String, url: URL?, contentMode: ContentMode = .fill, placeholderKey: S
 - Fills the frame it is given and does not clip: put it in a PhotoTile, a grid cell, a card.
 - placeholderKey: a smaller version shown, with the shimmer over it, while this one loads (the thumbnail under the full photo).
 - No URL, or a failed load: the photo symbol.
+- A slow load of a large photo comes into focus; a quick one (from the app's disk) or a small photo (an icon, a thumbnail) fades in over 0.15 s, so a list of icons does not blur in at once. Once shown, the view keeps the photo, even when the app's cache lets it go (8.23.0).
 - .remotePhotoLoading(.still) (8.15.0): a still grey, or the small version blurred, with no shimmer and no symbol, for a picture behind text and buttons. .heroBackground(picture:) sets it.
 - .remotePhotoLoading(.hidden) (8.17.0): nothing while it loads, nor when it fails, for a cut-out figure over another picture. .heroBackground(picture:subject:) sets it on its figure.
 
@@ -2390,7 +2392,7 @@ Since 8.9.0 · Apps: Dalada, Platina, Tenra
 init(_ date: Date, style: Style = .relative)
 ```
 
-- Style it as text (.font, .foregroundStyle). .relative redraws every 30 seconds, .elapsed and .clock every second; .clock keeps its digits one width.
+- Style it as text (.font, .foregroundStyle). .relative redraws every 30 seconds; .elapsed when its text changes, every second for its first minute, then every minute; .clock is counted by the system (8.23.0). .clock keeps its digits one width.
 - Under a minute “Just now”, under an hour minutes, the same day hours, the next day over “Yesterday, 14:20”, then the day (with the year in another year). The day follows DesignKitDateFormat.day.
 - VoiceOver reads the units in full (“5 minutes ago”). A long press on iPad or Mac shows the full date.
 - The texts alone: Formatting.relativeTime(_:), .elapsedTime(_:), .clockTime(_:).

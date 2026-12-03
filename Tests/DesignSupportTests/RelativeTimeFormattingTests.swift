@@ -93,7 +93,7 @@ struct RelativeTimeFormattingTests {
         #expect(!Formatting.elapsedTime(0, locale: Self.locale).isEmpty)
     }
 
-    /// The formatters are kept (vNext): one is made per configuration and reused, and the named
+    /// The formatters are kept (8.23.0): one is made per configuration and reused, and the named
     /// one of "Yesterday" leaves the numeric one of minutes as it was.
     @Test func formattersAreKeptAndKeepTheirStyle() {
         #expect(relative(-20 * 3600).hasPrefix("Yesterday, "))

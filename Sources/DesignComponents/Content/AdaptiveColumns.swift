@@ -38,7 +38,7 @@ import DesignTokens
 ///
 /// The two layouts are different views: state kept inside the columns (a field's text, a scroll
 /// position) starts over when the layout switches, so keep it in the screen. Only the one that
-/// fits is built (vNext): a phone never makes nor measures the columns. Until the width is known,
+/// fits is built (8.23.0): a phone never makes nor measures the columns. Until the width is known,
 /// on the first layout pass, the narrow layout shows.
 public struct AdaptiveColumns<Main: View, Side: View, Narrow: View>: View {
     @ScaledMetric private var sideWidth: CGFloat
@@ -78,7 +78,7 @@ public struct AdaptiveColumns<Main: View, Side: View, Narrow: View>: View {
     public var body: some View {
         // The columns show as soon as the main column's minimum, the gap and the side's width
         // fit, the main column then taking whatever is left: what `ViewThatFits` decided before
-        // vNext, which built and measured both layouts on every pass, the columns on a phone too.
+        // 8.23.0, which built and measured both layouts on every pass, the columns on a phone too.
         Group {
             if let width, width >= mainMinWidth + spacing + sideWidth {
                 HStack(alignment: .top, spacing: spacing) {

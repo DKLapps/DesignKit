@@ -22,8 +22,8 @@ import DesignSupport
 ///
 /// Style it as text (`.font`, `.foregroundStyle`); `.clock` keeps its digits one width so the
 /// count does not jitter. `.relative` redraws every 30 seconds; `.elapsed` when its text changes,
-/// every second for its first minute and then every minute (vNext); `.clock` is counted by the
-/// system (`Text(timerInterval:)`, vNext), its spoken form changing as `.elapsed` does.
+/// every second for its first minute and then every minute (8.23.0); `.clock` is counted by the
+/// system (`Text(timerInterval:)`, 8.23.0), its spoken form changing as `.elapsed` does.
 /// VoiceOver reads the units in full ("5 minutes ago"); a long press on iPad or Mac shows
 /// the full date. The texts are `Formatting.relativeTime(_:)`, `.elapsedTime(_:)` and
 /// `.clockTime(_:)`; the day of an older date follows the `DesignKitDateFormat.day` hook.
@@ -102,7 +102,7 @@ enum RelativeTimeMetrics {
     static let relativeRefresh: TimeInterval = 30
 }
 
-/// When the text of an elapsed time changes (vNext): every second for its first minute ("42 sec"),
+/// When the text of an elapsed time changes (8.23.0): every second for its first minute ("42 sec"),
 /// then every minute ("5 min", "1 hr, 2 min"), counted from `start`. Each moment falls a hair
 /// after the change, so the seconds counted from `start` never round down to the one before.
 struct ElapsedTimeSchedule: TimelineSchedule {

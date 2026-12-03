@@ -95,7 +95,7 @@ public struct CardList<Data: RandomAccessCollection, Card: View>: View where Dat
     }
 
     public var body: some View {
-        // The items' ids, once per update and only while an item can be dragged (vNext): the
+        // The items' ids, once per update and only while an item can be dragged (8.23.0): the
         // drop and VoiceOver's moves need them; browsing, no row maps the whole list.
         let reorders = mode == .reordering && onMove != nil
         let ids = reorders ? data.map(\.id) : []
@@ -129,7 +129,7 @@ public struct CardList<Data: RandomAccessCollection, Card: View>: View where Dat
             // Each row draws the divider under itself. Splitting the whole list into rows
             // (`DividedRows`) rebuilt every row on a move, and a drag stopped after the first
             // step (the owner's device check of 8.0.0's probe); here a row keeps its identity
-            // while it moves, as a card does. Lazy, as the cards are (vNext): a long section
+            // while it moves, as a card does. Lazy, as the cards are (8.23.0): a long section
             // makes only the rows on the screen.
             LazyVStack(spacing: 0) {
                 ForEach(Array(data.enumerated()), id: \.element.id) { index, item in

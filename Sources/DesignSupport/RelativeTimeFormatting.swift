@@ -6,7 +6,7 @@
 //  Timestamp and Timer): "Just now", "5 min ago", "3 hr ago", "Yesterday, 14:20", then the day.
 //  And how long something has run: "42 sec", "5 min", "1 hr, 2 min", or a clock "1:02:34".
 //  `RelativeTime` shows them and keeps them current; these are the texts. Their formatters are
-//  made once per locale, calendar and style and kept (vNext): a list of rows asks for a time
+//  made once per locale, calendar and style and kept (8.23.0): a list of rows asks for a time
 //  each, and a new formatter (and a calendar) for every one cost more than the text.
 //
 
@@ -143,7 +143,7 @@ public extension Formatting {
 // MARK: - Formatters
 
 /// The formatters of `Formatting.relativeTime`, `.dayTitle` and `.elapsedTime`, made once per
-/// configuration and kept (vNext), behind one lock: times are formatted on any thread. A
+/// configuration and kept (8.23.0), behind one lock: times are formatted on any thread. A
 /// formatter is set up when it is made and never changed afterwards; it formats under the lock.
 nonisolated final class TimeFormatters: @unchecked Sendable {
     static let shared = TimeFormatters()

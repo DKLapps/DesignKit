@@ -206,7 +206,7 @@ public struct ProgressRing: View {
                         .drawOnAppear()
                 }
             }
-            // A goal ring alone carries the moment's glow (vNext): a budget ring, in a list of
+            // A goal ring alone carries the moment's glow (8.23.0): a budget ring, in a list of
             // them, has no blurred layer behind it waiting for a 100 % it never celebrates.
             .modifier(GoalRingMoment(isEnabled: celebratesCompletion, isComplete: isCelebratedComplete,
                                      tint: completionTint))

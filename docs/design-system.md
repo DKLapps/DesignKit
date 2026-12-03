@@ -541,7 +541,7 @@ ScrollView {
 - A `LazyVStack`, not a `List`: the cards stay the app's surfaces (Liquid Glass, or the grey of
   `SurfaceStyle.fill`) like the rest of the app, and a
   200-item list scrolls on the probe's device check. `.section`'s rows lie in a lazy stack too
-  *(vNext)*, inside its one card, and the items' ids are listed once, only while reordering. What
+  *(8.23.0)*, inside its one card, and the items' ids are listed once, only while reordering. What
   an item is, what opening it shows and what deleting does stay in the app.
 - Skeleton: `CardListSkeleton(layout:count:)`, grey rows of an icon, a title and a value in the
   layout's cards.
@@ -822,7 +822,7 @@ FinanceCard(
 
 In dark mode `\.heroTone` inside it is `.onColor`, and DesignKit's hero pieces draw in white: `HeroSection` (white title, amount and metric; the subtitle semibold, so it is large text on the colour), `TrendBadge` (white, the pill a translucent white capsule), `HeroHalfGauge`, `HeroBarPair`, `HeroSparkline`, `HeroMilestoneGauge`, `HeroProportionBar` (charts.md). In light mode the tone stays `.onSurface` and they draw as on the page, marks in their colours, except that `HeroSection`'s amount and subtitle are black (grey on the page) and the subtitle semibold (`\.heroOnPale`, internal). A screen puts it on the hero at the top of its scroll view, edge to edge (no `.screenPadding()` on it; pad what is inside), and `.heroScrollEdge()` on the scroll view: iOS 26 fades the content under the navigation bar into the page (the soft scroll edge effect), which cut the colour off under the bar; `.heroScrollEdge()` keeps it off while the hero's colour is under the bar (the hero reports its height) and brings it back once the cards after it scroll under the bar. It also hands the scroll view's top inset (the bars) to the gradient through the environment, so the mesh starts at the screen's top edge; without it the mesh starts at the hero's top. Tenra's insight details and Financial Health use it, the colour by the insight's tone.
 
-`.heroBackground(clearHeight:picture:)` *(8.14.0)* lays a picture there instead, as a film's page in Apple's TV app does: any view that fills its frame (`RemotePhoto`, an `Image` that is `.resizable().scaledToFill()`), cropped to the hero and reaching up to the screen's top edge with `.heroScrollEdge()`. It is sharp down to `clearHeight` below the bars (240 pt by default, `HeroPictureMetrics.clearHeight`): the hero's room for the picture, with nothing over it but a title logo at its foot. From 48 pt above the end of that room a blurred copy (40 pt) and 55% black take over, complete 120 pt below it, so the hero's text and buttons lie on the picture's own colours, darkened. The hero's content is drawn in the dark scheme in both modes (white text, DesignKit's buttons and chips in their dark look, `\.heroTone` `.onColor`), centred over the picture, and the hero ends on the page with an edge. `.heroScrollEdge()` makes the bar's items and the status bar light while the picture is under them; `.heroScrollEdge(isHeroUnderBar:)` also tells the screen, so a hero that shows the name (or the logo) keeps the bar's title empty until it scrolls away. Lay no scrim of your own over it. *(8.15.0)* With `.heroScrollEdge()`, pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it moves at half the content's pace (`HeroPictureMetrics.parallax`), still under Reduce Motion and `.designKitMotion(false)`. While a `RemotePhoto` in it loads, a still dark fill stands in (black under the picture, `RemotePhotoLoading.still`), or its `placeholderKey`'s small version blurred: no shimmer behind the hero's text. Platina's game screen lies on the game's art with its title logo, the game's icon as the placeholder. *(vNext)* A scroll frame moves the picture and nothing else: `.heroScrollEdge()` hands the scroll to the hero in an object of its own (`HeroScrollState`) instead of the page's environment, so the page is not updated as it scrolls; only the layers' offsets read it, and they stop once the hero has left the screen. Each blurred copy is drawn once into an image of its own (`drawingGroup()`) that the scroll moves, so its 40 pt blur is not drawn again every frame; the picture is drawn again only while the content is pulled down, as it grows. So pass a picture SwiftUI draws itself (`RemotePhoto`, an `Image`), not a UIKit view (a player, a map), which a drawing group cannot draw.
+`.heroBackground(clearHeight:picture:)` *(8.14.0)* lays a picture there instead, as a film's page in Apple's TV app does: any view that fills its frame (`RemotePhoto`, an `Image` that is `.resizable().scaledToFill()`), cropped to the hero and reaching up to the screen's top edge with `.heroScrollEdge()`. It is sharp down to `clearHeight` below the bars (240 pt by default, `HeroPictureMetrics.clearHeight`): the hero's room for the picture, with nothing over it but a title logo at its foot. From 48 pt above the end of that room a blurred copy (40 pt) and 55% black take over, complete 120 pt below it, so the hero's text and buttons lie on the picture's own colours, darkened. The hero's content is drawn in the dark scheme in both modes (white text, DesignKit's buttons and chips in their dark look, `\.heroTone` `.onColor`), centred over the picture, and the hero ends on the page with an edge. `.heroScrollEdge()` makes the bar's items and the status bar light while the picture is under them; `.heroScrollEdge(isHeroUnderBar:)` also tells the screen, so a hero that shows the name (or the logo) keeps the bar's title empty until it scrolls away. Lay no scrim of your own over it. *(8.15.0)* With `.heroScrollEdge()`, pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it moves at half the content's pace (`HeroPictureMetrics.parallax`), still under Reduce Motion and `.designKitMotion(false)`. While a `RemotePhoto` in it loads, a still dark fill stands in (black under the picture, `RemotePhotoLoading.still`), or its `placeholderKey`'s small version blurred: no shimmer behind the hero's text. Platina's game screen lies on the game's art with its title logo, the game's icon as the placeholder. *(8.23.0)* A scroll frame moves the picture and nothing else: `.heroScrollEdge()` hands the scroll to the hero in an object of its own (`HeroScrollState`) instead of the page's environment, so the page is not updated as it scrolls; only the layers' offsets read it, and they stop once the hero has left the screen. Each blurred copy is drawn once into an image of its own (`drawingGroup()`) that the scroll moves, so its 40 pt blur is not drawn again every frame; the picture is drawn again only while the content is pulled down, as it grows. So pass a picture SwiftUI draws itself (`RemotePhoto`, an `Image`), not a UIKit view (a player, a map), which a drawing group cannot draw.
 
 `.heroBackground(clearHeight:picture:subject:)` *(8.17.0)* stands a cut-out figure in front of the picture, as a game's page on a PlayStation stands its hero before its world: the picture is the backdrop the figure was drawn for, the figure a picture with a transparent background. The figure gets a square as wide as the hero, or as tall as the hero below the bars where that is less (`HeroPictureMetrics.subjectSide`: an iPad, a Mac window), centred, its top at the bars' foot, so on a phone it shows whole, where the same art drawn into one wide cover and cropped to the phone's width showed a shoulder. It is a layer of the picture: sharp in the clear part, blurred and darkened with it under the hero's text. Scrolled up, the backdrop lags behind the content by half and the figure by a quarter (`HeroPictureMetrics.subjectParallax`), so it rises in front of the backdrop (still under Reduce Motion and `.designKitMotion(false)`); pulled down, both grow with the pull. While the figure loads, and if it fails, nothing stands in for it (`RemotePhotoLoading.hidden`): the backdrop shows alone. Do not pass a cover that already shows the figure as the picture: it would stand twice. Platina's game screen stands a game's hero character (`HERO_CHARACTER`) on its hub backdrop (`BACKGROUND_LAYER_ART`) where PlayStation has both, its cover where not.
 - **`PackedCircleIcons`**: circles sized by amount, packed without overlap. Since 2.9.0 they are
@@ -1241,7 +1241,7 @@ into the page, so the beads seem to appear out of the island.
   and turns while loading.
 - **Under the navigation bar**: a plain overlay, the title and the bar's buttons on top of the
   thread (the owner's choice).
-- **Cost** *(vNext)*: it draws for a pull a finger makes (followed back to the top when the finger
+- **Cost** *(8.23.0)*: it draws for a pull a finger makes (followed back to the top when the finger
   lets go) and while the action runs and flows back, at 60 fps at most; a fling that bounces past
   the top draws nothing, and at rest there is no canvas and no gradient over the screen's top.
 - `RefreshIndicator(phase:source:)` draws a fixed `RefreshPhase` (`.idle`, `.pulling(progress:
@@ -1850,9 +1850,9 @@ A time kept current on screen: `.relative` "Just now", "5 min. ago", "3 hr. ago"
 14:20", then the day ("3 Nov", the year in another year; `DesignKitDateFormat.day` when the app
 sets it); `.elapsed` "42 sec", "5 min", "1 hr, 2 min"; `.clock` "0:42", "1:02:34" in one-width
 digits. Styled as text. `.relative` redraws every 30 s; `.elapsed` when its text changes, every
-second for its first minute, then every minute *(vNext)*; `.clock` is counted by the system
-(`Text(timerInterval:)`, *vNext*), its spoken form redrawn as `.elapsed` is. Their formatters are
-made once per locale, calendar and style and kept *(vNext)*, so a list of rows does not build one
+second for its first minute, then every minute *(8.23.0)*; `.clock` is counted by the system
+(`Text(timerInterval:)`, *8.23.0*), its spoken form redrawn as `.elapsed` is. Their formatters are
+made once per locale, calendar and style and kept *(8.23.0)*, so a list of rows does not build one
 per row.
 VoiceOver reads the units in full; `.help` shows the full date on iPad and Mac. The texts alone:
 `Formatting.relativeTime(_:)`, `elapsedTime(_:)`, `clockTime(_:)`. Strings: `time.justNow`,
@@ -2013,7 +2013,7 @@ show when `AppLayout.mainColumnMinWidth` (400 pt), the gap (`AppSpacing.xxl`) an
 the width the view gets, so a panel beside the screen or a narrower Mac window
 switches it too. The main column takes the rest of the width; the side's content is a column of
 cards `AppSpacing.lg` apart. The two layouts are different views, so state belongs in the screen.
-*(vNext)* Only the layout that fits is built: the view measures its width and makes the columns or
+*(8.23.0)* Only the layout that fits is built: the view measures its width and makes the columns or
 the narrow layout, never both, so a phone never makes nor measures the columns; until the width is
 known, on the first pass, the narrow layout shows.
 A layout: no skeleton (its content has them).
@@ -2169,7 +2169,7 @@ comes into focus in its place (`.skeletonReveal`). A photo the app already holds
 (`DesignKitPhotoLoader.cached`) shows at once. `placeholderKey:` shows a smaller version the app
 holds, with the shimmer over it, while this one loads (the thumbnail under the full photo in a
 viewer). No URL or a failed load: `PhotoPlaceholderSymbol`. It fills the frame and does not
-clip: the container (a `PhotoTile`, a grid cell) gives the shape. *(vNext)* Once shown, the photo
+clip: the container (a `PhotoTile`, a grid cell) gives the shape. *(8.23.0)* Once shown, the photo
 is kept by the view, so it stays when the app's cache lets it go; a new key loads again. It comes
 into focus only after a slow load (150 ms or more) of a large photo (over 640 px on its longer
 side); a quick load (the app's disk) or a small photo (an icon, an avatar, a thumbnail) fades in
@@ -2239,11 +2239,11 @@ While `load` runs the preview is `ShareCardSkeleton`; `nil` shows `EmptyState(.e
 
 #### `LiveSessionBar` and `.liveSessionAccessory`
 A session going on (a recording): a `record.circle` in the destructive colour that pulses three
-times when the bar appears and when the session resumes, then stays still *(vNext)*: nothing
+times when the bar appears and when the session resumes, then stays still *(8.23.0)*: nothing
 redraws the glass under it every frame for the hours a session runs; or
 `pause.circle.fill` in the warning colour when paused; the time since `startedAt` ("12:05",
 "1:02:34", as `RelativeTime(style: .clock)`), counted by the system (`Text(timerInterval:)`,
-*vNext*), "0:00" without a start; a detail in the secondary colour; a chevron up. bodyEmphasis,
+*8.23.0*), "0:00" without a start; a detail in the secondary colour; a chevron up. bodyEmphasis,
 padded `lg` horizontally. The beats play only while ambient motion is allowed: not under Reduce
 Motion or `.designKitMotion(false)`. `.liveSessionAccessory(isEnabled:) { LiveSessionBar(…) }` shows it in
 the tab bar's bottom accessory on iOS 26.1+ (`LiveSessionAccessory.isAvailable`); on 26.0 give

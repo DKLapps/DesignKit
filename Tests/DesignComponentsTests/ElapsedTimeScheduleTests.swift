@@ -2,7 +2,7 @@
 //  ElapsedTimeScheduleTests.swift
 //  DesignKit
 //
-//  `RelativeTime`'s `.elapsed` and `.clock` redraw when the elapsed time's text changes (vNext):
+//  `RelativeTime`'s `.elapsed` and `.clock` redraw when the elapsed time's text changes (8.23.0):
 //  every second for the first minute, then every minute, each moment a hair after the change.
 //
 

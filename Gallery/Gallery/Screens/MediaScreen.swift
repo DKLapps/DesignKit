@@ -832,7 +832,7 @@ private struct RemotePhotoPage: View {
                 "Fills the frame it is given and does not clip: put it in a PhotoTile, a grid cell, a card.",
                 "placeholderKey: a smaller version shown, with the shimmer over it, while this one loads (the thumbnail under the full photo).",
                 "No URL, or a failed load: the photo symbol.",
-                "A slow load of a large photo comes into focus; a quick one (from the app's disk) or a small photo (an icon, a thumbnail) fades in over 0.15 s, so a list of icons does not blur in at once. Once shown, the view keeps the photo, even when the app's cache lets it go (vNext).",
+                "A slow load of a large photo comes into focus; a quick one (from the app's disk) or a small photo (an icon, a thumbnail) fades in over 0.15 s, so a list of icons does not blur in at once. Once shown, the view keeps the photo, even when the app's cache lets it go (8.23.0).",
                 ".remotePhotoLoading(.still) (8.15.0): a still grey, or the small version blurred, with no shimmer and no symbol, for a picture behind text and buttons. .heroBackground(picture:) sets it.",
                 ".remotePhotoLoading(.hidden) (8.17.0): nothing while it loads, nor when it fails, for a cut-out figure over another picture. .heroBackground(picture:subject:) sets it on its figure.",
             ]

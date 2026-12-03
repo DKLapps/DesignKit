@@ -75,7 +75,7 @@ Loops go through `AmbientMotionGate`; all of them stop under Reduce Motion and
 | `.riseIn` | rises 12 pt, sharpens from a 4 pt blur + fade | fade | a card, a section, a banner |
 | `.messageBubble(role)` (5.2.0) | the person's message grows from half size at its bottom trailing corner and rises 12 pt (light spring); a reply comes into focus from 85 % and a 6 pt blur at its bottom leading corner | fade | a message that arrives while a chat is open (not the history); a failed one shakes once with the error haptic |
 | `.textReveal` | glyph by glyph: rise, sharpen, fade | whole-text fade | text that arrives: an insight, an answer |
-| `.skeletonReveal` / `SkeletonReveal(isLoading:)` (2.3.0) | comes into focus from an 8 pt blur, 98 % → 100 % + fade, while the skeleton fades out | cross-fade | content replacing its skeleton; `FinanceCard`'s amount; a `RemotePhoto` after a slow load of a large photo (a quick or small one fades in over 0.15 s, vNext) |
+| `.skeletonReveal` / `SkeletonReveal(isLoading:)` (2.3.0) | comes into focus from an 8 pt blur, 98 % → 100 % + fade, while the skeleton fades out | cross-fade | content replacing its skeleton; `FinanceCard`'s amount; a `RemotePhoto` after a slow load of a large photo (a quick or small one fades in over 0.15 s, 8.23.0) |
 | `.blurSlideHero` / `.blurSlideWord` | slide + blur (1.x) | — | a block of text replacing another; streaming words |
 | zoom navigation (`matchedTransitionSourceIfPresent`) | system | system | a row or card opening its detail |
 
@@ -89,7 +89,7 @@ Insert with a spring: `withAnimation(AppAnimation.bouncy) { isShown = true }`.
 | `.sparkleBurst(trigger:tint:)` | a ring of sparkles | one Canvas for 0.7 s | a like, a reaction, a favourite (built into `ReactionButton`) |
 | `.shine(trigger:in:)` | a band of light sweeps across a shape once | one gradient for 0.8 s | a card just added, a premium badge |
 | `.attentionPulse(trigger:in:tint:)` | two rings spread and fade | two strokes for 0.9 s | a new feature, a control to notice |
-| `.dsRefreshable { … }` *(8.21.0)* | mercury out of the Dynamic Island: a thread and drips while pulling, six beads circling while loading, the flow back in | one Canvas (blur + alpha threshold, 240 pt) at 60 fps at most, only while a finger pulls (and the content returns to the top), loading and for 1 s after; nothing for a fling's bounce, nothing drawn and the timeline paused at rest (vNext) | every pull to refresh (an accent ring under Reduce Motion) |
+| `.dsRefreshable { … }` *(8.21.0)* | mercury out of the Dynamic Island: a thread and drips while pulling, six beads circling while loading, the flow back in | one Canvas (blur + alpha threshold, 240 pt) at 60 fps at most, only while a finger pulls (and the content returns to the top), loading and for 1 s after; nothing for a fling's bounce, nothing drawn and the timeline paused at rest (8.23.0) | every pull to refresh (an accent ring under Reduce Motion) |
 | `AuroraBackground(colors:intensity:)` | a drifting 3×3 mesh gradient | one GPU pass, 30 fps while allowed | a premium screen, a paywall, an onboarding |
 | `.interactiveTilt(in:maxAngle:)` | tilts towards the finger with a glare | a gesture and two 3D transforms | a medal, a card on its own detail screen (not in a scrolling list) |
 | `.scrollReveal()` | settles in at the viewport's edges | `scrollTransition`, no state | the rows and cards of a `ScrollView` |
@@ -205,7 +205,7 @@ on; the system's own switch turns them off.
   orbit, the 1.x beams and glows) run inside `AmbientMotionGate`: off under Reduce Motion, on iOS 27 while the system
   prefers reduced resource usage, and (8.22.0) while scrolled more than half a scroll view's size out of sight. They draw
   one still frame instead, with the same layout. `LiveSessionBar`'s recording dot is no loop
-  (vNext): it beats three times when the bar appears or the session resumes, while the gate
+  (8.23.0): it beats three times when the bar appears or the session resumes, while the gate
   allows it, then stays still for the hours the session runs.
 - **`.designKitMotion(false)`** stills all of DesignKit's motion below it: snapshot tests set it,
   an app can offer it as "reduce effects".
@@ -225,9 +225,9 @@ on; the system's own switch turns them off.
   compiled (§6, "Ripple and its shaders").
 - Scroll-driven effects read geometry in `visualEffect`, never into `@State` per frame. Where the
   scroll comes from `onScrollGeometryChange` (a picture hero's parallax under `.heroScrollEdge()`,
-  vNext), it goes into an `@Observable` object that keeps its identity, read only by the
+  8.23.0), it goes into an `@Observable` object that keeps its identity, read only by the
   modifier that moves the layer, and stops changing once the layer is off the screen: never into
   the environment of the whole page.
 - `drawingGroup()` only for many overlapping layers drawn every frame, or for a blurred layer
-  that a scroll moves (a picture hero's blurred copies, vNext): drawn once, then moved as an
+  that a scroll moves (a picture hero's blurred copies, 8.23.0): drawn once, then moved as an
   image, instead of blurred again on every frame.

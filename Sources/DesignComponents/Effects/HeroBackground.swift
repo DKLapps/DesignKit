@@ -59,7 +59,7 @@ extension EnvironmentValues {
     @Entry var heroBarInset: CGFloat = 0
     /// How far the content has scrolled from its resting place, from `.heroScrollEdge()`
     /// (8.15.0): a picture hero stretches and moves by it. An object that stays the same while
-    /// its values change (vNext), so a scroll frame redraws only the views that read them, not
+    /// its values change (8.23.0), so a scroll frame redraws only the views that read them, not
     /// every view under the scroll view.
     @Entry var heroScroll: HeroScrollState? = nil
     /// Inside `.heroBackground(_:)` in light mode (4.5.1): on its pale tint, where a hero's text
@@ -362,7 +362,7 @@ private struct HeroPictureBackgroundModifier<Picture: View, Subject: View>: View
 /// version blurred, stands in: no shimmer behind the hero's text (`RemotePhotoLoading.still`).
 /// A figure in front of it (8.17.0) is a layer of the picture, with a parallax of its own.
 ///
-/// A scroll frame (vNext) moves the layers and nothing else: only `HeroParallax` reads how far the
+/// A scroll frame (8.23.0) moves the layers and nothing else: only `HeroParallax` reads how far the
 /// content has scrolled, and each blurred copy is drawn once into an image of its own
 /// (`drawingGroup()`) that the scroll moves, so its blur is not drawn again on every frame. The
 /// fill itself is drawn again only while the content is pulled down, when the picture grows.
@@ -475,7 +475,7 @@ private struct HeroPictureSubject<Subject: View>: View {
 
 /// Scrolled up, a layer of a picture hero lags behind the content at `share` of the scroll
 /// (8.15.0); still under Reduce Motion and `.designKitMotion(false)`. It alone reads the scroll
-/// (vNext): a frame of it moves the layer without drawing the layer again.
+/// (8.23.0): a frame of it moves the layer without drawing the layer again.
 private struct HeroParallax: ViewModifier {
     let share: CGFloat
     @Environment(\.heroScroll) private var scroll
@@ -490,7 +490,7 @@ private struct HeroParallax: ViewModifier {
 }
 
 /// How far the content of a scroll view with `.heroScrollEdge()` has scrolled, for a picture hero
-/// (vNext). `.heroScrollEdge()` writes it on every scroll frame; a value that has not changed is
+/// (8.23.0). `.heroScrollEdge()` writes it on every scroll frame; a value that has not changed is
 /// not written again, so a view reading `stretch` is drawn again only while the content is pulled
 /// down, and one reading `lift` only while the hero is on the screen.
 @Observable
@@ -545,7 +545,7 @@ private struct HeroScrollEdgeModifier: ViewModifier {
     /// The hero's height, from its background.
     @State private var heroHeight: CGFloat = 0
     /// How far the content has scrolled from its resting place, in whole points: written on every
-    /// scroll frame, read only by a picture hero's layers (vNext). This modifier and the scroll
+    /// scroll frame, read only by a picture hero's layers (8.23.0). This modifier and the scroll
     /// view's content are not drawn again by a scroll frame.
     @State private var scroll = HeroScrollState()
     /// The scroll view's top inset: the bars above its content.
@@ -553,7 +553,7 @@ private struct HeroScrollEdgeModifier: ViewModifier {
     /// The hero is a picture, drawn dark (`.heroBackground(picture:)`, 8.14.0).
     @State private var heroIsDark = false
     /// While the content under the bar is still the hero's colour (the cards after the hero
-    /// rise `AppSpacing.xxl` over its end). Written when it flips, not on every frame (vNext).
+    /// rise `AppSpacing.xxl` over its end). Written when it flips, not on every frame (8.23.0).
     @State private var colourIsUnderBar = false
 
     private static func isColourUnderBar(scrolled: CGFloat, heroHeight: CGFloat) -> Bool {

@@ -327,7 +327,7 @@ private struct LiveSessionBarPage: View {
             canvas: .fill,
             notes: [
                 ".liveSessionAccessory(isEnabled:) puts it in the tab bar's bottom accessory (iOS 26.1). On iOS 26.0 nothing is shown: offer another way back (LiveSessionAccessory.isAvailable).",
-                "The dot beats three times when the bar appears and when the session resumes, then stays still; the system counts the clock (“12:05”, “1:02:34”). Nothing redraws the bar's glass every frame for the hours a session runs (vNext). Turn “Paused” off to see the beats.",
+                "The dot beats three times when the bar appears and when the session resumes, then stays still; the system counts the clock (“12:05”, “1:02:34”). Nothing redraws the bar's glass every frame for the hours a session runs (8.23.0). Turn “Paused” off to see the beats.",
             ]
         ) {
             if state == .loading {

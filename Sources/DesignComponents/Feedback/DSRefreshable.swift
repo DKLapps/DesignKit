@@ -8,7 +8,7 @@
 //  pull (`onScrollGeometryChange`) and the action's progress (`RefreshPhaseClock`).
 //
 //  It draws only for a pull a finger made, until the content is back at the top, and while the
-//  action runs and flows back (vNext): a fling that bounces past the top draws nothing, and at
+//  action runs and flows back (8.23.0): a fling that bounces past the top draws nothing, and at
 //  rest no canvas and no gradient lie over the top of the screen. Its timeline runs at 60 fps at
 //  most.
 //
@@ -42,7 +42,7 @@ struct DSRefreshableModifier: ViewModifier {
 
     @State private var clock = RefreshPhaseClock()
     /// How far past the top a finger has pulled the content, followed back to the top when it
-    /// lets go; 0 for a fling's bounce (vNext).
+    /// lets go; 0 for a fling's bounce (8.23.0).
     @State private var pull: CGFloat = 0
     /// A finger is on the scroll view.
     @State private var isInteracting = false
@@ -78,14 +78,14 @@ struct DSRefreshableModifier: ViewModifier {
                 max(0, -(geometry.contentOffset.y + geometry.contentInsets.top))
             } action: { _, newValue in
                 // A pull a finger starts, followed until the content is back at the top; the
-                // bounce of a fling past the top is not one (vNext).
+                // bounce of a fling past the top is not one (8.23.0).
                 let followed = newValue > 0 && (isInteracting || pull > 0) ? newValue : 0
                 guard followed != pull else { return }
                 pull = followed
                 clock.pull(followed, at: .now)
             }
             .overlay(alignment: .top) {
-                // Paused at rest, where the indicator draws nothing; at most 60 fps (vNext).
+                // Paused at rest, where the indicator draws nothing; at most 60 fps (8.23.0).
                 TimelineView(.animation(minimumInterval: RefreshMetrics.frameInterval,
                                         paused: clock.isQuiet(at: .now, pull: pull))) { context in
                     RefreshIndicator(phase: clock.phase(at: context.date, pull: pull))
