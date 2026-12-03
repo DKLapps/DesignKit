@@ -93,6 +93,41 @@ struct RelativeTimeFormattingTests {
         #expect(!Formatting.elapsedTime(0, locale: Self.locale).isEmpty)
     }
 
+    /// The formatters are kept (vNext): one is made per configuration and reused, and the named
+    /// one of "Yesterday" leaves the numeric one of minutes as it was.
+    @Test func formattersAreKeptAndKeepTheirStyle() {
+        #expect(relative(-20 * 3600).hasPrefix("Yesterday, "))
+        #expect(relative(-5 * 60) == foundationRelative(-5 * 60))
+        #expect(relative(-20 * 3600).hasPrefix("Yesterday, "))
+
+        let key = TimeFormatters.RelativeKey(locale: Self.locale, calendar: Self.calendar, full: false, named: false)
+        let first = TimeFormatters.shared.relative(key) { ObjectIdentifier($0) }
+        let second = TimeFormatters.shared.relative(key) { ObjectIdentifier($0) }
+        #expect(first == second)
+
+        #expect(!Formatting.elapsedTime(0, locale: Self.locale).isEmpty)
+        #expect(Formatting.elapsedTime(42, locale: Self.locale).contains("42"))
+        #expect(!Formatting.elapsedTime(0, locale: Self.locale).isEmpty)
+    }
+
+    /// Rows format their times on any thread at once.
+    @Test func formatsFromManyTasksAtOnce() async {
+        let locale = Self.locale
+        await withTaskGroup(of: String.self) { group in
+            for index in 0..<200 {
+                group.addTask {
+                    index.isMultiple(of: 2)
+                        ? Formatting.elapsedTime(TimeInterval(index * 37), locale: locale)
+                        : Formatting.relativeTime(Date(timeIntervalSince1970: 1_794_409_200 - Double(index * 97)),
+                                                  now: Date(timeIntervalSince1970: 1_794_409_200), locale: locale)
+                }
+            }
+            for await text in group {
+                #expect(!text.isEmpty)
+            }
+        }
+    }
+
     @Test func clockShowsHoursOnlyOnceThereAreAny() {
         #expect(Formatting.clockTime(42) == "0:42")
         #expect(Formatting.clockTime(12 * 60 + 5) == "12:05")

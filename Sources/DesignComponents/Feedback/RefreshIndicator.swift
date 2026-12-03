@@ -51,15 +51,19 @@ public struct RefreshIndicator: View {
 
     public var body: some View {
         GeometryReader { proxy in
-            let resolved = sourceRect(width: proxy.size.width)
-            Group {
-                if reduceMotion || !designKitMotion {
-                    ring(source: resolved.rect)
-                } else {
-                    liquid(source: resolved.rect, fromIsland: resolved.isIsland, size: proxy.size)
+            // At rest, nothing (vNext): no canvas and no gradient over the top of the screen. The
+            // window's metrics are still read, so a pull starts at the island.
+            if phase != .idle {
+                let resolved = sourceRect(width: proxy.size.width)
+                Group {
+                    if reduceMotion || !designKitMotion {
+                        ring(source: resolved.rect)
+                    } else {
+                        liquid(source: resolved.rect, fromIsland: resolved.isIsland, size: proxy.size)
+                    }
                 }
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
             }
-            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
         .background {
             if source == .automatic {

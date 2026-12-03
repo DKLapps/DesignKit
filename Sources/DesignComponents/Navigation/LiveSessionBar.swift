@@ -3,9 +3,13 @@
 //  DesignKit
 //
 //  Something going on in the background, above the tabs (2.8.0): a recording dot that pulses
-//  (a pause sign when paused), the time since it started, a detail (the distance), and a chevron
-//  that says a tap opens it. `.liveSessionAccessory` puts it in the tab bar's accessory (iOS 26.1).
-//  Ported from Dalada's TripMiniPlayer; the recorder stays in the app.
+//  a few times when it appears or resumes (a pause sign when paused), the time since it started,
+//  a detail (the distance), and a chevron that says a tap opens it. `.liveSessionAccessory` puts
+//  it in the tab bar's accessory (iOS 26.1). Ported from Dalada's TripMiniPlayer; the recorder
+//  stays in the app.
+//
+//  It stays on screen for hours over Liquid Glass (vNext): the dot is still between its beats,
+//  and the system counts the clock, so nothing redraws the bar every frame or every second.
 //
 
 import SwiftUI
@@ -31,10 +35,12 @@ public struct LiveSessionBar: View {
     let onOpen: () -> Void
 
     @Environment(\.designKitMotion) private var designKitMotion
+    /// Bumped to play the dot's beats.
+    @State private var beats = 0
 
     /// - Parameters:
-    ///   - startedAt: When it started; the clock counts from it, once a second.
-    ///   - isPaused: A pause sign instead of the pulsing recording dot.
+    ///   - startedAt: When it started; the clock counts from it ("12:05", "1:02:34").
+    ///   - isPaused: A pause sign instead of the recording dot.
     ///   - detail: After the clock, in the secondary colour ("3.2 km").
     public init(
         startedAt: Date?,
@@ -55,17 +61,27 @@ public struct LiveSessionBar: View {
             onOpen()
         } label: {
             HStack(spacing: AppSpacing.md) {
-                // The pulse is a loop: Reduce Motion, the system's request to save resources
-                // and `.designKitMotion(false)` stop it, as they stop the other loops.
+                // A few beats when the bar appears and when the session resumes, then a still dot
+                // (vNext): no loop recomposites the glass under it for the hours a session runs.
+                // Reduce Motion, the system's request to save resources and
+                // `.designKitMotion(false)` keep it still, as they keep the loops still.
                 AmbientMotionGate { allowsAmbientMotion in
                     Icon(isPaused ? "pause.circle.fill" : "record.circle", size: AppIconSize.md)
                         .foregroundStyle(isPaused ? AppColors.Status.warning : AppColors.Status.negative)
-                        .symbolEffect(.pulse, isActive: !isPaused && allowsAmbientMotion && designKitMotion)
+                        .symbolEffect(.pulse, options: .repeat(.periodic(LiveSessionBarMetrics.beats)), value: beats)
+                        .onChange(of: isPaused, initial: true) { _, paused in
+                            if !paused && allowsAmbientMotion && designKitMotion { beats += 1 }
+                        }
                 }
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(verbatim: Self.clock(context.date.timeIntervalSince(startedAt ?? context.date)))
-                        .monospacedDigit()
+                // The system counts it (vNext): no timeline redraws the bar every second.
+                Group {
+                    if let startedAt {
+                        Text(timerInterval: startedAt...Date.distantFuture, countsDown: false)
+                    } else {
+                        Text(verbatim: Formatting.clockTime(0))
+                    }
                 }
+                .monospacedDigit()
                 if let detail {
                     Text(verbatim: detail)
                         .foregroundStyle(AppColors.Text.secondary)
@@ -80,11 +96,11 @@ public struct LiveSessionBar: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: accessibilityLabel))
     }
+}
 
-    /// "1:05:03": hours, minutes, seconds.
-    static func clock(_ seconds: TimeInterval) -> String {
-        Duration.seconds(Int(max(seconds, 0))).formatted(.time(pattern: .hourMinuteSecond))
-    }
+enum LiveSessionBarMetrics {
+    /// The dot's beats when the bar appears or the session resumes.
+    static let beats = 3
 }
 
 public extension View {

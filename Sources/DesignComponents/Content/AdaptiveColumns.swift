@@ -37,7 +37,9 @@ import DesignTokens
 /// window switches as it is resized. Without `narrow:`, the side stacks under the main column.
 ///
 /// The two layouts are different views: state kept inside the columns (a field's text, a scroll
-/// position) starts over when the layout switches, so keep it in the screen.
+/// position) starts over when the layout switches, so keep it in the screen. Only the one that
+/// fits is built (vNext): a phone never makes nor measures the columns. Until the width is known,
+/// on the first layout pass, the narrow layout shows.
 public struct AdaptiveColumns<Main: View, Side: View, Narrow: View>: View {
     @ScaledMetric private var sideWidth: CGFloat
     @ScaledMetric private var mainMinWidth: CGFloat
@@ -45,6 +47,8 @@ public struct AdaptiveColumns<Main: View, Side: View, Narrow: View>: View {
     private let main: Main
     private let side: Side
     private let narrow: Narrow
+    /// The width the view gets; `nil` until it is measured.
+    @State private var width: CGFloat?
 
     /// A main column, a side column beside it, and the screen's own narrow layout.
     ///
@@ -72,20 +76,29 @@ public struct AdaptiveColumns<Main: View, Side: View, Narrow: View>: View {
     }
 
     public var body: some View {
-        // ViewThatFits picks the first child whose ideal width fits: the columns' ideal width is
-        // exactly the main column's minimum, the gap and the side's width, so they show as soon
-        // as both fit, the main column then taking whatever is left.
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: spacing) {
-                main
-                    .frame(minWidth: mainMinWidth, idealWidth: mainMinWidth, maxWidth: .infinity, alignment: .topLeading)
-                VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                    side
+        // The columns show as soon as the main column's minimum, the gap and the side's width
+        // fit, the main column then taking whatever is left: what `ViewThatFits` decided before
+        // vNext, which built and measured both layouts on every pass, the columns on a phone too.
+        Group {
+            if let width, width >= mainMinWidth + spacing + sideWidth {
+                HStack(alignment: .top, spacing: spacing) {
+                    main
+                        .frame(minWidth: mainMinWidth, idealWidth: mainMinWidth, maxWidth: .infinity, alignment: .topLeading)
+                    VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                        side
+                    }
+                    .frame(width: sideWidth, alignment: .topLeading)
                 }
-                .frame(width: sideWidth, alignment: .topLeading)
+            } else {
+                narrow
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
             }
-            narrow
-                .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { newWidth in
+            width = newWidth
         }
     }
 }
