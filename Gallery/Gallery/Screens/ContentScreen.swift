@@ -143,7 +143,7 @@ private struct RelativeTimePage: View {
             since: "8.9.0",
             apps: [.tenra, .dalada, .platina],
             notes: [
-                "Style it as text (.font, .foregroundStyle). .relative redraws every 30 seconds, .elapsed and .clock every second; .clock keeps its digits one width.",
+                "Style it as text (.font, .foregroundStyle). .relative redraws every 30 seconds; .elapsed when its text changes, every second for its first minute, then every minute; .clock is counted by the system (vNext). .clock keeps its digits one width.",
                 "Under a minute “Just now”, under an hour minutes, the same day hours, the next day over “Yesterday, 14:20”, then the day (with the year in another year). The day follows DesignKitDateFormat.day.",
                 "VoiceOver reads the units in full (“5 minutes ago”). A long press on iPad or Mac shows the full date.",
                 "The texts alone: Formatting.relativeTime(_:), .elapsedTime(_:), .clockTime(_:).",

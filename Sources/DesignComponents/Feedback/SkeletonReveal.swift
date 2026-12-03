@@ -76,14 +76,16 @@ enum SkeletonRevealMetrics {
 }
 
 // A transition cannot read the environment; its modifier can.
-private struct SkeletonRevealEffect: ViewModifier {
+struct SkeletonRevealEffect: ViewModifier {
     let phase: TransitionPhase
+    /// `false`: only the fade, as under Reduce Motion (`RemotePhoto` after a quick load, vNext).
+    var focuses = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
 
     func body(content: Content) -> some View {
-        let moves = !reduceMotion && designKitMotion && !phase.isIdentity
+        let moves = focuses && !reduceMotion && designKitMotion && !phase.isIdentity
         content
             .blur(radius: moves ? SkeletonRevealMetrics.blur : 0)
             .scaleEffect(moves ? SkeletonRevealMetrics.scale : 1)

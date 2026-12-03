@@ -206,7 +206,10 @@ public struct ProgressRing: View {
                         .drawOnAppear()
                 }
             }
-            .completionMoment(isComplete: isCelebratedComplete, tint: completionTint, in: Circle())
+            // A goal ring alone carries the moment's glow (vNext): a budget ring, in a list of
+            // them, has no blurred layer behind it waiting for a 100 % it never celebrates.
+            .modifier(GoalRingMoment(isEnabled: celebratesCompletion, isComplete: isCelebratedComplete,
+                                     tint: completionTint))
 
         if let label = accessibilityLabel {
             ring
@@ -219,7 +222,21 @@ public struct ProgressRing: View {
     }
 }
 
-// MARK: - Preview
+/// `.completionMoment` on a goal ring only.
+private struct GoalRingMoment: ViewModifier {
+    let isEnabled: Bool
+    let isComplete: Bool
+    let tint: Color
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content.completionMoment(isComplete: isComplete, tint: tint, in: Circle())
+        } else {
+            content
+        }
+    }
+}
 
 // MARK: - Skeleton
 

@@ -5,7 +5,9 @@
 //  When something happened, the way a person says it (8.9.0, benchmark round 4: Astryx's
 //  Timestamp and Timer): "Just now", "5 min ago", "3 hr ago", "Yesterday, 14:20", then the day.
 //  And how long something has run: "42 sec", "5 min", "1 hr, 2 min", or a clock "1:02:34".
-//  `RelativeTime` shows them and keeps them current; these are the texts.
+//  `RelativeTime` shows them and keeps them current; these are the texts. Their formatters are
+//  made once per locale, calendar and style and kept (vNext): a list of rows asks for a time
+//  each, and a new formatter (and a calendar) for every one cost more than the text.
 //
 
 import Foundation
@@ -44,23 +46,17 @@ public extension Formatting {
             return String(localized: "time.justNow", defaultValue: "Just now")
         }
 
-        let relative = RelativeDateTimeFormatter()
-        relative.locale = locale
-        relative.calendar = calendar
-        relative.unitsStyle = unitsStyle == .full ? .full : .short
-        relative.dateTimeStyle = .numeric
-        relative.formattingContext = .beginningOfSentence
-
         if abs(seconds) < 3600 || calendar.isDate(date, inSameDayAs: now) {
-            return relative.localizedString(for: date, relativeTo: now)
+            let key = TimeFormatters.RelativeKey(locale: locale, calendar: calendar, full: unitsStyle == .full, named: false)
+            return TimeFormatters.shared.relative(key) { $0.localizedString(for: date, relativeTo: now) }
         }
 
         let startOfToday = calendar.startOfDay(for: now)
         let startOfDay = calendar.startOfDay(for: date)
         let days = calendar.dateComponents([.day], from: startOfToday, to: startOfDay).day ?? 0
         if abs(days) == 1 {
-            relative.dateTimeStyle = .named
-            let dayWord = relative.localizedString(from: DateComponents(day: days))
+            let key = TimeFormatters.RelativeKey(locale: locale, calendar: calendar, full: unitsStyle == .full, named: true)
+            let dayWord = TimeFormatters.shared.relative(key) { $0.localizedString(from: DateComponents(day: days)) }
             let time = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, calendar: calendar,
                                                          timeZone: calendar.timeZone))
             return String(localized: "time.dayAndTime", defaultValue: "\(dayWord), \(time)")
@@ -91,13 +87,8 @@ public extension Formatting {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
                                            to: calendar.startOfDay(for: date)).day ?? 0
         if abs(days) <= 1 {
-            let relative = RelativeDateTimeFormatter()
-            relative.locale = locale
-            relative.calendar = calendar
-            relative.dateTimeStyle = .named
-            relative.unitsStyle = .full
-            relative.formattingContext = .beginningOfSentence
-            return relative.localizedString(from: DateComponents(day: days))
+            let key = TimeFormatters.RelativeKey(locale: locale, calendar: calendar, full: true, named: true)
+            return TimeFormatters.shared.relative(key) { $0.localizedString(from: DateComponents(day: days)) }
         }
         let includeYear = !calendar.isDate(date, equalTo: now, toGranularity: .year)
         if let day {
@@ -119,22 +110,20 @@ public extension Formatting {
         locale: Locale = .current
     ) -> String {
         let seconds = max(0, interval.rounded(.down))
-        let formatter = DateComponentsFormatter()
-        var calendar = Calendar.current
-        calendar.locale = locale
-        formatter.calendar = calendar
-        formatter.unitsStyle = unitsStyle == .full ? .full : .short
-        formatter.zeroFormattingBehavior = .dropAll
-        switch seconds {
-        case ..<60: formatter.allowedUnits = [.second]
-        case ..<3600: formatter.allowedUnits = [.minute]
-        default: formatter.allowedUnits = [.hour, .minute]
+        let units: TimeFormatters.DurationUnits = switch seconds {
+        case ..<60: .seconds
+        case ..<3600: .minutes
+        default: .hoursAndMinutes
         }
-        // `.dropAll` leaves nothing for zero seconds; "0 sec" then.
-        if seconds < 1 {
-            formatter.zeroFormattingBehavior = .default
-        }
-        return formatter.string(from: seconds) ?? ""
+        let key = TimeFormatters.DurationKey(
+            locale: locale,
+            calendar: Calendar.current,
+            full: unitsStyle == .full,
+            units: units,
+            // `.dropAll` leaves nothing for zero seconds; "0 sec" then.
+            keepsZero: seconds < 1
+        )
+        return TimeFormatters.shared.duration(key) { $0.string(from: seconds) } ?? ""
     }
 
     /// A running clock: "0:42", "12:05", "1:02:34" (minutes and seconds, hours once there are
@@ -148,5 +137,85 @@ public extension Formatting {
             return String(format: "%d:%02d:%02d", hours, minutes, seconds)
         }
         return String(format: "%d:%02d", minutes, seconds)
+    }
+}
+
+// MARK: - Formatters
+
+/// The formatters of `Formatting.relativeTime`, `.dayTitle` and `.elapsedTime`, made once per
+/// configuration and kept (vNext), behind one lock: times are formatted on any thread. A
+/// formatter is set up when it is made and never changed afterwards; it formats under the lock.
+nonisolated final class TimeFormatters: @unchecked Sendable {
+    static let shared = TimeFormatters()
+
+    /// What a relative formatter is made from.
+    struct RelativeKey: Hashable {
+        let locale: Locale
+        let calendar: Calendar
+        /// Units in full ("5 minutes ago") rather than short ("5 min. ago").
+        let full: Bool
+        /// Named days ("Yesterday") rather than numbers ("1 day ago").
+        let named: Bool
+    }
+
+    /// The units an elapsed time is written in.
+    enum DurationUnits: Hashable {
+        case seconds, minutes, hoursAndMinutes
+    }
+
+    /// What a duration formatter is made from.
+    struct DurationKey: Hashable {
+        let locale: Locale
+        /// The calendar it counts in, before the locale is set on it.
+        let calendar: Calendar
+        let full: Bool
+        let units: DurationUnits
+        /// Writes zero ("0 sec") instead of dropping it.
+        let keepsZero: Bool
+    }
+
+    /// Different configurations kept at once before the cache starts over: a few locales and
+    /// calendars in a run, two unit styles, named or not, three sets of units.
+    private static let capacity = 64
+
+    private let lock = NSLock()
+    private var relatives: [RelativeKey: RelativeDateTimeFormatter] = [:]
+    private var durations: [DurationKey: DateComponentsFormatter] = [:]
+
+    /// `format` with the relative formatter of `key`.
+    func relative<T>(_ key: RelativeKey, _ format: (RelativeDateTimeFormatter) -> T) -> T {
+        lock.withLock {
+            if let formatter = relatives[key] { return format(formatter) }
+            if relatives.count >= Self.capacity { relatives.removeAll() }
+            let formatter = RelativeDateTimeFormatter()
+            formatter.locale = key.locale
+            formatter.calendar = key.calendar
+            formatter.unitsStyle = key.full ? .full : .short
+            formatter.dateTimeStyle = key.named ? .named : .numeric
+            formatter.formattingContext = .beginningOfSentence
+            relatives[key] = formatter
+            return format(formatter)
+        }
+    }
+
+    /// `format` with the duration formatter of `key`.
+    func duration<T>(_ key: DurationKey, _ format: (DateComponentsFormatter) -> T) -> T {
+        lock.withLock {
+            if let formatter = durations[key] { return format(formatter) }
+            if durations.count >= Self.capacity { durations.removeAll() }
+            let formatter = DateComponentsFormatter()
+            var calendar = key.calendar
+            calendar.locale = key.locale
+            formatter.calendar = calendar
+            formatter.unitsStyle = key.full ? .full : .short
+            formatter.zeroFormattingBehavior = key.keepsZero ? .default : .dropAll
+            switch key.units {
+            case .seconds: formatter.allowedUnits = [.second]
+            case .minutes: formatter.allowedUnits = [.minute]
+            case .hoursAndMinutes: formatter.allowedUnits = [.hour, .minute]
+            }
+            durations[key] = formatter
+            return format(formatter)
+        }
     }
 }

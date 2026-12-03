@@ -44,6 +44,8 @@ enum RefreshMetrics {
     static let shadowY: CGFloat = 2
     /// How much of the scroll view's top the indicator covers (from the screen's top).
     static let overlayHeight: CGFloat = 240
+    /// The fastest the mercury redraws (vNext): 60 fps, not the display's 120.
+    static let frameInterval: TimeInterval = 1.0 / 60
     /// Reduce Motion's ring.
     static let reduceMotionRing: CGFloat = 18
     /// The blur that melts the circles into one liquid.

@@ -40,7 +40,9 @@ public struct TypingIndicator: View {
     public var body: some View {
         AmbientMotionGate { allowsAmbientMotion in
             if allowsAmbientMotion && designKitMotion {
-                TimelineView(.periodic(from: .now, by: TypingIndicatorMetrics.frameInterval)) { timeline in
+                // On the display's frames, 30 a second at most (vNext; a periodic timer fired off
+                // them), as the other ambient loops.
+                TimelineView(.animation(minimumInterval: TypingIndicatorMetrics.frameInterval)) { timeline in
                     dots(at: timeline.date.timeIntervalSinceReferenceDate)
                 }
             } else {

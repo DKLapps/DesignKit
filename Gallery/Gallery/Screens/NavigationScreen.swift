@@ -321,12 +321,13 @@ private struct LiveSessionBarPage: View {
     var body: some View {
         ComponentPage(
             name: "LiveSessionBar",
-            summary: "Something going on above the tabs: a pulsing recording dot (a pause sign when paused), the running time, a detail; a tap opens it.",
+            summary: "Something going on above the tabs: a recording dot (a pause sign when paused), the running time, a detail; a tap opens it.",
             since: "2.8.0",
             apps: [.dalada, .platina],
             canvas: .fill,
             notes: [
                 ".liveSessionAccessory(isEnabled:) puts it in the tab bar's bottom accessory (iOS 26.1). On iOS 26.0 nothing is shown: offer another way back (LiveSessionAccessory.isAvailable).",
+                "The dot beats three times when the bar appears and when the session resumes, then stays still; the system counts the clock (“12:05”, “1:02:34”). Nothing redraws the bar's glass every frame for the hours a session runs (vNext). Turn “Paused” off to see the beats.",
             ]
         ) {
             if state == .loading {

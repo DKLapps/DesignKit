@@ -7,6 +7,11 @@
 //  a Mac); its spinner is hidden, and `RefreshIndicator` draws over the scroll view from the
 //  pull (`onScrollGeometryChange`) and the action's progress (`RefreshPhaseClock`).
 //
+//  It draws only for a pull a finger made, until the content is back at the top, and while the
+//  action runs and flows back (vNext): a fling that bounces past the top draws nothing, and at
+//  rest no canvas and no gradient lie over the top of the screen. Its timeline runs at 60 fps at
+//  most.
+//
 
 import SwiftUI
 import UIKit
@@ -36,7 +41,11 @@ struct DSRefreshableModifier: ViewModifier {
     let action: @Sendable () async -> Void
 
     @State private var clock = RefreshPhaseClock()
+    /// How far past the top a finger has pulled the content, followed back to the top when it
+    /// lets go; 0 for a fling's bounce (vNext).
     @State private var pull: CGFloat = 0
+    /// A finger is on the scroll view.
+    @State private var isInteracting = false
     /// Bumped when the flow back has ended, so the timeline pauses.
     @State private var settled = 0
 
@@ -59,16 +68,26 @@ struct DSRefreshableModifier: ViewModifier {
                 if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
                 await MainActor.run { clock.finish(at: .now) }
             }
+            .onScrollPhaseChange { _, phase in
+                let interacting = phase == .interacting
+                if isInteracting != interacting { isInteracting = interacting }
+            }
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 // Only past the top: ordinary scrolling stays 0, so the action does not run on
                 // every frame of it.
                 max(0, -(geometry.contentOffset.y + geometry.contentInsets.top))
             } action: { _, newValue in
-                pull = newValue
-                clock.pull(pull, at: .now)
+                // A pull a finger starts, followed until the content is back at the top; the
+                // bounce of a fling past the top is not one (vNext).
+                let followed = newValue > 0 && (isInteracting || pull > 0) ? newValue : 0
+                guard followed != pull else { return }
+                pull = followed
+                clock.pull(followed, at: .now)
             }
             .overlay(alignment: .top) {
-                TimelineView(.animation(paused: clock.isQuiet(at: .now, pull: pull))) { context in
+                // Paused at rest, where the indicator draws nothing; at most 60 fps (vNext).
+                TimelineView(.animation(minimumInterval: RefreshMetrics.frameInterval,
+                                        paused: clock.isQuiet(at: .now, pull: pull))) { context in
                     RefreshIndicator(phase: clock.phase(at: context.date, pull: pull))
                 }
                 .frame(height: RefreshMetrics.overlayHeight)

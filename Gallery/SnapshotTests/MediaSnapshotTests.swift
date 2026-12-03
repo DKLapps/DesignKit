@@ -218,7 +218,7 @@ extension ComponentSnapshots {
             )
         }
 
-        // No start: the clock reads 0:00:00 on every run.
+        // No start: the clock reads 0:00 on every run.
         @Test func liveSessionBar() async {
             await assertComponentSnapshot(
                 VStack(spacing: AppSpacing.lg) {

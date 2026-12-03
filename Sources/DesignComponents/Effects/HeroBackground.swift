@@ -58,8 +58,10 @@ extension EnvironmentValues {
     /// there (4.5.1).
     @Entry var heroBarInset: CGFloat = 0
     /// How far the content has scrolled from its resting place, from `.heroScrollEdge()`
-    /// (8.15.0): negative while it is pulled down. A picture hero stretches and moves by it.
-    @Entry var heroScrolled: CGFloat = 0
+    /// (8.15.0): a picture hero stretches and moves by it. An object that stays the same while
+    /// its values change (vNext), so a scroll frame redraws only the views that read them, not
+    /// every view under the scroll view.
+    @Entry var heroScroll: HeroScrollState? = nil
     /// Inside `.heroBackground(_:)` in light mode (4.5.1): on its pale tint, where a hero's text
     /// that is grey on the page is black.
     @Entry var heroOnPale: Bool = false
@@ -359,37 +361,32 @@ private struct HeroPictureBackgroundModifier<Picture: View, Subject: View>: View
 /// moves at half the content's pace (8.15.0). While it loads, a still dark fill, or its small
 /// version blurred, stands in: no shimmer behind the hero's text (`RemotePhotoLoading.still`).
 /// A figure in front of it (8.17.0) is a layer of the picture, with a parallax of its own.
+///
+/// A scroll frame (vNext) moves the layers and nothing else: only `HeroParallax` reads how far the
+/// content has scrolled, and each blurred copy is drawn once into an image of its own
+/// (`drawingGroup()`) that the scroll moves, so its blur is not drawn again on every frame. The
+/// fill itself is drawn again only while the content is pulled down, when the picture grows.
 struct HeroPictureFill<Picture: View, Subject: View>: View {
     let picture: Picture
     let subject: Subject
     let clearHeight: CGFloat
     /// From the hero's top up to the screen's top edge (`.heroScrollEdge()`).
     @Environment(\.heroBarInset) private var barInset
-    /// How far the content has scrolled (`.heroScrollEdge()`), negative while pulled down.
-    @Environment(\.heroScrolled) private var scrolled
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.designKitMotion) private var motionEnabled
-
-    /// Pulled down: how far the picture reaches above the hero's top, to the screen's top edge.
-    private var stretch: CGFloat { max(0, -scrolled) }
-
-    /// Scrolled up: how far a layer lags behind the content, at `share` of the scroll.
-    private func parallax(_ share: CGFloat) -> CGFloat {
-        reduceMotion || !motionEnabled ? 0 : max(0, scrolled) * share
-    }
+    /// How far the content has scrolled (`.heroScrollEdge()`).
+    @Environment(\.heroScroll) private var scroll
 
     var body: some View {
+        // Pulled down: how far the picture reaches above the hero's top, to the screen's top edge.
+        let stretch = scroll?.stretch ?? 0
         GeometryReader { proxy in
             let blend = HeroPictureMetrics.blend(height: proxy.size.height, clearEnd: barInset + stretch + clearHeight)
             let backdrop = picture
                 .frame(width: proxy.size.width, height: proxy.size.height)
-                .offset(y: parallax(HeroPictureMetrics.parallax))
             let figure = HeroPictureSubject(
                 subject: subject,
                 size: proxy.size,
                 barInset: barInset,
-                stretch: stretch,
-                parallax: parallax(HeroPictureMetrics.subjectParallax)
+                stretch: stretch
             )
             // Where the picture gives way: clear above `blend.start`, whole below `blend.end`.
             let blurred = LinearGradient(
@@ -401,21 +398,30 @@ struct HeroPictureFill<Picture: View, Subject: View>: View {
                 startPoint: .top, endPoint: .bottom
             )
             // Black under the picture: while it loads its still grey reads dark, as the picture
-            // under the hero's white text will be.
+            // under the hero's white text will be. Each layer moves by its parallax inside its
+            // mask, which stays with the hero; a blurred copy is blurred once, then moved whole.
             Color.black
-                .overlay { backdrop }
+                .overlay { backdrop.modifier(HeroParallax(share: HeroPictureMetrics.parallax)) }
                 .overlay {
                     backdrop
                         .blur(radius: HeroPictureMetrics.blur, opaque: true)
+                        .drawingGroup()
+                        .modifier(HeroParallax(share: HeroPictureMetrics.parallax))
                         .mask { blurred }
                 }
                 // The figure in front (8.17.0), sharp and then blurred as the picture is; its own
                 // blur keeps the transparency around it (an opaque blur of the two together drew
                 // the figure's square).
-                .overlay { figure.mask { sharp } }
+                .overlay {
+                    figure
+                        .modifier(HeroParallax(share: HeroPictureMetrics.subjectParallax))
+                        .mask { sharp }
+                }
                 .overlay {
                     figure
                         .blur(radius: HeroPictureMetrics.blur, opaque: false)
+                        .drawingGroup()
+                        .modifier(HeroParallax(share: HeroPictureMetrics.subjectParallax))
                         .mask { blurred }
                 }
                 .overlay {
@@ -443,13 +449,13 @@ struct HeroPictureFill<Picture: View, Subject: View>: View {
 
 /// The figure in front of the picture (8.17.0), in the fill's frame (from the screen's top edge to
 /// the hero's foot, `stretch` taller while pulled down): a square as wide as the hero, or as tall
-/// as the hero below the bars, centred, its top at the bars' foot.
+/// as the hero below the bars, centred, its top at the bars' foot. Its parallax is laid on it by
+/// the fill (`HeroParallax`), after its blur.
 private struct HeroPictureSubject<Subject: View>: View {
     let subject: Subject
     let size: CGSize
     let barInset: CGFloat
     let stretch: CGFloat
-    let parallax: CGFloat
 
     var body: some View {
         // At rest the fill is the bars and the hero; pulled down, the figure grows with it.
@@ -461,10 +467,52 @@ private struct HeroPictureSubject<Subject: View>: View {
             // Its top at the bars' foot: the figure stands under them, not behind them.
             .padding(.top, barInset)
             .scaleEffect(grow, anchor: .top)
-            .offset(y: parallax)
             .frame(width: size.width, height: size.height, alignment: .top)
             // Nothing while it loads or if it fails: the picture shows alone.
             .remotePhotoLoading(.hidden)
+    }
+}
+
+/// Scrolled up, a layer of a picture hero lags behind the content at `share` of the scroll
+/// (8.15.0); still under Reduce Motion and `.designKitMotion(false)`. It alone reads the scroll
+/// (vNext): a frame of it moves the layer without drawing the layer again.
+private struct HeroParallax: ViewModifier {
+    let share: CGFloat
+    @Environment(\.heroScroll) private var scroll
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.designKitMotion) private var motionEnabled
+
+    func body(content: Content) -> some View {
+        // Read only when it moves: under Reduce Motion a scroll redraws nothing here.
+        let lift = reduceMotion || !motionEnabled ? 0 : (scroll?.lift ?? 0)
+        content.offset(y: lift * share)
+    }
+}
+
+/// How far the content of a scroll view with `.heroScrollEdge()` has scrolled, for a picture hero
+/// (vNext). `.heroScrollEdge()` writes it on every scroll frame; a value that has not changed is
+/// not written again, so a view reading `stretch` is drawn again only while the content is pulled
+/// down, and one reading `lift` only while the hero is on the screen.
+@Observable
+@MainActor
+final class HeroScrollState {
+    /// Pulled down: how far past its resting place; 0 otherwise.
+    private(set) var stretch: CGFloat = 0
+    /// Scrolled up: how far, held once the hero and the bars over it have left the screen (no
+    /// layer of it shows then); 0 otherwise.
+    private(set) var lift: CGFloat = 0
+    /// How far the content has scrolled, as it came: negative while pulled down. Not observed.
+    @ObservationIgnored private(set) var scrolled: CGFloat = 0
+
+    /// The content has scrolled `scrolled` from its resting place, under a hero `heroHeight` tall
+    /// (0 when there is none) with the bars `barInset` over it.
+    func update(scrolled: CGFloat, heroHeight: CGFloat, barInset: CGFloat) {
+        self.scrolled = scrolled
+        let stretch = max(0, -scrolled)
+        let limit = heroHeight > 0 ? heroHeight + barInset : .infinity
+        let lift = min(max(0, scrolled), limit)
+        if stretch != self.stretch { self.stretch = stretch }
+        if lift != self.lift { self.lift = lift }
     }
 }
 
@@ -496,16 +544,19 @@ private struct HeroScrollEdgeModifier: ViewModifier {
     var isHeroUnderBar: Binding<Bool>? = nil
     /// The hero's height, from its background.
     @State private var heroHeight: CGFloat = 0
-    /// How far the content has scrolled from its resting place, in whole points.
-    @State private var scrolled: CGFloat = 0
+    /// How far the content has scrolled from its resting place, in whole points: written on every
+    /// scroll frame, read only by a picture hero's layers (vNext). This modifier and the scroll
+    /// view's content are not drawn again by a scroll frame.
+    @State private var scroll = HeroScrollState()
     /// The scroll view's top inset: the bars above its content.
     @State private var barInset: CGFloat = 0
     /// The hero is a picture, drawn dark (`.heroBackground(picture:)`, 8.14.0).
     @State private var heroIsDark = false
-
     /// While the content under the bar is still the hero's colour (the cards after the hero
-    /// rise `AppSpacing.xxl` over its end).
-    private var colourIsUnderBar: Bool {
+    /// rise `AppSpacing.xxl` over its end). Written when it flips, not on every frame (vNext).
+    @State private var colourIsUnderBar = false
+
+    private static func isColourUnderBar(scrolled: CGFloat, heroHeight: CGFloat) -> Bool {
         heroHeight > 0 && scrolled < heroHeight - AppSpacing.xxl
     }
 
@@ -517,6 +568,11 @@ private struct HeroScrollEdgeModifier: ViewModifier {
             .onPreferenceChange(HeroIsDarkKey.self) { isDark in
                 heroIsDark = isDark
             }
+            .onChange(of: heroHeight) { _, height in
+                scroll.update(scrolled: scroll.scrolled, heroHeight: height, barInset: barInset)
+                let isUnder = Self.isColourUnderBar(scrolled: scroll.scrolled, heroHeight: height)
+                if colourIsUnderBar != isUnder { colourIsUnderBar = isUnder }
+            }
             .onScrollGeometryChange(for: ScrollTop.self) { geometry in
                 ScrollTop(offset: geometry.contentOffset.y.rounded(), inset: geometry.contentInsets.top.rounded())
             } action: { _, top in
@@ -525,11 +581,16 @@ private struct HeroScrollEdgeModifier: ViewModifier {
                 // bars, and taking it dropped a picture hero's figure by the spinner's height
                 // mid-pull (8.17.3). So the inset grows only while the content is not pulled
                 // down, and shrinks at once (the spinner gone, a smaller bar).
-                let pulledDown = barInset > 0 && top.offset + barInset < 0
-                if barInset == 0 || top.inset < barInset || !pulledDown {
-                    barInset = top.inset
+                var inset = barInset
+                let pulledDown = inset > 0 && top.offset + inset < 0
+                if inset == 0 || top.inset < inset || !pulledDown {
+                    inset = top.inset
                 }
-                scrolled = top.offset + barInset
+                if inset != barInset { barInset = inset }
+                let scrolled = top.offset + inset
+                scroll.update(scrolled: scrolled, heroHeight: heroHeight, barInset: inset)
+                let isUnder = Self.isColourUnderBar(scrolled: scrolled, heroHeight: heroHeight)
+                if colourIsUnderBar != isUnder { colourIsUnderBar = isUnder }
             }
             .scrollEdgeEffectHidden(colourIsUnderBar, for: .top)
             // Light bar items and status bar over a picture hero, the system's own after it.
@@ -546,7 +607,8 @@ private struct HeroScrollEdgeModifier: ViewModifier {
             .scrollEdgeEffectStyle(.soft, for: .top)
             // The hero's gradient starts at the screen's top edge.
             .environment(\.heroBarInset, barInset)
-            // A picture hero stretches when pulled down and lags behind when scrolled (8.15.0).
-            .environment(\.heroScrolled, scrolled)
+            // A picture hero stretches when pulled down and lags behind when scrolled (8.15.0):
+            // the same object all along, so the page's environment does not change as it scrolls.
+            .environment(\.heroScroll, scroll)
     }
 }
