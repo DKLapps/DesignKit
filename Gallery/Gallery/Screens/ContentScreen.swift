@@ -25,6 +25,7 @@ struct ContentScreen: View {
         ActivityTimelinePage()
         MonthCalendarPage()
         FlowLayoutPage()
+        ChipFlowPage()
         ReadableWidthPage()
         AdaptiveColumnsPage()
         FormSectionPage()
@@ -466,6 +467,75 @@ private struct FlowLayoutPage: View {
             SpecimenCase("Centred") { spacing = Double(AppSpacing.sm); count = 5; alignment = 1 },
             SpecimenCase("Wide gaps") { spacing = Double(AppSpacing.lg); count = 9; alignment = 0 },
             SpecimenCase("One tag") { spacing = Double(AppSpacing.sm); count = 1; alignment = 0 },
+        ]
+    }
+}
+
+private struct ChipFlowPage: View {
+    @State private var maxRows = 1
+    @State private var count = 9
+    @State private var opens = true
+    @State private var showsAll = false
+
+    private let tags = ["Lake", "Free camping", "Fire allowed", "No motorboats", "Pike", "Road: 4x4", "Toilets", "Kids", "Shade"]
+
+    var body: some View {
+        ComponentPage(
+            name: "ChipFlow",
+            summary: "Chips that wrap like FlowLayout up to a number of rows; the ones that do not fit become a last chip, +N.",
+            since: "vNext",
+            canvas: .fill,
+            notes: [
+                "maxRows: nil shows every chip. With onMore the +N chip is a button: it can show the rest, or open them in a sheet, and it is how VoiceOver reaches them.",
+                "The chips are measured once each out of sight, so keep the chip closure free of side effects.",
+            ],
+            dos: ["Keep a row's tags to one line in a list and open the rest on +N."],
+            donts: ["Don't use it for a choice: a picker of chips is ChipPicker."],
+            code: chipCode,
+            cases: chipCases
+        ) {
+            ChipFlow(Array(tags.prefix(count)), id: \.self, maxRows: shownRows, onMore: onMore) { tag in
+                Badge(tag, color: AppColors.accent)
+            }
+        } controls: {
+            StepperControl("Rows", value: $maxRows, in: 1...3)
+            StepperControl("Items", value: $count, in: 1...9)
+            ToggleControl("+N shows the rest", isOn: $opens)
+            ActionControl("Fold again", systemImage: "arrow.uturn.backward") { showsAll = false }
+        }
+        .onChange(of: maxRows) { showsAll = false }
+        .onChange(of: count) { showsAll = false }
+    }
+
+    /// The rows as set, or all of them once +N has opened the rest.
+    private var shownRows: Int? {
+        showsAll ? nil : maxRows
+    }
+
+    /// +N shows the rest when the control says so.
+    private var onMore: (() -> Void)? {
+        guard opens else { return nil }
+        return { withAnimation(AppAnimation.smooth) { showsAll = true } }
+    }
+
+    /// A place's tags as the controls set them; +N shows the rest when it opens them.
+    private var chipCode: String {
+        let rows = opens ? "showsAllTags ? nil : \(maxRows)" : "\(maxRows)"
+        return SwiftCode.call("ChipFlow", [
+            .positional("place.tags"),
+            .labeled("id", "\\.self"),
+            .labeled("maxRows", rows),
+            opens ? .labeled("onMore", "{ showsAllTags = true }") : nil,
+        ], trailing: "Badge($0, color: AppColors.accent)")
+    }
+
+    /// A place's tags in one line, two lines, a few that fit, and the whole set opened.
+    private var chipCases: [SpecimenCase] {
+        [
+            SpecimenCase("One line") { maxRows = 1; count = 9; opens = true; showsAll = false },
+            SpecimenCase("Two lines") { maxRows = 2; count = 9; opens = true; showsAll = false },
+            SpecimenCase("All fit") { maxRows = 1; count = 2; opens = true; showsAll = false },
+            SpecimenCase("Opened") { maxRows = 1; count = 9; opens = true; showsAll = true },
         ]
     }
 }

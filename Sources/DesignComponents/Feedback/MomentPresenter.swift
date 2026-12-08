@@ -115,7 +115,7 @@ public final class MomentPresenter {
 
     /// The foreground-active window scene, the one with a key window first (iPad, several
     /// windows).
-    private static var activeScene: UIWindowScene? {
+    static var activeScene: UIWindowScene? {
         let scenes = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .filter { $0.activationState == .foregroundActive }
@@ -124,7 +124,7 @@ public final class MomentPresenter {
 
     /// The app's own light or dark choice: its window's, else its root controller's (where
     /// SwiftUI's `preferredColorScheme` may put it); unspecified follows the system, as the app.
-    private static func interfaceStyle(of window: UIWindow?) -> UIUserInterfaceStyle {
+    static func interfaceStyle(of window: UIWindow?) -> UIUserInterfaceStyle {
         guard let window else { return .unspecified }
         if window.overrideUserInterfaceStyle != .unspecified { return window.overrideUserInterfaceStyle }
         return window.rootViewController?.overrideUserInterfaceStyle ?? .unspecified

@@ -620,7 +620,12 @@ private struct StatusBannerPage: View {
             ])
             ToggleControl("Compact", isOn: $compact)
             ToggleControl("Action", isOn: $hasAction)
+            ActionControl("Show over a sheet", systemImage: "rectangle.bottomhalf.inset.filled") { showsSheet = true }
         }
+        .sheet(isPresented: $showsSheet) {
+            BannerOverSheetDemo(message: $shownMessage, text: hasAction ? "Couldn't sync the last changes." : message)
+        }
+        .messageBanner($shownMessage, type: type)
     }
 
     /// The call as the controls set it, the defaults left out.
@@ -668,6 +673,9 @@ private struct MessageBannerPage: View {
     @State private var hasAction = false
     /// The text of the banner without an action, which the cases change.
     @State private var message = "Transaction saved."
+    /// The sheet the banner shows over (vNext), and the message it shows.
+    @State private var showsSheet = false
+    @State private var shownMessage: String?
 
     var body: some View {
         ComponentPage(
@@ -675,6 +683,9 @@ private struct MessageBannerPage: View {
             summary: "A floating banner on glass after something happened: saved, failed, a warning; with an action.",
             apps: [.tenra, .platina],
             canvas: .fill,
+            notes: [
+                ".messageBanner($message, type:) (vNext) shows it at the top of the screen over the whole app, an open sheet included, and sets the message back to nil when it goes: after four seconds (six with an action) or on a swipe up. MessageBannerPresenter.shared shows one from code.",
+            ],
             dos: [
                 "Confirm an action briefly (“Saved”), with Undo or Retry when there is one.",
             ],
@@ -695,7 +706,12 @@ private struct MessageBannerPage: View {
                 ("Success", .success), ("Error", .error), ("Warning", .warning), ("Info", .info),
             ])
             ToggleControl("Action", isOn: $hasAction)
+            ActionControl("Show over a sheet", systemImage: "rectangle.bottomhalf.inset.filled") { showsSheet = true }
         }
+        .sheet(isPresented: $showsSheet) {
+            BannerOverSheetDemo(message: $shownMessage, text: hasAction ? "Couldn't sync the last changes." : message)
+        }
+        .messageBanner($shownMessage, type: type)
     }
 
     /// The call as the controls set it.
@@ -727,6 +743,25 @@ private struct MessageBannerPage: View {
                 type = .warning; hasAction = false
             },
         ]
+    }
+}
+
+/// A sheet with a button that sets the page's message: the banner shows over the sheet,
+/// though the page under it keeps the message (vNext).
+private struct BannerOverSheetDemo: View {
+    @Binding var message: String?
+    let text: String
+
+    var body: some View {
+        VStack(spacing: AppSpacing.lg) {
+            Text(verbatim: "The page under this sheet keeps the message; the banner shows over the sheet.")
+                .font(AppTypography.body)
+                .foregroundStyle(AppColors.Text.secondary)
+                .multilineTextAlignment(.center)
+            DSButton("Show the banner") { message = text }
+        }
+        .padding(AppSpacing.xl)
+        .presentationDetents([.medium])
     }
 }
 

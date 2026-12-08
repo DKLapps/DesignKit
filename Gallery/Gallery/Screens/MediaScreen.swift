@@ -192,7 +192,17 @@ private struct AvatarPage: View {
     @State private var name = "Aida Nurlanovna"
     @State private var size = Double(AppIconSize.xxl)
     @State private var hasPhoto = false
+    /// 0 none, then online, away, busy, offline.
+    @State private var status = 0
     @State private var state: SpecimenState = .content
+
+    private static let statuses: [(name: String, code: String, value: AvatarStatus?)] = [
+        ("None", "", nil),
+        ("Online", ".online", .online),
+        ("Away", ".away", .away),
+        ("Busy", ".busy", .busy),
+        ("Offline", ".offline", .offline),
+    ]
 
     var body: some View {
         ComponentPage(
@@ -200,19 +210,25 @@ private struct AvatarPage: View {
             summary: "A round avatar: the photo when there is one, otherwise the initials on a pale tint.",
             since: "0.4.0",
             apps: [.dalada],
+            notes: [
+                "status: (vNext) is a dot on the lower trailing edge, ringed in the surface's colour; VoiceOver reads it. An app's own round picture takes it through .avatarStatus(_:).",
+            ],
             code: avatarCode,
             cases: avatarCases
         ) {
             if state == .loading {
                 AvatarSkeleton(size: size)
             } else {
-                Avatar(name: name, image: hasPhoto ? Image(systemName: "photo.artframe") : nil, size: size)
+                Avatar(name: name, image: hasPhoto ? Image(systemName: "photo.artframe") : nil, size: size,
+                       status: Self.statuses[status].value)
             }
         } controls: {
             StateControl(state: $state)
             TextControl("Name", text: $name)
             SliderControl("Size", value: $size, in: 24...96, step: 4) { "\(Int($0)) pt" }
             ToggleControl("Photo", isOn: $hasPhoto)
+            ChoiceControl("Status", selection: $status,
+                          options: Self.statuses.indices.map { (Self.statuses[$0].name, $0) })
         }
     }
 
@@ -225,6 +241,7 @@ private struct AvatarPage: View {
             .text("name", name),
             hasPhoto ? .labeled("image", "Image(uiImage: photo)") : nil,
             .option("size", sizeCode, default: "AppIconSize.xxl"),
+            .option("status", Self.statuses[status].code, default: ""),
         ])
     }
 
@@ -248,16 +265,19 @@ private struct AvatarPage: View {
     private var avatarCases: [SpecimenCase] {
         [
             SpecimenCase("Full name") {
-                name = "Aida Nurlanovna"; size = 40; hasPhoto = false; state = .content
+                name = "Aida Nurlanovna"; size = 40; hasPhoto = false; status = 0; state = .content
             },
             SpecimenCase("One name") {
-                name = "Timur"; size = 32; hasPhoto = false; state = .content
+                name = "Timur"; size = 32; hasPhoto = false; status = 0; state = .content
             },
             SpecimenCase("No name") {
-                name = ""; size = 40; hasPhoto = false; state = .content
+                name = ""; size = 40; hasPhoto = false; status = 0; state = .content
             },
             SpecimenCase("With photo") {
-                name = "Aida Nurlanovna"; size = 64; hasPhoto = true; state = .content
+                name = "Aida Nurlanovna"; size = 64; hasPhoto = true; status = 0; state = .content
+            },
+            SpecimenCase("Friend online") {
+                name = "Marat Abenov"; size = 40; hasPhoto = false; status = 1; state = .content
             },
         ]
     }

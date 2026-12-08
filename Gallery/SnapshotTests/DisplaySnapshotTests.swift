@@ -199,6 +199,39 @@ extension ComponentSnapshots {
                 appearances: [.light, .dark, .largeText]
             )
         }
+
+        /// vNext: a status dot on the avatar's edge, ringed in the surface's colour, at the
+        /// sizes the apps use; an app's own round picture takes it through `.avatarStatus`.
+        @Test func avatarStatus() async {
+            await assertComponentSnapshot(
+                HStack(spacing: AppSpacing.lg) {
+                    Avatar(name: "Ayan Seitkali", size: AppIconSize.xl, status: .online)
+                    Avatar(name: "Dana", status: .away)
+                    Avatar(name: "Marat", size: AppIconSize.Tile.xl, status: .busy)
+                    Avatar(name: "Aru", size: AppIconSize.Tile.xxxl, status: .offline)
+                    Circle()
+                        .fill(AppColors.Status.positive)
+                        .frame(width: AppIconSize.xxl, height: AppIconSize.xxl)
+                        .avatarStatus(AvatarStatus(color: AppColors.accent, label: "Playing"))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading),
+                appearances: [.light, .dark]
+            )
+        }
+
+        /// vNext: chips stop at their rows and the rest is "+N"; with no limit every chip shows.
+        @Test func chipFlow() async {
+            let tags = ["Lake", "Free camping", "Fire allowed", "No motorboats", "Pike", "Road: 4x4", "Toilets"]
+            await assertComponentSnapshot(
+                VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                    ChipFlow(tags, id: \.self, maxRows: 1) { Badge($0) }
+                    ChipFlow(tags, id: \.self, maxRows: 2) { Badge($0) }
+                    ChipFlow(tags, id: \.self, maxRows: nil) { Badge($0) }
+                }
+                .frame(width: 280, alignment: .leading),
+                appearances: [.light, .dark, .largeText]
+            )
+        }
     }
 }
 
