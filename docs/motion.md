@@ -31,7 +31,10 @@ device asks. This page is the rule book and the catalogue (2.2.0, 2.3.0). The Ga
 | `AppAnimation.smooth` | 0.35 s, no overshoot | Content that changes or moves: a value, a list, a layout |
 | `AppAnimation.bouncy` | 0.4 s, small overshoot | A playful confirmation: added, liked, done |
 | `AppAnimation.expressive` | 0.55 s, bounce 0.3 | A moment that matters: a goal reached, a hero's first appearance |
+| `AppAnimation.exit` (vNext) | 0.2 s, accelerating, no bounce | Something leaving: a banner, a card, a section (§5, "Leaving") |
 
+`AppAnimation.exit` is the one curve among the springs: nothing picks a leaving view up halfway (it
+comes back as a new one), so it can accelerate away on a fixed timing.
 `AppAnimation.motion(_:reduceMotion:isEnabled:)` returns `nil` when motion is off. The older
 tokens (`contentSpring`, `gentleSpring`, `heroSpring`, `progressBarSpring`, …) keep working for
 the components that use them.
@@ -42,6 +45,7 @@ the components that use them.
 |---|---|---|
 | `feedback` | 0.25 s | a press, a toggle, a selection |
 | `entrance` | 0.35 s | something entering: a card, a sheet's content, a banner |
+| `exit` (vNext) | 0.2 s | something leaving: quicker than its entrance |
 | `celebration` | 1.4 s | a burst, start to fade-out |
 | `stagger` | 0.04 s | between neighbours in a staggered entrance |
 | `maxStagger` | 0.3 s | the whole stagger: later items arrive together (`staggerDelay(_:)`) |
@@ -80,6 +84,30 @@ Loops go through `AmbientMotionGate`; all of them stop under Reduce Motion and
 | zoom navigation (`matchedTransitionSourceIfPresent`) | system | system | a row or card opening its detail |
 
 Insert with a spring: `withAnimation(AppAnimation.bouncy) { isShown = true }`.
+
+### Leaving (vNext)
+
+Leaving is quicker than arriving and does not bounce: the person has already moved on, and the
+screen should be free again before they want the next thing.
+
+1. **Leave on the exit curve.** `.exitsQuickly()` on a transition keeps it for the way out and
+   plays that on `AppAnimation.exit` (0.2 s, accelerating), whatever spring brought the view in:
+
+   ```swift
+   if isShown {
+       NoticeCard(…).transition(.riseIn.exitsQuickly())
+   }
+   ```
+
+   Code that animates the way out itself uses `MotionBudget.exit` and an ease-in curve, as the
+   banner over the app (`.messageBanner`) does.
+2. **Leave the way the transition says.** `.popIn` shrinks back, `.riseIn` keeps rising, a banner
+   goes back up: the way out belongs to the same movement, never a new one.
+3. **A tooltip, a menu and a popover go at once.** No exit animation: the system's menus and
+   popovers (`InfoTip`) already do it, and a `Tooltip` shown by hand is removed without
+   `withAnimation`. (A `.spotlight` is a walk through the screen, not a tooltip: its cut-out and
+   message move from step to step.)
+4. **Under Reduce Motion the way out is a fade** of the same 0.2 s, like the way in.
 
 ## 6. Effects
 

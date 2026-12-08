@@ -40,7 +40,8 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
    system's `.refreshable`.
 6. An outcome that comes and goes is spoken: `MessageBanner` and the failure states of
    DesignKit's components do it; an app's own outcome calls `AccessibilityAnnouncer.announce(_:)`.
-7. Motion through DesignKit (`AppMotion` springs, `.popIn`, `.riseIn`, effects); everything stops
+7. Motion through DesignKit (`AppMotion` springs, `.popIn`, `.riseIn`, effects); what leaves goes
+   quicker on `AppAnimation.exit` (`.exitsQuickly()`), a tooltip or a menu at once; everything stops
    under Reduce Motion and `.designKitMotion(false)`.
 8. On an iPad or a Mac a scrolling screen keeps to a column: `.readableWidth()` after
    `.screenPadding()` (8.13.0); a detail screen puts its summaries beside the main column in
@@ -66,7 +67,7 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
 | Nothing here, or loading failed | `EmptyState` (`.error` with Retry) |
 | Loading | the component's `<Name>Skeleton`, `.skeletonReveal` when it gives way |
 | A chat | `MessageBubble` (`markdown:`, `time:`, `status:`), `ConversationDivider`, `MessageComposer`, `TypingIndicator`, `SuggestionChips` |
-| Charts | `LineChart`, `BarChart`, `ChartSwitcher`, `Sparkline`, `OrbChart`, `CalendarHeatmap` (docs/charts.md) |
+| Charts | `LineChart`, `BarChart`, `ChartSwitcher`, `Sparkline`, `OrbChart`, `CalendarHeatmap` (docs/charts.md); several series in `AppColors.Data.categorical(index)`, never colours of your own |
 | Progress | `ProgressRing`, `LinearProgressBar`, `LimitProgressCard`, `StepTracker` |
 | People | `Avatar` (`status:` a dot for online, vNext), `AvatarGroup`, `PersonRow`, `CommentRow` |
 | Tags or chips that should not take the screen | `ChipFlow` (rows up to `maxRows`, the rest "+N", vNext) |

@@ -53,6 +53,60 @@ Several series: `LineChart` overlays them (no fill under the lines), `BarChart` 
 (`position(by:)`), the banner lists each value under the series' name with a dot (the chart's
 legend), VoiceOver reads `name: value` per series.
 
+### Colours for data *(vNext)*
+
+A chart's colour does one job, and the job picks the token (`AppColors.Data`):
+
+| Job | What it shows | Token |
+|---|---|---|
+| Categorical | which series | `categorical(_ index:)`: the eight `series` colours in a fixed order |
+| Sequential | how much | `sequential(_ color:step:of:)`: one colour from faint to full (five steps by default) |
+| Status | good or bad | `AppColors.Status.*`, with an icon or a label, never a series colour |
+| None | "Other", the rest of a total, a target line | `neutral` (the tertiary grey) |
+
+```swift
+let series = teams.enumerated().map { index, team in
+    ChartSeries<Week>(id: team.id, name: team.name, coloring: .solid(AppColors.Data.categorical(index))) { $0[team.id] }
+}
+Rectangle().fill(AppColors.Data.sequential(AppColors.accent, step: bucket))   // 0 faintest … 4
+```
+
+| Slot | Light | Dark |
+|---|---|---|
+| 0 blue | `#3B82F6` | `#3B82F6` |
+| 1 orange | `#EA580C` | `#EA580C` |
+| 2 pink | `#EC4899` | `#EC4899` |
+| 3 yellow | `#A16207` | `#CA8A04` |
+| 4 cyan | `#0891B2` | `#0891B2` |
+| 5 green | `#15803D` | `#16A34A` |
+| 6 violet | `#8B5CF6` | `#8B5CF6` |
+| 7 rose | `#F43F5E` | `#F43F5E` |
+
+The rules:
+
+1. **Series take the slots in order, never cycled.** A ninth series is `neutral`
+   (`categorical(8)`): fold the smallest into "Other" rather than give a hue nobody can tell from
+   the first. More than eight is a different chart (small multiples, a top five and the rest).
+2. **The colour follows the series, not its rank.** Give a series its index once (its position in
+   the full list); a filter that hides some series must not repaint the ones left.
+3. **Lines and bars take up to eight, a scatter three.** In a line, a stack or grouped bars only
+   neighbours touch, and every pair of neighbours stays apart. In a scatter any two can, and
+   only the first three are apart from each other (slots 2 and 7, pink and rose, are close).
+4. **Text is never in a series colour.** Values, labels and the legend are text colours; a dot or
+   a line beside them carries the series (the selection banner does this).
+5. **Sequential is one colour, faint to full.** The steps are the colour's opacity over the card,
+   so the faintest stays nearest the card in both themes; nothing at all is
+   `Background.containerStrong`, not step 0 (`CalendarHeatmap` draws its days so).
+
+**How the series was chosen.** Steps of DesignKit's own hues, the order picked by search against
+the categorical checks of the data-visualisation method (OKLab, the Machado 2009 colour-blindness
+simulation): every colour inside the lightness band (OKLCH L 0.43 to 0.78 light, 0.48 to 0.70
+dark) with chroma at least 0.10; neighbours at least ΔE 14 apart under protanopia and
+deuteranopia (8 is the target) and 16 with full colour vision (15); the first three as far apart
+as all pairs; each at least 3:1 off a white and a grey card in light mode and off a dark and a
+raised dark card in dark mode. Dark mode takes its own steps of the same hues (yellow and green a
+step lighter). `DataColorsTests` pins the values: a change is a decision, re-run the checks first.
+
 ### How the trend charts behave *(8.3.0, the owner's audit)*
 
 `LineChart` and `BarChart` share one frame, `TrendChartFrame` (internal): the cache, the

@@ -143,8 +143,9 @@ enum MessageBannerPresenterMetrics {
     /// Above the app's windows and its sheets, below a moment (`MomentPresenter`) and system
     /// alerts.
     static let windowLevel = UIWindow.Level.alert - 2
-    /// The exit: quick, the way it came.
-    static let exitDuration: TimeInterval = 0.2
+    /// The exit: quick, the way it came (`MotionBudget.exit`; UIKit's ease-in is the
+    /// accelerating curve of `AppAnimation.exit`).
+    static let exitDuration: TimeInterval = MotionBudget.exit
     static let exitOffset: CGFloat = -12
     /// How far up a swipe takes the banner away.
     static let swipeDistance: CGFloat = 20

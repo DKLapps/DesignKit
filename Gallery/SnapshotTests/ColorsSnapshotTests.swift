@@ -76,6 +76,15 @@ extension ComponentSnapshots {
                 named: "status"
             )
         }
+
+        /// A chart's colours (vNext): the eight series, the neutral a ninth folds into, and a
+        /// sequential scale of five steps of the first series, light and dark.
+        @Test func chartColors() async {
+            let names = ["blue", "orange", "pink", "yellow", "cyan", "green", "violet", "rose", "neutral"]
+            let series = names.indices.map { ("\($0) \(names[$0])", AppColors.Data.categorical($0)) }
+            let steps = (0..<5).map { ("step \($0)", AppColors.Data.sequential(AppColors.Data.categorical(0), step: $0)) }
+            await assertComponentSnapshot(SwatchGrid(items: series + steps), named: "chart")
+        }
     }
 }
 

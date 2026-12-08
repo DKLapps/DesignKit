@@ -95,6 +95,9 @@ struct ColorsScreen: View {
             ShowcaseSection(title: "Data", subtitle: "AppColors.Data · 30 picker colours, the first 14 also hashed by name") {
                 paletteDemo
             }
+            ShowcaseSection(title: "Data for charts (vNext)", subtitle: "AppColors.Data · categorical(_:) for series, sequential(_:step:) for amounts, neutral for the rest") {
+                chartColorsDemo
+            }
             ShowcaseSection(title: "Palette (3.7.0)", subtitle: "AppColors.Palette · deep hues for markers, lines and zones · the same in both themes") {
                 deepPaletteDemo
             }
@@ -323,6 +326,49 @@ struct ColorsScreen: View {
 }
 
 extension ColorsScreen {
+    /// A chart's colours by their job (vNext): the eight series in their fixed order and the
+    /// neutral a ninth folds into, a sequential scale of five steps, and the series side by side
+    /// as bars, the way a chart puts neighbours next to each other.
+    var chartColorsDemo: some View {
+        let names = ["blue", "orange", "pink", "yellow", "cyan", "green", "violet", "rose"]
+        let heights: [CGFloat] = [56, 40, 48, 32, 52, 36, 44, 28, 20]
+        return VStack(alignment: .leading, spacing: AppSpacing.lg) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: AppSpacing.sm), count: 5), spacing: AppSpacing.md) {
+                ForEach(0..<9, id: \.self) { index in
+                    VStack(spacing: AppSpacing.xxs) {
+                        Circle()
+                            .fill(AppColors.Data.categorical(index))
+                            .frame(width: 36, height: 36)
+                        Text(verbatim: index < names.count ? "\(index) \(names[index])" : "neutral")
+                            .font(AppTypography.caption2)
+                            .foregroundStyle(AppColors.Text.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                }
+            }
+            HStack(alignment: .bottom, spacing: AppSpacing.xxs) {
+                ForEach(0..<9, id: \.self) { index in
+                    UnevenRoundedRectangle(topLeadingRadius: AppRadius.xs, topTrailingRadius: AppRadius.xs)
+                        .fill(AppColors.Data.categorical(index))
+                        .frame(height: heights[index])
+                }
+            }
+            .frame(height: 56, alignment: .bottom)
+            HStack(spacing: AppSpacing.xxs) {
+                ForEach(0..<5, id: \.self) { step in
+                    RoundedRectangle(cornerRadius: AppRadius.xs)
+                        .fill(AppColors.Data.sequential(AppColors.accent, step: step))
+                        .frame(height: 28)
+                }
+            }
+            Text("Series take categorical(0…7) in order, never cycled: a ninth is neutral, folded into \"Other\". Neighbours stay apart with colour blindness; for a scatter keep to the first three.")
+                .font(AppTypography.caption)
+                .foregroundStyle(AppColors.Text.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     /// `AppColors.Palette`: each hue as a map marker (a white symbol on it), its name, hex and
     /// the contrast of white on it, and as a line and a pale zone fill.
     var deepPaletteDemo: some View {

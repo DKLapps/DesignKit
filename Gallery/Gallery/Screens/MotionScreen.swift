@@ -52,6 +52,7 @@ private struct MotionSpringsPage: View {
         ("smooth", "0.35 s, no overshoot — a value, a list, a layout", AppAnimation.smooth),
         ("bouncy", "0.4 s, small overshoot — added, liked, done", AppAnimation.bouncy),
         ("expressive", "0.55 s, bounce 0.3 — a goal reached, a hero", AppAnimation.expressive),
+        ("exit", "0.2 s, accelerating, no bounce — something leaving", AppAnimation.exit),
     ]
 
     var body: some View {
@@ -63,7 +64,8 @@ private struct MotionSpringsPage: View {
             canvas: .fill,
             notes: [
                 "AppAnimation.motion(_:reduceMotion:) returns nil under Reduce Motion: pair movement with a fade so the change still reads.",
-                "Budgets (MotionBudget): feedback 0.25 s, entrance 0.35 s, stagger 0.04 s per item, 0.3 s at most.",
+                "Budgets (MotionBudget): feedback 0.25 s, entrance 0.35 s, exit 0.2 s, stagger 0.04 s per item, 0.3 s at most.",
+                "AppAnimation.exit (vNext) is the one curve: leaving is quicker than arriving and does not bounce. A tooltip, a menu and a popover go at once.",
             ]
         ) {
             VStack(alignment: .leading, spacing: AppSpacing.lg) {
@@ -185,6 +187,7 @@ private struct SymbolMotionPage: View {
 private struct MotionTransitionsPage: View {
     @State private var isShown = true
     @State private var kind = 0
+    @State private var exitsQuickly = true
 
     var body: some View {
         ComponentPage(
@@ -197,29 +200,43 @@ private struct MotionTransitionsPage: View {
                 ".popIn: grows from 92 % — a chip, a badge, a toast, a tooltip, TypingIndicator.",
                 ".riseIn: rises 12 pt and sharpens from a blur — a card, a section, a banner.",
                 "Insert with an animation: withAnimation(AppAnimation.bouncy) { isShown = true }.",
+                ".exitsQuickly() (vNext): the same transition leaves on AppAnimation.exit, 0.2 s and accelerating, whatever spring brought it in.",
             ]
         ) {
             ZStack {
                 if isShown {
                     if kind == 0 {
-                        Badge("New", systemImage: "sparkles", style: .filled)
-                            .transition(.popIn)
+                        if exitsQuickly {
+                            badge.transition(.popIn.exitsQuickly())
+                        } else {
+                            badge.transition(.popIn)
+                        }
+                    } else if exitsQuickly {
+                        card.transition(.riseIn.exitsQuickly())
                     } else {
-                        Text("Spending is 12 % lower than last month")
-                            .font(AppTypography.bodySmall)
-                            .padding(AppSpacing.lg)
-                            .cardStyle()
-                            .transition(.riseIn)
+                        card.transition(.riseIn)
                     }
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 100)
         } controls: {
             ChoiceControl("Transition", selection: $kind, options: [(".popIn", 0), (".riseIn", 1)])
+            ToggleControl(".exitsQuickly()", isOn: $exitsQuickly)
             ActionControl(isShown ? "Hide" : "Show") {
                 withAnimation(kind == 0 ? AppAnimation.bouncy : AppAnimation.smooth) { isShown.toggle() }
             }
         }
+    }
+
+    private var badge: some View {
+        Badge("New", systemImage: "sparkles", style: .filled)
+    }
+
+    private var card: some View {
+        Text("Spending is 12 % lower than last month")
+            .font(AppTypography.bodySmall)
+            .padding(AppSpacing.lg)
+            .cardStyle()
     }
 }
 

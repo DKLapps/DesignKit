@@ -411,13 +411,16 @@ JSON: `component Button` печатает API, правила и темизац�
     `MessageBanner` (временное сообщение, незрячий его пропустит), ошибка отправки
     `MessageBubble` и `MessageComposer`, ошибка `LoadMoreFooter`, `PendingItemCard` молчат.
     Решение: `AccessibilityAnnouncer.announce(_:)` в `DesignSupport` и объявление в них.
-13. **P3. Палитра данных.** Astryx: 10 категориальных цветов серий в фиксированном порядке,
+13. ~~**P3. Палитра данных.**~~ Сделано в vNext: `AppColors.Data.categorical(_:)` (восемь серий в
+    фиксированном порядке, проверенном на дальтонизм в обеих темах; девятая — `neutral`),
+    `sequential(_:step:of:)`, `neutral`; docs/charts.md, «Colours for data». Astryx: 10 категориальных цветов серий в фиксированном порядке,
     9 последовательных шкал по 5 ступеней, нейтральный для осей и опорных линий, одна группа
     токенов для графиков и тем. У нас цвет серии передаёт вызывающий (`ChartColoring`),
     `CalendarHeatmap` берёт пять ступеней прозрачности одного цвета, категории берут
     `CategoryColors`, карта `AppColors.Palette`; набора для нескольких серий по порядку нет.
     Решение: `AppColors.Data` (`categorical(_:)`, `sequential(_:step:)`, `neutral`).
-14. **P3. Движение ухода.** У Astryx своя кривая и длительность ухода (`--ease-exit`, 175 мс,
+14. ~~**P3. Движение ухода.**~~ Сделано в vNext: `AppAnimation.exit` (0,2 с, ускоряется, без
+    отскока), `MotionBudget.exit`, `.exitsQuickly()` у переходов; docs/motion.md, «Leaving». У Astryx своя кривая и длительность ухода (`--ease-exit`, 175 мс,
     ускоряется, без отскока) и правило: подсказка и меню исчезают сразу, уход повторяет путь
     входа. У нас пружины по назначению и бюджеты, ухода среди них нет. Решение: `AppMotion.exit`
     и раздел в motion.md.
