@@ -47,6 +47,14 @@ private struct LimitProgressCardPage: View {
             since: "1.1.0",
             apps: [.tenra],
             canvas: .fill,
+            anatomy: [
+                "Icon: a 44 pt circle, the symbol in `color:` on a pale disc of it (`iconSource:`)",
+                "Title: what the limit is for (`title:`)",
+                "Percentage: on the trailing edge, red over the limit; passed in, not worked out (`percentage:`)",
+                "Bar: filled in `color:` to the percentage, the overshoot red past the limit (`isOverLimit:`)",
+                "Spent of limit: both amounts, formatted by the component (`spent:`, `limit:`, `currency:`)",
+                "Caption, optional: on the trailing edge under the bar, such as “9 days left” (`caption:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -114,6 +122,14 @@ private struct TargetProgressCardPage: View {
             since: "1.2.0",
             apps: [.tenra],
             canvas: .fill,
+            anatomy: [
+                "Header: a symbol in `color:`, the title and a grey capsule on the right (`systemImage:`, `title:`, `badge:`)",
+                "Summary, optional: a grey line under the header, such as “Score 50 of 100” (`summary:`)",
+                "Values: current large, target on the trailing edge, each under its label (`currentValue:`, `targetValue:`)",
+                "Bar: the share reached, 0 to 1; red under a third, amber under two thirds, then green (`progress:`)",
+                "Explanation, optional: what the metric means, in grey (`explanation:`)",
+                "Recommendation, optional: a `RecommendationBox` in `color:` (`recommendation:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -195,6 +211,13 @@ private struct PayoffProgressCardPage: View {
             since: "1.2.0",
             apps: [.tenra],
             canvas: .fill,
+            anatomy: [
+                "Header: a 44 pt icon, the name and a grey subtitle (`iconSource:`, `title:`, `subtitle:`)",
+                "Accessory, optional: on the header's trailing edge, a type or status badge (`accessory:`)",
+                "Amounts: what is left on the leading edge, the total on the trailing (`remaining:`, `total:`)",
+                "Bar: the share already paid, 0 to 1, passed in, not worked out from the amounts (`progress:`)",
+                "Footer: the next date and what is left, or a check and a caption once repaid (`phase:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -982,6 +1005,12 @@ private struct StreakCardPage: View {
             since: "1.12.0",
             apps: [.dalada, .platina],
             canvas: .fill,
+            anatomy: [
+                "Symbol: 24 pt, in the accent while the streak runs, grey once it has stopped (`systemImage:`, `isActive:`)",
+                "Title: what the streak is, such as “3 weeks in a row” (`title:`)",
+                "Subtitle: what to do next to keep it, in grey (`subtitle:`)",
+                "Best: on the trailing edge, the value over its caption (`value:`, `valueCaption:`)",
+            ],
             code: code,
             cases: cases
         ) {

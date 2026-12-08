@@ -279,6 +279,14 @@ private struct PendingItemCardPage: View {
                 "discardConfirmation words Delete's question for the item (\"Delete the trip and its track?\"); pending.discard.confirm by default.",
                 "Strings: pending.waiting, pending.failed, common.retry, pending.discard, pending.discard.confirm.",
             ],
+            anatomy: [
+                "Symbol, optional: a glyph in the accent before the title (`systemImage:`)",
+                "Title: the item's name on one line (`title:`)",
+                "Time, optional: how long ago it was made, running, on the trailing edge (`date:`)",
+                "Status: waiting to upload in amber, or could not upload in red with the reason (`state:`)",
+                "Retry and Delete: only once it failed; Delete asks first (`onRetry:`, `onDiscard:`)",
+                "Content, optional: the item's own facts or note, under the status (`content:`)",
+            ],
             code: pendingCode,
             cases: pendingCases
         ) {
@@ -1096,6 +1104,12 @@ private struct EmptyStatePage: View {
             ],
             donts: [
                 "Show it while the list is loading: that is the skeleton.",
+            ],
+            anatomy: [
+                "Icon or artwork: an 80 pt symbol on its plate, or any picture; none in `.compact` (`icon:`, `artwork:`)",
+                "Title: what is missing, in `h3`, red with `style: .error` (`title:`)",
+                "Description, optional: a centred line in grey (`description:`)",
+                "Button, optional: shown with both `actionTitle:` and `action:`, with a retry arrow in `.error`",
             ],
             code: emptyStateCode,
             cases: emptyStateCases

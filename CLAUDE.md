@@ -217,7 +217,8 @@ rather than importing an app type.
    "Loading" shows its skeleton (plus Empty / Error / Disabled when it has them); a new screen
    needs `xcodegen generate`. Its `apps:` names the apps whose code uses it: CI's `Gallery
    badges` job compares them with Tenra's, Dalada's and Platina's sources (5.2.0; Platina 8.17.1). Give it `dos:` / `donts:` when
-   there is a way it is misused (8.9.0); its `since:` is the token `vNext`, which the release bot
+   there is a way it is misused (8.9.0), and `anatomy:` when it is a composite card or row (its
+   parts in order and what goes in each, vNext); its `since:` is the token `vNext`, which the release bot
    turns into the number. `python3 .github/scripts/components_reference.py build` shows the
    page reads; the release bot writes docs/components.md after the merge. Every page gives
    `code:` (its call as the controls set it, built with `SwiftCode` in a property of the page;

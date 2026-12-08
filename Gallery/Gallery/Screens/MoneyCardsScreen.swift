@@ -192,6 +192,13 @@ private struct HoldingCardPage: View {
                 "The sparkline takes the change's colour: green up, red down, the accent without one.",
                 "isLive: the value rolls up when the card appears and flashes the direction of a change.",
             ],
+            anatomy: [
+                "Header: a 44 pt icon, the name up to two lines and a grey subtitle (`iconSource:`, `title:`, `subtitle:`)",
+                "Accessory, optional: on the header's trailing edge, such as a status badge (`accessory:`)",
+                "Value: large, formatted by the component; `isLive:` rolls it up (`amount:`, `currency:`)",
+                "Change, optional: a trend pill and a caption the app formats (`change:`)",
+                "Sparkline: the values over time, oldest first, in the change's colour; fewer than two, none (`history:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -331,6 +338,13 @@ private struct FinanceCardPage: View {
             summary: "A home-screen section: title, a hero amount, a subtitle and a trailing slot; an empty state of its own.",
             apps: [.tenra],
             canvas: .fill,
+            anatomy: [
+                "Title: the section's name in `h3` (`title:`)",
+                "Hero: the main value, usually a `RedactableAmount` (`hero:`)",
+                "Subtitle: a count or context line under the hero (`subtitle:`)",
+                "Trailing: an icon facepile on the right, in the width the amount leaves (`trailing:`)",
+                "Empty state: with `isEmpty:`, a compact `EmptyState` alone under the title (`emptyTitle:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -633,6 +647,14 @@ private struct RecurringPaymentCardPage: View {
             since: "1.2.0",
             apps: [.tenra],
             canvas: .fill,
+            anatomy: [
+                "Icon: a 44 pt tile, a brand's logo or a symbol (`iconSource:`)",
+                "Title: the payment's name (`title:`)",
+                "Amount: in grey under the name, formatted by the component (`amount:`, `currency:`)",
+                "Converted, optional: in the base currency when it differs, by the host's converter (`baseCurrency:`)",
+                "Caption, optional: a line at the bottom, such as “Next charge on 12 Oct” (`caption:`)",
+                "Status, optional: a mark on the trailing edge (`status:`)",
+            ],
             code: code,
             cases: cases
         ) {

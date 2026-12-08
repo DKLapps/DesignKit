@@ -217,6 +217,13 @@ private struct MessageComposerPage: View {
                 "limit: (4.1.0) shows the count over the field from 80% of it; over it the count is red and sending is off.",
                 "leading: (4.8.0) puts an attach button or menu inside the glass, with MessageComposerAccessory as its label. onVoice: puts a microphone in the send button's place while the text is blank.",
             ],
+            anatomy: [
+                "Error and count, optional: why the send failed, and the count from 80% of `limit:` (`errorMessage:`)",
+                "Quote, optional: the message being answered, above the text, with a remove button (`quote:`, `onCancelQuote:`)",
+                "Leading, optional: an attach button or menu, `MessageComposerAccessory` as its label (`leading:`)",
+                "Field: Liquid Glass that grows to five lines, almost opaque while focused (`text:`, `placeholder:`)",
+                "Send: an arrow, a spinner while sending, or a microphone while the text is blank (`onSend:`, `onVoice:`)",
+            ],
             code: composerCode,
             cases: composerCases
         ) {

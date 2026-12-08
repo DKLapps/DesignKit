@@ -195,6 +195,14 @@ private struct HeroSectionPage: View {
             apps: [.tenra],
             canvas: onColor ? .bleed : .tall(minHeight: 300),
             notes: ["Inside .heroBackground (4.5.0) its text is white and the subtitle semibold."],
+            anatomy: [
+                "Icon: an 80 pt glass circle that springs in; `nil` draws a placeholder, `showsIcon: false` none (`icon:`)",
+                "Progress ring, optional: around the icon, with its label and percent at the bottom (`progress:`)",
+                "Title: centred, in `h1` (`title:`)",
+                "Amount, optional: formatted, or a metric as text in its place (`primaryAmount:`, `primaryText:`)",
+                "Accessory, optional: centred under the amount, such as a trend badge (`accessory:`)",
+                "Subtitle, optional: a line under it all, white and semibold on a hero background (`subtitle:`)",
+            ],
             code: heroCode,
             cases: heroCases
         ) {
@@ -485,6 +493,12 @@ private struct LiveSessionBarPage: View {
             notes: [
                 ".liveSessionAccessory(isEnabled:) puts it in the tab bar's bottom accessory (iOS 26.1). On iOS 26.0 nothing is shown: offer another way back (LiveSessionAccessory.isAvailable).",
                 "The dot beats three times when the bar appears and when the session resumes, then stays still; the system counts the clock (“12:05”, “1:02:34”). Nothing redraws the bar's glass every frame for the hours a session runs (8.23.0). Turn “Paused” off to see the beats.",
+            ],
+            anatomy: [
+                "State: a red recording dot that beats a few times, or an amber pause sign (`isPaused:`)",
+                "Clock: the time since it started, counted by the system (`startedAt:`)",
+                "Detail, optional: after the clock in grey, such as “3.2 km” (`detail:`)",
+                "Chevron: up, on the trailing edge; a tap anywhere on the bar opens the session (`onOpen:`)",
             ],
             code: sessionCode,
             cases: sessionCases

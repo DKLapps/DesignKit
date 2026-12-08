@@ -105,6 +105,14 @@ private struct AmountRowPage: View {
                 "The info style stacks the value under the name at accessibility text sizes.",
             ],
             styles: ["info", "list"],
+            anatomy: [
+                "Leading: a 44 pt icon or a symbol on a pale disc of its colour; `.limit` rings it in `.list` (`leading:`)",
+                "Name: `body` in `style: .info`, `h4` in `style: .list` (the first argument)",
+                "Subtitle, optional: a grey line under the name, or a view of its own (`subtitle:`, `subtitleLineLimit:`)",
+                "Detail, optional: a caption line, its text then an amount in the row's currency (`detail:`)",
+                "Value: an amount, a share or spent of a limit, trailing, or under the name in `.list` (`value:`, `currency:`)",
+                "Accessory, optional: a chevron or a grey symbol, such as a lock (`accessory:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -363,6 +371,13 @@ private struct ScheduleRowPage: View {
             since: "1.1.0",
             apps: [.tenra],
             canvas: .fill,
+            anatomy: [
+                "Mark: a 24 pt check in `doneColor:` once done; before, an empty circle and the row dimmed (`isDone:`)",
+                "Title: the entry, such as “#3” (`title:`)",
+                "Subtitle: its date, in grey under the title (`subtitle:`)",
+                "Amount: on the trailing edge, formatted by the component (`amount:`, `currency:`)",
+                "Detail, optional: a line under the amount, such as the interest part (`detail:`, `detailColor:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -433,6 +448,13 @@ private struct ItemRowPage: View {
                 "Inside a Button or NavigationLink the divider's inset stays in the label: put .rowDividerInset(ItemRowStyle.standard.symbolDividerInset) on the link.",
             ],
             styles: ["standard", "large"],
+            anatomy: [
+                "Leading, optional: `.symbol` on a 40 pt pale circle, or `.glyph`, a bare symbol at the top (`leading:`)",
+                "Title: `bodyEmphasis`, or `body` with `style: .large`, a `Badge` after it (the first argument, `badge:`)",
+                "Detail, optional: a description under the title, up to two lines (`detail:`)",
+                "Meta, optional: lines of short facts, each a `MetaLine` joined by “·” (`meta:`)",
+                "Accessory, optional: on the trailing edge, a chevron, a status symbol or a button (`accessory:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -665,6 +687,13 @@ private struct PersonRowPage: View {
             canvas: .fill,
             notes: ["style: .card (2.8.0): a 64 pt avatar, the name in h4, the @username and a third line (detail), in a card that pads itself."],
             styles: ["list", "card"],
+            anatomy: [
+                "Avatar: the app's picture or the name's initials, 40 pt in a list, 64 pt in a card (`avatar:`)",
+                "Name: one line in a list, wrapping with `style: .card` (`name:`)",
+                "Subtitle, optional: in grey under the name, the @username or a status (`subtitle:`)",
+                "Detail, optional: a third line in the fainter grey, such as the city (`detail:`)",
+                "Trailing, optional: a chevron, friend request buttons or a relationship mark (`trailing:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -755,6 +784,13 @@ private struct CommentRowPage: View {
             since: "1.12.0",
             apps: [.dalada],
             canvas: .fill,
+            anatomy: [
+                "Avatar: the author's picture or initials, 32 pt, at the top (`avatar:`)",
+                "Header: the author on one line, then how long ago and the app's menu (`author:`, `date:`, `menu:`)",
+                "Quote, optional: the message this one answers, behind a grey bar, up to three lines (`quote:`)",
+                "Text: selectable; an `AttributedString` keeps links and mentions (`text:`)",
+                "Actions, optional: reactions, Reply, edited, in a caption row under the text (`actions:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -844,6 +880,11 @@ private struct ChecklistRowPage: View {
             notes: [
                 "A row of a glass section (8.1.0): it pads itself 12 pt above and below (verticalPadding), and the divider under it starts at its title, after the circle. verticalPadding: 0 in a stack that spaces its rows or a List.",
             ],
+            anatomy: [
+                "Circle: empty, or a check in `tint:` once checked; a tap anywhere on the row toggles it (`isChecked:`)",
+                "Title: struck through and grey once checked (the first argument)",
+                "Mark, optional: a grey symbol on the trailing edge, where the item came from (`accessorySystemImage:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -924,6 +965,13 @@ private struct ChecklistSummaryRowPage: View {
             since: "1.12.0",
             apps: [.dalada, .platina],
             canvas: .fill,
+            anatomy: [
+                "Title: the checklist's name (`title:`)",
+                "Seal: green, on the trailing edge, once every item is checked; drawn by the row, not passed",
+                "Subtitle, optional: a caption with a calendar symbol, the day it is for (`subtitle:`)",
+                "Bar: checked of total, in the accent, green once complete (`checked:`, `total:`)",
+                "Progress: “12 of 20” under the bar; with no items, “No items yet” instead (`progressText:`, `emptyText:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -1140,6 +1188,13 @@ private struct TransactionRowPage: View {
             notes: [
                 "The app passes what to show (the category's colours, the account's logo, the amount lines); its model and maths stay in the app.",
                 "A deleted account keeps its name in italic, without a logo (TransactionRow.Account.deleted).",
+            ],
+            anatomy: [
+                "Icon: a 44 pt circle, a category's symbol in its colour or a merchant's logo (`icon:`, `iconTint:`)",
+                "Badge, optional: a small symbol on the icon's corner, for a repeating payment to come (`badgeSystemImage:`)",
+                "Subject: `.entry`, the title, details and account, or `.transfer`, the two accounts (the first argument)",
+                "Note, optional: a caption line under everything (`note:`)",
+                "Amounts: on the trailing edge, the amount over its equivalent, or a transfer's two legs (`amounts:`)",
             ],
             code: code,
             cases: cases

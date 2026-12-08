@@ -42,6 +42,13 @@ private struct ThreadCardPage: View {
             since: "1.12.0",
             apps: [.dalada],
             canvas: .fill,
+            anatomy: [
+                "Title: the discussion's subject, up to two lines (`title:`)",
+                "Preview, optional: the start of its text, up to two lines; left out when empty (`preview:`)",
+                "Replies: a bubble symbol and the count, first in the footer (`repliesCount:`)",
+                "Author: who started it, after the count (`author:`)",
+                "Last activity: how long ago, on the footer's trailing edge (`lastActivity:`)",
+            ],
             code: threadCode,
             cases: threadCases
         ) {
@@ -112,6 +119,14 @@ private struct ReviewCardPage: View {
             since: "1.12.0",
             apps: [.dalada],
             canvas: .fill,
+            anatomy: [
+                "Author and stars: the name on one line, then the rating out of five (`author:`, `rating:`)",
+                "Time and menu: how long ago, then the app's menu, on the trailing edge (`date:`, `menu:`)",
+                "Subtitle, optional: a caption under the author, such as when the place was visited (`subtitle:`)",
+                "Text, optional: folded to four lines with More (`text:`)",
+                "Media, optional: the photos, under the text (`media:`)",
+                "Actions, optional: the last row, such as Helpful, comments and edited (`actions:`)",
+            ],
             code: reviewCode,
             cases: reviewCases
         ) {
@@ -284,6 +299,13 @@ private struct ThumbnailCardPage: View {
             since: "1.12.0",
             apps: [.dalada],
             notes: ["The app loads the photo and passes it in the picture slot; ThumbnailPlaceholder when there is none."],
+            anatomy: [
+                "Picture: a photo or a `ThumbnailPlaceholder`, 200 by 110 pt, with no glass around it (`picture:`, `width:`)",
+                "Bookmark, optional: an accent disc on the picture's top trailing corner (`isSaved:`)",
+                "Title: one line under the picture (`title:`)",
+                "Seal, optional: an accent seal after the title, for a curated or official item (`isVerified:`)",
+                "Details, optional: the app's caption lines, in grey under the title (`details:`)",
+            ],
             code: cardCode,
             cases: cardCases
         ) {

@@ -1563,6 +1563,13 @@ private struct MessageBubblePage: View {
                 "Put cards or charts inside the bubble: lay them out under it.",
                 "Animate the history a conversation opens with: only new messages enter.",
             ],
+            anatomy: [
+                "Bubble: one's own trailing in the accent, a reply leading in grey; the far 56 pt stays empty (`role:`)",
+                "Text: selectable plain text, or Markdown read into paragraphs, lists and notes (first argument, `markdown:`)",
+                "Time and status, optional: under the bubble on its side, such as “14:20 · Read” (`time:`, `status:`)",
+                "Failure, optional: why it was not sent, in red in place of the time; the bubble fades (`failure:`)",
+                "Retry, optional: a button after the failure (`onRetry:`)",
+            ],
             code: bubbleCode,
             cases: bubbleCases
         ) {
