@@ -239,6 +239,8 @@ Better per-frame than `ScrollView { Chart }` with `defaultScrollAnchor`.
 
 Scrollable charts must be **bleed-to-edge** — without `.screenPadding()` on parent, otherwise plot area is clipped and the first point sticks to the screen edge. Apply padding to header/list neighbours, NOT to the chart itself.
 
+On a card *(vNext)* (`cardStyle()`, padded as a card is) `LineChart`, `BarChart` and `ChartSwitcher` keep to the card's padding: on the page their banner, their controls and the plot's axis stand `AppSpacing.lg` in from the screen's edge (`chartPageInset`), on a card that inset is the card's own, so the banner's title and the axis line up with the rest of the card, as `CalendarHeatmap`'s do. Before, the two insets added up: a bar chart's title stood twice as far in as a heatmap's on the next card.
+
 ## Gesture Conflicts
 
 ### MagnifyGesture vs NavigationStack swipe-back
