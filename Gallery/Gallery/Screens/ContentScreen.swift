@@ -28,6 +28,7 @@ struct ContentScreen: View {
         ReadableWidthPage()
         AdaptiveColumnsPage()
         FormSectionPage()
+        ExpandableSectionPage()
         CardListPage()
         EditSheetContainerPage()
         EditableHeroPage()
@@ -612,6 +613,9 @@ private struct FormSectionPage: View {
     @State private var period = "month"
     @State private var quiet = true
     @State private var state: SpecimenState = .content
+    /// vNext: the section opens and closes under its title.
+    @State private var expandable = false
+    @State private var isExpanded = true
 
     private let periods: [(label: String, value: String)] = [
         (label: "Weekly", value: "week"), (label: "Monthly", value: "month"), (label: "Yearly", value: "year"),
@@ -627,6 +631,7 @@ private struct FormSectionPage: View {
                 "Rows pad themselves only vertically (UniversalRow .standard, 12 pt: a 48 pt row); the card pads them 16 pt at the sides, and the header stands 12 pt above it (docs/design-system.md §10).",
                 "No Divider between rows: the section draws a RowDivider under the upper row's text, 16 pt short of the card's edge. A custom row with something before its text says where with .rowDividerInset(_:).",
                 "One row: a menu in a one-row section is the case iOS 26 once collapsed into its popover on glass. Tap it on a device (TestFlight) to check the menu opens from the row.",
+                "isExpanded: (vNext) makes the title open and close the section: an \"Advanced\" group, settings few people change. Closed, only the title and its chevron show.",
             ],
             dos: [
                 "Put a form's or a settings list's rows in it: it draws the glass card and the dividers.",
@@ -642,22 +647,14 @@ private struct FormSectionPage: View {
                 Group {
                     if state == .loading {
                         CardListSkeleton(layout: .section, count: rows)
+                    } else if expandable {
+                        FormSection(header: "Payment", footer: showsFooter ? "Charged on the 17th of every month." : nil,
+                                    isExpanded: $isExpanded) {
+                            sectionRows
+                        }
                     } else {
                         FormSection(header: showsHeader ? "Payment" : nil, footer: showsFooter ? "Charged on the 17th of every month." : nil) {
-                            UniversalRow("Repeat", icon: "repeat", accessory: .menu($period, options: periods))
-                            if rows > 1 {
-                                UniversalRow("Reminder", icon: "bell", hint: "A day before the charge", accessory: .toggle($quiet))
-                            }
-                            if rows > 2 {
-                                UniversalRow(config: .standard) {
-                                    Text("Title").font(AppTypography.body)
-                                } trailing: {
-                                    FormTextField(text: $title, placeholder: "Title", style: .inline)
-                                }
-                            }
-                            if rows > 3 {
-                                UniversalRow("Language", icon: "globe", value: "English", accessory: .navigation { Text("Language").navigationTitle("Language") })
-                            }
+                            sectionRows
                         }
                     }
                 }
@@ -670,6 +667,25 @@ private struct FormSectionPage: View {
             ToggleControl("Header", isOn: $showsHeader)
             ToggleControl("Footer", isOn: $showsFooter)
             StepperControl("Rows", value: $rows, in: 1...4)
+            ToggleControl("Expandable", isOn: $expandable)
+        }
+    }
+
+    /// The preview's rows, the same in a plain and an expandable section.
+    @ViewBuilder private var sectionRows: some View {
+        UniversalRow("Repeat", icon: "repeat", accessory: .menu($period, options: periods))
+        if rows > 1 {
+            UniversalRow("Reminder", icon: "bell", hint: "A day before the charge", accessory: .toggle($quiet))
+        }
+        if rows > 2 {
+            UniversalRow(config: .standard) {
+                Text("Title").font(AppTypography.body)
+            } trailing: {
+                FormTextField(text: $title, placeholder: "Title", style: .inline)
+            }
+        }
+        if rows > 3 {
+            UniversalRow("Language", icon: "globe", value: "English", accessory: .navigation { Text("Language").navigationTitle("Language") })
         }
     }
 
@@ -697,8 +713,9 @@ private struct FormSectionPage: View {
             ]))
         }
         return SwiftCode.call("FormSection", [
-            showsHeader ? .text("header", "Payment") : nil,
+            showsHeader || expandable ? .text("header", "Payment") : nil,
             showsFooter ? .text("footer", "Charged on the 17th of every month.") : nil,
+            expandable ? .labeled("isExpanded", "$showsPayment") : nil,
         ], trailing: rowsCode.joined(separator: "\n"))
     }
 
@@ -707,19 +724,23 @@ private struct FormSectionPage: View {
         [
             SpecimenCase("Subscription") {
                 showsHeader = true; showsFooter = true; rows = 4; title = "Groceries"; period = "month"
-                quiet = true; state = .content
+                quiet = true; state = .content; expandable = false
+            },
+            SpecimenCase("Advanced, closed") {
+                showsHeader = true; showsFooter = false; rows = 2; title = "Groceries"; period = "month"
+                quiet = true; state = .content; expandable = true; isExpanded = false
             },
             SpecimenCase("One row") {
                 showsHeader = false; showsFooter = false; rows = 1; title = "Groceries"; period = "year"
-                quiet = true; state = .content
+                quiet = true; state = .content; expandable = false
             },
             SpecimenCase("No footer") {
                 showsHeader = true; showsFooter = false; rows = 2; title = "Groceries"; period = "week"
-                quiet = false; state = .content
+                quiet = false; state = .content; expandable = false
             },
             SpecimenCase("Long title") {
                 showsHeader = true; showsFooter = true; rows = 3; period = "month"; quiet = true
-                title = "Groceries and household supplies for the whole family"; state = .content
+                title = "Groceries and household supplies for the whole family"; state = .content; expandable = false
             },
         ]
     }
@@ -727,6 +748,120 @@ private struct FormSectionPage: View {
 
 /// CardList (8.0.0): the probe of the owner's step 0 on a device: drag a card to reorder, pick
 /// several, a list of 200.
+/// A part of a screen that opens and closes (vNext): Tenra's closed loans, Dalada's trip
+/// participants.
+private struct ExpandableSectionPage: View {
+    /// What the line shows.
+    enum LineKind: Hashable { case title, summary }
+
+    @State private var kind: LineKind = .title
+    @State private var isExpanded = false
+    @State private var items = 3
+    @State private var showsCount = true
+    @State private var names = ["Aru", "Dana", "Marat", "Timur"]
+
+    private let loans = [
+        ("Car loan", "car.fill"), ("Mortgage", "house.fill"), ("Phone", "iphone"),
+        ("Laptop", "laptopcomputer"), ("Sofa", "sofa.fill"),
+    ]
+
+    var body: some View {
+        ComponentPage(
+            name: "ExpandableSection",
+            summary: "A part of a screen that opens and closes: a title or a summary line with a chevron, and what opens under it. For what needs no action now but must stay at hand: closed loans, a trip's participants.",
+            since: "vNext",
+            canvas: .fill,
+            notes: [
+                "The whole line is one button: a light tap, the chevron turns from down to up and the content rises in (a fade under Reduce Motion). VoiceOver reads it as a heading, expanded or collapsed.",
+                "Nothing is clipped, unlike the system's DisclosureGroup, so glass cards inside keep their glow.",
+                "A form's group of rows that opens and closes is FormSection(header:isExpanded:), on the same line.",
+            ],
+            dos: [
+                "Fold away what needs no action now: closed loans under the active ones, past items under the current ones.",
+                "Show a count or a summary on the line, so closed it still says what is inside.",
+            ],
+            donts: [
+                "Hide what a person needs on every visit: it stays open, or the screen is a list.",
+                "Use DisclosureGroup around glass cards: it clips their glow.",
+            ],
+            code: sectionCode,
+            cases: sectionCases
+        ) {
+            Group {
+                switch kind {
+                case .title:
+                    ExpandableSection("Closed", count: showsCount ? items : nil, isExpanded: $isExpanded) {
+                        ForEach(0..<items, id: \.self) { index in
+                            UniversalRow(loans[index].0, icon: loans[index].1, accessory: .info("Paid off"))
+                                .padding(.horizontal, AppSpacing.lg)
+                                .cardStyle()
+                        }
+                    }
+                case .summary:
+                    ExpandableSection(isExpanded: $isExpanded) {
+                        HStack(spacing: AppSpacing.md) {
+                            AvatarGroup(names: Array(names.prefix(items)), maxVisible: 3, size: 32)
+                            Text(verbatim: names.prefix(items).joined(separator: ", "))
+                                .font(AppTypography.bodySmall)
+                                .foregroundStyle(AppColors.Text.primary)
+                                .lineLimit(2)
+                        }
+                    } content: {
+                        FormSection {
+                            ForEach(Array(names.prefix(items)), id: \.self) { name in
+                                UniversalRow(name, icon: "person.crop.circle", accessory: .info("Going"))
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .animation(AppAnimation.contentSpring, value: kind)
+        } controls: {
+            ChoiceControl("Line", selection: $kind, options: [("Title", .title), ("Summary", .summary)])
+            ToggleControl("Expanded", isOn: $isExpanded)
+            StepperControl("Items", value: $items, in: 1...4)
+            if kind == .title {
+                ToggleControl("Count", isOn: $showsCount)
+            }
+        }
+    }
+
+    /// The call as the controls set it.
+    private var sectionCode: String {
+        switch kind {
+        case .title:
+            let card = SwiftCode.modifier(SwiftCode.call("LoanCard", [.labeled("loan", "$0")]), "cardStyle")
+            return SwiftCode.call("ExpandableSection", [
+                .text("Closed"),
+                showsCount ? .labeled("count", "closedLoans.count") : nil,
+                .labeled("isExpanded", "$showsClosed"),
+            ], trailing: SwiftCode.call("ForEach", [.positional("closedLoans")], trailing: card))
+        case .summary:
+            let summary = "HStack {\n    AvatarGroup(names: names, maxVisible: 3)\n    Text(names.formatted())\n}"
+            let rows = SwiftCode.call("FormSection", trailing: SwiftCode.call("ForEach", [.positional("participants")], trailing: "row($0)"))
+            return SwiftCode.call("ExpandableSection", [.labeled("isExpanded", "$showsParticipants")])
+                + SwiftCode.closure(summary) + " content:" + SwiftCode.closure(rows)
+        }
+    }
+
+    /// Sections as the apps fold them.
+    private var sectionCases: [SpecimenCase] {
+        [
+            SpecimenCase("Closed loans") { kind = .title; items = 3; showsCount = true; isExpanded = false },
+            SpecimenCase("One closed") { kind = .title; items = 1; showsCount = true; isExpanded = true },
+            SpecimenCase("Trip participants") {
+                kind = .summary; items = 4; isExpanded = false
+                names = ["Aru", "Dana", "Marat", "Timur"]
+            },
+            SpecimenCase("Long names") {
+                kind = .summary; items = 3; isExpanded = false
+                names = ["Aigerim Nurlanovna", "Daniyar Bekzhanov", "Margarita Svyatoslavovna", "Timur"]
+            },
+        ]
+    }
+}
+
 private struct CardListPage: View {
     struct Item: Identifiable, Hashable {
         let id: Int

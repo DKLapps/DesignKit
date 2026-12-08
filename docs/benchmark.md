@@ -450,8 +450,9 @@ JSON: `component Button` печатает API, правила и темизац�
     `MessageComposer`. Решение: `MessageBubble(markdown:)` на стилях `ArticleBody` (списки,
     жирный, ссылки), строка времени и статуса, `ConversationDivider`; список действий — если
     ассистент Tenra показывает, что сделал.
-20. **P3. По мелочи.** `FormSection(isExpanded:)` (секция «Дополнительно»; системный
-    `DisclosureGroup` в стеклянной секции выглядит чужим); чипы с «+N» в одну-две строки
+20. **P3. По мелочи.** ~~`FormSection(isExpanded:)`~~ сделано в vNext вместе с `ExpandableSection`
+    (секция «Дополнительно»; системный `DisclosureGroup` обрезает свечение стеклянной
+    карточки); чипы с «+N» в одну-две строки
     (`FlowLayout(maxRows:)`, теги в `ItemRow`); баннер поверх открытой шторки (у Astryx тосты
     остаются над диалогами; проверить, как приложения показывают `MessageBanner` над
     `.sheet`); точка статуса на `Avatar`.
