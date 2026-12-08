@@ -6,6 +6,7 @@
 //  the default size and never more than half as much again.
 //
 
+import CoreGraphics
 import Testing
 import DesignTokens
 
@@ -29,6 +30,10 @@ struct ScaledPaddingTests {
     @Test("The accessibility sizes stop at half as much again")
     func capped() {
         #expect(AppSpacing.scaledPadding(12, scaled: 37) == 18)
-        #expect(AppSpacing.scaledPadding(AppSpacing.lg, scaled: 50) == AppSpacing.lg * AppSpacing.scaledPaddingLimit)
+        // Typed first: given a call on one side and a product on the other, `#expect` printed
+        // 24.0 == 24.0 and failed (docs/gotchas.md, "Code Hygiene").
+        let padding: CGFloat = AppSpacing.scaledPadding(AppSpacing.lg, scaled: 50)
+        let limit: CGFloat = AppSpacing.lg * AppSpacing.scaledPaddingLimit
+        #expect(padding == limit)
     }
 }
