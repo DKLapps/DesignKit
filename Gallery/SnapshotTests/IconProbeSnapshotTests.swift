@@ -5,10 +5,12 @@
 //  The icon-set probe (docs/plans/2026-12-08-icon-set-design.md): the 20 Phosphor custom
 //  symbols next to Apple's in four styles, and sheets of the Apple symbols that the set
 //  comparison shows beside Phosphor, Tabler, Lucide and Material (64 icons, 9 cells each:
-//  light, regular, bold × outline, fill, two tones; 40 pt cells, the symbol at 30 pt).
+//  light, regular, bold × outline, fill, two tones; 40 pt cells, the symbol at 30 pt, smaller
+//  where it is wider or taller than 36 pt, as every set fits its icons into a square).
 //
 
 import SwiftUI
+import UIKit
 import Testing
 import DesignTokens
 @testable import DesignKitGallery
@@ -76,10 +78,11 @@ extension ComponentSnapshots {
         private func sheet(_ names: ArraySlice<String>) -> some View {
             VStack(spacing: 0) {
                 ForEach(Array(names.enumerated()), id: \.offset) { _, name in
+                    let size = Self.fittingSize(name)
                     HStack(spacing: 0) {
                         ForEach(0..<3, id: \.self) { style in
                             ForEach(Self.sheetWeights.indices, id: \.self) { index in
-                                cell(name, style: style, weight: Self.sheetWeights[index])
+                                cell(name, style: style, weight: Self.sheetWeights[index], size: size)
                             }
                         }
                     }
@@ -88,8 +91,19 @@ extension ComponentSnapshots {
             .background(Color.white)
         }
 
+        /// 30 pt, or less for a symbol whose widest drawing (bold, outline or fill) is over 36 pt
+        /// wide or tall at 30 pt: the same size for the whole row, so its weights compare.
+        private static func fittingSize(_ name: String) -> CGFloat {
+            let configuration = UIImage.SymbolConfiguration(pointSize: 30, weight: .bold)
+            let sides = [name, name + ".fill"].compactMap {
+                UIImage(systemName: $0, withConfiguration: configuration)?.size
+            }.map { max($0.width, $0.height) }
+            guard let side = sides.max(), side > 36 else { return 30 }
+            return (30 * 36 / side).rounded(.down)
+        }
+
         @ViewBuilder
-        private func cell(_ name: String, style: Int, weight: Font.Weight) -> some View {
+        private func cell(_ name: String, style: Int, weight: Font.Weight, size: CGFloat) -> some View {
             Group {
                 if name.isEmpty {
                     Color.clear
@@ -101,7 +115,7 @@ extension ComponentSnapshots {
                     Image(systemName: name).symbolVariant(.fill).symbolRenderingMode(.hierarchical)
                 }
             }
-            .font(.system(size: 30, weight: weight))
+            .font(.system(size: size, weight: weight))
             .foregroundStyle(Color.black)
             .frame(width: 40, height: 40)
         }
