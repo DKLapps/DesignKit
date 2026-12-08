@@ -628,12 +628,7 @@ private struct StatusBannerPage: View {
             ])
             ToggleControl("Compact", isOn: $compact)
             ToggleControl("Action", isOn: $hasAction)
-            ActionControl("Show over a sheet", systemImage: "rectangle.bottomhalf.inset.filled") { showsSheet = true }
         }
-        .sheet(isPresented: $showsSheet) {
-            BannerOverSheetDemo(message: $shownMessage, text: hasAction ? "Couldn't sync the last changes." : message)
-        }
-        .messageBanner($shownMessage, type: type)
     }
 
     /// The call as the controls set it, the defaults left out.
