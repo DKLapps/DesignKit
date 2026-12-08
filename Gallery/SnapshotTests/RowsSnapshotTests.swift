@@ -197,7 +197,7 @@ extension ComponentSnapshots {
             // where the menu, the stepper and the navigation value move under the title (within
             // the 956 pt screen with the margins: SnapshotSupport checks it).
             await assertComponentSnapshot(accessoryRows(height: 360), appearances: [.light, .dark])
-            await assertComponentSnapshot(accessoryRows(height: 680), named: "accessibility", appearances: [.largeText])
+            await assertComponentSnapshot(accessoryRows(height: 760), named: "accessibility", appearances: [.largeText])
         }
 
         private func accessoryRows(height: CGFloat) -> some View {
