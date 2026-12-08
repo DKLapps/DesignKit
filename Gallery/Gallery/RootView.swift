@@ -121,6 +121,7 @@ struct RootView: View {
             row("Icon Sizes", "square.resize", .teal, to: .foundation(.iconSizes))
             row("Surfaces", "rectangle.on.rectangle", .green, to: .foundation(.surfaces))
             row("Motion", "wand.and.rays", .purple, to: .foundation(.motion))
+            row("Phosphor Probe", "flask.fill", .indigo, to: .foundation(.iconProbe))
         } header: {
             Text("Foundations")
         }

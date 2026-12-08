@@ -72,6 +72,7 @@ enum GalleryScreen: String, CaseIterable, Identifiable, Sendable {
             switch self {
             case .surfaces: SurfacesScreen()
             case .motion: MotionScreen()
+        case .iconProbe: IconProbeScreen()
             case .actions: ActionsScreen()
             case .textInput: TextInputScreen()
             case .selection: SelectionScreen()
@@ -228,6 +229,7 @@ enum GalleryFoundation: String, CaseIterable, Identifiable, Sendable {
     case iconSizes = "Icon Sizes"
     case surfaces = "Surfaces"
     case motion = "Motion"
+    case iconProbe = "Phosphor Probe"
 
     var id: String { rawValue }
 

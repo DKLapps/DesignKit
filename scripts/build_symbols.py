@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Phosphor icons → custom SF symbols (the icon-set probe, docs/plans/2026-12-08-icon-set-design.md).
+
+Each icon in Icons/phosphor/symbols.json becomes two symbol image sets in the Gallery's asset
+catalog: `ph.<name>` (the outline) and `ph.<name>.fill`, named after the Apple symbol it stands in
+for, so `.symbolVariant(.fill)` and a tab bar's selected state find the filled one.
+
+Phosphor draws four line weights and a fill as separate outlines whose paths do not match point
+for point, so iOS cannot interpolate between them. The template is therefore a static one with
+all 27 variants (9 weights × 3 scales) drawn explicitly: Ultralight and Thin take Phosphor's thin,
+Light its light, Regular and Medium its regular, Semibold to Black its bold. A filled symbol uses
+Phosphor's one fill at every weight.
+
+Sizing: Phosphor's 256-unit grid keeps its drawing in about 208 units; those 208 units are
+`DRAWING` template units at the medium scale (100 pt), centred on the cap height like Apple's
+symbols, × 0.783 small and × 1.29 large. Margins sit `BEARING` units outside the drawing.
+
+    pip install svgelements==1.9.6
+    python3 scripts/build_symbols.py            # writes the symbol sets
+    python3 scripts/build_symbols.py --check    # fails when they are out of date
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import sys
+from pathlib import Path as FilePath
+
+from svgelements import Arc, Close, CubicBezier, Line, Move, Path, QuadraticBezier
+
+ROOT = FilePath(__file__).resolve().parent.parent
+SOURCES = ROOT / "Icons" / "phosphor"
+CATALOG = ROOT / "Gallery" / "Gallery" / "Assets.xcassets" / "Phosphor"
+
+WEIGHTS = ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"]
+OUTLINE_STYLE = {
+    "Ultralight": "thin", "Thin": "thin", "Light": "light", "Regular": "regular", "Medium": "regular",
+    "Semibold": "bold", "Bold": "bold", "Heavy": "bold", "Black": "bold",
+}
+# Baseline of each scale's row in the template, and the size of that scale against medium.
+SCALES = {"S": (696.0, 0.783), "M": (1126.0, 1.0), "L": (1556.0, 1.29)}
+CAP_HEIGHT = 70.459            # SF Pro's cap height at 100 pt: Baseline - Capline in every row.
+FIRST_COLUMN, COLUMN_STEP = 559.711, 296.711
+DRAWING = 108.0                # template units for Phosphor's 208-unit drawing area, medium scale
+UNIT = DRAWING / 208.0
+BEARING = 3.0                  # template units from the drawing to each margin, medium scale
+
+
+def number(value: float) -> str:
+    text = f"{value:.4f}".rstrip("0").rstrip(".")
+    return "0" if text in ("-0", "") else text
+
+
+def read_path(svg_file: FilePath) -> Path:
+    text = svg_file.read_text(encoding="utf-8")
+    data = re.findall(r"<path[^>]*\sd=\"([^\"]+)\"", text)
+    if not data:
+        raise SystemExit(f"{svg_file}: no <path>")
+    return Path(" ".join(data))
+
+
+def glyph(path: Path, scale: float) -> tuple[str, float, float]:
+    """The path in a variant's own coordinates (origin on the baseline at the column's centre),
+    and its left and right edge."""
+    k = UNIT * scale
+
+    def point(p) -> str:
+        x = (p.x - 128.0) * k
+        y = -CAP_HEIGHT / 2 + (p.y - 128.0) * k
+        return f"{number(x)} {number(y)}"
+
+    out: list[str] = []
+    for segment in path.segments():
+        if isinstance(segment, Move):
+            out.append(f"M{point(segment.end)}")
+        elif isinstance(segment, Close):
+            out.append("Z")
+        elif isinstance(segment, Line):
+            out.append(f"L{point(segment.end)}")
+        elif isinstance(segment, CubicBezier):
+            out.append(f"C{point(segment.control1)} {point(segment.control2)} {point(segment.end)}")
+        elif isinstance(segment, QuadraticBezier):
+            start, control, end = segment.start, segment.control, segment.end
+            c1 = start + (control - start) * (2 / 3)
+            c2 = end + (control - end) * (2 / 3)
+            out.append(f"C{point(c1)} {point(c2)} {point(end)}")
+        elif isinstance(segment, Arc):
+            for cubic in segment.as_cubic_curves():
+                out.append(f"C{point(cubic.control1)} {point(cubic.control2)} {point(cubic.end)}")
+        else:
+            raise SystemExit(f"unexpected segment {segment!r}")
+    x0, _, x1, _ = path.bbox()
+    return " ".join(out), (x0 - 128.0) * k, (x1 - 128.0) * k
+
+
+def template(name: str, styles: dict[str, Path]) -> str:
+    """A static template (SF Symbols template 3.0) with all 27 variants and their margins."""
+    guides: list[str] = []
+    symbols: list[str] = []
+    line = 'style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;"'
+    margin = 'style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;"'
+    for size, (baseline, _) in SCALES.items():
+        guides.append(f'  <line id="Baseline-{size}" {line} x1="263" x2="3036" y1="{number(baseline)}" y2="{number(baseline)}"/>')
+        capline = baseline - CAP_HEIGHT
+        guides.append(f'  <line id="Capline-{size}" {line} x1="263" x2="3036" y1="{number(capline)}" y2="{number(capline)}"/>')
+    for size, (baseline, scale) in SCALES.items():
+        for index, weight in enumerate(WEIGHTS):
+            variant = f"{weight}-{size}"
+            column = FIRST_COLUMN + COLUMN_STEP * index
+            d, left, right = glyph(styles[weight], scale)
+            bearing = BEARING * scale
+            top, bottom = baseline - 95.0 * scale, baseline + 24.0 * scale
+            for side, x in (("left", column + left - bearing), ("right", column + right + bearing)):
+                guides.append(
+                    f'  <line id="{side}-margin-{variant}" {margin} x1="{number(x)}" x2="{number(x)}" '
+                    f'y1="{number(top)}" y2="{number(bottom)}"/>'
+                )
+            symbols.append(
+                f'  <g id="{variant}" transform="matrix(1 0 0 1 {number(column)} {number(baseline)})">\n'
+                f'   <path d="{d}"/>\n  </g>'
+            )
+    return "\n".join([
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">',
+        '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">',
+        f' <!--glyph: "{name}", point size: 100.0, generated by scripts/build_symbols.py from Phosphor (MIT)-->',
+        ' <g id="Notes">',
+        '  <rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>',
+        '  <text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;" transform="matrix(1 0 0 1 2952 322)">Template v.3.0</text>',
+        ' </g>',
+        ' <g id="Guides">',
+        *guides,
+        ' </g>',
+        ' <g id="Symbols">',
+        *symbols,
+        ' </g>',
+        '</svg>',
+        '',
+    ])
+
+
+def symbol_set(name: str, svg: str) -> dict[str, str]:
+    contents = {
+        "info": {"author": "xcode", "version": 1},
+        "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}],
+    }
+    return {
+        f"{name}.symbolset/Contents.json": json.dumps(contents, indent=2) + "\n",
+        f"{name}.symbolset/{name}.svg": svg,
+    }
+
+
+def build() -> dict[str, str]:
+    table = json.loads((SOURCES / "symbols.json").read_text(encoding="utf-8"))
+    files = {"Contents.json": json.dumps({"info": {"author": "xcode", "version": 1}}, indent=2) + "\n"}
+    for apple_name, phosphor_name in table.items():
+        outline = {style: read_path(SOURCES / style / f"{phosphor_name}.svg")
+                   for style in ("thin", "light", "regular", "bold")}
+        fill = read_path(SOURCES / "fill" / f"{phosphor_name}.svg")
+        name = f"ph.{apple_name}"
+        files.update(symbol_set(name, template(name, {w: outline[OUTLINE_STYLE[w]] for w in WEIGHTS})))
+        files.update(symbol_set(f"{name}.fill", template(f"{name}.fill", {w: fill for w in WEIGHTS})))
+    return files
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="fail when the symbol sets are out of date")
+    args = parser.parse_args()
+    files = build()
+    if args.check:
+        on_disk = {str(p.relative_to(CATALOG)): p.read_text(encoding="utf-8")
+                   for p in CATALOG.rglob("*") if p.is_file()} if CATALOG.exists() else {}
+        if on_disk != files:
+            print("Symbol sets are out of date: run python3 scripts/build_symbols.py", file=sys.stderr)
+            return 1
+        print(f"{len(files) // 2} symbol sets up to date")
+        return 0
+    if CATALOG.exists():
+        shutil.rmtree(CATALOG)
+    for relative, text in files.items():
+        target = CATALOG / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+    print(f"wrote {len(files) // 2} symbol sets to {CATALOG.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
