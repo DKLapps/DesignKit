@@ -39,7 +39,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// A part of a screen that opens and closes (vNext): closed, the title, its count and the
+        /// A part of a screen that opens and closes (8.25.0): closed, the title, its count and the
         /// chevron; open, its cards under it. One glass card per snapshot.
         @Test func expandableSection() async {
             await assertComponentSnapshot(

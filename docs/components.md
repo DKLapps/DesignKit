@@ -2523,15 +2523,40 @@ Apps: Dalada, Platina, Tenra
 
 ```swift
 init(header: String? = nil, footer: String? = nil, @ViewBuilder content: () -> Content)
+init(header: String, footer: String? = nil, isExpanded: Binding<Bool>, @ViewBuilder content: () -> Content)
 ```
 
 - Rows pad themselves only vertically (UniversalRow .standard, 12 pt: a 48 pt row); the card pads them 16 pt at the sides, and the header stands 12 pt above it (docs/design-system.md §10).
 - No Divider between rows: the section draws a RowDivider under the upper row's text, 16 pt short of the card's edge. A custom row with something before its text says where with .rowDividerInset(_:).
 - One row: a menu in a one-row section is the case iOS 26 once collapsed into its popover on glass. Tap it on a device (TestFlight) to check the menu opens from the row.
+- isExpanded: (8.25.0) makes the title open and close the section: an "Advanced" group, settings few people change. Closed, only the title and its chevron show.
 
 - Do: Put a form's or a settings list's rows in it: it draws the glass card and the dividers.
 - Don't: Use the system Form or a List for a form.
 - Don't: Add dividers between its rows yourself.
+
+### ExpandableSection
+
+A part of a screen that opens and closes: a title or a summary line with a chevron, and what opens under it. For what needs no action now but must stay at hand: closed loans, a trip's participants.
+
+Since 8.25.0 · Apps: none yet
+
+- `ExpandableSection` in `Sources/DesignComponents/Content/ExpandableSection.swift`
+  A title or a summary line with a chevron, and what opens under it when it is tapped.
+
+```swift
+init(isExpanded: Binding<Bool>, spacing: CGFloat = AppSpacing.md, @ViewBuilder label: () -> Label, @ViewBuilder content: () -> Content)
+init(_ title: String, count: Int? = nil, isExpanded: Binding<Bool>, spacing: CGFloat = AppSpacing.md, @ViewBuilder content: () -> Content)
+```
+
+- The whole line is one button: a light tap, the chevron turns from down to up and the content rises in (a fade under Reduce Motion). VoiceOver reads it as a heading, expanded or collapsed.
+- Nothing is clipped, unlike the system's DisclosureGroup, so glass cards inside keep their glow.
+- A form's group of rows that opens and closes is FormSection(header:isExpanded:), on the same line.
+
+- Do: Fold away what needs no action now: closed loans under the active ones, past items under the current ones.
+- Do: Show a count or a summary on the line, so closed it still says what is inside.
+- Don't: Hide what a person needs on every visit: it stays open, or the screen is a list.
+- Don't: Use DisclosureGroup around glass cards: it clips their glow.
 
 ### CardList
 

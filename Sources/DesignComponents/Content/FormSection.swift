@@ -9,7 +9,7 @@
 //  8.0.0 (the owner's review of the app's screens): one look. Every section is a Liquid Glass
 //  card, as in Tenra's Finances and Insights; it pads its rows at the sides and draws the
 //  divider between them itself, under each row's text (RowDivider). `style:` is removed.
-//  vNext: `isExpanded:`, a section that opens and closes under its title (an "Advanced" group),
+//  8.25.0: `isExpanded:`, a section that opens and closes under its title (an "Advanced" group),
 //  on `ExpandableSection`'s line.
 //
 
@@ -37,7 +37,7 @@ import DesignSupport
 /// }
 /// ```
 ///
-/// With `isExpanded:` (vNext) the title opens and closes the section: an "Advanced" group of a
+/// With `isExpanded:` (8.25.0) the title opens and closes the section: an "Advanced" group of a
 /// form, settings few people change. Closed, only the title shows, with a chevron.
 ///
 /// ```swift
@@ -62,7 +62,7 @@ public struct FormSection<Content: View>: View {
         self.content = content()
     }
 
-    /// A section that opens and closes under its title (vNext).
+    /// A section that opens and closes under its title (8.25.0).
     ///
     /// - Parameters:
     ///   - header: The title, which opens and closes the section; a chevron goes after it.
@@ -86,7 +86,7 @@ public struct FormSection<Content: View>: View {
         // the header stood 8 pt above the card before).
         VStack(alignment: .leading, spacing: AppSpacing.md) {
             // Header; an empty one is left out (5.0.0). An expandable section's title opens and
-            // closes it (vNext).
+            // closes it (8.25.0).
             if let header, !header.isEmpty {
                 if let isExpanded {
                     ExpandableSectionToggle(isExpanded: isExpanded) {
@@ -120,7 +120,7 @@ public struct FormSection<Content: View>: View {
                             .padding(.horizontal, AppSpacing.lg)
                     }
                 }
-                // An expandable section's card rises in under its title, unclipped (vNext).
+                // An expandable section's card rises in under its title, unclipped (8.25.0).
                 .transition(.riseIn)
             }
         }

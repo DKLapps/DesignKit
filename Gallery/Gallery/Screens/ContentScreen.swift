@@ -613,7 +613,7 @@ private struct FormSectionPage: View {
     @State private var period = "month"
     @State private var quiet = true
     @State private var state: SpecimenState = .content
-    /// vNext: the section opens and closes under its title.
+    /// 8.25.0: the section opens and closes under its title.
     @State private var expandable = false
     @State private var isExpanded = true
 
@@ -631,7 +631,7 @@ private struct FormSectionPage: View {
                 "Rows pad themselves only vertically (UniversalRow .standard, 12 pt: a 48 pt row); the card pads them 16 pt at the sides, and the header stands 12 pt above it (docs/design-system.md §10).",
                 "No Divider between rows: the section draws a RowDivider under the upper row's text, 16 pt short of the card's edge. A custom row with something before its text says where with .rowDividerInset(_:).",
                 "One row: a menu in a one-row section is the case iOS 26 once collapsed into its popover on glass. Tap it on a device (TestFlight) to check the menu opens from the row.",
-                "isExpanded: (vNext) makes the title open and close the section: an \"Advanced\" group, settings few people change. Closed, only the title and its chevron show.",
+                "isExpanded: (8.25.0) makes the title open and close the section: an \"Advanced\" group, settings few people change. Closed, only the title and its chevron show.",
             ],
             dos: [
                 "Put a form's or a settings list's rows in it: it draws the glass card and the dividers.",
@@ -748,7 +748,7 @@ private struct FormSectionPage: View {
 
 /// CardList (8.0.0): the probe of the owner's step 0 on a device: drag a card to reorder, pick
 /// several, a list of 200.
-/// A part of a screen that opens and closes (vNext): Tenra's closed loans, Dalada's trip
+/// A part of a screen that opens and closes (8.25.0): Tenra's closed loans, Dalada's trip
 /// participants.
 private struct ExpandableSectionPage: View {
     /// What the line shows.
@@ -769,7 +769,7 @@ private struct ExpandableSectionPage: View {
         ComponentPage(
             name: "ExpandableSection",
             summary: "A part of a screen that opens and closes: a title or a summary line with a chevron, and what opens under it. For what needs no action now but must stay at hand: closed loans, a trip's participants.",
-            since: "vNext",
+            since: "8.25.0",
             canvas: .fill,
             notes: [
                 "The whole line is one button: a light tap, the chevron turns from down to up and the content rises in (a fade under Reduce Motion). VoiceOver reads it as a heading, expanded or collapsed.",

@@ -2,7 +2,7 @@
 //  ExpandableSection.swift
 //  DesignKit
 //
-//  A part of a screen that opens and closes (vNext): a title or a summary line with a chevron,
+//  A part of a screen that opens and closes (8.25.0): a title or a summary line with a chevron,
 //  and what opens under it. For what needs no action now but must stay at hand: closed loans
 //  under the active ones (Tenra), a trip's participants under their avatars (Dalada), an
 //  "Advanced" group of a form (`FormSection(header:isExpanded:)`).

@@ -17,6 +17,33 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 8.25.0 - 2026-12-08
+
+A part of a screen that opens and closes: a title or a summary line with a chevron, and what opens under it, unclipped, for closed loans, a trip's participants or a form's "Advanced" group.
+[#134](https://github.com/dkicekeeper/DesignKit/pull/134)
+
+### Added
+
+- `ExpandableSection(_:count:isExpanded:spacing:content:)`: a section header's title with how many things it holds, a chevron that turns from down to up, and the content rising in under it. Nothing is clipped, so glass cards inside keep their glow (the system's `DisclosureGroup` cuts it). VoiceOver reads the line as a heading, expanded or collapsed (`section.expanded`, `section.collapsed`).
+- `ExpandableSection(isExpanded:spacing:label:content:)`: the same under a summary line of your own, avatars and names for a trip's participants.
+- `ExpandableSectionTitle`: the title with its count, in a section header's look.
+- `FormSection(header:footer:isExpanded:content:)`: a form section whose title opens and closes it; closed, only the title and its chevron show.
+
+### Migration
+
+- A section opened and closed by hand (a header button with a rotating chevron over `if isExpanded { … }`) becomes an `ExpandableSection`; an app adds the keys `section.expanded` and `section.collapsed` to its string catalog (docs/localization-keys.md):
+
+```swift
+ExpandableSection("Closed", count: closedLoans.count, isExpanded: $isClosedSectionExpanded) {
+    ForEach(closedLoans) { loan in LoanCard(loan: loan) }
+}
+```
+
+### Gallery and tooling
+
+- An `ExpandableSection` page (a title or a summary line, the count, how many items) with its code and cases, and an "Expandable" switch on `FormSection`'s page.
+- Snapshots of the section closed and open and of a closed `FormSection`, in light, dark and large text.
+
 ## 8.24.0 - 2026-12-08
 
 Counters and facts that keep their size: a `StatsStrip` moves to two columns where it used to shrink a number, and a `MetaLine` moves a fact to the next line where it used to break it mid-word. A `StatsStrip` can also carry what its counters sum up, such as a progress bar, in the same card. A picture hero fades into the page, and a chart on a card keeps to the card's padding.
