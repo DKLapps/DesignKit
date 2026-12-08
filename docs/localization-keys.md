@@ -174,6 +174,8 @@ text, not keys. A new key goes there as well.
 | `search.recent.clear` | `.dsSearchSuggestions` (clears the recent queries) | `Clear` |
 | `search.recent.remove` | `.dsSearchSuggestions` (swipe on a recent query) | `Remove` |
 | `search.suggestions` | `.dsSearchSuggestions` (section title) | `Suggestions` |
+| `section.collapsed` | ExpandableSection, `FormSection(isExpanded:)` (VoiceOver value of the line, vNext) | `Collapsed` |
+| `section.expanded` | ExpandableSection, `FormSection(isExpanded:)` (VoiceOver value of the line, vNext) | `Expanded` |
 | `share.failed` | ShareCardSheet (the data did not load) | `Couldn’t prepare the picture` |
 | `share.format` | ShareCardSheet (the format picker, VoiceOver) | `Format` |
 | `share.format.post` | ShareCard.Format.title | `Post` |
