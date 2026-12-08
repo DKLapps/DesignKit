@@ -57,9 +57,12 @@ public struct MetaItem {
 
 /// Short facts on one line: "12 Oct · 14.2 km · 3 h", or labels with symbols side by side.
 /// It takes the font around it (`ItemRow` sets it; elsewhere, `.font(AppTypography.caption)`)
-/// and draws in `tint`, an item's own tint over it. A long fact wraps; `.lineLimit(1)` on the
-/// line keeps each to one line. At accessibility text sizes the facts go one under another,
-/// without dots (a symbol alone stays after its fact).
+/// and draws in `tint`, an item's own tint over it. Facts that do not fit on one line go on as
+/// few lines as they fit, each whole (8.24.0): a fact moves to the next line with the ones after
+/// it rather than breaking mid-word, and a line starts without a dot. Only a fact wider than the
+/// line wraps. `.lineLimit(1)` on the line keeps it to one line, each fact to one line of its
+/// own. At accessibility text sizes the facts go one under another, without dots (a symbol
+/// alone stays after its fact).
 public struct MetaLine: View {
     public enum Separator {
         /// "·" between the items: facts of one kind (a date, a distance, a duration). A symbol
@@ -75,6 +78,7 @@ public struct MetaLine: View {
 
     @Environment(\.itemRowStyle) private var style
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.lineLimit) private var lineLimit
 
     /// - Parameters:
     ///   - tint: The line's colour; the secondary grey by default, the tertiary for a fainter
@@ -106,26 +110,76 @@ public struct MetaLine: View {
     }
 
     public var body: some View {
-        Group {
+        let groups = self.groups
+        return Group {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                         groupView(group)
                     }
                 }
+            } else if lineLimit == 1 || groups.count < 2 {
+                line(groups[...])
             } else {
-                HStack(spacing: spacing) {
-                    ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
-                        if separator == .dot && index > 0 {
-                            Text(verbatim: "·")
-                                .accessibilityHidden(true)
+                // The first of the ways to set the facts on lines whose every line fits: one
+                // line, then two (the first as full as it can be), and so on.
+                ViewThatFits(in: .horizontal) {
+                    ForEach(Array(Self.wraps(count: groups.count).enumerated()), id: \.offset) { _, lines in
+                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                            ForEach(lines, id: \.lowerBound) { range in
+                                line(groups[range])
+                            }
                         }
-                        groupView(group)
                     }
                 }
             }
         }
         .foregroundStyle(tint)
+    }
+
+    /// Facts side by side, with dots between them.
+    private func line(_ groups: ArraySlice<[MetaItem]>) -> some View {
+        HStack(spacing: spacing) {
+            ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
+                if separator == .dot && index > 0 {
+                    Text(verbatim: "·")
+                        .accessibilityHidden(true)
+                }
+                groupView(group)
+            }
+        }
+    }
+
+    /// Every way to set `count` facts on lines, in order, each line a range of them: fewer lines
+    /// first, and of as many lines, the earlier ones fuller ("A · B / C" before "A / B · C").
+    /// Over six facts (32 ways), one line or one fact a line.
+    static func wraps(count: Int) -> [[Range<Int>]] {
+        guard count > 0 else { return [] }
+        guard count <= 6 else {
+            return [[0..<count], (0..<count).map { $0..<($0 + 1) }]
+        }
+        // The lines' lengths, the longest first line first.
+        var splits: [[Int]] = []
+        func split(_ remaining: Int, _ lengths: [Int]) {
+            guard remaining > 0 else {
+                splits.append(lengths)
+                return
+            }
+            for length in stride(from: remaining, through: 1, by: -1) {
+                split(remaining - length, lengths + [length])
+            }
+        }
+        split(count, [])
+        let ordered = splits.enumerated()
+            .sorted { ($0.element.count, $0.offset) < ($1.element.count, $1.offset) }
+            .map(\.element)
+        return ordered.map { lengths in
+            var start = 0
+            return lengths.map { length in
+                defer { start += length }
+                return start..<(start + length)
+            }
+        }
     }
 
     private func groupView(_ group: [MetaItem]) -> some View {

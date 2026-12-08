@@ -574,6 +574,25 @@ extension View {
     }
 }
 
+/// A chart's inset from the screen's edge (8.24.0): `AppSpacing.lg` on the page, where a chart lies
+/// edge to edge, and none on a card (`cardStyle()`), whose own padding is the inset. Both together
+/// put a chart's banner and axis twice as far in as the card's other content, and as a heatmap's.
+private struct ChartPageInset: ViewModifier {
+    let edges: Edge.Set
+    @Environment(\.isOnCard) private var isOnCard
+
+    func body(content: Content) -> some View {
+        content.padding(edges, isOnCard ? 0 : AppSpacing.lg)
+    }
+}
+
+extension View {
+    /// `AppSpacing.lg` from the screen's edge on the page, nothing on a card (`ChartPageInset`).
+    func chartPageInset(_ edges: Edge.Set = .horizontal) -> some View {
+        modifier(ChartPageInset(edges: edges))
+    }
+}
+
 private struct ChartBannerSlot: ViewModifier {
     let animationKey: AnyHashable?
     @ScaledMetric(relativeTo: .body) private var height = ChartMetrics.bannerHeight

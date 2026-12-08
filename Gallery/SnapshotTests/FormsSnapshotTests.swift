@@ -39,6 +39,37 @@ extension ComponentSnapshots {
             )
         }
 
+        /// A part of a screen that opens and closes (8.25.0): closed, the title, its count and the
+        /// chevron; open, its cards under it. One glass card per snapshot.
+        @Test func expandableSection() async {
+            await assertComponentSnapshot(
+                ExpandableSection("Closed", count: 2, isExpanded: .constant(false)) {
+                    Text("Hidden")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading),
+                named: "closed",
+                appearances: [.light, .dark, .largeText]
+            )
+            await assertComponentSnapshot(
+                ExpandableSection("Closed", count: 1, isExpanded: .constant(true)) {
+                    UniversalRow("Car loan", icon: "car.fill", accessory: .info("Paid off"))
+                        .padding(.horizontal, AppSpacing.lg)
+                        .cardStyle()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading),
+                named: "open",
+                appearances: [.light, .dark, .largeText]
+            )
+            await assertComponentSnapshot(
+                FormSection(header: "Advanced", footer: "Rarely changed.", isExpanded: .constant(false)) {
+                    UniversalRow("Round to", icon: "number", accessory: .info("1 ₸"))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading),
+                named: "formClosed",
+                appearances: [.light, .dark]
+            )
+        }
+
         /// The rows Dalada's forms needed (3.0.0): a stepper, a switch and an action without icons.
         @Test func formRows3() async {
             await assertComponentSnapshot(

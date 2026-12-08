@@ -17,6 +17,56 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 8.25.0 - 2026-12-08
+
+A part of a screen that opens and closes: a title or a summary line with a chevron, and what opens under it, unclipped, for closed loans, a trip's participants or a form's "Advanced" group.
+[#134](https://github.com/dkicekeeper/DesignKit/pull/134)
+
+### Added
+
+- `ExpandableSection(_:count:isExpanded:spacing:content:)`: a section header's title with how many things it holds, a chevron that turns from down to up, and the content rising in under it. Nothing is clipped, so glass cards inside keep their glow (the system's `DisclosureGroup` cuts it). VoiceOver reads the line as a heading, expanded or collapsed (`section.expanded`, `section.collapsed`).
+- `ExpandableSection(isExpanded:spacing:label:content:)`: the same under a summary line of your own, avatars and names for a trip's participants.
+- `ExpandableSectionTitle`: the title with its count, in a section header's look.
+- `FormSection(header:footer:isExpanded:content:)`: a form section whose title opens and closes it; closed, only the title and its chevron show.
+
+### Migration
+
+- A section opened and closed by hand (a header button with a rotating chevron over `if isExpanded { … }`) becomes an `ExpandableSection`; an app adds the keys `section.expanded` and `section.collapsed` to its string catalog (docs/localization-keys.md):
+
+```swift
+ExpandableSection("Closed", count: closedLoans.count, isExpanded: $isClosedSectionExpanded) {
+    ForEach(closedLoans) { loan in LoanCard(loan: loan) }
+}
+```
+
+### Gallery and tooling
+
+- An `ExpandableSection` page (a title or a summary line, the count, how many items) with its code and cases, and an "Expandable" switch on `FormSection`'s page.
+- Snapshots of the section closed and open and of a closed `FormSection`, in light, dark and large text.
+
+## 8.24.0 - 2026-12-08
+
+Counters and facts that keep their size: a `StatsStrip` moves to two columns where it used to shrink a number, and a `MetaLine` moves a fact to the next line where it used to break it mid-word. A `StatsStrip` can also carry what its counters sum up, such as a progress bar, in the same card. A picture hero fades into the page, and a chart on a card keeps to the card's padding.
+[#135](https://github.com/dkicekeeper/DesignKit/pull/135)
+
+### Added
+
+- `StatsStrip(items:header:)`: a header over the counters, in the same card, as wide as the card and leading: a progress bar, a line of totals. `StatsStrip(items: counters) { LinearProgressBar(value: 0.64) }`.
+
+### Changed
+
+- `StatsStrip`: the numbers keep one size. While each number fits its column at full size the counters stand side by side as before; once one does not, they take two columns, the last alone and centred under an odd count, where the wide number shrank (down to 60%) beside its neighbours. A number shrinks only where even half the card is too narrow for it. The numbers of a row line up, and so do their captions. In Platina "53 h 50 min" shrank beside "15%"; a trophy's "Ultra Rare" beside "Gold" now takes two columns on a narrow phone.
+- `StatsStrip` under VoiceOver: a counter is read from its number ("42, days outdoors"), or from its caption when it has an `info:` tip, which follows it as a button of its own, as before.
+- `MetaLine`: facts that do not fit on one line go on as few lines as they fit, each whole: a fact moves to the next line with the ones after it, and a line starts without a dot. They squeezed into one line and broke mid-word ("Sil-ver", "9.2% of / players"). Only a fact wider than the line wraps. With `.lineLimit(1)` on the line it stays one line, as before.
+- `.heroBackground(picture:)`: the hero's foot fades into the page. Under its content the hero keeps 64 pt (`HeroPictureMetrics.fade`) where the blurred picture fades into the page, eased at both ends; it ended on the page with an edge. Nothing lies on the foot, so the hero is 64 pt taller and needs no bottom padding of its own.
+- `LineChart`, `BarChart` and `ChartSwitcher` on a card keep to the card's padding: their banner, their controls and the plot's axis lose their own inset from the screen's edge there, so the banner's title and the axis line up with the rest of the card, as a `CalendarHeatmap`'s do. In Platina's profile the bar chart's title stood twice as far in as the heatmap's below it. On the page they are as before.
+
+### Gallery and tooling
+
+- `.heroBackground(picture:)`'s page: a note on the foot.
+- `StatsStrip`'s page: a header toggle, the case "A long number", and do and don't on short numbers.
+- Snapshot tests `statsStripTwoColumns`, `statsStripWithHeader` and `metaLineWraps`; unit tests for when the counters take two columns (`StatsStripLayoutTests`) and for the order of a `MetaLine`'s ways onto lines (`MetaLineWrapsTests`).
+
 ## 8.23.0 - 2026-12-03
 
 Less work per frame where an app scrolls and waits: a picture hero moves its layers without blurring them again or updating the page, long lists build and reveal less, and what runs for hours (a session's bar, a running clock, pull to refresh at rest) stops redrawing. The look at rest is the same; the changes below are in motion and timing.

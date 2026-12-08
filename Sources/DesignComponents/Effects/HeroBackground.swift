@@ -21,8 +21,9 @@
 //  `.heroBackground(picture:)` (8.14.0) lays a picture there instead of a colour, as a film's
 //  page in Apple's TV app does: a game's cover, a trip's photo, tall and edge to edge from the
 //  screen's top, sharp where nothing is over it, then flowing into its own colours, blurred and
-//  darkened, where the hero's text and buttons are, in white, in both modes; the hero ends on the
-//  page with an edge. The bar's buttons and the status bar are light while it is under them.
+//  darkened, where the hero's text and buttons are, in white, in both modes. At its foot (8.24.0)
+//  the blurred picture fades into the page, below the hero's content, where it ended on an edge.
+//  The bar's buttons and the status bar are light while it is under them.
 //  `.heroScrollEdge(isHeroUnderBar:)` tells the screen while the hero is under the bar: a screen
 //  whose hero carries the title (a logo) keeps the bar's title empty until then.
 //
@@ -209,6 +210,20 @@ public enum HeroPictureMetrics {
     static let blendAbove: CGFloat = 48
     /// …and is blurred and shaded through this far below it.
     static let blendBelow: CGFloat = 120
+    /// The hero's foot (8.24.0): this much room under its content, where the blurred picture fades
+    /// into the page. It ended on the page with an edge.
+    public static let fade: CGFloat = 64
+    /// How opaque the picture is down its foot: eased at both ends, so the fade has no edge of
+    /// its own where it starts or ends.
+    static var fadeStops: [Gradient.Stop] {
+        [
+            .init(color: .black, location: 0),
+            .init(color: .black.opacity(0.84), location: 0.25),
+            .init(color: .black.opacity(0.5), location: 0.5),
+            .init(color: .black.opacity(0.16), location: 0.75),
+            .init(color: .clear, location: 1),
+        ]
+    }
     /// Scrolled up, the picture moves at this share of the content's pace (8.15.0): behind the
     /// content, as a film's page in the TV app. Still under Reduce Motion.
     static let parallax: CGFloat = 0.5
@@ -339,6 +354,9 @@ private struct HeroPictureBackgroundModifier<Picture: View, Subject: View>: View
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity)
+            // The foot, where the picture fades into the page: nothing of the hero's lies on it,
+            // nor anything of the page's, so white and black text each keep their ground (8.24.0).
+            .padding(.bottom, HeroPictureMetrics.fade)
             // White on the picture's own dark colours, in both modes: DesignKit's pieces in their
             // dark look, hero pieces in white.
             .environment(\.colorScheme, .dark)
@@ -356,7 +374,8 @@ private struct HeroPictureBackgroundModifier<Picture: View, Subject: View>: View
 }
 
 /// The picture from the screen's top edge to the hero's foot: sharp down to the end of the clear
-/// part, then a blurred copy and black over it take over, through `HeroPictureMetrics.blendBelow`.
+/// part, then a blurred copy and black over it take over, through `HeroPictureMetrics.blendBelow`;
+/// over the foot's last `HeroPictureMetrics.fade` it fades into the page (8.24.0).
 /// Pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it
 /// moves at half the content's pace (8.15.0). While it loads, a still dark fill, or its small
 /// version blurred, stands in: no shimmer behind the hero's text (`RemotePhotoLoading.still`).
@@ -434,6 +453,15 @@ struct HeroPictureFill<Picture: View, Subject: View>: View {
                     )
                 }
                 .clipped()
+                // The foot: the blurred picture fades into the page, eased, where it ended on an
+                // edge.
+                .mask {
+                    VStack(spacing: 0) {
+                        Rectangle()
+                        LinearGradient(stops: HeroPictureMetrics.fadeStops, startPoint: .top, endPoint: .bottom)
+                            .frame(height: min(HeroPictureMetrics.fade, proxy.size.height))
+                    }
+                }
         }
         // The picture from the screen's top edge, behind the status and navigation bars, and
         // pulled down, still from that edge.

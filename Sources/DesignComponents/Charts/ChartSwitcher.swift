@@ -106,7 +106,7 @@ public struct ChartSwitcher<Point: ChartPoint>: View {
 
     public var body: some View {
         VStack(spacing: AppSpacing.sm) {
-            controlsRow.screenPadding()
+            controlsRow.chartPageInset()
 
             Group {
                 switch style {
@@ -288,7 +288,7 @@ public struct ChartSwitcherSkeleton: View {
                 }
             }
             .shimmer()
-            .screenPadding()
+            .chartPageInset()
 
             switch style {
             case .line: LineChartSkeleton(series: series)

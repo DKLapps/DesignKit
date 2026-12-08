@@ -386,7 +386,7 @@ public struct BarChartSkeleton: View {
     public var body: some View {
         VStack(spacing: AppSpacing.lg) {
             ChartSelectionBannerSkeleton(values: series)
-                .screenPadding()
+                .chartPageInset()
             HStack(alignment: .bottom, spacing: AppSpacing.sm) {
                 ForEach(0..<bars, id: \.self) { index in
                     Skeleton(
@@ -396,7 +396,7 @@ public struct BarChartSkeleton: View {
                 }
             }
             .frame(height: ChartMetrics.plotHeight, alignment: .bottom)
-            .padding(.leading, AppSpacing.lg)
+            .chartPageInset(.leading)
             .shimmer()
         }
         .skeletonLoadingLabel()

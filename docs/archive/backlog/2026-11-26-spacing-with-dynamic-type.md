@@ -6,6 +6,7 @@ size: m
 created: 2026-11-26
 updated: 2026-12-08
 branch: claude/scaled-padding
+pr: 136
 ---
 # Spacing that grows with Dynamic Type
 
