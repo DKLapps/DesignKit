@@ -92,15 +92,18 @@ public struct StatsStrip: View {
                 header
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            StatsStripLayout(isStacked: dynamicTypeSize.isAccessibilitySize) {
-                ForEach(items) { item in
-                    value(item)
-                    caption(item)
+            // A header alone (nothing counted yet) leaves no gap under it.
+            if !items.isEmpty {
+                StatsStripLayout(isStacked: dynamicTypeSize.isAccessibilitySize) {
+                    ForEach(items) { item in
+                        value(item)
+                        caption(item)
+                    }
                 }
+                // Each counter reads as one element (its number carries the caption), and a tip
+                // as a button of its own after it.
+                .accessibilityElement(children: .contain)
             }
-            // Each counter reads as one element (its number carries the caption), and a tip as a
-            // button of its own after it.
-            .accessibilityElement(children: .contain)
         }
         .cardContentPadding()
         .cardStyle()
