@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Which Gallery pages show their code and cases yet (8.22.3).
+"""Which Gallery pages show their code and cases (8.22.3).
 
-A component page can show the call that draws its preview as the controls set it
-(`ComponentPage(code:)`) and ready data from life (`ComponentPage(cases:)`). The pages of the
-components every app uses have them; the others get them when they are next touched. This lists
-the pages without them, the most used first, in CI's run summary. It never fails a build.
+A component page shows the call that draws its preview as the controls set it
+(`ComponentPage(code:)`) and, when it has data to vary, ready data from life
+(`ComponentPage(cases:)`). Every page has its code since vNext; this counts them in CI's run
+summary, lists a page without code, and with `--strict` (CI) fails on one.
 
     python3 .github/scripts/gallery_coverage.py            # the summary, on standard output
-    python3 .github/scripts/gallery_coverage.py --strict   # fails when a page of all three apps has no code
+    python3 .github/scripts/gallery_coverage.py --strict   # fails when a page shows no code
 """
 
 import os
@@ -69,10 +69,10 @@ def main(argv):
         with open(target, "a", encoding="utf-8") as handle:
             handle.write(text)
     if "--strict" in argv:
-        bare = [p[0] for p in items if p[2] == 3 and not p[3]]
+        bare = [p[0] for p in items if not p[3]]
         if bare:
             for name in bare:
-                print(f"::error::The page of {name}, which all three apps use, shows no code (ComponentPage(code:)).")
+                print(f"::error::The Gallery page of {name} shows no code (ComponentPage(code:), built with SwiftCode).")
             return 1
     return 0
 

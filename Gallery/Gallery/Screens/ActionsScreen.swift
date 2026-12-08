@@ -182,7 +182,9 @@ private struct DSButtonStylePage: View {
             notes: [
                 "appButton(_:role:size:disabled:) before 2.0; primaryButton() = .dsButton(), secondaryButton() = .dsButton(.secondary).",
                 "Prefer DSButton: it adds the icon placement, loading, full width and haptics.",
-            ]
+            ],
+            code: code,
+            cases: cases
         ) {
             Button {} label: {
                 VStack(spacing: AppSpacing.xxs) {
@@ -205,6 +207,39 @@ private struct DSButtonStylePage: View {
             ToggleControl("Disabled", isOn: $disabled)
         }
     }
+
+    /// The button with its own label as the controls set it, the defaults left out.
+    private var code: String {
+        let stack = SwiftCode.call("VStack", [.labeled("spacing", "AppSpacing.xxs")],
+                                   trailing: "Text(\"Pay 12 500 ₸\")\nText(\"Kaspi Gold\").font(AppTypography.caption)")
+        let label = SwiftCode.modifier(stack, "frame", [.labeled("maxWidth", ".infinity")])
+        let button = "Button { pay() } label:" + SwiftCode.closure(label)
+        let appearanceArgument: SwiftCode.Argument? = appearance == .primary ? nil : .positional(".\(appearance)")
+        return SwiftCode.modifier(button, "dsButton", [
+            appearanceArgument,
+            .option("role", ".\(role)", default: ".normal"),
+            .option("size", ".\(size)", default: ".large"),
+            .flag("disabled", disabled),
+        ])
+    }
+
+    /// Payment buttons as an app draws them.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Pay") {
+                appearance = .primary; role = .normal; size = .large; disabled = false
+            },
+            SpecimenCase("Pay later") {
+                appearance = .secondary; role = .normal; size = .medium; disabled = false
+            },
+            SpecimenCase("Cancel payment") {
+                appearance = .flat; role = .destructive; size = .large; disabled = false
+            },
+            SpecimenCase("No funds") {
+                appearance = .primary; role = .normal; size = .large; disabled = true
+            },
+        ]
+    }
 }
 
 private struct BounceStylePage: View {
@@ -218,7 +253,8 @@ private struct BounceStylePage: View {
             canvas: .fill,
             notes: [
                 "For cards and rows (Tenra: account cards, transaction rows, Finances tiles). A button is a DSButton.",
-            ]
+            ],
+            code: code
         ) {
             Button { taps += 1 } label: {
                 BalanceCard(iconSource: .sfSymbol("creditcard.fill"), title: "Kaspi Gold",
@@ -234,6 +270,18 @@ private struct BounceStylePage: View {
             }
         }
     }
+
+    /// A card that opens its account, with the bounce on press.
+    private var code: String {
+        let card = SwiftCode.call("BalanceCard", [
+            .labeled("iconSource", ".sfSymbol(\"creditcard.fill\")"),
+            .text("title", "Kaspi Gold"),
+            .labeled("amount", SwiftCode.number(1_250_000)),
+            .text("currency", "KZT"),
+        ])
+        let button = "Button { openAccount() } label:" + SwiftCode.closure(card)
+        return SwiftCode.modifier(button, "buttonStyle", [.positional(".bounce")])
+    }
 }
 
 private struct ReactionButtonPage: View {
@@ -247,7 +295,9 @@ private struct ReactionButtonPage: View {
             name: "ReactionButton",
             summary: "A reaction under a post: symbol and count, filled in the accent once the user reacted. Without an action (own post, guest) only the count.",
             since: "1.12.0",
-            apps: [.dalada]
+            apps: [.dalada],
+            code: code,
+            cases: cases
         ) {
             ReactionButton(
                 systemImage: kind == 0 ? "hand.thumbsup" : "lightbulb",
@@ -268,6 +318,40 @@ private struct ReactionButtonPage: View {
             ToggleControl("Can react", isOn: $interactive)
         }
     }
+
+    /// The button as the controls set it, the defaults left out.
+    private var code: String {
+        let respect = kind == 0
+        let title: SwiftCode.Argument? = kind == 1 ? .text("title", "Helpful · \(count)") : nil
+        let action: SwiftCode.Argument? = interactive ? nil : .labeled("action", "nil")
+        return SwiftCode.call("ReactionButton", [
+            .text("systemImage", respect ? "hand.thumbsup" : "lightbulb"),
+            .text("selectedSystemImage", respect ? "hand.thumbsup.fill" : "lightbulb.fill"),
+            .labeled("count", "\(count)"),
+            .labeled("isSelected", isSelected ? "true" : "false"),
+            title,
+            .text("accessibilityLabel", "\(count)"),
+            action,
+        ], trailing: interactive ? "react()" : nil)
+    }
+
+    /// Reactions under posts and reviews.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Respect") {
+                kind = 0; count = 12; isSelected = false; interactive = true
+            },
+            SpecimenCase("Reacted") {
+                kind = 0; count = 13; isSelected = true; interactive = true
+            },
+            SpecimenCase("Helpful review") {
+                kind = 1; count = 4; isSelected = false; interactive = true
+            },
+            SpecimenCase("Own post") {
+                kind = 0; count = 0; isSelected = false; interactive = false
+            },
+        ]
+    }
 }
 
 private struct AmountVisibilityTogglePage: View {
@@ -277,7 +361,9 @@ private struct AmountVisibilityTogglePage: View {
         ComponentPage(
             name: "AmountVisibilityToggle",
             summary: "The eye that hides every amount below it (.amountsHidden), for the toolbar of a screen of amounts.",
-            since: "1.7.0"
+            since: "1.7.0",
+            code: code,
+            cases: cases
         ) {
             HStack(spacing: AppSpacing.md) {
                 FormattedAmountText(amount: 1_284_500, currency: "KZT", fontSize: AppTypography.h2,
@@ -288,6 +374,28 @@ private struct AmountVisibilityTogglePage: View {
         } controls: {
             ToggleControl("Hidden", isOn: $isHidden)
         }
+    }
+
+    /// The eye beside the amount it hides, bound to the screen's own state.
+    private var code: String {
+        let amount = SwiftCode.call("FormattedAmountText", [
+            .labeled("amount", SwiftCode.number(1_284_500)),
+            .text("currency", "KZT"),
+            .labeled("fontSize", "AppTypography.h2"),
+            .labeled("fontWeight", ".bold"),
+            .labeled("color", "AppColors.Text.primary"),
+        ])
+        let stack = SwiftCode.call("HStack", [.labeled("spacing", "AppSpacing.md")],
+                                   trailing: amount + "\nAmountVisibilityToggle(isHidden: $amountsHidden)")
+        return SwiftCode.modifier(stack, "amountsHidden", [.positional("amountsHidden")])
+    }
+
+    /// A balance shown and hidden.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Balance shown") { isHidden = false },
+            SpecimenCase("Balance hidden") { isHidden = true },
+        ]
     }
 }
 
@@ -301,7 +409,9 @@ private struct UniversalFilterButtonPage: View {
         ComponentPage(
             name: "UniversalFilterButton",
             summary: "A filter chip on Liquid Glass: a tap or a menu, with an optional icon and chevron.",
-            apps: [.tenra, .platina]
+            apps: [.tenra, .platina],
+            code: code,
+            cases: cases
         ) {
             if asMenu {
                 UniversalFilterButton(title: period, isSelected: isSelected, showChevron: showsChevron) {
@@ -323,6 +433,39 @@ private struct UniversalFilterButtonPage: View {
             ToggleControl("Menu", isOn: $asMenu)
         }
     }
+
+    /// The chip as the controls set it, the defaults left out.
+    private var code: String {
+        let title: SwiftCode.Argument = asMenu ? .labeled("title", "period") : .text("title", "All accounts")
+        let onTap: SwiftCode.Argument? = asMenu ? nil : .labeled("onTap", "{ showAccounts() }")
+        let chip = SwiftCode.call("UniversalFilterButton", [
+            title,
+            .flag("isSelected", isSelected),
+            .flag("showChevron", showsChevron, default: true),
+            onTap,
+        ], trailing: asMenu ? "Image(systemName: \"calendar\")" : "Image(systemName: \"creditcard\")")
+        guard asMenu else { return chip }
+        let menu = "ForEach([\"Week\", \"Month\", \"Year\"], id: \\.self) { value in\n    Button(value) { period = value }\n}"
+        return chip + " menuContent:" + SwiftCode.closure(menu)
+    }
+
+    /// Filters of a list of transactions.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("All accounts") {
+                asMenu = false; isSelected = false; showsChevron = true
+            },
+            SpecimenCase("Filtered") {
+                asMenu = false; isSelected = true; showsChevron = true
+            },
+            SpecimenCase("This month") {
+                asMenu = true; period = "Month"; isSelected = false; showsChevron = true
+            },
+            SpecimenCase("Whole year") {
+                asMenu = true; period = "Year"; isSelected = true; showsChevron = true
+            },
+        ]
+    }
 }
 
 private struct VoiceOrbButtonPage: View {
@@ -340,7 +483,9 @@ private struct VoiceOrbButtonPage: View {
             notes: [
                 "Read the level in a small view of its own, so its updates redraw the orb only.",
                 "restingDiameter is the circle to anchor a hint (.spotlight) to.",
-            ]
+            ],
+            code: code,
+            cases: cases
         ) {
             VStack(spacing: AppSpacing.sm) {
                 VoiceOrbButton(level: followsLevel ? level : nil, accessibilityLabel: "Stop recording") {
@@ -355,6 +500,24 @@ private struct VoiceOrbButtonPage: View {
             ToggleControl("Follows the level", isOn: $followsLevel)
             SliderControl("Level", value: $level, in: 0...1)
         }
+    }
+
+    /// The orb as the controls set it: the live level of the recorder, or none.
+    private var code: String {
+        SwiftCode.call("VoiceOrbButton", [
+            .labeled("level", followsLevel ? "recorder.level" : "nil"),
+            .text("accessibilityLabel", "Stop recording"),
+        ], trailing: "stopRecording()")
+    }
+
+    /// Moments of a recording.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Silence") { followsLevel = true; level = 0 },
+            SpecimenCase("Speaking") { followsLevel = true; level = 0.5 },
+            SpecimenCase("Loud") { followsLevel = true; level = 1 },
+            SpecimenCase("No level") { followsLevel = false },
+        ]
     }
 }
 
@@ -376,7 +539,9 @@ private struct GlassActionMenuPage: View {
                 "The morph is the system's: each glass shape has a glassEffectID in one GlassEffectContainer. Nothing of ours runs per frame.",
                 "An action runs, then the menu closes. VoiceOver reads each action's title; the button reads \"Actions\" / \"Close\" (keys menu.open, menu.close).",
                 "Under Reduce Motion the actions fade in and out.",
-            ]
+            ],
+            code: code,
+            cases: cases
         ) {
             ZStack(alignment: .bottomTrailing) {
                 AuroraBackground(intensity: 0.6)
@@ -398,6 +563,27 @@ private struct GlassActionMenuPage: View {
             ChoiceControl("Direction", selection: $direction, options: [("Up", .up), ("Leading", .leading)])
         }
     }
+
+    /// The menu as the controls set it, the defaults left out.
+    private var code: String {
+        let items = SwiftCode.array([
+            ".init(\"Scan a receipt\", systemImage: \"doc.viewfinder\") { scanReceipt() }",
+            ".init(\"Transfer\", systemImage: \"arrow.left.arrow.right\") { addTransfer() }",
+            ".init(\"Expense\", systemImage: \"minus\") { addExpense() }",
+        ])
+        return SwiftCode.call("GlassActionMenu", [
+            .labeled("items", items),
+            .option("direction", ".\(direction)", default: ".up"),
+        ])
+    }
+
+    /// Where the menu sits on a screen.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Corner button") { direction = .up },
+            SpecimenCase("Bottom bar") { direction = .leading },
+        ]
+    }
 }
 
 private struct SuggestionChipsPage: View {
@@ -418,7 +604,9 @@ private struct SuggestionChipsPage: View {
             notes: [
                 "One scrolling row under an answer (inset: keeps the first chip off the edge); wrapped lines for the prompts of an empty chat.",
                 "A choice that stays selected is a ChipPicker.",
-            ]
+            ],
+            code: code,
+            cases: cases
         ) {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 if state == .loading {
@@ -437,5 +625,36 @@ private struct SuggestionChipsPage: View {
             ToggleControl("Wrap", isOn: $wrap)
             ToggleControl("Icon", isOn: $icon)
         }
+    }
+
+    /// The chips as the controls set them, the defaults left out; the skeleton while loading.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("SuggestionChipsSkeleton")
+        }
+        let symbol: SwiftCode.Argument? = icon ? .text("systemImage", "sparkles") : nil
+        return SwiftCode.call("SuggestionChips", [
+            .positional(SwiftCode.array(suggestions.map(SwiftCode.string))),
+            symbol,
+            .option("layout", wrap ? ".wrap" : ".scroll", default: ".scroll"),
+        ], trailing: "send($0)")
+    }
+
+    /// Prompts as the assistant offers them.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Under an answer") {
+                state = .content; wrap = false; icon = true
+            },
+            SpecimenCase("Empty chat") {
+                state = .content; wrap = true; icon = true
+            },
+            SpecimenCase("Plain") {
+                state = .content; wrap = false; icon = false
+            },
+            SpecimenCase("Loading") {
+                state = .loading
+            },
+        ]
     }
 }

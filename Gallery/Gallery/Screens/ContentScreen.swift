@@ -286,7 +286,9 @@ private struct ActivityTimelinePage: View {
             summary: "Events on a vertical line with a dot or a symbol for each.",
             since: "0.7.0",
             apps: [.dalada, .platina],
-            canvas: .fill
+            canvas: .fill,
+            code: timelineCode,
+            cases: timelineCases
         ) {
             if state == .loading {
                 ActivityTimelineSkeleton(count: count)
@@ -316,6 +318,36 @@ private struct ActivityTimelinePage: View {
                 .foregroundStyle(AppColors.Text.secondary)
         }
     }
+
+    /// A trip's events as the controls set them: with their own markers, or the accent dots.
+    private var timelineCode: String {
+        if state == .loading {
+            return SwiftCode.call("ActivityTimelineSkeleton", [.number("count", Double(count), default: 3)])
+        }
+        let content = """
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                Text(event.title).font(AppTypography.bodyEmphasis)
+                Text(event.detail)
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.Text.secondary)
+            }
+            """
+        guard markers else {
+            return "ActivityTimeline(trip.events) { event in\n" + SwiftCode.indent(content) + "\n}"
+        }
+        let marker = "TimelineMarker(systemImage: event.symbol, color: event.color)"
+        return "ActivityTimeline(trip.events) { event in\n" + SwiftCode.indent(marker)
+            + "\n} content: { event in\n" + SwiftCode.indent(content) + "\n}"
+    }
+
+    /// A day of a trip, the same with plain dots, and a single event.
+    private var timelineCases: [SpecimenCase] {
+        [
+            SpecimenCase("Trip day") { markers = true; count = 4; state = .content },
+            SpecimenCase("Plain dots") { markers = false; count = 4; state = .content },
+            SpecimenCase("One event") { markers = true; count = 1; state = .content },
+        ]
+    }
 }
 
 private struct MonthCalendarPage: View {
@@ -329,7 +361,8 @@ private struct MonthCalendarPage: View {
             summary: "A week that opens into the month; markers on the days, a summary of the period. Swipe weeks or months.",
             since: "0.7.0",
             apps: [.tenra, .dalada],
-            canvas: .fill
+            canvas: .fill,
+            code: calendarCode
         ) {
             if state == .loading {
                 MonthCalendarSkeleton()
@@ -354,6 +387,26 @@ private struct MonthCalendarPage: View {
             tripsByDay = range.itemsByDay(SampleTrip.samples) { trip, _ in trip.days }
         }
     }
+
+    /// Trips on their days, the period's count of them in a badge.
+    private var calendarCode: String {
+        if state == .loading {
+            return SwiftCode.call("MonthCalendarSkeleton")
+        }
+        let call = SwiftCode.call("MonthCalendar", [
+            .labeled("range", "range"),
+            .labeled("itemsByDay", "tripsByDay"),
+            .labeled("itemName", "\\.name"),
+        ])
+        let accessory = """
+            let count = trips.filter { trip in trip.days.contains { period.interval.contains($0) } }.count
+            if count > 0 {
+                Badge("\\(count) trips", color: AppColors.accent)
+            }
+            """
+        return call + " { trip in\n" + SwiftCode.indent("trip.color")
+            + "\n} accessory: { period in\n" + SwiftCode.indent(accessory) + "\n}"
+    }
 }
 
 private struct FlowLayoutPage: View {
@@ -370,7 +423,9 @@ private struct FlowLayoutPage: View {
             since: "0.7.0",
             apps: [.dalada, .platina],
             canvas: .fill,
-            notes: ["alignment (2.9.0): each row leading, centred or trailing."]
+            notes: ["alignment (2.9.0): each row leading, centred or trailing."],
+            code: flowCode,
+            cases: flowCases
         ) {
             FlowLayout(spacing: spacing, lineSpacing: spacing, alignment: [HorizontalAlignment.leading, .center, .trailing][alignment]) {
                 ForEach(tags.prefix(count), id: \.self) {
@@ -382,6 +437,36 @@ private struct FlowLayoutPage: View {
             StepperControl("Items", value: $count, in: 1...9)
             ChoiceControl("Alignment", selection: $alignment, options: [("Leading", 0), ("Center", 1), ("Trailing", 2)])
         }
+    }
+
+    /// A place's tags as the controls lay them out, the spacing as a token where one matches.
+    private var flowCode: String {
+        let gap = spacingToken(spacing)
+        let alignments = [".leading", ".center", ".trailing"]
+        return SwiftCode.call("FlowLayout", [
+            .option("spacing", gap, default: "AppSpacing.sm"),
+            .option("lineSpacing", gap, default: "AppSpacing.sm"),
+            .option("alignment", alignments[alignment], default: ".leading"),
+        ], trailing: "ForEach(place.tags, id: \\.self) { tag in\n    Badge(tag, color: AppColors.accent)\n}")
+    }
+
+    /// The `AppSpacing` token for a number of points, or the number when none matches.
+    private func spacingToken(_ points: Double) -> String {
+        let tokens: [Double: String] = [
+            2: "AppSpacing.xxs", 4: "AppSpacing.xs", 8: "AppSpacing.sm", 12: "AppSpacing.md",
+            16: "AppSpacing.lg", 20: "AppSpacing.xl", 24: "AppSpacing.xxl",
+        ]
+        return tokens[points.rounded()] ?? SwiftCode.number(points.rounded())
+    }
+
+    /// A place's tags, centred, spread out, and a single one.
+    private var flowCases: [SpecimenCase] {
+        [
+            SpecimenCase("Place tags") { spacing = Double(AppSpacing.sm); count = 7; alignment = 0 },
+            SpecimenCase("Centred") { spacing = Double(AppSpacing.sm); count = 5; alignment = 1 },
+            SpecimenCase("Wide gaps") { spacing = Double(AppSpacing.lg); count = 9; alignment = 0 },
+            SpecimenCase("One tag") { spacing = Double(AppSpacing.sm); count = 1; alignment = 0 },
+        ]
     }
 }
 
@@ -420,7 +505,9 @@ private struct ReadableWidthPage: View {
             donts: [
                 "Check for an iPhone or a screen size: the column and the grid follow the width they get.",
                 "Put a form's rows in a card grid: a form is one column.",
-            ]
+            ],
+            code: layoutCode,
+            cases: layoutCases
         ) {
             LayoutScreenPreview(width: screen) {
                 let content = specimen.screenPadding()
@@ -470,6 +557,35 @@ private struct ReadableWidthPage: View {
             }
         }
     }
+
+    /// The scroll view's content in its column or its card grid, as the controls set it.
+    private var layoutCode: String {
+        var content: String
+        if grid {
+            content = "LazyVGrid(columns: AppLayout.cardColumns(), spacing: AppSpacing.lg)"
+                + SwiftCode.closure("ForEach(trips) { trip in\n    TripCard(trip)\n}")
+        } else {
+            content = "VStack(alignment: .leading, spacing: AppSpacing.lg)"
+                + SwiftCode.closure("tripSection\ntripNotes")
+        }
+        content = SwiftCode.modifier(content, "screenPadding")
+        if readable {
+            content = SwiftCode.modifier(content, "readableWidth", [
+                grid ? .positional("AppLayout.wideWidth") : nil,
+            ])
+        }
+        return "ScrollView" + SwiftCode.closure(content)
+    }
+
+    /// A trip's screen on an iPad and a phone, trips in a Mac window, and an iPad without the column.
+    private var layoutCases: [SpecimenCase] {
+        [
+            SpecimenCase("iPad column") { screen = 1194; grid = false; readable = true },
+            SpecimenCase("Mac grid") { screen = 1512; grid = true; readable = true },
+            SpecimenCase("Phone") { screen = 402; grid = false; readable = true },
+            SpecimenCase("No column") { screen = 1194; grid = false; readable = false },
+        ]
+    }
 }
 
 private struct AdaptiveColumnsPage: View {
@@ -509,7 +625,9 @@ private struct AdaptiveColumnsPage: View {
             donts: [
                 "Put a form in two columns: a form is one column.",
                 "Check for an iPad to choose the layout: a panel or a split window narrows the screen too.",
-            ]
+            ],
+            code: columnsCode,
+            cases: columnsCases
         ) {
             LayoutScreenPreview(width: screen) {
                 specimen
@@ -579,6 +697,36 @@ private struct AdaptiveColumnsPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardContentPadding()
         .cardStyle()
+    }
+
+    /// A trip's route with its weather and group beside it, and the phone's own layout when it is on.
+    private var columnsCode: String {
+        var code = "AdaptiveColumns {\n    route\n} side: {\n    weather\n    group\n}"
+        if chips {
+            let narrow = """
+                VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                    ChipPicker(options: TripPart.allCases, selection: $part) { $0.title }
+                    switch part ?? .route {
+                    case .route: route
+                    case .weather: weather
+                    case .group: group
+                    }
+                }
+                """
+            code += " narrow: {\n" + SwiftCode.indent(narrow) + "\n}"
+        }
+        code = SwiftCode.modifier(code, "screenPadding")
+        return SwiftCode.modifier(code, "readableWidth", [.positional("AppLayout.wideWidth")])
+    }
+
+    /// The trip on an iPad, a phone, an iPad mini without chips and a Mac window.
+    private var columnsCases: [SpecimenCase] {
+        [
+            SpecimenCase("iPad") { screen = 1194; chips = true; part = .route },
+            SpecimenCase("Phone") { screen = 402; chips = true; part = .route },
+            SpecimenCase("iPad mini") { screen = 744; chips = false; part = .route },
+            SpecimenCase("Mac window") { screen = 1512; chips = true; part = .route },
+        ]
     }
 }
 
@@ -1112,7 +1260,9 @@ private struct EditableHeroPage: View {
             name: "EditableHero",
             summary: "The top of an edit sheet: the icon (opens IconPicker), the name typed in place, an amount with its currency.",
             since: "1.10.0",
-            apps: [.tenra]
+            apps: [.tenra],
+            code: heroCode,
+            cases: heroCases
         ) {
             EditableHero(icon: $icon, title: $title, titlePlaceholder: "Account name",
                          amount: $amount, currency: $currency,
@@ -1120,6 +1270,38 @@ private struct EditableHeroPage: View {
         } controls: {
             ToggleControl("Amount and currency", isOn: $showsAmount)
         }
+    }
+
+    /// The hero as the toggle sets it: an account with its balance, or a name and a symbol only.
+    private var heroCode: String {
+        SwiftCode.call("EditableHero", [
+            .labeled("icon", "$icon"),
+            .labeled("title", "$name"),
+            .text("titlePlaceholder", "Account name"),
+            showsAmount ? .labeled("amount", "$balance") : nil,
+            showsAmount ? .labeled("currency", "$currency") : nil,
+            .labeled("options", showsAmount ? ".amountAndCurrency" : ".symbolsOnly"),
+        ])
+    }
+
+    /// An account to edit, a new one, a category without an amount and a long name.
+    private var heroCases: [SpecimenCase] {
+        [
+            SpecimenCase("Account") {
+                icon = .sfSymbol("creditcard.fill"); title = "Kaspi Gold"; amount = "120000"; currency = "KZT"
+                showsAmount = true
+            },
+            SpecimenCase("New account") {
+                icon = nil; title = ""; amount = ""; currency = "KZT"; showsAmount = true
+            },
+            SpecimenCase("Category") {
+                icon = .sfSymbol("cart.fill"); title = "Groceries"; showsAmount = false
+            },
+            SpecimenCase("Long name") {
+                icon = .sfSymbol("banknote.fill"); title = "Joint savings for the summer trip to Issyk-Kul"
+                amount = "1250000"; currency = "KZT"; showsAmount = true
+            },
+        ]
     }
 }
 

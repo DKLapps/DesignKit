@@ -102,7 +102,8 @@ private struct SparkleBurstPage: View {
             summary: "A small ring of sparkles around a control when something is added: a like, a reaction, a favourite. ReactionButton plays it on its own.",
             since: "2.2.0",
             apps: [.tenra],
-            canvas: .tall(minHeight: 160)
+            canvas: .tall(minHeight: 160),
+            code: sparkleCode
         ) {
             ReactionButton(systemImage: "heart", selectedSystemImage: "heart.fill", count: isSelected ? 13 : 12,
                            isSelected: isSelected, accessibilityLabel: "Like") {
@@ -113,6 +114,16 @@ private struct SparkleBurstPage: View {
         } controls: {
             ToggleControl("Liked", isOn: $isSelected)
         }
+    }
+
+    /// Sparkles around a control of the app's own; ReactionButton needs none.
+    private var sparkleCode: String {
+        let button = SwiftCode.call("DSButton", [
+            .text("Like"),
+            .text("systemImage", isSelected ? "heart.fill" : "heart"),
+            .labeled("iconPlacement", ".only"),
+        ], trailing: "isLiked.toggle()")
+        return SwiftCode.modifier(button, "sparkleBurst", [.labeled("trigger", "isLiked")])
     }
 }
 
@@ -127,7 +138,8 @@ private struct ShinePage: View {
             since: "2.2.0",
             apps: [.tenra],
             canvas: .fill,
-            notes: ["0.8 s; clipped to the shape you pass (the card's AppRadius.xl by default). Off under Reduce Motion."]
+            notes: ["0.8 s; clipped to the shape you pass (the card's AppRadius.xl by default). Off under Reduce Motion."],
+            code: shineCode
         ) {
             VStack(spacing: AppSpacing.lg) {
                 BalanceCard(iconSource: .sfSymbol("creditcard.fill"), title: "Kaspi Gold",
@@ -140,6 +152,20 @@ private struct ShinePage: View {
             ActionControl("Shine", systemImage: "sparkles") { shines += 1 }
         }
     }
+
+    /// The band on a new card in its own corner, and on a badge in a capsule.
+    private var shineCode: String {
+        let card = SwiftCode.modifier("card", "shine", [.labeled("trigger", "justAdded")])
+        let badge = SwiftCode.call("Badge", [
+            .text("Pro"),
+            .text("systemImage", "crown.fill"),
+            .labeled("style", ".filled"),
+        ])
+        return card + "\n\n" + SwiftCode.modifier(badge, "shine", [
+            .labeled("trigger", "isPro"),
+            .labeled("in", "Capsule()"),
+        ])
+    }
 }
 
 /// Rings that point at something to notice.
@@ -151,7 +177,8 @@ private struct AttentionPulsePage: View {
             name: ".attentionPulse",
             summary: "Two rings spread from a control and fade: a new feature, a button to notice (a coach mark without words).",
             since: "2.2.0",
-            canvas: .tall(minHeight: 180)
+            canvas: .tall(minHeight: 180),
+            code: pulseCode
         ) {
             DSButton("Scan a receipt", systemImage: "doc.viewfinder", iconPlacement: .only) {}
                 .attentionPulse(trigger: pulses, in: Circle())
@@ -159,6 +186,19 @@ private struct AttentionPulsePage: View {
         } controls: {
             ActionControl("Pulse", systemImage: "dot.radiowaves.left.and.right") { pulses += 1 }
         }
+    }
+
+    /// The rings round a button the person has not found yet.
+    private var pulseCode: String {
+        let button = SwiftCode.call("DSButton", [
+            .text("Scan a receipt"),
+            .text("systemImage", "doc.viewfinder"),
+            .labeled("iconPlacement", ".only"),
+        ], trailing: "scan()")
+        return SwiftCode.modifier(button, "attentionPulse", [
+            .labeled("trigger", "showsScanHint"),
+            .labeled("in", "Circle()"),
+        ])
     }
 }
 
@@ -192,7 +232,9 @@ private struct AuroraBackgroundPage: View {
                 "Weighted spots (2.5.0): AuroraBackground([.init(color:weight:)]): each colour a soft pool sized and brightened by its weight, sampled into a 9×9 mesh (5×5 before 6.1.0); where pools meet, their hues turn into each other in OKLab and keep their chroma (6.1.0). Replaced GradientOrbsBackground (removed in 3.0.0): no blur, no screen blend, no offscreen pass.",
                 "Still by default with spots: under Liquid Glass a moving background makes every glass surface redraw each frame. A change of data flows into the new shape in 0.6 s.",
                 "A fine still grain (2.5.0) keeps the gradient from banding on a dark screen; grain: 0 turns it off.",
-            ]
+            ],
+            code: auroraCode,
+            cases: auroraCases
         ) {
             ZStack {
                 if mode == 0 {
@@ -227,6 +269,35 @@ private struct AuroraBackgroundPage: View {
             ToggleControl("Grain", isOn: $grain)
         }
     }
+
+    /// The aurora as the controls set it: a palette that drifts, or still pools of the data's colours.
+    private var auroraCode: String {
+        // The slider's steps, so the default reads as the default.
+        let stepped = (intensity * 10).rounded() / 10
+        var arguments: [SwiftCode.Argument?] = []
+        if mode == 0 {
+            if palette == 1 {
+                arguments.append(.labeled("colors", "[.teal, .indigo, .purple, .pink, .blue]"))
+            }
+        } else {
+            arguments.append(.positional("categories.map { AuroraBackground.Spot(color: $0.color, weight: $0.share) }"))
+        }
+        arguments.append(.number("intensity", stepped, default: 1))
+        if !grain {
+            arguments.append(.labeled("grain", "0"))
+        }
+        return SwiftCode.call("AuroraBackground", arguments)
+    }
+
+    /// A paywall's drifting light and a month's spending in still pools.
+    private var auroraCases: [SpecimenCase] {
+        [
+            SpecimenCase("Paywall") { mode = 0; palette = 0; intensity = 1; grain = true },
+            SpecimenCase("Custom colours") { mode = 0; palette = 1; intensity = 0.8; grain = true },
+            SpecimenCase("Month's spending") { mode = 1; count = 5; shuffle = 0; intensity = 1; grain = true },
+            SpecimenCase("One category") { mode = 1; count = 1; shuffle = 0; intensity = 0.6; grain = true },
+        ]
+    }
 }
 
 /// An object that tilts towards the finger.
@@ -238,12 +309,24 @@ private struct InteractiveTiltPage: View {
             since: "2.2.0",
             apps: [.dalada, .platina],
             canvas: .tall(minHeight: 240),
-            notes: ["For an object shown on its own (a medal, a card's detail); in a scrolling list it would fight the scroll."]
+            notes: ["For an object shown on its own (a medal, a card's detail); in a scrolling list it would fight the scroll."],
+            code: tiltCode
         ) {
             AchievementMedal(systemImage: "mountain.2.fill", color: .orange, isEarned: true, size: 140)
                 .interactiveTilt(in: Circle())
                 .frame(maxWidth: .infinity)
         }
+    }
+
+    /// An earned medal on its own, tilting in its circle.
+    private var tiltCode: String {
+        let medal = SwiftCode.call("AchievementMedal", [
+            .text("systemImage", "mountain.2.fill"),
+            .labeled("color", "achievement.color"),
+            .labeled("isEarned", "true"),
+            .labeled("size", "140"),
+        ])
+        return SwiftCode.modifier(medal, "interactiveTilt", [.labeled("in", "Circle()")])
     }
 }
 
@@ -266,7 +349,9 @@ private struct VoiceWavePage: View {
                 "phase: .listening follows the voice; .thinking settles it while the words are understood, with a light running through.",
                 "One Canvas at up to 60 fps, only on screen; still under Reduce Motion. Pair it with EdgeGlow(level:).",
             ],
-            styles: ["ribbons", "orb"]
+            styles: ["ribbons", "orb"],
+            code: waveCode,
+            cases: waveCases
         ) {
             VoiceLevelSource(kind: source, fixed: level, microphone: microphone) { level in
                 VoiceWave(level: level, phase: phase, style: style)
@@ -291,6 +376,27 @@ private struct VoiceWavePage: View {
         }
         .onDisappear { microphone.stop() }
     }
+
+    /// The wave as the controls set it: a fixed level as a number, a live one from the voice.
+    private var waveCode: String {
+        let levelValue = source == .fixed ? SwiftCode.number((level * 20).rounded() / 20) : "voice.level"
+        let wave = SwiftCode.call("VoiceWave", [
+            .labeled("level", levelValue),
+            .option("phase", ".\(phase)", default: ".listening"),
+            .option("style", ".\(style)", default: ".ribbons"),
+        ])
+        return SwiftCode.modifier(wave, "frame", [.labeled("height", style == .orb ? "240" : "140")])
+    }
+
+    /// The voice while it speaks, while it is understood, quiet and loud.
+    private var waveCases: [SpecimenCase] {
+        [
+            SpecimenCase("Listening") { style = .ribbons; phase = .listening; source = .simulated },
+            SpecimenCase("Thinking") { style = .orb; phase = .thinking; source = .simulated },
+            SpecimenCase("Silence") { style = .ribbons; phase = .listening; source = .fixed; level = 0 },
+            SpecimenCase("Loud voice") { style = .orb; phase = .listening; source = .fixed; level = 1 },
+        ]
+    }
 }
 
 /// Light along the edges while listening (2.4.0, Metal).
@@ -311,7 +417,9 @@ private struct EdgeGlowPage: View {
                 "Replaces SiriGlow and SiriWave (removed in 3.0.0): the same full-screen overlay, now following the voice. EdgeGlow(level: voice.level).ignoresSafeArea().",
                 "One Metal colour effect, no blur: cheaper than the old blurred mesh. 30 fps while motion is allowed; still otherwise.",
                 "Without a level it breathes on its own. It fades in, passes touches through and is hidden from VoiceOver.",
-            ]
+            ],
+            code: glowCode,
+            cases: glowCases
         ) {
             ZStack {
                 RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous)
@@ -344,6 +452,26 @@ private struct EdgeGlowPage: View {
         }
         .onDisappear { microphone.stop() }
     }
+
+    /// The glow over the whole screen as an app lays it while it listens, the default depth left out.
+    private var glowCode: String {
+        let levelValue = source == .fixed ? SwiftCode.number((level * 20).rounded() / 20) : "voice.level"
+        let glow = SwiftCode.call("EdgeGlow", [
+            .labeled("level", levelValue),
+            .number("thickness", thickness.rounded(), default: Double(EdgeGlowMetrics.thickness)),
+        ])
+        return SwiftCode.modifier(glow, "ignoresSafeArea")
+    }
+
+    /// The voice while it speaks, quiet and loud, and a thinner rim.
+    private var glowCases: [SpecimenCase] {
+        [
+            SpecimenCase("Listening") { source = .simulated; thickness = Double(EdgeGlowMetrics.thickness) },
+            SpecimenCase("Silence") { source = .fixed; level = 0; thickness = Double(EdgeGlowMetrics.thickness) },
+            SpecimenCase("Loud voice") { source = .fixed; level = 1; thickness = Double(EdgeGlowMetrics.thickness) },
+            SpecimenCase("Thin edge") { source = .simulated; thickness = 16 },
+        ]
+    }
 }
 
 /// A band of aurora colour running through text while the app works (2.4.0).
@@ -359,7 +487,8 @@ private struct ThinkingShimmerPage: View {
             notes: [
                 "A skeleton's shimmer says content is coming; this one says the app is working on your request.",
                 "One gradient masked by the text, 30 fps while active. Under Reduce Motion the text is drawn in the still aurora gradient.",
-            ]
+            ],
+            code: shimmerCode
         ) {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 Text("Analysing your spending…")
@@ -376,6 +505,14 @@ private struct ThinkingShimmerPage: View {
             ToggleControl("Active", isOn: $isActive)
         }
     }
+
+    /// The status line with its shimmer, as the toggle sets it.
+    private var shimmerCode: String {
+        var text = SwiftCode.call("Text", [.text("Analysing your spending…")])
+        text = SwiftCode.modifier(text, "font", [.positional("AppTypography.h4")])
+        text = SwiftCode.modifier(text, "foregroundStyle", [.positional("AppColors.Text.secondary")])
+        return SwiftCode.modifier(text, "thinkingShimmer", [.flag("isActive", isActive, default: true)])
+    }
 }
 
 /// A fine still grain (2.5.0).
@@ -391,7 +528,9 @@ private struct GrainPage: View {
             notes: [
                 "One Metal colour effect, the same on every frame. AuroraBackground and the aurora accentGlow carry it.",
                 "0.04 is felt more than seen; raise it to see what it does.",
-            ]
+            ],
+            code: grainCode,
+            cases: grainCases
         ) {
             HStack(spacing: 0) {
                 LinearGradient(colors: [Color(white: 0.05), AppColors.accent.opacity(0.6)], startPoint: .top, endPoint: .bottom)
@@ -402,6 +541,27 @@ private struct GrainPage: View {
         } controls: {
             SliderControl("Amount", value: $amount, in: 0...0.2, step: 0.01) { $0.formatted(.number.precision(.fractionLength(2))) }
         }
+    }
+
+    /// The grain over a dark gradient, the default amount left out.
+    private var grainCode: String {
+        // The slider's steps, so the default reads as the default.
+        let stepped = (amount * 100).rounded() / 100
+        let gradient = SwiftCode.call("LinearGradient", [
+            .labeled("colors", "[.black, AppColors.accent]"),
+            .labeled("startPoint", ".top"),
+            .labeled("endPoint", ".bottom"),
+        ])
+        return SwiftCode.modifier(gradient, "grain", [.number(nil, stepped, default: GrainMetrics.amount)])
+    }
+
+    /// The default grain, one strong enough to see, and none.
+    private var grainCases: [SpecimenCase] {
+        [
+            SpecimenCase("Default") { amount = GrainMetrics.amount },
+            SpecimenCase("Strong") { amount = 0.12 },
+            SpecimenCase("Off") { amount = 0 },
+        ]
     }
 }
 
@@ -420,7 +580,9 @@ private struct AccentGlowPage: View {
                 "style: .aurora (2.5.0, the default): a band of mesh-gradient light in the tint and its neighbours, fading inwards, with a fine grain. No blur, so lighter than .soft, the blurred circle of before.",
                 "drifts: the light moves slowly (onboardingAccentGlow does). Off for heroAccentGlow: under Liquid Glass a still background keeps the glass from redrawing.",
             ],
-            styles: ["aurora", "soft"]
+            styles: ["aurora", "soft"],
+            code: accentGlowCode,
+            cases: accentGlowCases
         ) {
             Color.clear
                 .frame(height: 260)
@@ -436,6 +598,27 @@ private struct AccentGlowPage: View {
             ChoiceControl("Tint", selection: $tint, options: [("Accent", 0), ("Green", 1), ("Orange", 2)])
             ToggleControl("Drifts", isOn: $drifts)
         }
+    }
+
+    /// The glow as the controls set it, the defaults left out.
+    private var accentGlowCode: String {
+        let tints = ["AppColors.accent", "AppColors.Status.positive", ".orange"]
+        return SwiftCode.modifier("content", "accentGlow", [
+            .positional(tints[tint]),
+            .option("edge", edge == 0 ? ".top" : ".bottom", default: ".bottom"),
+            .option("style", ".\(style)", default: ".aurora"),
+            .flag("drifts", drifts),
+        ])
+    }
+
+    /// An onboarding's drifting light, a hero's still one and the soft circle.
+    private var accentGlowCases: [SpecimenCase] {
+        [
+            SpecimenCase("Onboarding") { edge = 1; style = .aurora; drifts = true; tint = 0 },
+            SpecimenCase("Hero light") { edge = 0; style = .aurora; drifts = false; tint = 0 },
+            SpecimenCase("Success") { edge = 0; style = .aurora; drifts = false; tint = 1 },
+            SpecimenCase("Soft glow") { edge = 1; style = .soft; drifts = false; tint = 2 },
+        ]
     }
 }
 
@@ -454,7 +637,9 @@ private struct BorderBeamPage: View {
             notes: [
                 "2.4.0: the comet runs along the border itself, so it keeps one speed and length on every side and corner. A bright head with a bloom, a fading tail, a faint spill on the edge it passes.",
                 "beams: 2 runs a second comet opposite the first. Display rate while active; nothing under Reduce Motion.",
-            ]
+            ],
+            code: beamCode,
+            cases: beamCases
         ) {
             Text("Analysing your spending…")
                 .font(AppTypography.body)
@@ -469,6 +654,28 @@ private struct BorderBeamPage: View {
             StepperControl("Comets", value: $beams, in: 1...2)
             SliderControl("Revolution", value: $duration, in: 1.5...6, step: 0.5) { "\($0.formatted(.number.precision(.fractionLength(1)))) s" }
         }
+    }
+
+    /// The glow and the beam on a card as the controls set them, the defaults left out.
+    private var beamCode: String {
+        // The slider's steps, so the default reads as the default.
+        let stepped = (duration * 2).rounded() / 2
+        let glowing = SwiftCode.modifier("card", "borderGlow", [.flag("isActive", glow, default: true)])
+        return SwiftCode.modifier(glowing, "borderBeam", [
+            .flag("isActive", beam, default: true),
+            .number("duration", stepped, default: 3),
+            .number("beams", Double(beams), default: 1),
+        ])
+    }
+
+    /// A card at work, with two comets, with the glow alone and with a slow beam.
+    private var beamCases: [SpecimenCase] {
+        [
+            SpecimenCase("Analysing") { beam = true; glow = true; beams = 1; duration = 3 },
+            SpecimenCase("Two comets") { beam = true; glow = true; beams = 2; duration = 2 },
+            SpecimenCase("Glow only") { beam = false; glow = true; beams = 1; duration = 3 },
+            SpecimenCase("Slow beam") { beam = true; glow = false; beams = 1; duration = 6 },
+        ]
     }
 }
 
@@ -504,7 +711,9 @@ private struct HeroPicturePage: View {
                 "Put text in the clear part of the picture, other than a title logo at its foot.",
                 "Lay a scrim or a gradient of your own over it.",
                 "Put a figure as subject: over a cover that already shows it: it stands twice.",
-            ]
+            ],
+            code: pictureCode,
+            cases: pictureCases
         ) {
             HeroPictureSample(sample: sample)
                 .heroPicture(sample: sample, figure: figure)
@@ -520,6 +729,39 @@ private struct HeroPicturePage: View {
             }
             .tint(AppColors.accent)
         }
+    }
+
+    /// The screen with the hero on its picture (a game's backdrop and figure when the figure is
+    /// on), the bar's title empty while the hero shows the name.
+    private var pictureCode: String {
+        let item = figure ? "game" : "trip"
+        let hero: String
+        let below: String
+        if figure {
+            let backdrop = "RemotePhoto(key: \"backdrop-\\(game.id)\", url: game.backdropURL)"
+            let character = "RemotePhoto(key: \"character-\\(game.id)\", url: game.characterURL)"
+            let picture = "heroBackground" + SwiftCode.closure(backdrop) + " subject:" + SwiftCode.closure(character)
+            hero = "GameHero(game)\n" + SwiftCode.indent("." + picture)
+            below = SwiftCode.modifier("GameTrophies(game)", "screenPadding")
+        } else {
+            let photo = "RemotePhoto(key: \"trip-\\(trip.id)\", url: trip.photoURL)"
+            hero = SwiftCode.modifier("TripHero(trip)", "heroBackground", trailing: photo)
+            below = SwiftCode.modifier("TripDays(trip)", "screenPadding")
+        }
+        let column = "VStack(spacing: AppSpacing.lg)" + SwiftCode.closure(hero + "\n" + below)
+        var screen = "ScrollView" + SwiftCode.closure(column)
+        screen = SwiftCode.modifier(screen, "heroScrollEdge", [.labeled("isHeroUnderBar", "$heroUnderBar")])
+        return SwiftCode.modifier(screen, "navigationTitle", [.positional("heroUnderBar ? \"\" : \(item).name")])
+    }
+
+    /// Photos light and dark, and a figure before its backdrop.
+    private var pictureCases: [SpecimenCase] {
+        [
+            SpecimenCase("Lake") { sample = 0; figure = false },
+            SpecimenCase("Night") { sample = 3; figure = false },
+            SpecimenCase("Camp") { sample = 5; figure = false },
+            SpecimenCase("With a figure") { sample = 3; figure = true },
+        ]
     }
 }
 
@@ -619,7 +861,9 @@ private struct CompletionMomentPage: View {
                 "Built in: ProgressRing(celebratesCompletion: true) also draws a checkmark in; ChecklistSummaryRow's bar and TargetProgressCard's bar glow when they reach the end.",
                 "On your own view: .completionMoment(isComplete: goal.progress >= 1, in: RoundedRectangle(cornerRadius: AppRadius.xl)).",
                 "For a bigger moment add .celebration(trigger:). Under Reduce Motion there is no glow; the haptic stays.",
-            ]
+            ],
+            code: completionCode,
+            cases: completionCases
         ) {
             VStack(spacing: AppSpacing.xl) {
                 ProgressRing(progress: progress, size: AppIconSize.Tile.xxl, lineWidth: 6,
@@ -638,6 +882,34 @@ private struct CompletionMomentPage: View {
                 checked = checked >= 5 ? 4 : 5
             }
         }
+    }
+
+    /// The ring that plays it built in, and the modifier on a view of the app's own.
+    private var completionCode: String {
+        let ring = SwiftCode.call("ProgressRing", [
+            .labeled("progress", "goal.progress"),
+            .labeled("size", "AppIconSize.Tile.xxl"),
+            .labeled("lineWidth", "6"),
+            .labeled("showsTrack", "true"),
+            .labeled("celebratesCompletion", "true"),
+        ])
+        let card = SwiftCode.modifier("GoalCard(goal)", "completionMoment", [
+            .labeled("isComplete", "goal.progress >= 1"),
+            .labeled("in", "RoundedRectangle(cornerRadius: AppRadius.xl)"),
+        ])
+        return ring + "\n\n" + card
+    }
+
+    /// A goal and a list on their way, and the change that plays the moment.
+    private var completionCases: [SpecimenCase] {
+        [
+            SpecimenCase("Almost there") { progress = 0.8; checked = 4 },
+            SpecimenCase("Goal reached") {
+                checked = 4
+                withAnimation(AppAnimation.smooth) { progress = 1 }
+            },
+            SpecimenCase("List done") { progress = 0.8; checked = 5 },
+        ]
     }
 }
 
@@ -663,7 +935,8 @@ private struct RipplePage: View {
                 ".ripple(trigger:at:) plays from a point each time the trigger changes; .rippleOnTap() from wherever the view is tapped (its buttons still work).",
                 "A Metal layer effect that runs only while the ripple plays (1.6 s). The shaders ship compiled, so apps need no Metal Toolchain.",
                 "Under Reduce Motion it does not play.",
-            ]
+            ],
+            code: rippleCode
         ) {
             VStack(spacing: AppSpacing.lg) {
                 BalanceCard(iconSource: .sfSymbol("creditcard.fill"), title: "Kaspi Gold",
@@ -683,6 +956,17 @@ private struct RipplePage: View {
             ChoiceControl("From", selection: $origin, options: [("Centre", 0), ("Top leading", 1), ("Bottom trailing", 2)])
             ActionControl("Ripple the card", systemImage: "drop") { ripples += 1 }
         }
+    }
+
+    /// The ripple from the chosen point when the goal is reached, and one on every tap.
+    private var rippleCode: String {
+        let origins = [".center", ".topLeading", ".bottomTrailing"]
+        let card = SwiftCode.modifier("GoalCard(goal)", "ripple", [
+            .labeled("trigger", "goal.isReached"),
+            .option("at", origins[origin], default: ".center"),
+        ])
+        let banner = SwiftCode.modifier("PromoBanner()", "rippleOnTap")
+        return card + "\n\n" + banner
     }
 }
 
@@ -780,7 +1064,8 @@ private struct DissolvePage: View {
             notes: [
                 "Remove with .transition(.dissolve) and an animation of about 0.6 s: withAnimation(.easeIn(duration: 0.6)) { … }.",
                 "One Metal layer effect, only while the transition plays; a fade under Reduce Motion.",
-            ]
+            ],
+            code: dissolveCode
         ) {
             VStack(spacing: AppSpacing.sm) {
                 ForEach(items, id: \.self) { item in
@@ -803,6 +1088,14 @@ private struct DissolvePage: View {
                 withAnimation(.easeOut(duration: 0.6)) { items.append("Lunch \(removed) · 3 500 ₸") }
             }
         }
+    }
+
+    /// Rows that dissolve as they go, and the deletion that plays it.
+    private var dissolveCode: String {
+        let row = SwiftCode.modifier("ExpenseRow(expense)", "transition", [.positional(".dissolve")])
+        let list = "ForEach(expenses) { expense in\n" + SwiftCode.indent(row) + "\n}"
+        let delete = "withAnimation(.easeIn(duration: 0.6))" + SwiftCode.closure("expenses.remove(at: index)")
+        return list + "\n\n" + delete
     }
 }
 
@@ -833,7 +1126,9 @@ private struct HeroBackgroundPage: View {
                 "Dark mode: sets \\.heroTone to .onColor, so HeroSection, TrendBadge, HeroHalfGauge, HeroBarPair, HeroSparkline, HeroMilestoneGauge and HeroProportionBar draw in white. Light mode (4.5.1): a pale tint, the tone stays .onSurface and the pieces draw as on the page, the text in black. ScoreGaugeCard(style: .hero) lies on it.",
                 "Edge to edge at the top of a scroll view; the cards that follow rise over its 96 pt fade (.padding(.top, -AppSpacing.xxl)).",
                 ".heroScrollEdge() on the scroll view keeps the bar's soft scroll edge off while the colour is under the bar, and starts the gradient at the screen's top edge, not under the bar (4.5.1). “Open as a screen” shows both.",
-            ]
+            ],
+            code: heroCode,
+            cases: heroCases
         ) {
             VStack(spacing: AppSpacing.xl) {
                 HeroBackgroundSample(chart: chart)
@@ -858,6 +1153,55 @@ private struct HeroBackgroundPage: View {
             }
             .tint(AppColors.accent)
         }
+    }
+
+    /// The insight's hero with the chosen chart, on the chosen tone.
+    private var heroCode: String {
+        let colors = ["AppColors.Status.positive", "AppColors.accent", "AppColors.Status.warning", "AppColors.Status.negative"]
+        let hero = SwiftCode.call("HeroSection", [
+            .labeled("icon", "nil"),
+            .text("title", "Spending"),
+            .labeled("showsIcon", "false"),
+            .labeled("primaryAmount", "spending.total"),
+            .text("primaryCurrency", "KZT"),
+            .text("subtitle", "September against August"),
+        ], trailing: "TrendBadge(direction: .up, changePercent: spending.change)")
+        let heroChart: String
+        switch chart {
+        case 0:
+            heroChart = SwiftCode.call("HeroBarPair", [
+                .labeled("previous", "august.total"),
+                .labeled("current", "september.total"),
+                .labeled("color", "AppColors.Status.warning"),
+                .text("currency", "KZT"),
+            ])
+        case 1:
+            heroChart = SwiftCode.call("HeroSparkline", [
+                .labeled("dataPoints", "months"),
+                .labeled("series", "spendingSeries"),
+                .labeled("markExtremes", "true"),
+            ])
+        default:
+            let bar = SwiftCode.call("HeroProportionBar", [
+                .labeled("segments", "categorySlices"),
+                .text("currency", "KZT"),
+            ])
+            heroChart = SwiftCode.modifier(bar, "screenPadding")
+        }
+        var stack = "VStack(spacing: AppSpacing.xl)" + SwiftCode.closure(hero + "\n" + heroChart)
+        stack = SwiftCode.modifier(stack, "padding", [.positional(".vertical"), .positional("AppSpacing.lg")])
+        stack = SwiftCode.modifier(stack, "padding", [.positional(".bottom"), .positional("AppSpacing.xxl")])
+        return SwiftCode.modifier(stack, "heroBackground", [.positional(colors[tone])])
+    }
+
+    /// Insights in each tone, each with the chart that suits it.
+    private var heroCases: [SpecimenCase] {
+        [
+            SpecimenCase("Overspent") { tone = 2; chart = 0 },
+            SpecimenCase("On track") { tone = 0; chart = 1 },
+            SpecimenCase("Shares") { tone = 1; chart = 2 },
+            SpecimenCase("Over the limit") { tone = 3; chart = 0 },
+        ]
     }
 }
 

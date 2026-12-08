@@ -44,6 +44,8 @@ private struct FormattedAmountTextPage: View {
     @State private var hidden = false
     @State private var negative = false
     @State private var state: SpecimenState = .content
+    /// The amount's currency: the tenge, or the dollar of a case.
+    @State private var currency = "KZT"
 
     private var currencyDisplay: AmountCurrencyDisplay {
         switch unit {
@@ -61,14 +63,16 @@ private struct FormattedAmountTextPage: View {
             notes: [
                 "Hidden amounts: .amountsHidden() above it turns it into •••• ₸.",
                 "Loading: FormattedAmountTextSkeleton(font:width:).",
-            ]
+            ],
+            code: amountCode,
+            cases: amountCases
         ) {
             if state == .loading {
                 FormattedAmountTextSkeleton(font: AppTypography.h1, width: 220)
             } else {
                 FormattedAmountText(
                     amount: negative ? -amount : amount,
-                    currency: "KZT",
+                    currency: currency,
                     fontSize: AppTypography.h1,
                     fontWeight: .bold,
                     color: AppColors.Text.primary,
@@ -90,6 +94,55 @@ private struct FormattedAmountTextPage: View {
             ToggleControl("Hidden", isOn: $hidden)
         }
     }
+
+    /// The amount as the controls set it, the defaults left out; its skeleton while it loads.
+    private var amountCode: String {
+        if state == .loading {
+            return SwiftCode.call("FormattedAmountTextSkeleton", [
+                .labeled("font", "AppTypography.h1"),
+                .number("width", 220, default: 100),
+            ])
+        }
+        let unitCode: String
+        switch unit {
+        case 1: unitCode = ".code"
+        case 2: unitCode = ".numberOnly"
+        default: unitCode = ".symbol"
+        }
+        let text = SwiftCode.call("FormattedAmountText", [
+            .labeled("amount", SwiftCode.number(negative ? -amount : amount)),
+            .text("currency", currency),
+            .labeled("fontSize", "AppTypography.h1"),
+            .labeled("fontWeight", ".bold"),
+            .labeled("color", "AppColors.Text.primary"),
+            .option("policy", ".\(policy)", default: ".adaptive"),
+            .option("sign", ".\(sign)", default: ".automatic"),
+            .option("currencyDisplay", unitCode, default: ".symbol"),
+        ])
+        return hidden ? SwiftCode.modifier(text, "amountsHidden") : text
+    }
+
+    /// Amounts as the apps show them.
+    private var amountCases: [SpecimenCase] {
+        [
+            SpecimenCase("Zero") {
+                state = .content; amount = 0; negative = false; currency = "KZT"; policy = .adaptive
+                sign = .automatic; unit = 0; hidden = false
+            },
+            SpecimenCase("Expense") {
+                state = .content; amount = 12_500; negative = true; currency = "KZT"; policy = .adaptive
+                sign = .automatic; unit = 0; hidden = false
+            },
+            SpecimenCase("Huge balance") {
+                state = .content; amount = 4_875_320.5; negative = false; currency = "KZT"; policy = .compact
+                sign = .automatic; unit = 0; hidden = false
+            },
+            SpecimenCase("Dollar income") {
+                state = .content; amount = 249.99; negative = false; currency = "USD"; policy = .full
+                sign = .always; unit = 1; hidden = false
+            },
+        ]
+    }
 }
 
 private struct AmountInputPage: View {
@@ -99,13 +152,33 @@ private struct AmountInputPage: View {
     var body: some View {
         ComponentPage(
             name: "AmountInput",
-            summary: "An amount typed in large digits that animate as they change; the size shrinks to fit."
+            summary: "An amount typed in large digits that animate as they change; the size shrinks to fit.",
+            code: inputCode,
+            cases: inputCases
         ) {
             AmountInput(amount: $amount, baseFontSize: size)
         } controls: {
             SliderControl("Font size", value: $size, in: 32...64, step: 2)
             TextControl("Amount", text: $amount)
         }
+    }
+
+    /// The field as the controls set it, the default size left out.
+    private var inputCode: String {
+        SwiftCode.call("AmountInput", [
+            .labeled("amount", "$amount"),
+            .number("baseFontSize", size, default: 56),
+        ])
+    }
+
+    /// Amounts as people type them.
+    private var inputCases: [SpecimenCase] {
+        [
+            SpecimenCase("Empty") { amount = ""; size = 48 },
+            SpecimenCase("Cents") { amount = "19.99"; size = 48 },
+            SpecimenCase("Huge amount") { amount = "125000000"; size = 48 },
+            SpecimenCase("Small field") { amount = "1250"; size = 32 },
+        ]
     }
 }
 
@@ -116,13 +189,33 @@ private struct AmountDigitDisplayPage: View {
     var body: some View {
         ComponentPage(
             name: "AmountDigitDisplay",
-            summary: "The digits of an amount being typed, grouped, with a BlinkingCursor while focused: what AmountInput and the calculator draw."
+            summary: "The digits of an amount being typed, grouped, with a BlinkingCursor while focused: what AmountInput and the calculator draw.",
+            code: digitsCode,
+            cases: digitsCases
         ) {
             AmountDigitDisplay(rawAmount: raw, baseFontSize: 48, isFocused: isFocused)
         } controls: {
             ToggleControl("Focused (cursor)", isOn: $isFocused)
             TextControl("Digits", text: $raw)
         }
+    }
+
+    /// The digits as the controls set them, the defaults left out.
+    private var digitsCode: String {
+        SwiftCode.call("AmountDigitDisplay", [
+            .text("rawAmount", raw),
+            .number("baseFontSize", 48, default: 56),
+            .flag("isFocused", isFocused),
+        ])
+    }
+
+    /// Digits as people type them.
+    private var digitsCases: [SpecimenCase] {
+        [
+            SpecimenCase("Nothing typed") { raw = ""; isFocused = true },
+            SpecimenCase("Cents") { raw = "0.05"; isFocused = true },
+            SpecimenCase("Huge amount") { raw = "125000000"; isFocused = false },
+        ]
     }
 }
 
@@ -134,7 +227,9 @@ private struct CalculatorPage: View {
             name: "CalculatorKeypad",
             summary: "A keypad with + − × ÷ that drives a CalculatorAmountDisplay above it; hold ⌫ to clear.",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            code: calculatorCode,
+            cases: calculatorCases
         ) {
             VStack(spacing: AppSpacing.md) {
                 CalculatorAmountDisplay(model: model, baseFontSize: 44)
@@ -145,6 +240,33 @@ private struct CalculatorPage: View {
             ActionControl("Reset to 1 250", systemImage: "arrow.counterclockwise") { model.seed("1250") }
             ActionControl("Clear", systemImage: "xmark.circle") { model.clear() }
         }
+    }
+
+    /// The display and the keypad over one model, as an amount sheet wires them.
+    private var calculatorCode: String {
+        let declaration = "@State private var calculator = "
+            + SwiftCode.call("CalculatorInputModel", [.text("seed", "1250")])
+        let display = SwiftCode.modifier(
+            SwiftCode.call("CalculatorAmountDisplay", [
+                .labeled("model", "calculator"),
+                .number("baseFontSize", 44, default: 56),
+            ]),
+            "frame", [.labeled("maxWidth", ".infinity")]
+        )
+        let keypad = SwiftCode.call("CalculatorKeypad", [.labeled("model", "calculator")])
+        return declaration + "\n\n" + "VStack(spacing: AppSpacing.md)" + SwiftCode.closure(display + "\n" + keypad)
+    }
+
+    /// Amounts as people work them out.
+    private var calculatorCases: [SpecimenCase] {
+        [
+            SpecimenCase("Empty") { model.clear() },
+            SpecimenCase("Cents") { model.seed("19.99") },
+            SpecimenCase("Huge amount") { model.seed("125000000") },
+            SpecimenCase("Split a bill") {
+                model.seed("18600"); model.tapOperator(.divide); model.tapDigit("3")
+            },
+        ]
     }
 }
 
@@ -165,7 +287,9 @@ private struct CurrencyAmountInputPage: View {
             notes: [
                 "The ≈ line needs the app's DesignKitCurrencyConverter.",
                 "With a EUR card, USD shows ≈ €; EUR, the card's own currency, shows ≈ ₸."
-            ]
+            ],
+            code: inputCode,
+            cases: inputCases
         ) {
             CurrencyAmountInput(
                 amount: $amount,
@@ -181,6 +305,36 @@ private struct CurrencyAmountInputPage: View {
             ToggleControl("Error", isOn: $showsError)
         }
     }
+
+    /// The field as the controls set it, the defaults left out.
+    private var inputCode: String {
+        SwiftCode.call("CurrencyAmountInput", [
+            .labeled("amount", "$amount"),
+            .labeled("currency", "$currency"),
+            .text("baseCurrency", "KZT"),
+            .option("equivalentCurrency", SwiftCode.string(equivalentCurrency), default: SwiftCode.string("KZT")),
+            .labeled("currencies", SwiftCode.array(["KZT", "USD", "EUR", "RUB"].map { SwiftCode.string($0) })),
+            showsError ? .text("errorMessage", "Not enough on the account") : nil,
+        ])
+    }
+
+    /// Amounts as people enter them.
+    private var inputCases: [SpecimenCase] {
+        [
+            SpecimenCase("Empty") {
+                amount = ""; currency = "KZT"; equivalentCurrency = "KZT"; showsError = false
+            },
+            SpecimenCase("In dollars") {
+                amount = "49.99"; currency = "USD"; equivalentCurrency = "KZT"; showsError = false
+            },
+            SpecimenCase("EUR card") {
+                amount = "1250"; currency = "USD"; equivalentCurrency = "EUR"; showsError = false
+            },
+            SpecimenCase("Too much") {
+                amount = "5000000"; currency = "KZT"; equivalentCurrency = "KZT"; showsError = true
+            },
+        ]
+    }
 }
 
 private struct CurrencyPickerMenuPage: View {
@@ -192,13 +346,33 @@ private struct CurrencyPickerMenuPage: View {
             name: "CurrencyPickerMenu",
             summary: "The currency chip: a menu of the app's currencies, with “Customize…” at the end.",
             since: "1.10.0",
-            apps: [.tenra]
+            apps: [.tenra],
+            code: menuCode,
+            cases: menuCases
         ) {
             CurrencyPickerMenu(selection: $currency, currencies: ["KZT", "USD", "EUR", "RUB"],
                                onCustomize: customizes ? {} : nil)
         } controls: {
             ToggleControl("Customize…", isOn: $customizes)
         }
+    }
+
+    /// The chip as the controls set it, without “Customize…” when it is off.
+    private var menuCode: String {
+        SwiftCode.call("CurrencyPickerMenu", [
+            .labeled("selection", "$currency"),
+            .labeled("currencies", SwiftCode.array(["KZT", "USD", "EUR", "RUB"].map { SwiftCode.string($0) })),
+            customizes ? .labeled("onCustomize", "{ showsCurrencySettings = true }") : nil,
+        ])
+    }
+
+    /// Chips as the apps set them.
+    private var menuCases: [SpecimenCase] {
+        [
+            SpecimenCase("Tenge") { currency = "KZT"; customizes = true },
+            SpecimenCase("Dollar") { currency = "USD"; customizes = true },
+            SpecimenCase("Fixed list") { currency = "RUB"; customizes = false },
+        ]
     }
 }
 
@@ -210,7 +384,8 @@ private struct CurrencyListPage: View {
             name: "CurrencyList",
             summary: "Every currency, popular ones first, with search; pushed from a currency chip.",
             since: "1.10.0",
-            apps: [.tenra]
+            apps: [.tenra],
+            code: listCode
         ) {
             NavigationLink {
                 CurrencyList(selection: currency) { currency = $0 }
@@ -220,6 +395,16 @@ private struct CurrencyListPage: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    /// The list pushed from a currency chip; a pick sets the currency.
+    private var listCode: String {
+        let list = SwiftCode.modifier(
+            SwiftCode.call("CurrencyList", [.labeled("selection", "currency")], trailing: "currency = $0"),
+            "navigationTitle", [.text("Currency")]
+        )
+        return "NavigationLink {\n" + SwiftCode.indent(list) + "\n} label: {\n"
+            + SwiftCode.indent("Text(currency)") + "\n}"
     }
 }
 
@@ -240,7 +425,9 @@ private struct CurrencyRowPage: View {
             since: "3.6.0",
             apps: [.tenra],
             canvas: .fill,
-            notes: ["No padding of its own: a List insets it. Wrap it in a Button with .buttonStyle(.plain) to make it pick."]
+            notes: ["No padding of its own: a List insets it. Wrap it in a Button with .buttonStyle(.plain) to make it pick."],
+            code: rowCode,
+            cases: rowCases
         ) {
             VStack(spacing: AppSpacing.md) {
                 ForEach(currencies) { currency in
@@ -260,23 +447,68 @@ private struct CurrencyRowPage: View {
             ToggleControl("KZT locked", isOn: $locksKZT)
         }
     }
+
+    /// The rows as the controls set them: a tap picks, the account's own currency locked.
+    private var rowCode: String {
+        let row = SwiftCode.call("CurrencyRow", [
+            .positional("currency"),
+            .labeled("isSelected", "chosen.contains(currency.code)"),
+            locksKZT ? .labeled("isLocked", "currency.code == accountCurrency") : nil,
+        ])
+        let button = "Button { toggle(currency.code) } label: {\n" + SwiftCode.indent(row) + "\n}"
+        let plain = SwiftCode.modifier(button, "buttonStyle", [.positional(".plain")])
+        return "ForEach(currencies) { currency in\n" + SwiftCode.indent(plain) + "\n}"
+    }
+
+    /// Choices as an account's currencies hold them.
+    private var rowCases: [SpecimenCase] {
+        [
+            SpecimenCase("Account currency") { locksKZT = true; chosen = ["USD"] },
+            SpecimenCase("Nothing chosen") { locksKZT = false; chosen = [] },
+            SpecimenCase("All chosen") { locksKZT = false; chosen = ["KZT", "USD", "EUR"] },
+        ]
+    }
 }
 
 private struct ConvertedAmountPage: View {
     @State private var from = "USD"
+    /// The amount converted: 100, or a case's.
+    @State private var amount = 100.0
 
     var body: some View {
         ComponentPage(
             name: "ConvertedAmount",
             summary: "≈ an amount in another currency, converted by the app's DesignKitCurrencyConverter.",
             apps: [.tenra],
-            notes: ["The Gallery sets a sample converter; without one the view shows nothing."]
+            notes: ["The Gallery sets a sample converter; without one the view shows nothing."],
+            code: convertedCode,
+            cases: convertedCases
         ) {
-            ConvertedAmount(amount: 100, fromCurrency: from, toCurrency: "KZT",
+            ConvertedAmount(amount: amount, fromCurrency: from, toCurrency: "KZT",
                                 fontSize: AppTypography.bodySmall, color: AppColors.Text.secondary)
         } controls: {
             ChoiceControl("From", selection: $from, options: [("USD", "USD"), ("EUR", "EUR"), ("RUB", "RUB")])
         }
+    }
+
+    /// The line as the controls set it.
+    private var convertedCode: String {
+        SwiftCode.call("ConvertedAmount", [
+            .labeled("amount", SwiftCode.number(amount)),
+            .text("fromCurrency", from),
+            .text("toCurrency", "KZT"),
+            .labeled("fontSize", "AppTypography.bodySmall"),
+            .labeled("color", "AppColors.Text.secondary"),
+        ])
+    }
+
+    /// Amounts in other currencies, as the apps convert them.
+    private var convertedCases: [SpecimenCase] {
+        [
+            SpecimenCase("Subscription") { amount = 9.99; from = "USD" },
+            SpecimenCase("Rent in euros") { amount = 1_250; from = "EUR" },
+            SpecimenCase("Huge amount") { amount = 2_500_000; from = "RUB" },
+        ]
     }
 }
 
@@ -288,13 +520,33 @@ private struct SpentBudgetTextPage: View {
         ComponentPage(
             name: "SpentBudgetText",
             summary: "“Spent / budget” on one line.",
-            apps: [.tenra]
+            apps: [.tenra],
+            code: budgetCode,
+            cases: budgetCases
         ) {
             SpentBudgetText(spent: spent, budget: budget, currency: "KZT")
         } controls: {
             SliderControl("Spent", value: $spent, in: 0...400_000, step: 1_000)
             SliderControl("Budget", value: $budget, in: 50_000...400_000, step: 1_000)
         }
+    }
+
+    /// The line as the controls set it, the default look left out.
+    private var budgetCode: String {
+        SwiftCode.call("SpentBudgetText", [
+            .labeled("spent", SwiftCode.number(spent)),
+            .labeled("budget", SwiftCode.number(budget)),
+            .text("currency", "KZT"),
+        ])
+    }
+
+    /// Budgets as a month goes.
+    private var budgetCases: [SpecimenCase] {
+        [
+            SpecimenCase("Nothing spent") { spent = 0; budget = 250_000 },
+            SpecimenCase("On the limit") { spent = 250_000; budget = 250_000 },
+            SpecimenCase("Over budget") { spent = 312_000; budget = 250_000 },
+        ]
     }
 }
 
@@ -304,12 +556,32 @@ private struct AmountPercentagePage: View {
     var body: some View {
         ComponentPage(
             name: "AmountPercentage",
-            summary: "An amount with its share under it: the trailing side of a breakdown row."
+            summary: "An amount with its share under it: the trailing side of a breakdown row.",
+            code: shareCode,
+            cases: shareCases
         ) {
             AmountPercentage(amount: 42_000, currency: "KZT", percentage: percentage)
         } controls: {
             SliderControl("Share", value: $percentage, in: 0...100, step: 1) { "\(Int($0))%" }
         }
+    }
+
+    /// The amount and its share as the control sets it.
+    private var shareCode: String {
+        SwiftCode.call("AmountPercentage", [
+            .labeled("amount", SwiftCode.number(42_000)),
+            .text("currency", "KZT"),
+            .labeled("percentage", SwiftCode.number(percentage)),
+        ])
+    }
+
+    /// Shares as a breakdown shows them.
+    private var shareCases: [SpecimenCase] {
+        [
+            SpecimenCase("Nothing") { percentage = 0 },
+            SpecimenCase("A sliver") { percentage = 0.4 },
+            SpecimenCase("All of it") { percentage = 100 },
+        ]
     }
 }
 
@@ -322,7 +594,9 @@ private struct RedactableAmountPage: View {
             name: "RedactableAmount",
             summary: "A card's total that shows a skeleton line of its own width while it loads.",
             since: "1.7.0",
-            apps: [.tenra]
+            apps: [.tenra],
+            code: totalCode,
+            cases: totalCases
         ) {
             RedactableAmount(amount: 2_450_000, currency: "KZT", isLoading: isLoading)
                 .amountsHidden(hidden)
@@ -330,6 +604,25 @@ private struct RedactableAmountPage: View {
             ToggleControl("Loading", isOn: $isLoading)
             ToggleControl("Hidden", isOn: $hidden)
         }
+    }
+
+    /// The total as the controls set it.
+    private var totalCode: String {
+        let total = SwiftCode.call("RedactableAmount", [
+            .labeled("amount", SwiftCode.number(2_450_000)),
+            .text("currency", "KZT"),
+            .labeled("isLoading", isLoading ? "true" : "false"),
+        ])
+        return hidden ? SwiftCode.modifier(total, "amountsHidden") : total
+    }
+
+    /// A card's total as it loads and hides.
+    private var totalCases: [SpecimenCase] {
+        [
+            SpecimenCase("Loading") { isLoading = true; hidden = false },
+            SpecimenCase("Loaded") { isLoading = false; hidden = false },
+            SpecimenCase("Hidden") { isLoading = false; hidden = true },
+        ]
     }
 }
 
@@ -354,7 +647,9 @@ private struct LiveAmountTextPage: View {
                 "Built on FormattedAmountText, whose digits already roll; no timers. Hidden amounts stay hidden.",
                 "Loading: LiveAmountTextSkeleton (the FormattedAmountText line). With SkeletonReveal the amount comes into focus, then rolls up.",
                 "Under Reduce Motion the amount is simply there and changes without a flash.",
-            ]
+            ],
+            code: liveCode,
+            cases: liveCases
         ) {
             SkeletonReveal(isLoading: state == .loading) {
                 LiveAmountText(
@@ -379,5 +674,42 @@ private struct LiveAmountTextPage: View {
             ToggleControl("Flashes changes", isOn: $flashes)
             ToggleControl("Hidden", isOn: $hidden)
         }
+    }
+
+    /// The amount as the controls set it, the defaults left out; its skeleton while it loads.
+    private var liveCode: String {
+        if state == .loading {
+            return SwiftCode.call("LiveAmountTextSkeleton", [
+                .labeled("font", "AppTypography.h1"),
+                .number("width", 220, default: 100),
+            ])
+        }
+        let text = SwiftCode.call("LiveAmountText", [
+            .labeled("amount", SwiftCode.number(amount)),
+            .text("currency", "KZT"),
+            .labeled("fontSize", "AppTypography.h1"),
+            .labeled("fontWeight", ".bold"),
+            .flag("rollsUpOnAppear", rollsUp, default: true),
+            .flag("flashesChanges", flashes, default: true),
+        ])
+        return hidden ? SwiftCode.modifier(text, "amountsHidden") : text
+    }
+
+    /// Balances as a hero shows them, each arriving anew.
+    private var liveCases: [SpecimenCase] {
+        [
+            SpecimenCase("Zero") {
+                state = .content; amount = 0; rollsUp = true; flashes = true; hidden = false; replay += 1
+            },
+            SpecimenCase("Huge balance") {
+                state = .content; amount = 125_000_000; rollsUp = true; flashes = true; hidden = false; replay += 1
+            },
+            SpecimenCase("Overdrawn") {
+                state = .content; amount = -48_300; rollsUp = true; flashes = true; hidden = false; replay += 1
+            },
+            SpecimenCase("Still") {
+                state = .content; amount = 1_284_500; rollsUp = false; flashes = false; hidden = false; replay += 1
+            },
+        ]
     }
 }

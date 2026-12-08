@@ -162,7 +162,9 @@ private struct AnimatedTitleInputPage: View {
     var body: some View {
         ComponentPage(
             name: "AnimatedTitleInput",
-            summary: "A large title typed in place, each letter animating in: the name in an edit sheet's hero."
+            summary: "A large title typed in place, each letter animating in: the name in an edit sheet's hero.",
+            code: titleCode,
+            cases: titleCases
         ) {
             AnimatedTitleInput(text: $title, placeholder: "Untitled",
                                alignment: alignment == 0 ? .center : .leading)
@@ -170,6 +172,25 @@ private struct AnimatedTitleInputPage: View {
             ChoiceControl("Alignment", selection: $alignment, options: [("Center", 0), ("Leading", 1)])
             TextControl("Text", text: $title)
         }
+    }
+
+    /// The title field as the controls set it, the defaults left out.
+    private var titleCode: String {
+        SwiftCode.call("AnimatedTitleInput", [
+            .labeled("text", "$name"),
+            .text("placeholder", "Untitled"),
+            .option("alignment", alignment == 0 ? ".center" : ".leading", default: ".center"),
+        ])
+    }
+
+    /// Names typed into an edit sheet's hero.
+    private var titleCases: [SpecimenCase] {
+        [
+            SpecimenCase("Empty") { title = ""; alignment = 0 },
+            SpecimenCase("Account name") { title = "Kaspi Gold"; alignment = 0 },
+            SpecimenCase("Long name") { title = "Emergency fund for the new car"; alignment = 0 },
+            SpecimenCase("Leading") { title = "Groceries"; alignment = 1 },
+        ]
     }
 }
 
@@ -337,7 +358,9 @@ private struct TagInputPage: View {
             since: "0.7.0",
             apps: [.dalada],
             canvas: .fill,
-            notes: ["Return or a comma adds a tag; duplicates and blanks are dropped. A fixed set of options → ChipPicker."]
+            notes: ["Return or a comma adds a tag; duplicates and blanks are dropped. A fixed set of options → ChipPicker."],
+            code: tagCode,
+            cases: tagCases
         ) {
             TagInput("Add a tag", tags: $tags, suggestions: ["Perch", "Night", "Kids", "4x4 only"],
                      maxTags: limited ? 3 : nil)
@@ -345,6 +368,30 @@ private struct TagInputPage: View {
             ToggleControl("At most 3", isOn: $limited)
             ActionControl("Clear", systemImage: "xmark.circle") { tags = [] }
         }
+    }
+
+    /// The tags field as the controls set it, the defaults left out.
+    private var tagCode: String {
+        let suggestions = ["Perch", "Night", "Kids", "4x4 only"].map { SwiftCode.string($0) }
+        return SwiftCode.call("TagInput", [
+            .text("Add a tag"),
+            .labeled("tags", "$tags"),
+            .labeled("suggestions", SwiftCode.array(suggestions)),
+            limited ? .labeled("maxTags", "3") : nil,
+        ])
+    }
+
+    /// Tags of a catch or a place, from none to more than a line.
+    private var tagCases: [SpecimenCase] {
+        [
+            SpecimenCase("Two tags") { tags = ["Pike", "Early morning"]; limited = false },
+            SpecimenCase("No tags") { tags = []; limited = false },
+            SpecimenCase("At the limit") { tags = ["Pike", "Perch", "Night"]; limited = true },
+            SpecimenCase("Many tags") {
+                tags = ["Pike", "Perch", "Early morning", "Night", "Kids", "Boat launch", "4x4 only"]
+                limited = false
+            },
+        ]
     }
 }
 
@@ -391,7 +438,9 @@ private struct SearchSuggestionsPage: View {
                 "The search stays the system's: .searchable places the field, the lines go in its own suggestion list, which covers the screen while it shows.",
                 "A tap puts the text in the field, records it and hides the suggestions until the text changes; ↖ puts it in the field to keep typing; swipe removes a recent query.",
                 "Keep RecentSearches with @AppStorage under the screen's own key. Suggestions whose title, subtitle or completion contain the text show, up to limit (5).",
-            ]
+            ],
+            code: suggestionsCode,
+            cases: suggestionsCases
         ) {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 List {
@@ -422,6 +471,45 @@ private struct SearchSuggestionsPage: View {
             ActionControl("Reset recent queries", systemImage: "arrow.counterclockwise") { recent = sampleRecent }
             ActionControl("Try it in a search field", systemImage: "magnifyingglass") { isTrying = true }
         }
+    }
+
+    /// The screen's list with the system search field and the suggestions under it, as the
+    /// controls set them; the recent queries live in the screen's @AppStorage.
+    private var suggestionsCode: String {
+        let list = SwiftCode.call("List", [.positional("results")], trailing: "PlaceRow(place: $0)")
+        let searchable = SwiftCode.modifier(list, "searchable", [.labeled("text", "$query")])
+        let suggestion = SwiftCode.call("SearchSuggestion", [
+            .positional("$0.name"),
+            showsSubtitles ? .labeled("subtitle", "$0.kind") : nil,
+            .labeled("icon", "$0.icon"),
+        ])
+        let mapped: String = "places.map" + SwiftCode.closure(suggestion)
+        let recentArgument: SwiftCode.Argument? = recentBinding != nil ? .labeled("recent", "$recent") : nil
+        let suggestionsArgument: SwiftCode.Argument? = state == .content ? .labeled("suggestions", mapped) : nil
+        return SwiftCode.modifier(searchable, "dsSearchSuggestions", [
+            .labeled("text", "$query"),
+            recentArgument,
+            suggestionsArgument,
+            .flag("isLoading", state == .loading),
+        ])
+    }
+
+    /// The field as a person uses it: empty, typing, nothing found, the places still loading.
+    private var suggestionsCases: [SpecimenCase] {
+        [
+            SpecimenCase("Empty field") {
+                typed = ""; recent = sampleRecent; showsRecent = true; showsSubtitles = true; state = .content
+            },
+            SpecimenCase("Typing") {
+                typed = "ka"; recent = sampleRecent; showsRecent = true; showsSubtitles = true; state = .content
+            },
+            SpecimenCase("No match") {
+                typed = "Balkhash"; recent = sampleRecent; showsRecent = true; showsSubtitles = true; state = .content
+            },
+            SpecimenCase("Loading") {
+                typed = "kap"; recent = sampleRecent; showsRecent = true; showsSubtitles = true; state = .loading
+            },
+        ]
     }
 }
 

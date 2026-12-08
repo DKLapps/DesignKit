@@ -79,7 +79,9 @@ private struct RefreshablePage: View {
             donts: [
                 "Don't put it on a view around the scroll view: it reads the scroll view's pull.",
                 "Don't add a spinner of your own while it refreshes: the beads are the spinner.",
-            ]
+            ],
+            code: refreshCode,
+            cases: refreshCases
         ) {
             if showsPhase {
                 RefreshIndicator(phase: drawnPhase, source: source)
@@ -110,6 +112,50 @@ private struct RefreshablePage: View {
                 ChoiceControl("Source", selection: $source, options: [("Island", .island), ("Top edge", .topEdge)])
             }
         }
+    }
+
+    /// The phase as the call writes it.
+    private var phaseCode: String {
+        let seconds = SwiftCode.number(elapsed)
+        switch phase {
+        case 0:
+            let pull = SwiftCode.number(progress)
+            return elapsed == 0 ? ".pulling(progress: \(pull))" : ".pulling(progress: \(pull), elapsed: \(seconds))"
+        case 2:
+            return ".finishing(elapsed: \(seconds))"
+        default:
+            return ".refreshing(elapsed: \(seconds))"
+        }
+    }
+
+    /// The list with its refresh, or the indicator in the phase picked, the defaults left out.
+    private var refreshCode: String {
+        if showsPhase {
+            return SwiftCode.call("RefreshIndicator", [
+                .labeled("phase", phaseCode),
+                .option("source", ".\(source)", default: ".automatic"),
+            ])
+        }
+        let list = SwiftCode.call("List", [.positional("trips")], trailing: "TripRow(trip: $0)")
+        return SwiftCode.modifier(list, "dsRefreshable", trailing: "await store.reload()")
+    }
+
+    /// Moments of a pull as the apps show them.
+    private var refreshCases: [SpecimenCase] {
+        [
+            SpecimenCase("Live list") {
+                showsPhase = false; refreshes = 0
+            },
+            SpecimenCase("Half pulled") {
+                showsPhase = true; phase = 0; progress = 0.5; elapsed = 0.3; source = .island
+            },
+            SpecimenCase("Loading") {
+                showsPhase = true; phase = 1; progress = 1; elapsed = 0.6; source = .island
+            },
+            SpecimenCase("In a sheet") {
+                showsPhase = true; phase = 2; progress = 1; elapsed = 0.15; source = .topEdge
+            },
+        ]
     }
 }
 
@@ -232,7 +278,9 @@ private struct PendingItemCardPage: View {
                 "The queue, the retry and the delete stay in the app: onRetry and onDiscard are async.",
                 "discardConfirmation words Delete's question for the item (\"Delete the trip and its track?\"); pending.discard.confirm by default.",
                 "Strings: pending.waiting, pending.failed, common.retry, pending.discard, pending.discard.confirm.",
-            ]
+            ],
+            code: pendingCode,
+            cases: pendingCases
         ) {
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 if state == .loading {
@@ -268,6 +316,59 @@ private struct PendingItemCardPage: View {
             ToggleControl("Time", isOn: $showsTime)
             ToggleControl("Own Delete question", isOn: $ownQuestion)
         }
+    }
+
+    /// The item's state as the call writes it.
+    private var pendingStateCode: String {
+        guard failed else { return ".waiting" }
+        let message = SwiftCode.string(showsMessage ? "No connection" : "")
+        return ".failed(message: \(message))"
+    }
+
+    /// The facts under the status, as the call writes them.
+    private var pendingContentCode: String {
+        let facts = #"MetaLine([.text("14.2 km"), .text("3 h 10 min"), .label("2", systemImage: "photo.on.rectangle")])"#
+        return SwiftCode.modifier(facts, "font", [.positional("AppTypography.caption")])
+    }
+
+    /// The call as the controls set it, the defaults left out.
+    private var pendingCode: String {
+        if state == .loading {
+            return SwiftCode.call("PendingItemCardSkeleton", [
+                .number("contentLines", showsContent ? 1 : 0, default: 1),
+            ])
+        }
+        return SwiftCode.call("PendingItemCard", [
+            .text("title", "Morning on Kapchagay"),
+            showsSymbol ? .text("systemImage", "figure.fishing") : nil,
+            .labeled("date", showsTime ? "trip.startedAt" : "nil"),
+            .labeled("state", pendingStateCode),
+            ownQuestion ? .text("discardConfirmation", "Delete the trip and its track? It won’t reach the server.") : nil,
+            .labeled("onRetry", "{ await sync.retry(trip.id) }"),
+            .labeled("onDiscard", "{ await sync.discard(trip.id) }"),
+        ], trailing: showsContent ? pendingContentCode : nil)
+    }
+
+    /// Items in the apps' upload queues.
+    private var pendingCases: [SpecimenCase] {
+        [
+            SpecimenCase("Waiting") {
+                state = .content; failed = false; showsMessage = true; showsContent = true
+                showsSymbol = true; showsTime = true; ownQuestion = false; log = ""
+            },
+            SpecimenCase("Trip failed") {
+                state = .content; failed = true; showsMessage = true; showsContent = true
+                showsSymbol = true; showsTime = true; ownQuestion = true; log = ""
+            },
+            SpecimenCase("No reason") {
+                state = .content; failed = true; showsMessage = false; showsContent = false
+                showsSymbol = false; showsTime = true; ownQuestion = false; log = ""
+            },
+            SpecimenCase("No date") {
+                state = .content; failed = false; showsMessage = true; showsContent = false
+                showsSymbol = true; showsTime = false; ownQuestion = false; log = ""
+            },
+        ]
     }
 }
 
@@ -378,7 +479,9 @@ private struct TrendBadgePage: View {
             apps: [.tenra],
             canvas: onColor ? .bleed : .standard,
             notes: ["Inside .heroBackground (4.5.0) it is white, the pill a translucent white capsule."],
-            styles: ["pill", "inline", "changeIndicator"]
+            styles: ["pill", "inline", "changeIndicator"],
+            code: trendCode,
+            cases: trendCases
         ) {
             if state == .loading {
                 TrendBadgeSkeleton(style: style)
@@ -393,6 +496,38 @@ private struct TrendBadgePage: View {
             ChoiceControl("Style", selection: $style, options: [("Pill", .pill), ("Inline", .inline), ("Indicator", .changeIndicator)])
         }
     }
+
+    /// The call as the controls set it, the defaults left out.
+    private var trendCode: String {
+        let styleArgument: SwiftCode.Argument? = .option("style", ".\(style)", default: ".pill")
+        if state == .loading {
+            return SwiftCode.call("TrendBadgeSkeleton", [styleArgument])
+        }
+        let badge = SwiftCode.call("TrendBadge", [
+            .labeled("direction", ".\(direction)"),
+            .number("changePercent", change),
+            styleArgument,
+        ])
+        return onColor ? SwiftCode.modifier(badge, "heroBackground", [.positional("AppColors.accent")]) : badge
+    }
+
+    /// Changes as the apps show them.
+    private var trendCases: [SpecimenCase] {
+        [
+            SpecimenCase("Growth") {
+                change = 12.4; style = .pill; onColor = false; state = .content
+            },
+            SpecimenCase("Decline") {
+                change = -8.3; style = .inline; onColor = false; state = .content
+            },
+            SpecimenCase("Flat") {
+                change = 0.2; style = .changeIndicator; onColor = false; state = .content
+            },
+            SpecimenCase("On a hero") {
+                change = 4.5; style = .pill; onColor = true; state = .content
+            },
+        ]
+    }
 }
 
 private struct StatusIndicatorBadgePage: View {
@@ -403,7 +538,9 @@ private struct StatusIndicatorBadgePage: View {
         ComponentPage(
             name: "StatusIndicatorBadge",
             summary: "The status of a subscription or loan: active, paused, archived, pending.",
-            apps: [.tenra]
+            apps: [.tenra],
+            code: statusCode,
+            cases: statusCases
         ) {
             if state == .loading {
                 StatusIndicatorBadgeSkeleton()
@@ -416,6 +553,32 @@ private struct StatusIndicatorBadgePage: View {
                 ("Active", .active), ("Paused", .paused), ("Archived", .archived), ("Pending", .pending),
             ])
         }
+    }
+
+    /// The call as the controls set it.
+    private var statusCode: String {
+        if state == .loading {
+            return SwiftCode.call("StatusIndicatorBadgeSkeleton")
+        }
+        return SwiftCode.call("StatusIndicatorBadge", [.labeled("status", ".\(status)")])
+    }
+
+    /// Statuses of the apps' subscriptions and loans.
+    private var statusCases: [SpecimenCase] {
+        [
+            SpecimenCase("Subscription on") {
+                status = .active; state = .content
+            },
+            SpecimenCase("Paused") {
+                status = .paused; state = .content
+            },
+            SpecimenCase("Closed loan") {
+                status = .archived; state = .content
+            },
+            SpecimenCase("Awaiting") {
+                status = .pending; state = .content
+            },
+        ]
     }
 }
 
@@ -569,20 +732,48 @@ private struct MessageBannerPage: View {
 
 private struct InlineStatusTextPage: View {
     @State private var type: InlineStatusText.StatusType = .error
+    /// The line's text, which the cases change.
+    @State private var message = "Amount must be positive"
 
     var body: some View {
         ComponentPage(
             name: "InlineStatusText",
             summary: "A one-line status under a form or a field: error, warning, info, success.",
             apps: [.tenra, .dalada],
-            canvas: .fill
+            canvas: .fill,
+            code: inlineStatusCode,
+            cases: inlineStatusCases
         ) {
-            InlineStatusText(message: "Amount must be positive", type: type)
+            InlineStatusText(message: message, type: type)
         } controls: {
             ChoiceControl("Type", selection: $type, options: [
                 ("Error", .error), ("Warning", .warning), ("Info", .info), ("Success", .success),
             ])
         }
+    }
+
+    /// The call as the controls set it.
+    private var inlineStatusCode: String {
+        SwiftCode.call("InlineStatusText", [.text("message", message), .labeled("type", ".\(type)")])
+    }
+
+    /// Lines under the apps' forms.
+    private var inlineStatusCases: [SpecimenCase] {
+        [
+            SpecimenCase("Invalid amount") {
+                message = "Amount must be positive"; type = .error
+            },
+            SpecimenCase("No rate") {
+                message = "No exchange rate for this day. Today's rate is used."; type = .warning
+            },
+            SpecimenCase("Saved") {
+                message = "Saved to iCloud"; type = .success
+            },
+            SpecimenCase("Long message") {
+                message = "This card pays 3 subscriptions. They move to the account you pick when the card is deleted."
+                type = .info
+            },
+        ]
     }
 }
 
@@ -611,7 +802,9 @@ private struct TooltipPage: View {
             ],
             donts: [
                 "Write paragraphs in it: an explanation is an InfoTip.",
-            ]
+            ],
+            code: tooltipCode,
+            cases: tooltipCases
         ) {
             RoundedRectangle(cornerRadius: AppRadius.md)
                 .fill(AppColors.accent)
@@ -650,6 +843,43 @@ private struct TooltipPage: View {
         } else {
             Tooltip(text, arrowEdge: below ? .top : .bottom, arrowAlignment: arrowAlignment)
         }
+    }
+
+    /// The tooltip in its target's overlay, as the controls set it, the defaults left out.
+    private var tooltipCode: String {
+        let edge: SwiftCode.Argument? = .option("arrowEdge", below ? ".top" : ".bottom", default: ".bottom")
+        let alignment: SwiftCode.Argument? = .option("arrowAlignment", ".\(arrowAlignment)", default: ".center")
+        let tooltip: String
+        if amountStyle {
+            let value = SwiftCode.modifier(SwiftCode.call("Text", [.text(text)]), "font",
+                                           [.positional("AppTypography.numbers(AppTypography.bodySmall.bold())")])
+            let label = SwiftCode.modifier(value, "foregroundStyle", [.positional("AppColors.accent")])
+            tooltip = SwiftCode.call("Tooltip", [edge, alignment], trailing: label)
+        } else {
+            tooltip = SwiftCode.call("Tooltip", [.text(text), edge, alignment])
+        }
+        let anchored = SwiftCode.modifier(tooltip, "tooltipAnchor", [.positional(below ? ".bottom" : ".top")])
+        return SwiftCode.modifier("bar", "overlay", [.labeled("alignment", below ? ".bottom" : ".top")],
+                                  trailing: anchored)
+    }
+
+    /// Values and hints over what was tapped.
+    private var tooltipCases: [SpecimenCase] {
+        [
+            SpecimenCase("Bar amount") {
+                text = "1 250 000 ₸"; amountStyle = true; below = false; arrowAlignment = .center
+            },
+            SpecimenCase("Huge amount") {
+                text = "1 284 500 000 ₸"; amountStyle = true; below = false; arrowAlignment = .center
+            },
+            SpecimenCase("Corner button") {
+                text = "Map layers"; amountStyle = false; below = true; arrowAlignment = .trailing
+            },
+            SpecimenCase("Long hint") {
+                text = "Hold a day to see its payments, then drag across the week to compare the days."
+                amountStyle = false; below = false; arrowAlignment = .leading
+            },
+        ]
     }
 }
 
@@ -760,7 +990,9 @@ private struct TypingIndicatorPage: View {
             notes: [
                 "Insert it with .transition(.popIn) under the last message.",
                 "30 fps from the time, only while AmbientMotionGate allows; otherwise the dots stand still. VoiceOver: “Typing”.",
-            ]
+            ],
+            code: typingCode,
+            cases: typingCases
         ) {
             ZStack {
                 if isTyping {
@@ -775,6 +1007,33 @@ private struct TypingIndicatorPage: View {
             }
             ChoiceControl("Dots", selection: $tint, options: [("Secondary", 0), ("Accent", 1)])
         }
+    }
+
+    /// The indicator under the last message, as the controls set it, the defaults left out.
+    private var typingCode: String {
+        let tintCode = tint == 0 ? "AppColors.Text.secondary" : "AppColors.accent"
+        let indicator = SwiftCode.call("TypingIndicator", [
+            .option("tint", tintCode, default: "AppColors.Text.secondary"),
+        ])
+        return "if isReplying" + SwiftCode.closure(SwiftCode.modifier(indicator, "transition", [.positional(".popIn")]))
+    }
+
+    /// A reply on its way, and the moment it arrives.
+    private var typingCases: [SpecimenCase] {
+        [
+            SpecimenCase("Assistant thinks") {
+                tint = 1
+                withAnimation(AppAnimation.bouncy) { isTyping = true }
+            },
+            SpecimenCase("Friend typing") {
+                tint = 0
+                withAnimation(AppAnimation.bouncy) { isTyping = true }
+            },
+            SpecimenCase("Reply arrived") {
+                tint = 0
+                withAnimation(AppAnimation.bouncy) { isTyping = false }
+            },
+        ]
     }
 }
 
@@ -898,13 +1157,43 @@ private struct StepTrackerPage: View {
             summary: "Where a multi-step process is: done, current, upcoming.",
             since: "0.6.0",
             apps: [.tenra, .dalada],
-            canvas: .fill
+            canvas: .fill,
+            code: stepsCode,
+            cases: stepsCases
         ) {
             StepTracker(steps: ["Place", "Details", "Photos", "Publish"], current: current, showsLabels: showsLabels)
         } controls: {
             StepperControl("Current step", value: $current, in: 0...3)
             ToggleControl("Labels", isOn: $showsLabels)
         }
+    }
+
+    /// The call as the controls set it, the defaults left out.
+    private var stepsCode: String {
+        let steps = SwiftCode.array(["Place", "Details", "Photos", "Publish"].map(SwiftCode.string))
+        return SwiftCode.call("StepTracker", [
+            .labeled("steps", steps),
+            .number("current", Double(current)),
+            .flag("showsLabels", showsLabels, default: true),
+        ])
+    }
+
+    /// Where a new place is in its steps.
+    private var stepsCases: [SpecimenCase] {
+        [
+            SpecimenCase("Just started") {
+                current = 0; showsLabels = true
+            },
+            SpecimenCase("Halfway") {
+                current = 2; showsLabels = true
+            },
+            SpecimenCase("Last step") {
+                current = 3; showsLabels = true
+            },
+            SpecimenCase("No labels") {
+                current = 1; showsLabels = false
+            },
+        ]
     }
 }
 
@@ -916,12 +1205,38 @@ private struct ImportProgressSheetPage: View {
             name: "ImportProgressSheet",
             summary: "A long import's progress: rows done of the total, a bar, Cancel.",
             apps: [.tenra],
-            canvas: .tall(minHeight: 240)
+            canvas: .tall(minHeight: 240),
+            code: importCode,
+            cases: importCases
         ) {
             ImportProgressSheet(currentRow: Int(progress * 250), totalRows: 250, progress: progress) {}
         } controls: {
             SliderControl("Progress", value: $progress, in: 0...1, step: 0.01) { "\(Int($0 * 100))%" }
         }
+    }
+
+    /// The call as the controls set it.
+    private var importCode: String {
+        SwiftCode.call("ImportProgressSheet", [
+            .number("currentRow", Double(Int(progress * 250))),
+            .number("totalRows", 250),
+            .number("progress", progress),
+        ], trailing: "importer.cancel()")
+    }
+
+    /// A statement's import from start to end.
+    private var importCases: [SpecimenCase] {
+        [
+            SpecimenCase("Starting") {
+                progress = 0.02
+            },
+            SpecimenCase("Halfway") {
+                progress = 0.5
+            },
+            SpecimenCase("Almost done") {
+                progress = 0.98
+            },
+        ]
     }
 }
 
@@ -938,7 +1253,9 @@ private struct SkeletonPrimitivesPage: View {
             notes: [
                 "Each component's own skeleton is its “Loading” state on its page.",
                 "A skeleton keeps its component's container and corner; a shape with no corner of its own takes AppRadius.soft.",
-            ]
+            ],
+            code: primitivesCode,
+            cases: primitivesCases
         ) {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 Skeleton(height: 48)
@@ -955,6 +1272,36 @@ private struct SkeletonPrimitivesPage: View {
         } controls: {
             ToggleControl("Shimmer", isOn: $shimmers)
         }
+    }
+
+    /// The shapes as a skeleton writes them: one shimmer and one loading label on the whole.
+    private var primitivesCode: String {
+        let shapes = SwiftCode.call("HStack", [.labeled("spacing", "AppSpacing.md")], trailing: [
+            "Skeleton.circle(AppIconSize.Tile.sm)",
+            "IconSkeleton(style: .roundedSquare(size: AppIconSize.Tile.sm))",
+            "Skeleton.capsule(height: 32, width: 96)",
+        ].joined(separator: "\n"))
+        let stack = SwiftCode.call("VStack", [.labeled("alignment", ".leading"), .labeled("spacing", "AppSpacing.md")], trailing: [
+            "Skeleton(height: 48)",
+            "SkeletonText(AppTypography.h3, width: 160)",
+            "SkeletonText(AppTypography.body, lines: 2)",
+            shapes,
+            "SkeletonRow()",
+        ].joined(separator: "\n"))
+        let skeleton = SwiftCode.modifier(SwiftCode.modifier(stack, "shimmer"), "skeletonLoadingLabel")
+        return shimmers ? skeleton : SwiftCode.modifier(skeleton, "skeletonShimmer", [.positional("false")])
+    }
+
+    /// Placeholders on a screen, and still for a screenshot.
+    private var primitivesCases: [SpecimenCase] {
+        [
+            SpecimenCase("Loading") {
+                shimmers = true
+            },
+            SpecimenCase("Screenshot") {
+                shimmers = false
+            },
+        ]
     }
 }
 
@@ -974,7 +1321,9 @@ private struct ProgressOverlayPage: View {
             notes: [
                 "For a restore, a migration, an import that must finish first. Disable the screen under it at the call site.",
                 "hero: (8.18.0) takes the spinner's place: a view that shows the progress itself, such as a ParticleCreature in .working(progress:), sized by the host.",
-            ]
+            ],
+            code: overlayCode,
+            cases: overlayCases
         ) {
             let screen = VStack(spacing: AppSpacing.md) {
                 Text("Settings")
@@ -1004,6 +1353,40 @@ private struct ProgressOverlayPage: View {
                 SliderControl("Progress", value: $progress, in: 0...1)
             }
         }
+    }
+
+    /// The screen under the overlay, as the controls set it, the defaults left out.
+    private var overlayCode: String {
+        let screen = SwiftCode.modifier("SettingsList()", "disabled", [.positional("isRestoring")])
+        let arguments: [SwiftCode.Argument?] = [
+            .labeled("isPresented", "isRestoring"),
+            .text("title", "Restoring the backup"),
+            showsMessage ? .text("message", "Your data will be back in a moment.") : nil,
+        ]
+        guard withHero else {
+            return SwiftCode.modifier(screen, "progressOverlay", arguments)
+        }
+        let creature = SwiftCode.call("ParticleCreature", [.labeled("mood", ".working(progress: restore.progress)")])
+        let hero = SwiftCode.modifier(creature, "frame", [.labeled("width", "120"), .labeled("height", "120")])
+        return SwiftCode.modifier(screen, "progressOverlay", arguments, trailing: hero)
+    }
+
+    /// A restore as the apps show it.
+    private var overlayCases: [SpecimenCase] {
+        [
+            SpecimenCase("Restoring") {
+                isPresented = true; showsMessage = true; withHero = false; progress = 0.6
+            },
+            SpecimenCase("With mascot") {
+                isPresented = true; showsMessage = true; withHero = true; progress = 0.35
+            },
+            SpecimenCase("Title only") {
+                isPresented = true; showsMessage = false; withHero = false; progress = 0.6
+            },
+            SpecimenCase("Almost done") {
+                isPresented = true; showsMessage = false; withHero = true; progress = 0.95
+            },
+        ]
     }
 }
 
@@ -1043,7 +1426,9 @@ private struct MomentOverlayPage: View {
                 "A warning, an error or anything the person must act on: that is a StatusBanner, a MessageBanner or an alert.",
                 "A moment for every small step: a like or a saved form is a .sparkleBurst or a MessageBanner.",
                 "Buttons inside the hero: the action is primary:, what the moment gives is reward:.",
-            ]
+            ],
+            code: momentCode,
+            cases: momentCases
         ) {
             ZStack {
                 backdrop
@@ -1151,6 +1536,72 @@ private struct MomentOverlayPage: View {
         .padding(AppSpacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(AppColors.Background.page)
+    }
+
+    /// The hero's mood as the call writes it.
+    private var moodCode: String {
+        switch mood {
+        case .celebrating: ".celebrating"
+        case .proud: ".proud"
+        case .love: ".love"
+        default: ".happy"
+        }
+    }
+
+    /// The reward under the text, as the preview draws it.
+    private var rewardCode: String {
+        let name = SwiftCode.modifier(SwiftCode.call("Text", [.text("A crown")]), "font",
+                                      [.positional("AppTypography.bodyEmphasis")])
+        let reason = SwiftCode.modifier(
+            SwiftCode.modifier(SwiftCode.call("Text", [.text("Earned for the goal")]), "font",
+                               [.positional("AppTypography.caption")]),
+            "foregroundStyle", [.positional("AppColors.Text.secondary")])
+        let texts = SwiftCode.call("VStack", [.labeled("alignment", ".leading"), .labeled("spacing", "AppSpacing.xxs")],
+                                   trailing: name + "\n" + reason)
+        let icon = #"Icon(source: .sfSymbol("crown.fill"), size: AppIconSize.Tile.sm)"#
+        let row = SwiftCode.call("HStack", [.labeled("spacing", "AppSpacing.md")], trailing: icon + "\n" + texts)
+        let padded = SwiftCode.modifier(row, "padding", [.positional("AppSpacing.md")])
+        return SwiftCode.modifier(padded, "cardStyle", [.labeled("radius", "AppRadius.lg")])
+    }
+
+    /// The moment as an app presents it over everything, the defaults left out.
+    private var momentCode: String {
+        let creature = SwiftCode.call("ParticleCreature", [.labeled("mood", moodCode)])
+        let hero = SwiftCode.modifier(creature, "frame", [.labeled("width", "200"), .labeled("height", "200")])
+        let primary = SwiftCode.call("MomentAction", [.text("See the goal")], trailing: "router.open(goal)")
+        var overlay = SwiftCode.call("MomentOverlay", [
+            .text("title", title),
+            showsMessage ? .text("message", "A new bike: 250 000 saved, two months early.") : nil,
+            .flag("celebrates", celebrates),
+            hasPrimary ? .labeled("primary", primary) : nil,
+            .text("dismissTitle", "Close"),
+        ], trailing: hero)
+        if hasReward {
+            overlay += " reward:" + SwiftCode.closure(rewardCode)
+        }
+        return SwiftCode.call("MomentPresenter.shared.present", trailing: overlay)
+    }
+
+    /// Good news as the apps celebrate it.
+    private var momentCases: [SpecimenCase] {
+        [
+            SpecimenCase("Goal reached") {
+                title = "Goal reached"; showsMessage = true; celebrates = true; hasPrimary = true
+                hasReward = false; mood = .celebrating; log = ""; replays += 1; isShown = true
+            },
+            SpecimenCase("Reward earned") {
+                title = "Reward earned"; showsMessage = true; celebrates = true; hasPrimary = true
+                hasReward = true; mood = .proud; log = ""; replays += 1; isShown = true
+            },
+            SpecimenCase("Debt settled") {
+                title = "Debt settled"; showsMessage = false; celebrates = false; hasPrimary = false
+                hasReward = false; mood = .happy; log = ""; replays += 1; isShown = true
+            },
+            SpecimenCase("Long title") {
+                title = "A whole month inside every budget you set"; showsMessage = true; celebrates = true
+                hasPrimary = true; hasReward = false; mood = .love; log = ""; replays += 1; isShown = true
+            },
+        ]
     }
 }
 
@@ -1300,7 +1751,9 @@ private struct SpotlightPage: View {
                 "Mark views with .spotlightAnchor(id); put .spotlight($current, message:) on the screen. Another id moves the cut-out there on a spring; nil lifts it.",
                 "A tap anywhere calls onTap (the next step), or lifts it. VoiceOver reads the message; the escape gesture dismisses it.",
                 "By the edge of the screen the message keeps off it and its tail moves to stay over the view (5.5.0): the filter button in the corner. A long message wraps inside the screen's margins.",
-            ]
+            ],
+            code: spotlightCode,
+            cases: spotlightCases
         ) {
             VStack(spacing: AppSpacing.md) {
                 HStack {
@@ -1328,5 +1781,36 @@ private struct SpotlightPage: View {
                 step = step == nil ? .filter : nil
             }
         }
+    }
+
+    /// The marked views and the spotlight over the screen, as an app writes them.
+    private var spotlightCode: String {
+        let anchors = [
+            SwiftCode.modifier("filterButton", "spotlightAnchor", [.positional("TourStep.filter")]),
+            SwiftCode.modifier("balanceCard", "spotlightAnchor", [.positional("TourStep.balance")]),
+            SwiftCode.modifier("addButton", "spotlightAnchor", [.positional("TourStep.add")]),
+            SwiftCode.modifier("insightsButton", "spotlightAnchor", [.positional("TourStep.insights")]),
+        ]
+        let screen = SwiftCode.call("VStack", [.labeled("spacing", "AppSpacing.md")],
+                                    trailing: anchors.joined(separator: "\n"))
+        return SwiftCode.modifier(screen, "spotlight", [
+            .positional("$tourStep"),
+            .labeled("message", "{ $0.message }"),
+        ], trailing: "tourStep = tourStep?.next")
+    }
+
+    /// Steps of the first-launch tour.
+    private var spotlightCases: [SpecimenCase] {
+        [
+            SpecimenCase("Corner button") {
+                step = .filter
+            },
+            SpecimenCase("A card") {
+                step = .balance
+            },
+            SpecimenCase("Last step") {
+                step = .insights
+            },
+        ]
     }
 }
