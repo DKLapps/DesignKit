@@ -5,7 +5,7 @@ priority: 2
 size: m
 created: 2026-11-26
 updated: 2026-12-08
-branch: claude/focused-noether-pwdn1m
+branch: claude/scaled-padding
 ---
 # Spacing that grows with Dynamic Type
 
