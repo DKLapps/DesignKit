@@ -294,7 +294,7 @@ struct TrendChartFrame<Point: ChartPoint, Plot: View>: View {
                 .id(identity)
                 .transition(.opacity)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chartWidth = $0 }
-                .padding(.leading, AppSpacing.lg)
+                .chartPageInset(.leading)
                 .frame(height: ChartMetrics.plotHeight)
             )
         }
@@ -359,7 +359,7 @@ struct TrendChartFrame<Point: ChartPoint, Plot: View>: View {
             entries: content.entries,
             format: valueFormat
         )
-        .screenPadding()
+        .chartPageInset()
         .animation(AppAnimation.chartBannerFade, value: content.title)
         .chartSelectionAnnouncement(announcement(content))
     }

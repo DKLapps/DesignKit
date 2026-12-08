@@ -468,6 +468,7 @@ private struct StatsStripPage: View {
     @State private var count = 4
     @State private var state: SpecimenState = .content
     @State private var explainsFirst = false
+    @State private var showsHeader = false
     /// The five counters' values, which the cases change.
     @State private var values = ["42", "17", "384", "9", "5"]
 
@@ -487,18 +488,30 @@ private struct StatsStripPage: View {
     var body: some View {
         ComponentPage(
             name: "StatsStrip",
-            summary: "Counters side by side in a card; two columns at accessibility text sizes.",
+            summary: "Counters side by side in a card; two columns when a number does not fit, and at accessibility text sizes.",
             since: "1.12.0",
             apps: [.tenra, .dalada, .platina],
             canvas: .fill,
             notes: [
+                "The numbers keep one size (vNext): side by side while each fits its column, in two columns once one does not, the last alone and centred under an odd count. They shrink only where even half the card is too narrow.",
                 "info: (8.19.0) puts an InfoTip after a counter's caption: how the number is counted, where it comes from. infoTitle: is its heading, the counter's full name when the caption is only a unit.",
+                "A header over the counters, in the same card (vNext): StatsStrip(items:) { LinearProgressBar(value:) }, what they sum up.",
+            ],
+            dos: [
+                "Keep the numbers short: \"54 h\" rather than \"53 h 50 min\", \"Yesterday\" rather than a date and a time.",
+            ],
+            donts: [
+                "Don't shrink a number to keep a row: the strip moves to two columns by itself.",
             ],
             code: code,
             cases: cases
         ) {
             if state == .loading {
                 StatsStripSkeleton(count: count)
+            } else if showsHeader {
+                StatsStrip(items: Array(all.prefix(count))) {
+                    LinearProgressBar(value: 0.64)
+                }
             } else {
                 StatsStrip(items: Array(all.prefix(count)))
             }
@@ -506,6 +519,7 @@ private struct StatsStripPage: View {
             StateControl(state: $state)
             StepperControl("Counters", value: $count, in: 2...5)
             ToggleControl("Explain the first (info:)", isOn: $explainsFirst)
+            ToggleControl("Header (a progress bar)", isOn: $showsHeader)
         }
     }
 
@@ -517,7 +531,10 @@ private struct StatsStripPage: View {
                 ? nil : item.infoTitle.map { SwiftCode.Argument.text("infoTitle", $0) }
             return SwiftCode.call(".init", [.text("value", item.value), .text("title", item.title), info, infoTitle])
         }
-        return SwiftCode.call("StatsStrip", [.labeled("items", SwiftCode.array(items))])
+        return SwiftCode.call(
+            "StatsStrip", [.labeled("items", SwiftCode.array(items))],
+            trailing: showsHeader ? "LinearProgressBar(value: 0.64)" : nil
+        )
     }
 
     /// A profile's counters, from the first day to years of trips.
@@ -531,6 +548,9 @@ private struct StatsStripPage: View {
             },
             SpecimenCase("Huge numbers") {
                 values = ["1,284", "312", "12,480", "2,045", "96"]; count = 5; explainsFirst = false; state = .content
+            },
+            SpecimenCase("A long number") {
+                values = ["42", "1,284 h 40 min", "384", "9", "5"]; count = 4; explainsFirst = false; state = .content
             },
             SpecimenCase("Explained") {
                 values = ["42", "17", "384", "9", "5"]; count = 3; explainsFirst = true; state = .content

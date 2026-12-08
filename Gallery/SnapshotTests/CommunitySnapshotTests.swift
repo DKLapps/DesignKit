@@ -167,6 +167,35 @@ extension ComponentSnapshots {
             )
         }
 
+        /// StatsStrip (vNext): a number wider than its column puts the counters in two columns,
+        /// every number at one size, the last alone and centred under an odd count.
+        @Test func statsStripTwoColumns() async {
+            await assertComponentSnapshot(
+                StatsStrip(items: [
+                    .init(value: "15%", title: "completed"),
+                    .init(value: "53 h 50 min", title: "played"),
+                    .init(value: "Yesterday, 23:37", title: "last played"),
+                    .init(value: "22", title: "launches"),
+                    .init(value: "5", title: "friends"),
+                ]),
+                appearances: [.light, .dark]
+            )
+        }
+
+        /// StatsStrip (vNext) with a header: a progress bar over the counters, in the same card.
+        @Test func statsStripWithHeader() async {
+            await assertComponentSnapshot(
+                StatsStrip(items: [
+                    .init(value: "54 h", title: "played"),
+                    .init(value: "Yesterday", title: "last played"),
+                    .init(value: "22", title: "launches"),
+                ]) {
+                    LinearProgressBar(value: 0.64, animatesOnAppear: false)
+                },
+                appearances: [.light, .dark]
+            )
+        }
+
         @Test func streakCard() async {
             await assertComponentSnapshot(
                 StreakCard(systemImage: "flame.fill", isActive: true, title: "3 weeks in a row",

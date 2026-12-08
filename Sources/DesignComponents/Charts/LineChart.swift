@@ -481,9 +481,9 @@ public struct LineChartSkeleton: View {
     public var body: some View {
         VStack(spacing: AppSpacing.lg) {
             ChartSelectionBannerSkeleton(values: series)
-                .screenPadding()
+                .chartPageInset()
             Skeleton(height: ChartMetrics.plotHeight)
-                .padding(.leading, AppSpacing.lg)
+                .chartPageInset(.leading)
         }
         .skeletonLoadingLabel()
     }
