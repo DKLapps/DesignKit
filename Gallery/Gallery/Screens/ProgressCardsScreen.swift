@@ -493,9 +493,9 @@ private struct StatsStripPage: View {
             apps: [.tenra, .dalada, .platina],
             canvas: .fill,
             notes: [
-                "The numbers keep one size (vNext): side by side while each fits its column, in two columns once one does not, the last alone and centred under an odd count. They shrink only where even half the card is too narrow.",
+                "The numbers keep one size (8.24.0): side by side while each fits its column, in two columns once one does not, the last alone and centred under an odd count. They shrink only where even half the card is too narrow.",
                 "info: (8.19.0) puts an InfoTip after a counter's caption: how the number is counted, where it comes from. infoTitle: is its heading, the counter's full name when the caption is only a unit.",
-                "A header over the counters, in the same card (vNext): StatsStrip(items:) { LinearProgressBar(value:) }, what they sum up.",
+                "A header over the counters, in the same card (8.24.0): StatsStrip(items:) { LinearProgressBar(value:) }, what they sum up.",
             ],
             dos: [
                 "Keep the numbers short: \"54 h\" rather than \"53 h 50 min\", \"Yesterday\" rather than a date and a time.",

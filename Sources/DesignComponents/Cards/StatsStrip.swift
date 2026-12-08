@@ -21,7 +21,7 @@ import DesignSupport
 /// ])
 /// ```
 ///
-/// Two to five items read well on an iPhone. The numbers keep one size (vNext): side by side
+/// Two to five items read well on an iPhone. The numbers keep one size (8.24.0): side by side
 /// when every number fits its column, in two columns when one does not (the last one alone,
 /// centred, under an odd count), and in two columns at accessibility text sizes. Captions wrap to
 /// two lines. A card: pads itself and draws its own surface. For one figure with a trend,
@@ -36,7 +36,7 @@ import DesignSupport
 ///       infoTitle: "Share of players")
 /// ```
 ///
-/// What the counters sum up can stand over them in the same card (vNext): a progress bar, a
+/// What the counters sum up can stand over them in the same card (8.24.0): a progress bar, a
 /// line of totals.
 ///
 /// ```swift
@@ -79,7 +79,7 @@ public struct StatsStrip: View {
         self.header = nil
     }
 
-    /// A card of counters with what they sum up over them (vNext): a progress bar, a line of
+    /// A card of counters with what they sum up over them (8.24.0): a progress bar, a line of
     /// totals. The header takes the card's width, leading.
     public init<Header: View>(items: [Item], @ViewBuilder header: () -> Header) {
         self.items = items

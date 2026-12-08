@@ -86,7 +86,7 @@ public extension EnvironmentValues {
 extension EnvironmentValues {
     /// Set by `cardStyle()` on its content (8.20.0): the views below lie on a card, so a knockout
     /// takes the card's colour (`surfaceBackground`), and a chart drops its inset from the
-    /// screen's edge (vNext, `chartPageInset`).
+    /// screen's edge (8.24.0, `chartPageInset`).
     @Entry package var isOnCard = false
 }
 

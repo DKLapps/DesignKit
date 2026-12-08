@@ -574,7 +574,7 @@ extension View {
     }
 }
 
-/// A chart's inset from the screen's edge (vNext): `AppSpacing.lg` on the page, where a chart lies
+/// A chart's inset from the screen's edge (8.24.0): `AppSpacing.lg` on the page, where a chart lies
 /// edge to edge, and none on a card (`cardStyle()`), whose own padding is the inset. Both together
 /// put a chart's banner and axis twice as far in as the card's other content, and as a heatmap's.
 private struct ChartPageInset: ViewModifier {

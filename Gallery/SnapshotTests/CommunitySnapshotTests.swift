@@ -167,7 +167,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// StatsStrip (vNext): a number wider than its column puts the counters in two columns,
+        /// StatsStrip (8.24.0): a number wider than its column puts the counters in two columns,
         /// every number at one size, the last alone and centred under an odd count.
         @Test func statsStripTwoColumns() async {
             await assertComponentSnapshot(
@@ -182,7 +182,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// StatsStrip (vNext) with a header: a progress bar over the counters, in the same card.
+        /// StatsStrip (8.24.0) with a header: a progress bar over the counters, in the same card.
         @Test func statsStripWithHeader() async {
             await assertComponentSnapshot(
                 StatsStrip(items: [

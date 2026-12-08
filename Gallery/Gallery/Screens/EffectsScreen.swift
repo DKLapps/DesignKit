@@ -488,7 +488,7 @@ private struct HeroPicturePage: View {
             canvas: .bleed,
             notes: [
                 "clearHeight (240 pt) is the room the hero leaves the picture below the bars: sharp, nothing over it but a title logo at its foot. From 48 pt above its end the picture blurs (40 pt) and darkens (55% black), through 120 pt below it.",
-                "Under its content the hero keeps a foot of 64 pt where the blurred picture fades into the page, eased (vNext): nothing lies on it, so the white text above and the page's text below each keep their ground. Give the hero no bottom padding of its own.",
+                "Under its content the hero keeps a foot of 64 pt where the blurred picture fades into the page, eased (8.24.0): nothing lies on it, so the white text above and the page's text below each keep their ground. Give the hero no bottom padding of its own.",
                 "The hero's content is drawn in the dark scheme, so DesignKit's buttons, chips and text are their light-on-dark selves in light mode too, and hero pieces are white (\\.heroTone .onColor).",
                 "Any view fills it: RemotePhoto (the app's loader and cache), an Image that is .resizable().scaledToFill(). It is cropped to the hero. While a RemotePhoto loads, a still dark fill (or its placeholderKey's small version, blurred) stands in: no shimmer behind the text (8.15.0).",
                 "Pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it moves at half the content's pace, behind it (8.15.0, with .heroScrollEdge(); no parallax under Reduce Motion). “Open as a screen” shows both.",

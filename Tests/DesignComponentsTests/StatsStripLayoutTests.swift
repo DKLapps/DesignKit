@@ -2,7 +2,7 @@
 //  StatsStripLayoutTests.swift
 //  DesignKit
 //
-//  vNext: a StatsStrip keeps its numbers at one size. They stand side by side when each fits its
+//  8.24.0: a StatsStrip keeps its numbers at one size. They stand side by side when each fits its
 //  column, in two columns when one does not (Platina's "53 h 50 min" shrank beside "15%").
 //
 

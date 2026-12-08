@@ -58,7 +58,7 @@ public struct MetaItem {
 /// Short facts on one line: "12 Oct · 14.2 km · 3 h", or labels with symbols side by side.
 /// It takes the font around it (`ItemRow` sets it; elsewhere, `.font(AppTypography.caption)`)
 /// and draws in `tint`, an item's own tint over it. Facts that do not fit on one line go on as
-/// few lines as they fit, each whole (vNext): a fact moves to the next line with the ones after
+/// few lines as they fit, each whole (8.24.0): a fact moves to the next line with the ones after
 /// it rather than breaking mid-word, and a line starts without a dot. Only a fact wider than the
 /// line wraps. `.lineLimit(1)` on the line keeps it to one line, each fact to one line of its
 /// own. At accessibility text sizes the facts go one under another, without dots (a symbol

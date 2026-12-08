@@ -2,7 +2,7 @@
 //  MetaLineWrapsTests.swift
 //  DesignKit
 //
-//  vNext: facts that do not fit on one line go on as few lines as they fit, each whole
+//  8.24.0: facts that do not fit on one line go on as few lines as they fit, each whole
 //  (Platina's trophy rows broke "Silver" and a date mid-word). The ways are tried in order.
 //
 

@@ -725,7 +725,7 @@ Short facts on one line: text, text with a symbol, a symbol alone, joined by "·
 Since 3.6.0 · Apps: Dalada, Platina, Tenra
 
 - `MetaLine` in `Sources/DesignComponents/Rows/ItemRow.swift`
-  Short facts on one line: "12 Oct · 14.2 km · 3 h", or labels with symbols side by side. It takes the font around it (`ItemRow` sets it; elsewhere, `.font(AppTypography.caption)`) and draws in `tint`, an item's own tint over it. A long fact wraps; `.lineLimit(1)` on the line keeps each to one line. At accessibility text sizes the facts go one under another, without dots (a symbol alone stays after its fact).
+  Short facts on one line: "12 Oct · 14.2 km · 3 h", or labels with symbols side by side. It takes the font around it (`ItemRow` sets it; elsewhere, `.font(AppTypography.caption)`) and draws in `tint`, an item's own tint over it. Facts that do not fit on one line go on as few lines as they fit, each whole (8.24.0): a fact moves to the next line with the ones after it rather than breaking mid-word, and a line starts without a dot. Only a fact wider than the line wraps. `.lineLimit(1)` on the line keeps it to one line, each fact to one line of its own. At accessibility text sizes the facts go one under another, without dots (a symbol alone stays after its fact).
 
 ```swift
 init(_ items: [MetaItem], separator: Separator = .dot, tint: Color = AppColors.Text.secondary)
@@ -1108,7 +1108,7 @@ init(title: String, value: String, systemImage: String? = nil, valueColor: Color
 
 ### StatsStrip
 
-Counters side by side in a card; two columns at accessibility text sizes.
+Counters side by side in a card; two columns when a number does not fit, and at accessibility text sizes.
 
 Since 1.12.0 · Apps: Dalada, Platina, Tenra
 
@@ -1118,9 +1118,15 @@ Since 1.12.0 · Apps: Dalada, Platina, Tenra
 ```swift
 init(value: String, title: String, info: String? = nil, infoTitle: String? = nil)
 init(items: [Item])
+init(items: [Item], @ViewBuilder header: () -> Header)
 ```
 
+- The numbers keep one size (8.24.0): side by side while each fits its column, in two columns once one does not, the last alone and centred under an odd count. They shrink only where even half the card is too narrow.
 - info: (8.19.0) puts an InfoTip after a counter's caption: how the number is counted, where it comes from. infoTitle: is its heading, the counter's full name when the caption is only a unit.
+- A header over the counters, in the same card (8.24.0): StatsStrip(items:) { LinearProgressBar(value:) }, what they sum up.
+
+- Do: Keep the numbers short: "54 h" rather than "53 h 50 min", "Yesterday" rather than a date and a time.
+- Don't: Don't shrink a number to keep a row: the strip moves to two columns by itself.
 
 ### StreakCard
 
@@ -2946,7 +2952,7 @@ func borderGlow(isActive: Bool = true, colors: [Color] = [AppColors.accent, .pur
 
 ### .heroBackground(picture:)
 
-The top of a detail screen on a picture, as a film's page in Apple's TV app: a game's cover, a trip's photo, edge to edge from the screen's top. Sharp where nothing is over it, it flows into its own colours, blurred and darkened, under the hero's text and buttons, drawn in white in both modes; the hero ends on the page with an edge.
+The top of a detail screen on a picture, as a film's page in Apple's TV app: a game's cover, a trip's photo, edge to edge from the screen's top. Sharp where nothing is over it, it flows into its own colours, blurred and darkened, under the hero's text and buttons, drawn in white in both modes, and at its foot fades into the page.
 
 Since 8.14.0 · Apps: Platina
 
@@ -2960,6 +2966,7 @@ func heroBackground<Picture: View, Subject: View>(clearHeight: CGFloat = HeroPic
 ```
 
 - clearHeight (240 pt) is the room the hero leaves the picture below the bars: sharp, nothing over it but a title logo at its foot. From 48 pt above its end the picture blurs (40 pt) and darkens (55% black), through 120 pt below it.
+- Under its content the hero keeps a foot of 64 pt where the blurred picture fades into the page, eased (8.24.0): nothing lies on it, so the white text above and the page's text below each keep their ground. Give the hero no bottom padding of its own.
 - The hero's content is drawn in the dark scheme, so DesignKit's buttons, chips and text are their light-on-dark selves in light mode too, and hero pieces are white (\.heroTone .onColor).
 - Any view fills it: RemotePhoto (the app's loader and cache), an Image that is .resizable().scaledToFill(). It is cropped to the hero. While a RemotePhoto loads, a still dark fill (or its placeholderKey's small version, blurred) stands in: no shimmer behind the text (8.15.0).
 - Pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it moves at half the content's pace, behind it (8.15.0, with .heroScrollEdge(); no parallax under Reduce Motion). “Open as a screen” shows both.

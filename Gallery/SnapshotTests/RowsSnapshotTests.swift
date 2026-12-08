@@ -314,7 +314,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// MetaLine (vNext): facts that do not fit on one line go on the next whole, and the line
+        /// MetaLine (8.24.0): facts that do not fit on one line go on the next whole, and the line
         /// starts without a dot: a trophy's metal, share of players and date in a narrow row.
         @Test func metaLineWraps() async {
             await assertComponentSnapshot(
