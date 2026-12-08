@@ -2,7 +2,7 @@
 //  ScaledPaddingTests.swift
 //  DesignKit
 //
-//  vNext: rows and cards pad their top and bottom more at a large text size, never less than at
+//  8.26.0: rows and cards pad their top and bottom more at a large text size, never less than at
 //  the default size and never more than half as much again.
 //
 

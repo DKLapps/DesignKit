@@ -37,6 +37,7 @@
     "since": "2.0.0",
     "apps": [
       "Dalada",
+      "Platina",
       "Tenra"
     ],
     "styles": [],
@@ -126,7 +127,6 @@
     "summary": "A filter chip on Liquid Glass: a tap or a menu, with an optional icon and chevron.",
     "since": null,
     "apps": [
-      "Platina",
       "Tenra"
     ],
     "styles": [],
@@ -4444,7 +4444,9 @@
     "section": "Content & Layout",
     "summary": "A part of a screen that opens and closes: a title or a summary line with a chevron, and what opens under it. For what needs no action now but must stay at hand: closed loans, a trip's participants.",
     "since": "8.25.0",
-    "apps": [],
+    "apps": [
+      "Dalada"
+    ],
     "styles": [],
     "notes": [
       "The whole line is one button: a light tap, the chevron turns from down to up and the content rises in (a fade under Reduce Motion). VoiceOver reads it as a heading, expanded or collapsed.",

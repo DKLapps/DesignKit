@@ -138,7 +138,7 @@ public extension View {
     }
 
     /// Card padding (внутренний padding карточек) — 16pt, канон для контента карточек (см. design-system §10).
-    /// vNext: the padding above and below grows with the person's text size (`scaledPadding`);
+    /// 8.26.0: the padding above and below grows with the person's text size (`scaledPadding`);
     /// the sides stay 16 pt, which a large text needs for its width.
     func cardContentPadding() -> some View {
         self
@@ -146,7 +146,7 @@ public extension View {
             .scaledPadding(.vertical, AppSpacing.lg)
     }
 
-    /// Padding that grows with the person's text size (vNext): `length` at the default size and
+    /// Padding that grows with the person's text size (8.26.0): `length` at the default size and
     /// below, then as the body text grows, up to `AppSpacing.scaledPaddingLimit` times `length`
     /// at the largest accessibility sizes. Rows and cards pad their top and bottom with it, so a
     /// large text does not press against the dividers; their sides keep their fixed padding.
