@@ -61,7 +61,7 @@ struct RowInfoSkeleton: View {
             }
         }
         .shimmer()
-        .padding(.vertical, RowConfiguration.info.verticalPadding)
+        .scaledPadding(.vertical, RowConfiguration.info.verticalPadding)
         .skeletonLoadingLabel()
     }
 }

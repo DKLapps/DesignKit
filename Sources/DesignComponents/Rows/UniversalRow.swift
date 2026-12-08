@@ -149,7 +149,7 @@ public struct UniversalRow<Content: View, Trailing: View>: View {
                     .padding(.bottom, AppSpacing.xxs)
             }
         }
-        .padding(.vertical, config.verticalPadding)
+        .scaledPadding(.vertical, config.verticalPadding)
         .padding(.horizontal, config.horizontalPadding)
         .background(config.backgroundColor)
 
@@ -660,7 +660,7 @@ public struct UniversalRowSkeleton: View {
             trailingView
         }
         .shimmer()
-        .padding(.vertical, config.verticalPadding)
+        .scaledPadding(.vertical, config.verticalPadding)
         .padding(.horizontal, config.horizontalPadding)
         .skeletonLoadingLabel()
     }

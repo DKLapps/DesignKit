@@ -87,7 +87,7 @@ public struct ScheduleRow: View {
                 }
             }
         }
-        .padding(.vertical, RowConfiguration.info.verticalPadding)
+        .scaledPadding(.vertical, RowConfiguration.info.verticalPadding)
         .futureTransactionStyle(isFuture: !isDone)
         .accessibilityElement(children: .combine)
         // In a `FormSection` the divider under it starts at its title, after the mark (8.6.0).
@@ -112,7 +112,7 @@ public struct ScheduleRowSkeleton: View {
             SkeletonText(AppTypography.bodyEmphasis, width: 90)
         }
         .shimmer()
-        .padding(.vertical, RowConfiguration.info.verticalPadding)
+        .scaledPadding(.vertical, RowConfiguration.info.verticalPadding)
         .skeletonLoadingLabel()
         .rowDividerInset(ScheduleRow.dividerInset)
     }

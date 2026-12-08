@@ -77,7 +77,7 @@ public struct ChecklistRow: View {
                         .accessibilityHidden(accessoryLabel == nil)
                 }
             }
-            .padding(.vertical, verticalPadding)
+            .scaledPadding(.vertical, verticalPadding)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -207,7 +207,7 @@ public struct ChecklistRowSkeleton: View {
             SkeletonText(AppTypography.body, width: 180)
             Spacer(minLength: 0)
         }
-        .padding(.vertical, verticalPadding)
+        .scaledPadding(.vertical, verticalPadding)
         .shimmer()
         .skeletonLoadingLabel()
         .rowDividerInset(ChecklistRow.dividerInset)

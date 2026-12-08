@@ -276,7 +276,7 @@ public struct ItemRow<Accessory: View>: View {
             Spacer(minLength: 0)
             accessory
         }
-        .padding(.vertical, verticalPadding)
+        .scaledPadding(.vertical, verticalPadding)
         .environment(\.itemRowStyle, style)
         .contentShape(Rectangle())
         // 8.1.0: a section's divider under this row starts where its text does.
@@ -402,7 +402,7 @@ public struct ItemRowSkeleton: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, verticalPadding)
+        .scaledPadding(.vertical, verticalPadding)
         .shimmer()
         .skeletonLoadingLabel()
         .rowDividerInset(showsLeading ? style.symbolDividerInset : 0)

@@ -151,6 +151,21 @@ class SectionRowsTests(unittest.TestCase):
             self.assertEqual(status, 1)
             self.assertIn("inset-lost", text)
 
+    def test_a_row_with_a_scaled_padding_passes(self):
+        code = """
+        struct Screen: View {
+            var body: some View {
+                FormSection {
+                    HStack { Text("Backups"); Spacer() }
+                        .scaledPadding(.vertical, AppSpacing.md)
+                    UniversalRow("Name", accessory: .info("Ann"))
+                }
+            }
+        }
+        """
+        with AppFolder({"Screen.swift": code}) as root:
+            self.assertEqual(run(root, "section-rows")[0], 0)
+
     def test_designkit_rows_pass(self):
         with AppFolder({"Screen.swift": CLEAN}) as root:
             self.assertEqual(run(root, "section-rows")[0], 0)
