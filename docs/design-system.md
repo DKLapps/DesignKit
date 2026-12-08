@@ -2125,9 +2125,14 @@ A control: no skeleton.
   `checklist.complete`, each replaceable by a parameter (Dalada keeps "Packed").
 
 #### `StatsStrip`
-Counters side by side in a card: the number (h4, tabular, shrinks to 60%) over its caption
-(two lines, centred), equal widths; at accessibility text sizes two columns, so a caption is not
-broken mid-word. `StatsStrip(items: [.init(value: "42", title: "days")])`.
+Counters side by side in a card: the number (h4, tabular) over its caption (two lines, centred),
+equal widths. The numbers keep one size *(vNext)*: when one is wider than its column, the counters
+take two columns (the last alone and centred under an odd count) instead of shrinking it; a number
+shrinks (to 60%) only where even half the card is too narrow. At accessibility text sizes two
+columns, so a caption is not broken mid-word. `StatsStrip(items: [.init(value: "42", title: "days")])`.
+What the counters sum up can stand over them in the same card *(vNext)*:
+`StatsStrip(items:) { LinearProgressBar(value:) }`, the header leading and as wide as the card.
+Keep the numbers short ("54 h", "Yesterday"): a long one costs the row.
 A counter that needs explaining takes *(8.19.0)* `info:` (and `infoTitle:`, its full name when the
 caption is only a unit): an `InfoTip` after its caption, on the caption's first line; VoiceOver
 reads the counter, then the tip as a button of its own. One tip per figure, on the screen that
@@ -2265,7 +2270,7 @@ ItemRow(trip.title,
 
 - **Styles:** `.standard` (title bodyEmphasis, facts caption, Dalada's lists), `.large` (title body, facts bodySmall, more air; Tenra's settings lists). `titleFont:` keeps a row that had another title font (Dalada's gear in body, Tenra's subcategories in h4).
 - **Leading:** `.symbol(name, tint:)` is a symbol on a pale circle of its tint (40 pt), centred on the row; `.glyph(name, tint:)` a bare symbol at the top, next to a description (an article).
-- **`MetaLine(items, separator:, tint:)`:** `.text`, `.label(text, systemImage:)`, `.symbol(name, accessibilityLabel:)`, each with an optional tint; `.dot` joins facts of one kind with "·", `.space` sets labels side by side. It takes the font around it (`ItemRow` sets it; elsewhere `.font(AppTypography.caption)`); a long fact wraps, `.lineLimit(1)` on the line keeps each to one line. At accessibility sizes the facts go one under another without dots (a symbol alone stays after its fact).
+- **`MetaLine(items, separator:, tint:)`:** `.text`, `.label(text, systemImage:)`, `.symbol(name, accessibilityLabel:)`, each with an optional tint; `.dot` joins facts of one kind with "·", `.space` sets labels side by side. It takes the font around it (`ItemRow` sets it; elsewhere `.font(AppTypography.caption)`). Facts that do not fit on one line go on as few lines as they fit, each whole *(vNext)*: a fact moves to the next line with the ones after it instead of breaking mid-word, and a line starts without a dot; only a fact wider than the line wraps. `.lineLimit(1)` on the line keeps it to one line, each fact to one line of its own. At accessibility sizes the facts go one under another without dots (a symbol alone stays after its fact).
 - Skeleton: `ItemRowSkeleton(style:showsLeading:showsDetail:metaLines:verticalPadding:)`, padded as the row.
 
 Dalada: trips, places, articles, gear, the facts under a place in search results. Tenra: backups, subcategories.

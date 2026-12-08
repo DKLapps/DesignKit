@@ -313,5 +313,21 @@ extension ComponentSnapshots {
                 appearances: [.light, .dark, .largeText]
             )
         }
+
+        /// MetaLine (vNext): facts that do not fit on one line go on the next whole, and the line
+        /// starts without a dot: a trophy's metal, share of players and date in a narrow row.
+        @Test func metaLineWraps() async {
+            await assertComponentSnapshot(
+                FormSection {
+                    ItemRow("Cleared the whole bay", meta: [MetaLine([
+                        .label("Silver", systemImage: "trophy.fill"),
+                        .text("9.2% of players"),
+                        .label("Dec 1, 2020", systemImage: "checkmark.circle.fill", tint: AppColors.Status.positiveText),
+                    ])], leading: .symbol("trophy"))
+                },
+                width: 260,
+                appearances: [.light, .dark]
+            )
+        }
     }
 }
