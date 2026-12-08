@@ -2776,6 +2776,28 @@ A centred caption between hairlines across a conversation: `ConversationDivider(
 `ConversationDivider("Ten changed the budget", systemImage: "pencil")`.
 `ConversationDividerSkeleton()`.
 
+#### `ActionLog` *(vNext)*
+The actions an assistant took for one answer, in order: `ActionLog(steps, title:, isExpanded:)`
+with `ActionLog.Step(id:_:detail:systemImage:status:)`, each `.running`, `.done`, `.failed` or
+`.skipped`. While a step runs every step shows: a 20 pt marker per step on a line (like
+`ActivityTimeline`, smaller), the running one's symbol pulses in the accent and its title
+shimmers (`.thinkingShimmer`), new steps rise in under the last. When none runs the steps fold
+under one line, `ExpandableSection`'s chevron and heading: the title ("Steps" by default,
+`actionLog.title`), how many, and "Failed: 1" in `Status.negativeText` when one failed; a tap
+opens them, and they leave quickly (`.quickExit(.riseIn)`). A failed step has a red mark and says why
+in `detail`; a skipped one is grey. VoiceOver reads each step with its status
+(`actionLog.status.*`). A primitive: no padding and no card; it goes under the assistant's
+message or in a card. Steps say what was done, as a person would ("Looked at spending", "Created a
+budget"), not the tool's name. Also for an app's own work in steps (a statement's import, a
+backup's restore). `ActionLogSkeleton(count:)`.
+
+```swift
+ActionLog(steps.map { step in
+    ActionLog.Step(id: step.id, step.title, detail: step.result, systemImage: step.symbol,
+                   status: step.isRunning ? .running : step.error == nil ? .done : .failed)
+}, title: String(localized: "assistant.steps"))
+```
+
 #### `SuggestionChips`
 Prompts a person can send with a tap: `SuggestionChips(suggestions, systemImage:, layout:) {
 send($0) }`. `.scroll` is one row that scrolls sideways (`inset:` keeps the first chip off the

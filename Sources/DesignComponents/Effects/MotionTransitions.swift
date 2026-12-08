@@ -10,7 +10,7 @@
 //  • .popIn  — grows from 92 % while fading in: a chip, a badge, a toast, a tooltip.
 //  • .riseIn — rises 12 pt and sharpens from a light blur: a card, a section, a banner.
 //  (.blurSlideHero / .blurSlideWord stay the transitions for text, BlurSlideTransition.swift.)
-//  • .exitsQuickly() — any of them, leaving on the exit curve (vNext).
+//  • .quickExit(_:) — any of them, leaving on the exit curve (vNext).
 //
 
 import SwiftUI
@@ -46,18 +46,21 @@ public extension Transition where Self == RiseInTransition {
     static var riseIn: RiseInTransition { RiseInTransition() }
 }
 
-public extension Transition {
+public extension AnyTransition {
     /// The same transition both ways, the way out on the exit curve (`AppAnimation.exit`,
     /// vNext): it comes in on the caller's spring and leaves quicker, accelerating, without a
     /// bounce. Under Reduce Motion both ways are a fade.
     ///
     /// ```swift
     /// if isShown {
-    ///     NoticeCard(…).transition(.riseIn.exitsQuickly())
+    ///     NoticeCard(…).transition(.quickExit(.riseIn))
     /// }
     /// ```
-    func exitsQuickly() -> some Transition {
-        AsymmetricTransition(insertion: self, removal: animation(AppAnimation.exit))
+    ///
+    /// A function that takes the transition rather than a method on it: a chain of leading dots
+    /// (`.riseIn.something()`) does not compile where the result is a different type.
+    static func quickExit(_ transition: some Transition) -> AnyTransition {
+        AnyTransition(AsymmetricTransition(insertion: transition, removal: transition.animation(AppAnimation.exit)))
     }
 }
 

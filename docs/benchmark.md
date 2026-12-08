@@ -420,7 +420,7 @@ JSON: `component Button` печатает API, правила и темизац�
     `CategoryColors`, карта `AppColors.Palette`; набора для нескольких серий по порядку нет.
     Решение: `AppColors.Data` (`categorical(_:)`, `sequential(_:step:)`, `neutral`).
 14. ~~**P3. Движение ухода.**~~ Сделано в vNext: `AppAnimation.exit` (0,2 с, ускоряется, без
-    отскока), `MotionBudget.exit`, `.exitsQuickly()` у переходов; docs/motion.md, «Leaving». У Astryx своя кривая и длительность ухода (`--ease-exit`, 175 мс,
+    отскока), `MotionBudget.exit`, `.transition(.quickExit(.riseIn))`; docs/motion.md, «Leaving». У Astryx своя кривая и длительность ухода (`--ease-exit`, 175 мс,
     ускоряется, без отскока) и правило: подсказка и меню исчезают сразу, уход повторяет путь
     входа. У нас пружины по назначению и бюджеты, ухода среди них нет. Решение: `AppMotion.exit`
     и раздел в motion.md.
@@ -446,19 +446,17 @@ JSON: `component Button` печатает API, правила и темизац�
     (категории и подкатегории Tenra, снаряжение и места Dalada) приложения собирают из
     `UniversalRow(accessory: .checkmark)` сами. Решение: `SearchablePicker` (шторка: поиск,
     строки с отметкой, «Создать», один или несколько).
-19. ~~**P2. Переписка ассистента.**~~ Сделано в 8.9.0: `MessageBubble(markdown:time:status:)`, `ConversationDivider`, `ArticleBody.Block.parse(markdown:)`; список действий ассистента — когда понадобится Tenra. У Astryx раздел Chat: системная строка (дата, «думает…»,
+19. ~~**P2. Переписка ассистента.**~~ Сделано в 8.9.0: `MessageBubble(markdown:time:status:)`, `ConversationDivider`, `ArticleBody.Block.parse(markdown:)`; список действий ассистента — `ActionLog` в vNext. У Astryx раздел Chat: системная строка (дата, «думает…»,
     событие), метаданные под сообщением (время, доставлено, ошибка), свёрнутый список действий
     агента со статусом и временем (`ChatToolCalls`), Markdown в ответе. У нас `MessageBubble`
     (текст, ошибка с «Повторить»), `TypingIndicator`, `StreamingText`, `SuggestionChips`,
     `MessageComposer`. Решение: `MessageBubble(markdown:)` на стилях `ArticleBody` (списки,
     жирный, ссылки), строка времени и статуса, `ConversationDivider`; список действий — если
     ассистент Tenra показывает, что сделал.
-20. **P3. По мелочи.** ~~`FormSection(isExpanded:)`~~ сделано в 8.25.0 вместе с `ExpandableSection`
+20. ~~**P3. По мелочи.**~~ Сделано: `ExpandableSection` и `FormSection(isExpanded:)` в 8.25.0
     (секция «Дополнительно»; системный `DisclosureGroup` обрезает свечение стеклянной
-    карточки); чипы с «+N» в одну-две строки
-    (`FlowLayout(maxRows:)`, теги в `ItemRow`); баннер поверх открытой шторки (у Astryx тосты
-    остаются над диалогами; проверить, как приложения показывают `MessageBanner` над
-    `.sheet`); точка статуса на `Avatar`.
+    карточки); в vNext `ChipFlow(maxRows:)` с чипом «+N», `.messageBanner(_:type:)` поверх открытой
+    шторки (у Astryx тосты остаются над диалогами), `Avatar(status:)` с точкой статуса.
 
 #### Документация и Gallery
 
@@ -512,4 +510,4 @@ JSON: `component Button` печатает API, правила и темизац�
 внешность на три приложения, тема — акцент (`DesignKitTheme.accent`) и поверхности
 (`DesignKitTheme.surface`, 8.12.0), и Gallery уже переключает Tenra, Dalada и Platina.
 
-**Порядок.** Задуман как 8.9.0, 8.10.0 и 8.11.0; одна ветка выходит одним тегом, поэтому всё вошло в 8.9.0. Остальное (P3: 13, 14, 15, 20) — по запросу приложений; 24 и 28 сделаны в 8.17.4, 23 в 8.22.3.
+**Порядок.** Задуман как 8.9.0, 8.10.0 и 8.11.0; одна ветка выходит одним тегом, поэтому всё вошло в 8.9.0. Остальное: 13, 14 и 20 сделаны в vNext, 15 — по запросу приложений; 24 и 28 сделаны в 8.17.4, 23 в 8.22.3.

@@ -17,6 +17,12 @@ text, not keys. A new key goes there as well.
 
 | Key | Used by | Default value |
 |---|---|---|
+| `actionLog.failedCount` | ActionLog (the folded line when a step failed, `%lld` failed steps, vNext) | `Failed: %lld` |
+| `actionLog.status.done` | ActionLog (VoiceOver, a finished step, vNext) | `Done` |
+| `actionLog.status.failed` | ActionLog (VoiceOver, a failed step, vNext) | `Failed` |
+| `actionLog.status.running` | ActionLog (VoiceOver, the step going on, vNext) | `In progress` |
+| `actionLog.status.skipped` | ActionLog (VoiceOver, a skipped step, vNext) | `Skipped` |
+| `actionLog.title` | ActionLog (the folded line when no `title:` is given, vNext) | `Steps` |
 | `amount.hidden` | FormattedAmountText under `.amountsHidden()` (VoiceOver) | `Hidden amount` |
 | `amount.hide` | AmountVisibilityToggle (VoiceOver, amounts shown) | `Hide amounts` |
 | `amount.show` | AmountVisibilityToggle (VoiceOver, amounts hidden) | `Show amounts` |

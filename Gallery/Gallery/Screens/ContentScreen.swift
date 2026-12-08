@@ -36,6 +36,7 @@ struct ContentScreen: View {
         ArticleBodyPage()
         MessageBubblePage()
         ConversationDividerPage()
+        ActionLogPage()
         RelativeTimePage()
     }
 }
@@ -122,6 +123,154 @@ private struct ConversationDividerPage: View {
             },
             SpecimenCase("Long file name") {
                 kind = 3; event = "Ten imported kaspi_gold_statement_2026-10-01_2026-10-31.pdf"; state = .content
+            },
+        ]
+    }
+}
+
+/// The steps of an assistant's answer: Ten's money questions, Plati's walkthrough.
+private struct ActionLogPage: View {
+    @State private var state: SpecimenState = .content
+    @State private var scenario = 0
+    @State private var progress = 0
+    @State private var count = 4
+    @State private var title = ""
+    @State private var playing: Int?
+
+    /// (id, title, detail, symbol) of each scenario's steps.
+    private static let scenarios: [[(String, String, String?, String)]] = [
+        [
+            ("spending", "Looked at spending", "October, 214 expenses", "chart.pie"),
+            ("compare", "Compared with September", "Cafés up 18 %", "arrow.left.arrow.right"),
+            ("budget", "Checked the café budget", "46 200 of 40 000 ₸ spent", "gauge.with.needle"),
+            ("draft", "Drafted a new budget", "45 000 ₸ a month", "square.and.pencil"),
+            ("subscriptions", "Looked for subscriptions", nil, "magnifyingglass"),
+            ("reply", "Wrote the answer", nil, "text.bubble"),
+        ],
+        [
+            ("guides", "Found the game's guides", "PowerPyx, PSNProfiles", "magnifyingglass"),
+            ("read", "Read the trophy guide", "54 trophies, 2 missable", "book"),
+            ("plan", "Planned the chapters", "12 chapters, about 40 hours", "list.number"),
+            ("chapter", "Wrote chapter 1", "The Village", "square.and.pencil"),
+            ("spoilers", "Hid the spoilers", nil, "eye.slash"),
+            ("ready", "Saved the walkthrough", nil, "checkmark"),
+        ],
+    ]
+
+    var body: some View {
+        ComponentPage(
+            name: "ActionLog",
+            summary: "The actions an assistant took for one answer, in order: the steps come in while it works, then fold into one line that opens them again.",
+            since: "vNext",
+            canvas: .fill,
+            notes: [
+                "A step keeps its id while its status changes (.running → .done or .failed), so it changes in place; a new step rises in under the last.",
+                "While a step runs every step shows and the running one shimmers; when none runs they fold under “Steps” and their count (title: for your own words), with a red mark when one failed.",
+                "A primitive: under a message or in a card as it is. VoiceOver reads each step with its status, and the folded line as a heading, expanded or collapsed.",
+            ],
+            dos: [
+                "Name a step the way a person would say it: “Looked at spending”, “Drafted a new budget”.",
+                "Say why a step failed in its detail: “The budget could not be saved”.",
+            ],
+            donts: [
+                "Show every tool call: one step for what a person would count as one action.",
+                "Use it for a plan the person follows (that is StepTracker) or for a record's history (ActivityTimeline).",
+            ],
+            anatomy: [
+                "**Line**: a check, or a red mark when a step failed; the title (“Steps”), how many, the chevron. Shows once nothing runs.",
+                "**Marker**: the step's symbol on a pale disc: the accent and pulsing while it runs, grey when done, a red “!” when it failed, a grey “–” when skipped.",
+                "**Title**: what the step does, shimmering while it runs.",
+                "**Detail**: what it found, or why it failed (in red).",
+                "**Thread**: the line from marker to marker, the order.",
+            ],
+            code: logCode,
+            cases: logCases
+        ) {
+            if state == .loading {
+                ActionLogSkeleton(count: count)
+            } else {
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
+                    MessageBubble(scenario == 0 ? "Why did I spend more on cafés?" : "Make me a walkthrough for the platinum", status: .read)
+                    ActionLog(steps, title: title.isEmpty ? nil : title)
+                }
+            }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Assistant", selection: $scenario, options: [("Ten", 0), ("Plati", 1)])
+            ChoiceControl("Progress", selection: $progress, options: [("Working", 0), ("Done", 1), ("One failed", 2)])
+            StepperControl("Steps", value: $count, in: 1...6)
+            TextControl("Title", text: $title)
+            ActionControl("Play", systemImage: "play.fill") { play() }
+        }
+        .task(id: playing) {
+            // One step a second: each runs, then the next comes in.
+            guard let playing, playing < count else {
+                if playing != nil { progress = 1; self.playing = nil }
+                return
+            }
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            withAnimation(AppAnimation.smooth) { self.playing = playing + 1 }
+        }
+    }
+
+    /// The steps as the controls set them: the last one running while it works, one failed (and
+    /// the rest skipped) when asked, all done otherwise; while playing, those reached so far.
+    private var steps: [ActionLog.Step] {
+        let shown = playing.map { min($0 + 1, count) } ?? count
+        return Self.scenarios[scenario].prefix(shown).enumerated().map { index, step in
+            var status: ActionLog.Step.Status = .done
+            var detail = step.2
+            if let playing {
+                status = index == playing ? .running : .done
+            } else if progress == 0, index == shown - 1 {
+                status = .running
+            } else if progress == 2, index == max(shown - 2, 0) {
+                status = .failed
+                detail = scenario == 0 ? "The budget could not be saved. Try again." : "The guide's site did not answer."
+            } else if progress == 2, index > max(shown - 2, 0) {
+                status = .skipped
+            }
+            return ActionLog.Step(id: step.0, step.1, detail: detail, systemImage: step.3, status: status)
+        }
+    }
+
+    private func play() {
+        progress = 0
+        withAnimation(AppAnimation.smooth) { playing = 0 }
+    }
+
+    /// The call with the steps as they are now.
+    private var logCode: String {
+        if state == .loading {
+            return SwiftCode.call("ActionLogSkeleton", [.number("count", Double(count), default: 3)])
+        }
+        let elements = steps.map { step in
+            SwiftCode.call(".init", [
+                .text("id", step.id),
+                .text(step.title),
+                step.detail.map { SwiftCode.Argument.text("detail", $0) },
+                .text("systemImage", step.systemImage),
+                .option("status", ".\(step.status)", default: ".done"),
+            ])
+        }
+        return SwiftCode.call("ActionLog", [
+            .positional(SwiftCode.array(elements)),
+            title.isEmpty ? nil : .text("title", title),
+        ])
+    }
+
+    /// Ten at work and done, a step that failed, one step, Plati's walkthrough, long words.
+    private var logCases: [SpecimenCase] {
+        [
+            SpecimenCase("Ten at work") { state = .content; scenario = 0; progress = 0; count = 3; title = "" },
+            SpecimenCase("Ten done, folded") { state = .content; scenario = 0; progress = 1; count = 6; title = "What Ten did" },
+            SpecimenCase("A step failed") { state = .content; scenario = 0; progress = 2; count = 5; title = "" },
+            SpecimenCase("One step") { state = .content; scenario = 0; progress = 1; count = 1; title = "" },
+            SpecimenCase("Plati's walkthrough") { state = .content; scenario = 1; progress = 0; count = 4; title = "" },
+            SpecimenCase("Long title") {
+                state = .content; scenario = 1; progress = 1; count = 6
+                title = "What Plati did to build your walkthrough for the platinum"
             },
         ]
     }

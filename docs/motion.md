@@ -90,12 +90,12 @@ Insert with a spring: `withAnimation(AppAnimation.bouncy) { isShown = true }`.
 Leaving is quicker than arriving and does not bounce: the person has already moved on, and the
 screen should be free again before they want the next thing.
 
-1. **Leave on the exit curve.** `.exitsQuickly()` on a transition keeps it for the way out and
-   plays that on `AppAnimation.exit` (0.2 s, accelerating), whatever spring brought the view in:
+1. **Leave on the exit curve.** `.quickExit(_:)` keeps a transition for the way out and plays
+   that on `AppAnimation.exit` (0.2 s, accelerating), whatever spring brought the view in:
 
    ```swift
    if isShown {
-       NoticeCard(…).transition(.riseIn.exitsQuickly())
+       NoticeCard(…).transition(.quickExit(.riseIn))
    }
    ```
 

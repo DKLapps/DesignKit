@@ -187,7 +187,7 @@ private struct SymbolMotionPage: View {
 private struct MotionTransitionsPage: View {
     @State private var isShown = true
     @State private var kind = 0
-    @State private var exitsQuickly = true
+    @State private var quickExit = true
 
     var body: some View {
         ComponentPage(
@@ -200,19 +200,19 @@ private struct MotionTransitionsPage: View {
                 ".popIn: grows from 92 % — a chip, a badge, a toast, a tooltip, TypingIndicator.",
                 ".riseIn: rises 12 pt and sharpens from a blur — a card, a section, a banner.",
                 "Insert with an animation: withAnimation(AppAnimation.bouncy) { isShown = true }.",
-                ".exitsQuickly() (vNext): the same transition leaves on AppAnimation.exit, 0.2 s and accelerating, whatever spring brought it in.",
+                ".quickExit(_:) (vNext): .transition(.quickExit(.riseIn)) leaves on AppAnimation.exit, 0.2 s and accelerating, whatever spring brought it in.",
             ]
         ) {
             ZStack {
                 if isShown {
                     if kind == 0 {
-                        if exitsQuickly {
-                            badge.transition(.popIn.exitsQuickly())
+                        if quickExit {
+                            badge.transition(.quickExit(.popIn))
                         } else {
                             badge.transition(.popIn)
                         }
-                    } else if exitsQuickly {
-                        card.transition(.riseIn.exitsQuickly())
+                    } else if quickExit {
+                        card.transition(.quickExit(.riseIn))
                     } else {
                         card.transition(.riseIn)
                     }
@@ -221,7 +221,7 @@ private struct MotionTransitionsPage: View {
             .frame(maxWidth: .infinity, minHeight: 100)
         } controls: {
             ChoiceControl("Transition", selection: $kind, options: [(".popIn", 0), (".riseIn", 1)])
-            ToggleControl(".exitsQuickly()", isOn: $exitsQuickly)
+            ToggleControl(".quickExit(_:)", isOn: $quickExit)
             ActionControl(isShown ? "Hide" : "Show") {
                 withAnimation(kind == 0 ? AppAnimation.bouncy : AppAnimation.smooth) { isShown.toggle() }
             }
