@@ -6,6 +6,7 @@ size: m
 created: 2026-12-08
 updated: 2026-12-08
 branch: claude/focused-noether-pwdn1m
+pr: 134
 ---
 # A part of a screen that opens and closes
 
