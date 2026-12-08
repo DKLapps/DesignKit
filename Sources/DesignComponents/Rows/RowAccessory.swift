@@ -550,7 +550,7 @@ struct RowControlView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, row.config.verticalPadding)
+        .scaledPadding(.vertical, row.config.verticalPadding)
         .padding(.horizontal, row.config.horizontalPadding)
     }
 
@@ -578,6 +578,6 @@ struct RowControlView: View {
                 }
             }
         }
-        .padding(.vertical, row.config.verticalPadding)
+        .scaledPadding(.vertical, row.config.verticalPadding)
     }
 }

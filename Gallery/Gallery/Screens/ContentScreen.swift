@@ -1137,6 +1137,7 @@ private struct ExpandableSectionPage: View {
             name: "ExpandableSection",
             summary: "A part of a screen that opens and closes: a title or a summary line with a chevron, and what opens under it. For what needs no action now but must stay at hand: closed loans, a trip's participants.",
             since: "8.25.0",
+            apps: [.dalada],
             canvas: .fill,
             notes: [
                 "The whole line is one button: a light tap, the chevron turns from down to up and the content rises in (a fade under Reduce Motion). VoiceOver reads it as a heading, expanded or collapsed.",

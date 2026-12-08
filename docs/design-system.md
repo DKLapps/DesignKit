@@ -3427,7 +3427,11 @@ Outer spacing is never a component's: the screen insets with `.screenPadding()` 
 
 A stack of rows in a card: `FormSection` (8.0.0), which pads them and draws the dividers; by hand, `spacing: 0` with a `RowDivider(inset:)` between rows and `.padding(.horizontal, AppSpacing.lg)` before `.cardStyle()`, no vertical padding on the card: the rows' own 12 pt does it, at the card's edges too (8.6.0). A list of rows is never spaced without dividers (`AppSpacing.sm` without them was allowed up to 8.5.0). A header over the card stands 12 pt above it, as `FormSection`'s does.
 
-A section's rows stand back to back, so each needs its own vertical padding: a row that has none (a `List`-era row, a custom `HStack`) has its text on the dividers. Since 8.1.0 `ItemRow` and `ChecklistRow` pad themselves; a custom row pads itself (`.padding(.vertical, AppSpacing.md)`). The apps' `section_rows_lint.py` (CI) fails on a row of a section that does not, and on a link around an icon row without `.rowDividerInset`.
+A section's rows stand back to back, so each needs its own vertical padding: a row that has none (a `List`-era row, a custom `HStack`) has its text on the dividers. Since 8.1.0 `ItemRow` and `ChecklistRow` pad themselves; a custom row pads itself (`.scaledPadding(.vertical, AppSpacing.md)`, or `.padding`). The apps' lint (`scripts/designkit_lint.py section-rows`, CI) fails on a row of a section that does not, and on a link around an icon row without `.rowDividerInset`.
+
+### Padding that grows with the text size *(8.26.0)*
+
+A row's padding above and below, and a card's (`cardContentPadding()`), grow with the person's text size: `.scaledPadding(.vertical, length)` is `length` at the default size and below, then grows as the body text does, up to half as much again (`AppSpacing.scaledPaddingLimit`, 1.5) at the accessibility sizes: a 12 pt row padding is at most 18 pt, a card's 16 pt at most 24 pt. At those sizes rows and cards stack their parts, and a large text no longer presses against the dividers. The sides keep their fixed padding: a large text needs the width. Every DesignKit row does it (`UniversalRow`, `ItemRow`, `ChecklistRow`, `TransactionRow`, `AmountRow`, `NetAmountRow`, `ScheduleRow`, `FormTextField(style: .row)`); a custom row of a section does it with `.scaledPadding(.vertical, AppSpacing.md)`.
 
 ### Rows own their padding
 
@@ -3443,7 +3447,7 @@ A section's rows stand back to back, so each needs its own vertical padding: a r
 
 ### Arbitrary content
 
-VStack, HStack, custom cards must add `.padding(AppSpacing.lg)` (or the equivalent `.cardContentPadding()` helper) explicitly before `.cardStyle()`. Both are 16pt — there is no separate "compact card" inset.
+VStack, HStack, custom cards must add `.cardContentPadding()` (16 pt at the sides, 16 pt above and below growing with the text size, 8.26.0) or `.padding(AppSpacing.lg)` explicitly before `.cardStyle()`. There is no separate "compact card" inset.
 
 ### Why H:0 for `.info` and `.settings`
 

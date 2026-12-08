@@ -302,7 +302,7 @@ public struct FormTextField: View {
 private struct FormTextFieldRowPadding: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .padding(.vertical, RowConfiguration.standard.verticalPadding)
+            .scaledPadding(.vertical, RowConfiguration.standard.verticalPadding)
             .padding(.horizontal, RowConfiguration.standard.horizontalPadding)
     }
 }

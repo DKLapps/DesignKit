@@ -30,7 +30,7 @@ init(_ title: String, systemImage: String? = nil, iconPlacement: IconPlacement =
 
 DSButton's style for a Button whose label you build yourself: appearance × role × size.
 
-Since 2.0.0 · Apps: Dalada, Tenra
+Since 2.0.0 · Apps: Dalada, Platina, Tenra
 
 - `.dsButton` in `Sources/DesignTokens/DSButtonStyle.swift`
   The design system's button look on a SwiftUI `Button` with a label of its own:
@@ -80,7 +80,7 @@ init(isHidden: Binding<Bool>, size: CGFloat = AppIconSize.md, color: Color = App
 
 A filter chip on Liquid Glass: a tap or a menu, with an optional icon and chevron.
 
-Apps: Platina, Tenra
+Apps: Tenra
 
 - `UniversalFilterButton` in `Sources/DesignComponents/Actions/UniversalFilterButton.swift`
   Universal filter button/menu component with consistent styling Supports two modes: simple button tap or menu with custom content
@@ -2539,7 +2539,7 @@ init(header: String, footer: String? = nil, isExpanded: Binding<Bool>, @ViewBuil
 
 A part of a screen that opens and closes: a title or a summary line with a chevron, and what opens under it. For what needs no action now but must stay at hand: closed loans, a trip's participants.
 
-Since 8.25.0 · Apps: none yet
+Since 8.25.0 · Apps: Dalada
 
 - `ExpandableSection` in `Sources/DesignComponents/Content/ExpandableSection.swift`
   A title or a summary line with a chevron, and what opens under it when it is tapped.

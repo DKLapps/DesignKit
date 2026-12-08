@@ -178,7 +178,7 @@ private struct DSButtonStylePage: View {
             name: ".dsButton",
             summary: "DSButton's style for a Button whose label you build yourself: appearance × role × size.",
             since: "2.0.0",
-            apps: [.tenra, .dalada],
+            apps: [.tenra, .dalada, .platina],
             notes: [
                 "appButton(_:role:size:disabled:) before 2.0; primaryButton() = .dsButton(), secondaryButton() = .dsButton(.secondary).",
                 "Prefer DSButton: it adds the icon placement, loading, full width and haptics.",
@@ -409,7 +409,7 @@ private struct UniversalFilterButtonPage: View {
         ComponentPage(
             name: "UniversalFilterButton",
             summary: "A filter chip on Liquid Glass: a tap or a menu, with an optional icon and chevron.",
-            apps: [.tenra, .platina],
+            apps: [.tenra],
             code: code,
             cases: cases
         ) {
