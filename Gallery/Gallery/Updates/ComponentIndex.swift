@@ -72,7 +72,6 @@ enum GalleryScreen: String, CaseIterable, Identifiable, Sendable {
             switch self {
             case .surfaces: SurfacesScreen()
             case .motion: MotionScreen()
-        case .iconProbe: IconProbeScreen()
             case .actions: ActionsScreen()
             case .textInput: TextInputScreen()
             case .selection: SelectionScreen()
@@ -250,6 +249,7 @@ enum GalleryFoundation: String, CaseIterable, Identifiable, Sendable {
         case .iconSizes: IconSizesScreen()
         case .surfaces: SurfacesScreen()
         case .motion: MotionScreen()
+        case .iconProbe: IconProbeScreen()
         }
     }
 }
