@@ -35,6 +35,17 @@ public enum AppSpacing {
 
     /// 32pt - Screen margins (редко используется)
     public static let xxxl: CGFloat = 32
+
+    /// The most a `scaledPadding` grows (vNext), as a multiple of its length at the default text
+    /// size: 12 pt becomes at most 18 pt at the accessibility sizes.
+    public static let scaledPaddingLimit: CGFloat = 1.5
+
+    /// A padding of `length` at the default text size, given what `@ScaledMetric` scaled it to:
+    /// never under `length` (a small text keeps the default room), never over
+    /// `scaledPaddingLimit` times it (vNext).
+    public static func scaledPadding(_ length: CGFloat, scaled: CGFloat) -> CGFloat {
+        min(max(scaled, length), length * scaledPaddingLimit)
+    }
 }
 
 // MARK: - Corner Radius System

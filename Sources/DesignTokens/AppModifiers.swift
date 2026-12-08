@@ -137,9 +137,39 @@ public extension View {
         self.opacity(isFuture ? 0.55 : 1.0)
     }
 
-    /// Card padding (внутренний padding карточек) — 16pt, канон для контента карточек (см. design-system §10)
+    /// Card padding (внутренний padding карточек) — 16pt, канон для контента карточек (см. design-system §10).
+    /// vNext: the padding above and below grows with the person's text size (`scaledPadding`);
+    /// the sides stay 16 pt, which a large text needs for its width.
     func cardContentPadding() -> some View {
-        self.padding(AppSpacing.lg)
+        self
+            .padding(.horizontal, AppSpacing.lg)
+            .scaledPadding(.vertical, AppSpacing.lg)
+    }
+
+    /// Padding that grows with the person's text size (vNext): `length` at the default size and
+    /// below, then as the body text grows, up to `AppSpacing.scaledPaddingLimit` times `length`
+    /// at the largest accessibility sizes. Rows and cards pad their top and bottom with it, so a
+    /// large text does not press against the dividers; their sides keep their fixed padding.
+    func scaledPadding(_ edges: Edge.Set = .vertical, _ length: CGFloat) -> some View {
+        modifier(ScaledPaddingModifier(edges: edges, length: length))
+    }
+}
+
+/// The padding of `scaledPadding`: `length` scaled as `.body` text is, never under `length`
+/// and never over `AppSpacing.scaledPaddingLimit` times it.
+private struct ScaledPaddingModifier: ViewModifier {
+    let edges: Edge.Set
+    let length: CGFloat
+    @ScaledMetric private var scaled: CGFloat
+
+    init(edges: Edge.Set, length: CGFloat) {
+        self.edges = edges
+        self.length = length
+        _scaled = ScaledMetric(wrappedValue: length, relativeTo: .body)
+    }
+
+    func body(content: Content) -> some View {
+        content.padding(edges, AppSpacing.scaledPadding(length, scaled: scaled))
     }
 }
 

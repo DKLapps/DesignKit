@@ -101,7 +101,7 @@ public struct NetAmountRow: View {
                     }
                 }
             }
-            .padding(.vertical, RowConfiguration.info.verticalPadding)
+            .scaledPadding(.vertical, RowConfiguration.info.verticalPadding)
         }
     }
 }
@@ -132,7 +132,7 @@ public struct NetAmountRowSkeleton: View {
             }
         }
         .shimmer()
-        .padding(.vertical, RowConfiguration.info.verticalPadding)
+        .scaledPadding(.vertical, RowConfiguration.info.verticalPadding)
         .skeletonLoadingLabel()
     }
 }

@@ -105,3 +105,4 @@ Known traps and surprising behaviors when building UI with DesignKit.
 - **Dead code deletion — orphaned call sites**: When deleting a class, grep all `.swift` sources for the class name AND all method names it implemented.
 - **`Group {}` in `@ViewBuilder` computed var is unnecessary** — add `@ViewBuilder` and remove `Group`.
 - **Don't flag `#Preview` block inconsistencies as production drifts in audits** — distinguish preview-only from production usage when grep'ing.
+- **`#expect(a == b)` with numbers: put each side in a typed `let` first** when a side is a call with a literal argument or an arithmetic expression. The macro types each side on its own, and `#expect(AppSpacing.scaledPadding(AppSpacing.lg, scaled: 50) == AppSpacing.lg * AppSpacing.scaledPaddingLimit)` failed on CI printing `24.0 == 24.0`; `let padding: CGFloat = …`, `let limit: CGFloat = …`, `#expect(padding == limit)` compares two `CGFloat`s.

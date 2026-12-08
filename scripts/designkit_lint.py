@@ -238,6 +238,8 @@ LEADING_ICON = re.compile(
     r"^\s*(Icon|Image|SelectionIndicator|PersonAvatar|Avatar|RemotePhoto|BrandLogo)\s*\(")
 PADDING = re.compile(
     r"\.padding\((\.vertical|\.top|\.bottom|\[\s*\.vertical|AppSpacing\.\w+\s*\)|EdgeInsets)"
+    # vNext: a padding that grows with the text size counts as a row's own padding.
+    r"|\.scaledPadding\((\.vertical|\.top|\.bottom|\[\s*\.vertical|AppSpacing\.\w+\s*\))"
     r"|\.cardContentPadding\(\)|\.frame\(minHeight")
 NOT_ROWS = {"let", "var", "EmptyView", "RowDivider", "Divider", "Spacer", "ForEach", "if",
             "else", "switch", "case", "default", "Group", "Section", "?"}
@@ -517,7 +519,7 @@ def check_section_rows(args):
         print(f"{len(failures)} section rows break the glass section's rules (DesignKit 8.1.0):")
         for f in failures:
             print("  " + f)
-        print("no-padding: pad the row (.padding(.vertical, AppSpacing.md)) or use a row that pads itself.")
+        print("no-padding: pad the row (.scaledPadding(.vertical, AppSpacing.md), or .padding) or use a row that pads itself.")
         print("inset-lost: put .rowDividerInset(<icon and the space after it>) on the link, not in its label.")
         print("inset-missing: put .rowDividerInset(<icon and the space after it>) on the row.")
         print(f"A justified exception: // {ROWS_IGNORE_MARK} <reason> on the row's first line.")
