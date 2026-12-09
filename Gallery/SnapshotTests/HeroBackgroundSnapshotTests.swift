@@ -8,7 +8,8 @@
 //  (4.5.1), each clipped to its own box (the gradient runs up and down past a hero on a
 //  screen), and `ScoreGaugeCard(amount:)` as a hero, as on a screen, a long amount shrunk to
 //  stay inside the arc (4.5.1); a hero on a photo (8.14.0, `.heroBackground(picture:)`), and on a
-//  backdrop with a figure in front of it (8.17.0, `.heroBackground(picture:subject:)`).
+//  backdrop with a figure in front of it (8.17.0, `.heroBackground(picture:subject:)`), and with
+//  a frosted card across its foot (8.28.0, `.heroFoot()`).
 //
 
 import SwiftUI
@@ -79,6 +80,42 @@ extension ComponentSnapshots {
                 } subject: {
                     RemotePhoto(key: "gallery-figure", url: URL(string: "https://gallery.invalid/figure.png"))
                 }
+                .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
+            )
+        }
+
+        /// A card across the hero's foot (8.28.0, `.heroFoot()`): the picture fades into the page
+        /// behind it, from its top to its foot, and the card is frosted, its grey translucent over
+        /// the picture blurred; under it the page goes on.
+        @Test func heroOnPictureWithFoot() async {
+            await assertComponentSnapshot(
+                VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                    VStack(spacing: AppSpacing.md) {
+                        Text(verbatim: "Camp at night")
+                            .font(AppTypography.h1)
+                            .foregroundStyle(AppColors.Text.primary)
+                            .frame(maxWidth: .infinity, minHeight: AppSpacing.xxxl * 4, alignment: .bottom)
+                        DSButton("Start trip", systemImage: "play.fill", fullWidth: true) {}
+                        StatsStrip(items: [
+                            .init(value: "56 h", title: "on the trail"),
+                            .init(value: "Yesterday", title: "last out"),
+                            .init(value: "23", title: "stops"),
+                        ]) {
+                            LinearProgressBar(value: 0.15, animatesOnAppear: false)
+                        }
+                        .heroFoot()
+                    }
+                    .padding(.horizontal, AppSpacing.lg)
+                    .heroBackground(clearHeight: AppSpacing.xxxl * 3) {
+                        RemotePhoto(key: "gallery-photo-3", url: URL(string: "https://gallery.invalid/photo/3.jpg"))
+                    }
+                    Text(verbatim: "Day 1")
+                        .font(AppTypography.bodyEmphasis)
+                        .foregroundStyle(AppColors.Text.primary)
+                        .padding(.horizontal, AppSpacing.lg)
+                        .padding(.bottom, AppSpacing.lg)
+                }
+                .background(AppColors.Background.page)
                 .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
             )
         }

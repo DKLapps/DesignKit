@@ -685,6 +685,7 @@ private struct BorderBeamPage: View {
 private struct HeroPicturePage: View {
     @State private var sample = 3
     @State private var figure = false
+    @State private var foot = false
 
     var body: some View {
         ComponentPage(
@@ -700,28 +701,32 @@ private struct HeroPicturePage: View {
                 "Any view fills it: RemotePhoto (the app's loader and cache), an Image that is .resizable().scaledToFill(). It is cropped to the hero. While a RemotePhoto loads, a still dark fill (or its placeholderKey's small version, blurred) stands in: no shimmer behind the text (8.15.0).",
                 "Pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it moves at half the content's pace, behind it (8.15.0, with .heroScrollEdge(); no parallax under Reduce Motion). “Open as a screen” shows both.",
                 ".heroScrollEdge(isHeroUnderBar:) on the scroll view: the picture reaches the screen's top, the bar's buttons and the status bar are light while it is under them, and the screen knows when to show the bar's title. “Open as a screen” shows it.",
+                ".heroFoot() (8.28.0) on the hero's last view lays it across the foot: the picture fades into the page behind it, from its top to its foot, so it stands half on the picture and half on the page, and a card in it is frosted, its grey translucent over the picture blurred. The hero ends with it, with no foot of its own below. Turn on “Card across the foot”.",
                 "subject: (8.17.0) a cut-out figure in front of the picture, as a game's hero before its world: a square as wide as the hero, or as tall as the hero below the bars where that is less, centred, its top at the bars' foot. Blurred and darkened with the picture under the text; scrolled up, it moves at three quarters of the content's pace, the picture behind it at half. Nothing stands in for it while it loads or if it fails (RemotePhotoLoading.hidden). Turn on “Figure”.",
             ],
             dos: [
                 "Centre the hero's content over the picture: the logo or name, a line of facts, the buttons.",
                 "Put the name in the hero (a logo picture where there is one) and keep the bar's title empty until the hero scrolls away.",
                 "With subject:, pass the backdrop the figure was drawn for as the picture.",
+                "Put .heroFoot() on a card that ends the hero (its numbers, its progress), so it bridges the picture and the page.",
             ],
             donts: [
                 "Put text in the clear part of the picture, other than a title logo at its foot.",
                 "Lay a scrim or a gradient of your own over it.",
                 "Put a figure as subject: over a cover that already shows it: it stands twice.",
+                "Put .heroFoot() on anything but the hero's last view, or pad the hero under it.",
             ],
             code: pictureCode,
             cases: pictureCases
         ) {
-            HeroPictureSample(sample: sample)
+            HeroPictureSample(sample: sample, foot: foot)
                 .heroPicture(sample: sample, figure: figure)
         } controls: {
             ChoiceControl("Picture", selection: $sample, options: [("Lake", 0), ("Dawn", 1), ("Night", 3), ("Camp", 5)])
             ToggleControl("Figure", isOn: $figure)
+            ToggleControl("Card across the foot", isOn: $foot)
             NavigationLink {
-                HeroPictureScreen(sample: sample, figure: figure)
+                HeroPictureScreen(sample: sample, figure: figure, foot: foot)
             } label: {
                 Label("Open as a screen", systemImage: "iphone")
                     .font(AppTypography.bodySmall.weight(.medium))
@@ -732,7 +737,8 @@ private struct HeroPicturePage: View {
     }
 
     /// The screen with the hero on its picture (a game's backdrop and figure when the figure is
-    /// on), the bar's title empty while the hero shows the name.
+    /// on), the bar's title empty while the hero shows the name; with the card across the foot,
+    /// the hero's content spelled out to show where `.heroFoot()` goes.
     private var pictureCode: String {
         let item = figure ? "game" : "trip"
         let hero: String
@@ -741,11 +747,11 @@ private struct HeroPicturePage: View {
             let backdrop = "RemotePhoto(key: \"backdrop-\\(game.id)\", url: game.backdropURL)"
             let character = "RemotePhoto(key: \"character-\\(game.id)\", url: game.characterURL)"
             let picture = "heroBackground" + SwiftCode.closure(backdrop) + " subject:" + SwiftCode.closure(character)
-            hero = "GameHero(game)\n" + SwiftCode.indent("." + picture)
+            hero = heroContent(item: "Game", argument: "game") + "\n" + SwiftCode.indent("." + picture)
             below = SwiftCode.modifier("GameTrophies(game)", "screenPadding")
         } else {
             let photo = "RemotePhoto(key: \"trip-\\(trip.id)\", url: trip.photoURL)"
-            hero = SwiftCode.modifier("TripHero(trip)", "heroBackground", trailing: photo)
+            hero = SwiftCode.modifier(heroContent(item: "Trip", argument: "trip"), "heroBackground", trailing: photo)
             below = SwiftCode.modifier("TripDays(trip)", "screenPadding")
         }
         let column = "VStack(spacing: AppSpacing.lg)" + SwiftCode.closure(hero + "\n" + below)
@@ -754,21 +760,33 @@ private struct HeroPicturePage: View {
         return SwiftCode.modifier(screen, "navigationTitle", [.positional("heroUnderBar ? \"\" : \(item).name")])
     }
 
-    /// Photos light and dark, and a figure before its backdrop.
+    /// The hero's own view, or with the card across the foot its content: the title, the
+    /// buttons, and the card that ends it.
+    private func heroContent(item: String, argument: String) -> String {
+        guard foot else { return "\(item)Hero(\(argument))" }
+        let card = SwiftCode.modifier("\(item)Progress(\(argument))", "heroFoot")
+        let content = ["\(item)Title(\(argument))", "\(item)Actions(\(argument))", card].joined(separator: "\n")
+        return SwiftCode.modifier("VStack(spacing: AppSpacing.lg)" + SwiftCode.closure(content), "screenPadding")
+    }
+
+    /// Photos light and dark, a figure before its backdrop, and a card across the foot.
     private var pictureCases: [SpecimenCase] {
         [
-            SpecimenCase("Lake") { sample = 0; figure = false },
-            SpecimenCase("Night") { sample = 3; figure = false },
-            SpecimenCase("Camp") { sample = 5; figure = false },
-            SpecimenCase("With a figure") { sample = 3; figure = true },
+            SpecimenCase("Lake") { sample = 0; figure = false; foot = false },
+            SpecimenCase("Night") { sample = 3; figure = false; foot = false },
+            SpecimenCase("Camp") { sample = 5; figure = false; foot = false },
+            SpecimenCase("With a figure") { sample = 3; figure = true; foot = false },
+            SpecimenCase("Card across the foot") { sample = 3; figure = true; foot = true },
         ]
     }
 }
 
 /// A trip's hero, centred: room for the picture, the name where a logo would be, a line of facts,
-/// the buttons and a short description.
+/// the buttons and a short description; with `foot`, the progress on a card across the hero's
+/// foot (`.heroFoot()`, 8.28.0).
 private struct HeroPictureSample: View {
     let sample: Int
+    var foot = false
 
     var body: some View {
         VStack(spacing: AppSpacing.lg) {
@@ -785,13 +803,27 @@ private struct HeroPictureSample: View {
                 DSButton("Start trip", systemImage: "play.fill", fullWidth: true) {}
                 DSButton("Share", systemImage: "square.and.arrow.up", appearance: .secondary, fullWidth: true) {}
             }
-            LinearProgressBar(value: 0.68, animatesOnAppear: false)
-            Text(verbatim: "68% of the way \u{00B7} 4 h on the trail \u{00B7} 3 stops")
-                .font(AppTypography.caption)
-                .foregroundStyle(AppColors.Text.secondary)
+            if foot {
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    progress
+                }
+                .cardContentPadding()
+                .cardStyle()
+                .heroFoot()
+            } else {
+                progress
+            }
         }
         .screenPadding()
-        .padding(.bottom, AppSpacing.xl)
+        .padding(.bottom, foot ? 0 : AppSpacing.xl)
+    }
+
+    @ViewBuilder
+    private var progress: some View {
+        LinearProgressBar(value: 0.68, animatesOnAppear: false)
+        Text(verbatim: "68% of the way \u{00B7} 4 h on the trail \u{00B7} 3 stops")
+            .font(AppTypography.caption)
+            .foregroundStyle(AppColors.Text.secondary)
     }
 }
 
@@ -799,12 +831,13 @@ private struct HeroPictureSample: View {
 private struct HeroPictureScreen: View {
     let sample: Int
     let figure: Bool
+    var foot = false
     @State private var heroUnderBar = true
 
     var body: some View {
         ScrollView {
             VStack(spacing: AppSpacing.lg) {
-                HeroPictureSample(sample: sample)
+                HeroPictureSample(sample: sample, foot: foot)
                     .heroPicture(sample: sample, figure: figure)
                 VStack(spacing: AppSpacing.lg) {
                     ForEach(["Day 1", "Day 2", "Day 3", "Day 4", "Day 5"], id: \.self) { day in
