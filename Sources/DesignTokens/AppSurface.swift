@@ -88,6 +88,19 @@ extension EnvironmentValues {
     /// takes the card's colour (`surfaceBackground`), and a chart drops its inset from the
     /// screen's edge (8.24.0, `chartPageInset`).
     @Entry package var isOnCard = false
+    /// Set by `.heroFoot()` (vNext): a `cardStyle()` card below is frosted, its grey translucent
+    /// over a blur of what lies behind it (`CardFrost`), whatever the app's `SurfaceStyle`. The
+    /// card clears it for its own content, so a card inside it is drawn as usual.
+    @Entry package var isCardFrosted = false
+}
+
+/// A frosted card (vNext, `.heroFoot()`): the hero's last card, across the foot of a picture
+/// hero, half on the picture and half on the page.
+package enum CardFrost {
+    /// The card's grey (`AppColors.Background.card`) at this opacity over a blur of what lies
+    /// behind it: the picture shows through, and white text on it still reads where the card
+    /// lies on the white page.
+    package static let tint: Double = 0.6
 }
 
 package extension View {

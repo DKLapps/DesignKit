@@ -82,19 +82,30 @@ public extension View {
 private struct CardSurface: ViewModifier {
     let radius: CGFloat
     @Environment(\.surfaceStyle) private var surface
+    @Environment(\.isCardFrosted) private var isFrosted
 
     func body(content: Content) -> some View {
         content
             // The content lies on the card: its knockouts take the card's colour (8.20.0).
             .environment(\.isOnCard, true)
+            // A card inside a frosted one is drawn as usual (vNext).
+            .environment(\.isCardFrosted, false)
             .contentShape(Rectangle())
             .clipShape(.rect(cornerRadius: radius))
             .background {
-                switch surface {
-                case .glass:
-                    Color.clear.glassEffect(.regular, in: .rect(cornerRadius: radius))
-                case .fill:
-                    Color.clear.background(AppColors.Background.card, in: .rect(cornerRadius: radius))
+                if isFrosted {
+                    // Frosted (vNext, `.heroFoot()`): what lies behind, blurred, under the card's
+                    // grey made translucent.
+                    Color.clear
+                        .background(AppColors.Background.card.opacity(CardFrost.tint), in: .rect(cornerRadius: radius))
+                        .background(.ultraThinMaterial, in: .rect(cornerRadius: radius))
+                } else {
+                    switch surface {
+                    case .glass:
+                        Color.clear.glassEffect(.regular, in: .rect(cornerRadius: radius))
+                    case .fill:
+                        Color.clear.background(AppColors.Background.card, in: .rect(cornerRadius: radius))
+                    }
                 }
             }
     }
