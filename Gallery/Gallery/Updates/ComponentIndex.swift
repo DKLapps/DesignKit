@@ -226,6 +226,7 @@ enum GalleryFoundation: String, CaseIterable, Identifiable, Sendable {
     case typography = "Typography"
     case spacing = "Spacing & Radius"
     case iconSizes = "Icon Sizes"
+    case icons = "Icons"
     case surfaces = "Surfaces"
     case motion = "Motion"
 
@@ -246,6 +247,7 @@ enum GalleryFoundation: String, CaseIterable, Identifiable, Sendable {
         case .typography: TypographyScreen()
         case .spacing: SpacingScreen()
         case .iconSizes: IconSizesScreen()
+        case .icons: IconsScreen()
         case .surfaces: SurfacesScreen()
         case .motion: MotionScreen()
         }

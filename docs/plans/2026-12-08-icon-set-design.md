@@ -1,9 +1,10 @@
 ---
-status: draft
+status: approved
 kind: design
 created: 2026-12-08
 updated: 2026-12-09
-tasks: [2026-12-08-icon-probe]
+approved: 2026-12-09
+tasks: [2026-12-08-icon-probe, 2026-12-09-phosphor-designkit, 2026-12-09-phosphor-picker]
 ---
 # Свой набор иконок вместо SF Symbols
 
@@ -69,9 +70,9 @@ tasks: [2026-12-08-icon-probe]
 ## План
 
 0. **Проба (задача 2026-12-08-icon-probe, сделана).** 20 иконок → custom symbols в Gallery,
-   страница Foundations → Phosphor Probe (ветка `claude/icon-probe`), Gallery 8.25.0 (161) в
-   TestFlight; владелец смотрит на телефоне: толщина рядом с Inter, таб-бар, меню, крупный шрифт,
-   анимации.
+   страница Foundations → Icons (постоянная, решение владельца 2026-12-09; исходники в
+   `Icons/phosphor`, шаблоны пишет `scripts/build_symbols.py`); владелец смотрит на телефоне:
+   толщина рядом с Inter, таб-бар, меню, крупный шрифт, анимации.
 1. **Конвейер (1–2).** `Icons/` (исходные SVG и таблица SF → новое имя),
    `scripts/build_symbols.py`, `Sources/DesignSupport/Resources/Symbols.xcassets`,
    сгенерированный `DKSymbol`; проверка в CI, что каталог собран из текущих SVG. Только нужные
@@ -90,5 +91,8 @@ tasks: [2026-12-08-icon-probe]
 
 ## Решения за владельцем
 
-1. Набор: Phosphor или другой (после пробы на телефоне).
-2. Пикер Tenra: меньше форм, но в одном стиле, или оставить в пикере символы Apple.
+1. Набор: **Phosphor** (владелец, 2026-12-09, после пробы на телефоне;
+   [decisions/2026-12-09-phosphor-icons.md](../decisions/2026-12-09-phosphor-icons.md)). План
+   работ: [2026-12-09-phosphor-rollout.md](2026-12-09-phosphor-rollout.md).
+2. Пикер Tenra: **только иконки с парой Phosphor**, меньше форм, но в одном стиле (владелец,
+   2026-12-09; задача 2026-12-09-phosphor-picker).
