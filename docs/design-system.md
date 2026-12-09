@@ -42,7 +42,7 @@
 |---|---|
 | `DesignTokens` | `AppColors` (grouped `Text` / `Background` / `Status` / `Border` since 1.6.0, roles since 8.21.0, `pale(_:)`, `readable(_:)`, `Data` and `Palette` 3.7.0; the flat 1.x names and `CategoryColors` deprecated in 8.21.0), `AppSpacing`, `AppRadius`, `AppIconSize`, `AppLayout` (a large screen's column and card grid, 8.13.0; its side column, 8.15.0), `AppTypography`, `AppAnimation` (+ `AppMotion`: springs by purpose, `MotionBudget`, `designKitMotion`, 2.2.0), `AppModifiers` (`cardStyle`, `formCardStyle`, `filterChipStyle`, paddings, `readableWidth` 8.13.0, `chartAppear`, `staggeredEntrance`, `softScrollEdges` 5.4.0, inline field styles), `SurfaceStyle` with `.surfaceStyle(_:)` (8.12.0, glass or a grey fill), `Background.container` / `.containerStrong` (8.21.0) and `.surfaceBackground` (8.20.0), `DSButtonStyle` (`.dsButton`, 2.0.0; `.bounce`), `AmbientMotionGate`, `DesignKitTheme` (`accent`, `surface`), `DesignKitFonts` (Inter) |
 | `DesignSupport` | `IconSource`, `IconStyle`/`IconTint`, `Icon` (a brand logo is `Icon(source: .brandService(name))`; `BrandLogoView` was removed in 2.0.0), `Formatting`, `AmountFormatter`, `AmountDisplayConfiguration`, `AmountInputFormatting`, `ExpressionEvaluator`, `CurrencyInfo`, `RecentSearches` and `SearchMatch` (search suggestions, 3.5.0), `Formatting.relativeTime` / `elapsedTime` / `clockTime` / `dayTitle` (8.9.0), `AccessibilityAnnouncer` and `.voiceOverAnnouncement` (8.9.0), `HapticManager`, `HapticCue` (haptics by meaning, 2.3.0), `DominantColorExtractor`, host hooks (`DesignKitLogoLoader`, `DesignKitPhotoLoader` (3.1.0), `DesignKitCurrencyConverter`), `amountsHidden` (1.7.0), `matchedTransitionSourceIfPresent`, `swipeActionsContainerIfAvailable` |
-| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes) |
+| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since vNext `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included) |
 
 **Names (2.0.0).** A component is named for what it is, without `View` or `App`: `SectionHeader`,
 `EmptyState`, `Avatar`, `Badge`, `Icon`, `DSButton`. The names before 2.0 were deprecated
@@ -137,7 +137,9 @@ Modifiers:
 | Under white text or a white symbol | `accentFill` with `Text.onAccent` |
 | A status | `Status.x` fill, `Status.xText` text, `Status.xPale` container |
 | A thing with a name (a category, a game, a place type) | `AppColors.Data.color(for:)` |
-| A chart's series | `AppColors.Data.series` |
+| A chart's series | `AppColors.Data.categorical(index)` (vNext; a ninth is `neutral`) |
+| An amount in steps of one colour (a heatmap, buckets) | `AppColors.Data.sequential(color, step:)` (vNext) |
+| "Other", the rest of a total in a chart | `AppColors.Data.neutral` (vNext) |
 | A marker, a route, a zone on a map | `AppColors.Palette` |
 
 **`AppColors.Text`** — text and icons
@@ -191,7 +193,7 @@ The same section and card on both, from the snapshot references (`FoundationsSna
 
 For archived or inactive UI use `AppColors.Status.neutral`.
 
-**Data colours (`AppColors.Data`, 8.21.0; `CategoryColors` before).** `AppColors.Data.color(for:opacity:)` is the colour of anything with a name that has none stored (a category, a game, a place type, a letter avatar): the 14-colour palette hashed by name. `paletteIndex(for:)` is an FNV-1a hash of the UTF-8 bytes, the same on every launch and device (since 0.7.0; before that it used `String.hashValue`, which Swift seeds per process). `AppColors.Data.palette` is the 14 colours; `pickerPalette` is what a person can pick (the default of `UniversalRow(accessory: .colors)`): the 14 hash colours first, then 16 deeper and neutral shades (30 `#rrggbb` strings). The hash palette stays at 14 in its order: growing it would re-colour every name. `AppColors.Data.series` *(8.21.0)* is eight colours for a chart's series, in an order where neighbours are at least 45° apart on the colour wheel (blue, orange, teal, pink, violet, yellow, green, rose). Every hue of the hash, picker and map palettes is defined once (`PaletteTable`, named after the Tailwind shades they are).
+**Data colours (`AppColors.Data`, 8.21.0; `CategoryColors` before).** `AppColors.Data.color(for:opacity:)` is the colour of anything with a name that has none stored (a category, a game, a place type, a letter avatar): the 14-colour palette hashed by name. `paletteIndex(for:)` is an FNV-1a hash of the UTF-8 bytes, the same on every launch and device (since 0.7.0; before that it used `String.hashValue`, which Swift seeds per process). `AppColors.Data.palette` is the 14 colours; `pickerPalette` is what a person can pick (the default of `UniversalRow(accessory: .colors)`): the 14 hash colours first, then 16 deeper and neutral shades (30 `#rrggbb` strings). The hash palette stays at 14 in its order: growing it would re-colour every name. `AppColors.Data.series` *(8.21.0; values and order vNext)* is eight colours for a chart's series in a fixed order that passes the categorical checks with colour blindness too, light and dark (blue, orange, pink, yellow, cyan, green, violet, rose); `categorical(_:)` reads it and folds a ninth series into `neutral`, `sequential(_:step:of:)` steps one colour from faint to full, `neutral` is the grey of "Other" (vNext, docs/charts.md, "Colours for data"). Every hue of the hash, picker and map palettes is defined once (`PaletteTable`, named after the Tailwind shades they are).
 
 **Palette (`AppColors.Palette`, 3.7.0):** deep hues for what an app draws over a map, a photo or a chart: a marker circle with a white symbol, a route or track line, a zone fill. Thirteen cases (`blue`, `indigo`, `violet`, `purple`, `pink`, `red`, `orange`, `ochre`, `green`, `emerald`, `teal`, `cyan`, `slate`), each with `.color` (SwiftUI), `.uiColor` (UIKit, MapKit, MapLibre, Core Graphics) and `.rgb`. Fixed values, the same in light and dark, so a marker image drawn once at style load looks right in both themes (a system colour such as `.systemTeal` resolves to whichever theme was on). White on each is at least 3:1, the WCAG minimum for a symbol; all but `orange` (3.6) reach 4.5. The hues are `AppColors.Data`'s family, one tone deeper where the category colour would not carry a white symbol. Which thing gets which hue stays in the app: Dalada's place types and map layers (its `MapColors`). Not for text, status or chrome: those are `AppColors.Text`, `.Status` and the accent; a map zone that means "banned" or "soon" uses `Status.negative` / `.warning`.
 
@@ -1403,7 +1405,25 @@ MessageBanner.warning("Low balance")
 MessageBanner.info("Sync completed")
 ```
 
-Show conditionally via `.overlay(alignment: .top)` + `.animation(AppAnimation.gentleSpring, value: message)`. For auto-dismiss after N seconds, set the state to `nil` inside a `Task` after `Task.sleep`:
+Show it with `.messageBanner($message, type:)` *(vNext)* on the screen that keeps the message:
+the banner comes at the top of the screen over the whole app, an open sheet, the tab bar and
+navigation included, in a window of its own the size of the banner (touches beside and under it
+reach the app). It goes after four seconds (six with an action, `duration:`; nil keeps it) or on
+a swipe up, and sets the message back to nil. One banner at a time across the app: a new message
+replaces the one up. From code, `MessageBannerPresenter.shared.show(_:duration:onDismissed:)`;
+not in an app extension.
+
+```swift
+@State private var errorMessage: String?
+
+errorMessage = "Payment failed."                 // in the catch block
+
+.messageBanner($errorMessage, type: .error)      // on the screen
+.messageBanner($deletedTrip, type: .info, actionTitle: "Undo") { restore(); deletedTrip = nil }
+```
+
+Inside one view only, under a sheet that is open, the banner can still go in an overlay of its
+own, cleared after a while:
 
 ```swift
 @State private var errorMessage: String? = nil
@@ -1497,7 +1517,7 @@ SkeletonReveal(isLoading: balance == nil) {
 | `PhotoTile`, `PhotoStrip`, `PhotoGrid`, `PhotoCarousel`, `ShareCardFrame` (and `ShareCardSheet` while it loads), `LiveSessionBar`, `DownloadRow`, `ArticleBody` (2.8.0) | `…Skeleton` (`PhotoTileSkeleton(size:cornerRadius:)`, `PhotoStripSkeleton(count:size:)`, `PhotoGridSkeleton(count:columns:style:)`, `ShareCardSkeleton(format:)`, `ArticleBodySkeleton(paragraphs:)`) |
 | `TransactionRow`, `OptionCardPicker`, `StreamingText`, `SnapCardPicker` (2.9.0) | `…Skeleton` (`TransactionRowSkeleton(showsDetails:)`, `StreamingTextSkeleton(font:)`, `SnapCardPickerSkeleton { the card's skeleton }`, `OptionCardPickerSkeleton()`, 6.0.0) |
 
-**No skeleton, on purpose:** views that show no data that loads. Inputs and controls (`AmountInput`, `CurrencyAmountInput`, `CurrencyPickerMenu`, `EditableHero`, `AnimatedTitleInput`, `FormTextField`, `MessageComposer`, `CalculatorKeypad`, `CalculatorAmountDisplay`, `AmountDigitDisplay`, `TagInput`, `RatingPicker`, `ReactionButton`, `SegmentedPicker`, `DateButtons`, `UniversalFilterButton`, `ChartZoomControls`, `AmountVisibilityToggle`, `DSButton`, which has its own loading state); containers (`FormSection`, `ExpandableSection` (8.25.0), `EditSheetContainer`, `UniversalCarousel`, `OnboardingPager`, `OnboardingPageContainer`: put the skeletons of their content inside); pickers over local data (`IconPicker`, `CurrencyList`, `CurrencyRow`, 3.6.0); `MetaLine` (3.6.0, a line inside a row that has the skeleton); `LoadMoreFooter` (4.1.0, the loading state itself); `PhotoViewer` (full screen over photos already shown; the app's image view shows its own loading); `DateRangePickerSheet`, `PagerArrows`, `ProgressOverlay` and `.cascadeIn` (2.9.0: an input, a container, a status and a motion); `AmountEntrySheet` and `VoiceOrbButton` (4.14.0: an input and a control); `ActionRowLabel` (3.1.0, a label); messages and flows that appear once something is known (`EmptyState`, `EmptyCard`, `MessageBanner`, `InlineStatusText`, `Tooltip`, `PromptSheet`, `NotificationPermissionPrompt`, `ImportProgressSheet`, `OnboardingPage`, `LoopOnboardingHero`, `StepTracker`, `OnboardingStepIndicator`); decoration, effects and layouts (`AuroraBackground`, `EdgeGlow`, `VoiceWave`, `AccentGlow`, `.borderBeam`, `PlusTabLabel`, `CreatureTabLabel`, `CreatureGlyph`, `MessageComposerAccessory`, `DisclosureChevron`, `SelectionIndicator`, `FlowLayout`, `InfoRowLayout`, `CirclePackingLayout`, `AdaptiveColumns` (8.15.0), the modifiers and button styles). A new component that shows data gets its skeleton in the same PR.
+**No skeleton, on purpose:** views that show no data that loads. Inputs and controls (`AmountInput`, `CurrencyAmountInput`, `CurrencyPickerMenu`, `EditableHero`, `AnimatedTitleInput`, `FormTextField`, `MessageComposer`, `CalculatorKeypad`, `CalculatorAmountDisplay`, `AmountDigitDisplay`, `TagInput`, `RatingPicker`, `ReactionButton`, `SegmentedPicker`, `DateButtons`, `UniversalFilterButton`, `ChartZoomControls`, `AmountVisibilityToggle`, `DSButton`, which has its own loading state); containers (`FormSection`, `ExpandableSection` (8.25.0), `EditSheetContainer`, `UniversalCarousel`, `OnboardingPager`, `OnboardingPageContainer`: put the skeletons of their content inside); pickers over local data (`IconPicker`, `CurrencyList`, `CurrencyRow`, 3.6.0); `MetaLine` (3.6.0, a line inside a row that has the skeleton); `LoadMoreFooter` (4.1.0, the loading state itself); `PhotoViewer` (full screen over photos already shown; the app's image view shows its own loading); `DateRangePickerSheet`, `PagerArrows`, `ProgressOverlay` and `.cascadeIn` (2.9.0: an input, a container, a status and a motion); `AmountEntrySheet` and `VoiceOrbButton` (4.14.0: an input and a control); `ActionRowLabel` (3.1.0, a label); messages and flows that appear once something is known (`EmptyState`, `EmptyCard`, `MessageBanner`, `InlineStatusText`, `Tooltip`, `PromptSheet`, `NotificationPermissionPrompt`, `ImportProgressSheet`, `OnboardingPage`, `LoopOnboardingHero`, `StepTracker`, `OnboardingStepIndicator`); decoration, effects and layouts (`AuroraBackground`, `EdgeGlow`, `VoiceWave`, `AccentGlow`, `.borderBeam`, `PlusTabLabel`, `CreatureTabLabel`, `CreatureGlyph`, `MessageComposerAccessory`, `DisclosureChevron`, `SelectionIndicator`, `FlowLayout`, `ChipFlow` (vNext, the chips' own skeletons inside), `InfoRowLayout`, `CirclePackingLayout`, `AdaptiveColumns` (8.15.0), the modifiers and button styles). A new component that shows data gets its skeleton in the same PR.
 
 #### `SkeletonText` *(1.7.0)*
 A text-line placeholder in a given style: `SkeletonText(AppTypography.h4, width: 140)`, `SkeletonText(AppTypography.bodySmall, lines: 2)` (the last of several lines is 60% wide). The line is as tall as the style's own line, so it grows with Dynamic Type; the bar is 70% of it. Shimmers like `Skeleton`. For a component, use its skeleton (above); `.skeleton(isLoading:)` redacts a real view in place, with the system's placeholder shapes.
@@ -1786,6 +1806,19 @@ Avatar(name: name, image: Image(uiImage: photo))
 Decorative for VoiceOver: put the name in the row next to it. Several faces in a cluster →
 `PackedCircleIcons`.
 
+*(vNext)* `status:` puts a dot on the lower trailing edge, on the circle at 45°: `.online`
+(`Status.positive`), `.away` (`.warning`), `.busy` (`.negative`, "Do not disturb"), `.offline`
+(grey), or `AvatarStatus(color:label:)` of the app's own ("Playing"). A quarter of the avatar, 8
+to 16 pt, ringed in `.surfaceBackground` (2 pt, 3 pt from 64 pt) so it cuts into the picture.
+VoiceOver reads the status with the avatar (`avatar.status.*`). An app's own round picture takes
+it through `.avatarStatus(_:)`; no status draws no dot, so an app that only knows "online" shows
+`.online` and nothing otherwise.
+
+```swift
+Avatar(name: friend.name, status: friend.isOnline ? .online : nil)
+FriendPicture(friend).avatarStatus(friend.isPlaying ? AvatarStatus(color: playing, label: "Playing") : nil)
+```
+
 #### `AvatarGroup` *(0.6.0)*
 Overlapping avatars with "+N" for the rest; each has a ring in the background colour and,
 since 2.0.0, an opaque disc under its pale initials, so the avatar behind does not show through.
@@ -2036,6 +2069,23 @@ scroll. `FlowLayout(spacing:lineSpacing:) { ForEach(tags, id: \.self) { Badge($0
 `alignment:` *(2.9.0)* centres or right-aligns each row (`StreamingText` passes its own).
 Inside the module a subview can join the one before it with no spacing (`FlowJoinsPrevious`,
 5.1.1): `StreamingText`'s words of a line written without spaces.
+
+#### `ChipFlow` *(vNext)*
+Chips in rows like `FlowLayout`, up to `maxRows`; the ones that do not fit become a last chip,
+"+N" (a grey `Badge` unless `more:` draws it). `maxRows: nil` shows them all. With `onMore` the
+"+N" chip is a button: it shows the rest (the app sets `maxRows` to nil) or opens them in a
+sheet, and it is how VoiceOver reaches the hidden chips. The chips are measured once each out of
+sight at their ideal width, so the chip closure runs twice per element: keep it free of side
+effects. Give it a width (a row, a card): it takes all it is offered.
+
+```swift
+ChipFlow(place.tags, id: \.self, maxRows: 1) { Badge($0) }
+ChipFlow(gear.tags, id: \.self, maxRows: showsAllTags ? nil : 2, onMore: { showsAllTags = true }) { tag in
+    Badge(tag.name, color: tag.color)
+} more: { count in
+    Badge("+\(count)", color: AppColors.Text.secondary)
+}
+```
 
 #### `AdaptiveColumns` *(8.15.0)*
 A screen's main column with a side column beside it where the width allows, the narrow layout
@@ -2725,6 +2775,28 @@ A centred caption between hairlines across a conversation: `ConversationDivider(
 "Yesterday", then the day: `Formatting.dayTitle`), a heading for VoiceOver's rotor; or an event,
 `ConversationDivider("Ten changed the budget", systemImage: "pencil")`.
 `ConversationDividerSkeleton()`.
+
+#### `ActionLog` *(vNext)*
+The actions an assistant took for one answer, in order: `ActionLog(steps, title:, isExpanded:)`
+with `ActionLog.Step(id:_:detail:systemImage:status:)`, each `.running`, `.done`, `.failed` or
+`.skipped`. While a step runs every step shows: a 20 pt marker per step on a line (like
+`ActivityTimeline`, smaller), the running one's symbol pulses in the accent and its title
+shimmers (`.thinkingShimmer`), new steps rise in under the last. When none runs the steps fold
+under one line, `ExpandableSection`'s chevron and heading: the title ("Steps" by default,
+`actionLog.title`), how many, and "Failed: 1" in `Status.negativeText` when one failed; a tap
+opens them, and they leave quickly (`.quickExit(.riseIn)`). A failed step has a red mark and says why
+in `detail`; a skipped one is grey. VoiceOver reads each step with its status
+(`actionLog.status.*`). A primitive: no padding and no card; it goes under the assistant's
+message or in a card. Steps say what was done, as a person would ("Looked at spending", "Created a
+budget"), not the tool's name. Also for an app's own work in steps (a statement's import, a
+backup's restore). `ActionLogSkeleton(count:)`.
+
+```swift
+ActionLog(steps.map { step in
+    ActionLog.Step(id: step.id, step.title, detail: step.result, systemImage: step.symbol,
+                   status: step.isRunning ? .running : step.error == nil ? .done : .failed)
+}, title: String(localized: "assistant.steps"))
+```
 
 #### `SuggestionChips`
 Prompts a person can send with a tap: `SuggestionChips(suggestions, systemImage:, layout:) {

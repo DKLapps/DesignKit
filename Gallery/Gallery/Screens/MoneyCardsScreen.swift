@@ -38,6 +38,8 @@ private struct BalanceCardPage: View {
     @State private var hidden = false
     @State private var isLive = false
     @State private var state: SpecimenState = .content
+    /// The account's name, which the cases change.
+    @State private var title = "Kaspi Gold"
 
     var body: some View {
         ComponentPage(
@@ -48,12 +50,14 @@ private struct BalanceCardPage: View {
             notes: [
                 "Tappable: wrap in a Button with .buttonStyle(.bounce).",
                 "isLive (2.7.0): the balance rolls up when the card appears and flashes green or red when it changes.",
-            ]
+            ],
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 BalanceCardSkeleton()
             } else {
-                BalanceCard(iconSource: .sfSymbol("creditcard.fill"), title: "Kaspi Gold",
+                BalanceCard(iconSource: .sfSymbol("creditcard.fill"), title: title,
                             amount: amount, currency: "KZT", isLive: isLive)
                     .amountsHidden(hidden)
                     // A new card when the toggle flips, so turning it on rolls the balance up.
@@ -66,11 +70,46 @@ private struct BalanceCardPage: View {
             ToggleControl("Amounts hidden", isOn: $hidden)
         }
     }
+
+    /// The card (or its skeleton) as the controls set it, the defaults left out.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("BalanceCardSkeleton")
+        }
+        let card = SwiftCode.call("BalanceCard", [
+            .labeled("iconSource", ".sfSymbol(" + SwiftCode.string("creditcard.fill") + ")"),
+            .text("title", title),
+            .labeled("amount", SwiftCode.number(amount)),
+            .text("currency", "KZT"),
+            .flag("isLive", isLive),
+        ])
+        return hidden ? SwiftCode.modifier(card, "amountsHidden") : card
+    }
+
+    /// Accounts from an empty card to a long name.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Empty card") {
+                title = "Kaspi Gold"; amount = 0; hidden = false; state = .content
+            },
+            SpecimenCase("Large balance") {
+                title = "Kaspi Gold"; amount = 5_000_000; hidden = false; state = .content
+            },
+            SpecimenCase("Long name") {
+                title = "Freedom Bank multi-currency card"; amount = 1_250_000; hidden = false; state = .content
+            },
+            SpecimenCase("Hidden") {
+                title = "Kaspi Gold"; amount = 1_250_000; hidden = true; state = .content
+            },
+        ]
+    }
 }
 
 private struct SelectableBalanceCardPage: View {
     @State private var selected = "gold"
     @State private var state: SpecimenState = .content
+    /// The cash balance, which the cases change.
+    @State private var cash = 45_000.0
 
     var body: some View {
         ComponentPage(
@@ -78,7 +117,9 @@ private struct SelectableBalanceCardPage: View {
             summary: "An account to pick, e.g. the source of a transfer; the picked one is outlined.",
             since: "1.5.0",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            code: code,
+            cases: cases
         ) {
             HStack(spacing: AppSpacing.md) {
                 if state == .loading {
@@ -89,13 +130,43 @@ private struct SelectableBalanceCardPage: View {
                                           amount: 1_250_000, currency: "KZT",
                                           isSelected: selected == "gold") { selected = "gold" }
                     SelectableBalanceCard(iconSource: .sfSymbol("banknote.fill"), title: "Cash",
-                                          amount: 45_000, currency: "KZT",
+                                          amount: cash, currency: "KZT",
                                           isSelected: selected == "cash") { selected = "cash" }
                 }
             }
         } controls: {
             StateControl(state: $state)
         }
+    }
+
+    /// The picked card (or its skeleton) as the controls set it.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("SelectableBalanceCardSkeleton")
+        }
+        let isCard = selected == "gold"
+        return SwiftCode.call("SelectableBalanceCard", [
+            .labeled("iconSource", ".sfSymbol(" + SwiftCode.string(isCard ? "creditcard.fill" : "banknote.fill") + ")"),
+            .text("title", isCard ? "Kaspi Gold" : "Cash"),
+            .labeled("amount", SwiftCode.number(isCard ? 1_250_000 : cash)),
+            .text("currency", "KZT"),
+            .labeled("isSelected", "source == " + SwiftCode.string(selected)),
+        ], trailing: "source = " + SwiftCode.string(selected))
+    }
+
+    /// The source of a transfer: the card, cash, cash with nothing left.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Card picked") {
+                selected = "gold"; cash = 45_000; state = .content
+            },
+            SpecimenCase("Cash picked") {
+                selected = "cash"; cash = 45_000; state = .content
+            },
+            SpecimenCase("Empty cash") {
+                selected = "cash"; cash = 0; state = .content
+            },
+        ]
     }
 }
 
@@ -120,7 +191,16 @@ private struct HoldingCardPage: View {
                 "history: the values over time, oldest first; fewer than two draw no sparkline.",
                 "The sparkline takes the change's colour: green up, red down, the accent without one.",
                 "isLive: the value rolls up when the card appears and flashes the direction of a change.",
-            ]
+            ],
+            anatomy: [
+                "Header: a 44 pt icon, the name up to two lines and a grey subtitle (`iconSource:`, `title:`, `subtitle:`)",
+                "Accessory, optional: on the header's trailing edge, such as a status badge (`accessory:`)",
+                "Value: large, formatted by the component; `isLive:` rolls it up (`amount:`, `currency:`)",
+                "Change, optional: a trend pill and a caption the app formats (`change:`)",
+                "Sparkline: the values over time, oldest first, in the change's colour; fewer than two, none (`history:`)",
+            ],
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 HoldingCardSkeleton(showsSparkline: kind != .inherited)
@@ -172,18 +252,101 @@ private struct HoldingCardPage: View {
             Badge("Sold")
         }
     }
+
+    /// The card (or its skeleton) as the controls set it, the defaults left out.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("HoldingCardSkeleton", [
+                .flag("showsSparkline", kind != .inherited, default: true),
+            ])
+        }
+        let arguments: [SwiftCode.Argument?]
+        switch kind {
+        case .home:
+            let history: [Double] = [24_000_000, 31_000_000, 45_000_000, 58_000_000, 70_000_000]
+            arguments = holdingArguments(symbol: "house.fill", title: "Apartment", subtitle: "Valued 16 Oct",
+                                         amount: 70_000_000,
+                                         change: changeCode(".up", percent: 191.7, caption: "+46M ₸ since purchase"),
+                                         history: history)
+        case .car:
+            let history: [Double] = [10_000_000, 9_300_000, 8_400_000]
+            arguments = holdingArguments(symbol: "car.fill", title: "Car", subtitle: "Valued 2 Sep",
+                                         amount: 8_400_000,
+                                         change: changeCode(".down", percent: -16.0, caption: "−1.6M ₸ since purchase"),
+                                         history: history)
+        case .inherited:
+            arguments = holdingArguments(symbol: "leaf.fill", title: "Country house", subtitle: "Valued 3 Mar",
+                                         amount: 18_000_000, change: nil, history: [])
+        }
+        let badgeCode: String? = showsBadge ? SwiftCode.call("Badge", [.text("Sold")]) : nil
+        let card = SwiftCode.call("HoldingCard", arguments, trailing: badgeCode)
+        return hidden ? SwiftCode.modifier(card, "amountsHidden") : card
+    }
+
+    /// The arguments of one holding, the change and the history left out when there are none.
+    private func holdingArguments(symbol: String, title: String, subtitle: String, amount: Double,
+                                  change: String?, history: [Double]) -> [SwiftCode.Argument?] {
+        [
+            .labeled("iconSource", ".sfSymbol(" + SwiftCode.string(symbol) + ")"),
+            .text("title", title),
+            .text("subtitle", subtitle),
+            .labeled("amount", SwiftCode.number(amount)),
+            .text("currency", "KZT"),
+            change.map { SwiftCode.Argument.labeled("change", $0) },
+            history.isEmpty ? nil : SwiftCode.Argument.labeled("history", SwiftCode.array(history.map(SwiftCode.number))),
+            .flag("isLive", isLive),
+        ]
+    }
+
+    /// A `HoldingCard.Change` as Swift writes it.
+    private func changeCode(_ direction: String, percent: Double, caption: String) -> String {
+        SwiftCode.call(".init", [
+            .labeled("direction", direction),
+            .labeled("percent", SwiftCode.number(percent)),
+            .text("caption", caption),
+        ])
+    }
+
+    /// Holdings that grew, fell, came without a price, and one that was sold.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Apartment") {
+                kind = .home; showsBadge = false; hidden = false; state = .content
+            },
+            SpecimenCase("Car") {
+                kind = .car; showsBadge = false; hidden = false; state = .content
+            },
+            SpecimenCase("Inheritance") {
+                kind = .inherited; showsBadge = false; hidden = false; state = .content
+            },
+            SpecimenCase("Sold") {
+                kind = .home; showsBadge = true; hidden = false; state = .content
+            },
+        ]
+    }
 }
 
 private struct FinanceCardPage: View {
     @State private var state: SpecimenState = .content
     @State private var showsTrailing = true
+    /// The hero amount, which the cases change.
+    @State private var total = 1_884_500.0
 
     var body: some View {
         ComponentPage(
             name: "FinanceCard",
             summary: "A home-screen section: title, a hero amount, a subtitle and a trailing slot; an empty state of its own.",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            anatomy: [
+                "Title: the section's name in `h3` (`title:`)",
+                "Hero: the main value, usually a `RedactableAmount` (`hero:`)",
+                "Subtitle: a count or context line under the hero (`subtitle:`)",
+                "Trailing: an icon facepile on the right, in the width the amount leaves (`trailing:`)",
+                "Empty state: with `isEmpty:`, a compact `EmptyState` alone under the title (`emptyTitle:`)",
+            ],
+            code: code,
+            cases: cases
         ) {
             switch state {
             case .loading:
@@ -191,7 +354,7 @@ private struct FinanceCardPage: View {
             default:
                 FinanceCard(title: "Accounts", isEmpty: state == .empty, emptyTitle: "No accounts",
                             subtitle: "3 accounts") {
-                    RedactableAmount(amount: 1_884_500, currency: "KZT", isLoading: false)
+                    RedactableAmount(amount: total, currency: "KZT", isLoading: false)
                 } trailing: {
                     if showsTrailing {
                         HStack(spacing: -AppSpacing.sm) {
@@ -210,11 +373,51 @@ private struct FinanceCardPage: View {
             ToggleControl("Trailing", isOn: $showsTrailing)
         }
     }
+
+    /// The section (or its skeleton) as the controls set it; `accountIcons` is the app's view.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("FinanceCardSkeleton", [.flag("showsTrailing", showsTrailing, default: true)])
+        }
+        let hero = SwiftCode.call("RedactableAmount", [
+            .labeled("amount", SwiftCode.number(total)),
+            .text("currency", "KZT"),
+            .labeled("isLoading", "false"),
+        ])
+        let card = SwiftCode.call("FinanceCard", [
+            .text("title", "Accounts"),
+            .labeled("isEmpty", state == .empty ? "true" : "false"),
+            .text("emptyTitle", "No accounts"),
+            .text("subtitle", "3 accounts"),
+        ], trailing: hero)
+        return card + " trailing:" + SwiftCode.closure(showsTrailing ? "accountIcons" : "EmptyView()")
+    }
+
+    /// Accounts from none to a fortune.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Three accounts") {
+                total = 1_884_500; showsTrailing = true; state = .content
+            },
+            SpecimenCase("Huge balance") {
+                total = 1_284_500_000; showsTrailing = true; state = .content
+            },
+            SpecimenCase("No accounts") {
+                total = 0; showsTrailing = false; state = .empty
+            },
+            SpecimenCase("No icons") {
+                total = 1_884_500; showsTrailing = false; state = .content
+            },
+        ]
+    }
 }
 
 private struct CashFlowCardPage: View {
     @State private var state: SpecimenState = .content
     @State private var showsExtra = true
+    /// The period's income and expenses, which the cases change.
+    @State private var income = 50_000.0
+    @State private var expenses = 35_000.0
 
     var body: some View {
         ComponentPage(
@@ -222,12 +425,14 @@ private struct CashFlowCardPage: View {
             summary: "Income and expenses of a period with an extra line; loading and empty are cross-faded.",
             since: "1.2.0",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            code: code,
+            cases: cases
         ) {
             CashFlowCard(
                 title: "History",
                 totals: state == .content
-                    ? .init(income: 50_000, expenses: 35_000,
+                    ? .init(income: income, expenses: expenses,
                             extra: showsExtra ? .init(label: "Planned", amount: 5_000) : nil)
                     : nil,
                 currency: "KZT",
@@ -238,6 +443,49 @@ private struct CashFlowCardPage: View {
             StateControl(state: $state, states: [.content, .loading, .empty])
             ToggleControl("Extra line", isOn: $showsExtra)
         }
+    }
+
+    /// The card as the controls set it: `totals: nil` while loading draws its skeleton.
+    private var code: String {
+        var totals = "nil"
+        if state == .content {
+            let extra: SwiftCode.Argument? = showsExtra
+                ? SwiftCode.Argument.labeled("extra", SwiftCode.call(".init", [
+                    .text("label", "Planned"),
+                    .labeled("amount", SwiftCode.number(5_000)),
+                ]))
+                : nil
+            totals = SwiftCode.call(".init", [
+                .labeled("income", SwiftCode.number(income)),
+                .labeled("expenses", SwiftCode.number(expenses)),
+                extra,
+            ])
+        }
+        return SwiftCode.call("CashFlowCard", [
+            .text("title", "History"),
+            .labeled("totals", totals),
+            .text("currency", "KZT"),
+            .flag("isEmpty", state == .empty),
+            .text("emptyMessage", "No transactions yet"),
+        ])
+    }
+
+    /// Months that went well, went over, brought a bonus, or had nothing.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Typical month") {
+                income = 50_000; expenses = 35_000; showsExtra = true; state = .content
+            },
+            SpecimenCase("Overspent") {
+                income = 50_000; expenses = 82_000; showsExtra = false; state = .content
+            },
+            SpecimenCase("Bonus month") {
+                income = 1_250_000; expenses = 640_000; showsExtra = true; state = .content
+            },
+            SpecimenCase("No transactions") {
+                income = 0; expenses = 0; showsExtra = false; state = .empty
+            },
+        ]
     }
 }
 
@@ -263,7 +511,9 @@ private struct TotalsCardPage: View {
             summary: "Totals side by side with change badges; stacks at large text sizes.",
             since: "1.1.0",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 TotalsCardSkeleton(count: count, showsTitle: showsTitle)
@@ -276,6 +526,49 @@ private struct TotalsCardPage: View {
             ToggleControl("Title", isOn: $showsTitle)
             ToggleControl("Change badges", isOn: $showsChange)
         }
+    }
+
+    /// The card (or its skeleton) as the controls set it, the defaults left out.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("TotalsCardSkeleton", [
+                .number("count", Double(count), default: 2),
+                .flag("showsTitle", showsTitle),
+            ])
+        }
+        // The colours `items` passes, as Swift writes them.
+        let colors = ["AppColors.Status.positive", "AppColors.Status.negative", "AppColors.Text.primary"]
+        var rows: [String] = []
+        for (index, item) in items.enumerated() {
+            rows.append(SwiftCode.call(".init", [
+                .text("title", item.title),
+                .labeled("amount", SwiftCode.number(item.amount)),
+                item.previous.map { SwiftCode.Argument.labeled("previous", SwiftCode.number($0)) },
+                .option("color", colors[index], default: "AppColors.Text.primary"),
+                .flag("increaseIsGood", item.increaseIsGood, default: true),
+            ]))
+        }
+        let title: SwiftCode.Argument? = showsTitle ? SwiftCode.Argument.text("title", "May 2026") : nil
+        return SwiftCode.call("TotalsCard", [
+            .positional(SwiftCode.array(rows)),
+            .text("currency", "KZT"),
+            title,
+        ])
+    }
+
+    /// A month with its change, the first month, income and expenses alone.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Month") {
+                count = 3; showsTitle = true; showsChange = true; state = .content
+            },
+            SpecimenCase("First month") {
+                count = 3; showsTitle = true; showsChange = false; state = .content
+            },
+            SpecimenCase("Two totals") {
+                count = 2; showsTitle = false; showsChange = true; state = .content
+            },
+        ]
     }
 }
 
@@ -290,7 +583,9 @@ private struct ComparisonCardPage: View {
             summary: "Before and now with the change; a rise is good or bad as you say.",
             since: "1.2.0",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 ComparisonCardSkeleton()
@@ -305,6 +600,39 @@ private struct ComparisonCardPage: View {
             ToggleControl("A rise is good", isOn: $increaseIsGood)
         }
     }
+
+    /// The card (or its skeleton) as the controls set it, the defaults left out.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("ComparisonCardSkeleton")
+        }
+        return SwiftCode.call("ComparisonCard", [
+            .text("previousLabel", "Jan 2026"),
+            .labeled("previousAmount", SwiftCode.number(95_000)),
+            .text("currentLabel", "Feb 2026"),
+            .labeled("currentAmount", SwiftCode.number(current)),
+            .text("currency", "KZT"),
+            .flag("increaseIsGood", increaseIsGood, default: true),
+        ])
+    }
+
+    /// Spending that rose or fell, savings that grew, a month with nothing.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Spent more") {
+                current = 120_000; increaseIsGood = false; state = .content
+            },
+            SpecimenCase("Spent less") {
+                current = 61_000; increaseIsGood = false; state = .content
+            },
+            SpecimenCase("Saved more") {
+                current = 180_000; increaseIsGood = true; state = .content
+            },
+            SpecimenCase("Nothing yet") {
+                current = 0; increaseIsGood = false; state = .content
+            },
+        ]
+    }
 }
 
 private struct RecurringPaymentCardPage: View {
@@ -318,7 +646,17 @@ private struct RecurringPaymentCardPage: View {
             summary: "A subscription or a bill: logo, name, amount (≈ in the base currency), next charge, status.",
             since: "1.2.0",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            anatomy: [
+                "Icon: a 44 pt tile, a brand's logo or a symbol (`iconSource:`)",
+                "Title: the payment's name (`title:`)",
+                "Amount: in grey under the name, formatted by the component (`amount:`, `currency:`)",
+                "Converted, optional: in the base currency when it differs, by the host's converter (`baseCurrency:`)",
+                "Caption, optional: a line at the bottom, such as “Next charge on 12 Oct” (`caption:`)",
+                "Status, optional: a mark on the trailing edge (`status:`)",
+            ],
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 RecurringPaymentCardSkeleton()
@@ -336,6 +674,42 @@ private struct RecurringPaymentCardPage: View {
             ToggleControl("Foreign currency", isOn: $foreign)
         }
     }
+
+    /// The card (or its skeleton) as the controls set it, the defaults left out.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("RecurringPaymentCardSkeleton")
+        }
+        let baseCurrency: SwiftCode.Argument? = foreign ? SwiftCode.Argument.text("baseCurrency", "KZT") : nil
+        let statusCode = status.map { ".\($0)" } ?? "nil"
+        return SwiftCode.call("RecurringPaymentCard", [
+            .labeled("iconSource", ".brandService(" + SwiftCode.string("Netflix") + ")"),
+            .text("title", "Netflix"),
+            .labeled("amount", SwiftCode.number(foreign ? 9.99 : 4_990)),
+            .text("currency", foreign ? "USD" : "KZT"),
+            baseCurrency,
+            .text("caption", "Next charge on 12 Oct"),
+            .option("status", statusCode, default: "nil"),
+        ])
+    }
+
+    /// A subscription charged in dollars or tenge, running, paused or without a status.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("In dollars") {
+                status = .active; foreign = true; state = .content
+            },
+            SpecimenCase("In tenge") {
+                status = .active; foreign = false; state = .content
+            },
+            SpecimenCase("Paused") {
+                status = .paused; foreign = true; state = .content
+            },
+            SpecimenCase("No status") {
+                status = nil; foreign = false; state = .content
+            },
+        ]
+    }
 }
 
 private struct CalculationCardPage: View {
@@ -349,7 +723,9 @@ private struct CalculationCardPage: View {
             summary: "How a figure is calculated: a hero value, the rows that make it, an explanation and advice.",
             since: "1.1.0",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 CalculationCardSkeleton(rows: 3, showsHero: showsHero)
@@ -375,6 +751,57 @@ private struct CalculationCardPage: View {
             ToggleControl("Recommendation", isOn: $showsRecommendation)
         }
     }
+
+    /// The card (or its skeleton) as the controls set it, the defaults left out.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("CalculationCardSkeleton", [.flag("showsHero", showsHero, default: true)])
+        }
+        let rows = [
+            SwiftCode.call(".init", [.text("label", "Income"), .labeled("value", amountCode(640_000))]),
+            SwiftCode.call(".init", [.text("label", "Expenses"), .labeled("value", amountCode(522_240))]),
+            SwiftCode.call(".init", [
+                .text("label", "Savings rate"),
+                .labeled("value", ".text(" + SwiftCode.string("18.4%") + ")"),
+                .labeled("isEmphasised", "true"),
+            ]),
+        ]
+        let heroLabel: SwiftCode.Argument? = showsHero ? SwiftCode.Argument.text("heroLabel", "Savings rate") : nil
+        let heroValue: SwiftCode.Argument? = showsHero ? SwiftCode.Argument.text("heroValue", "18.4%") : nil
+        let recommendation: SwiftCode.Argument? = showsRecommendation
+            ? SwiftCode.Argument.text("recommendation", "Aim for 20% or more: set aside the difference on payday.")
+            : nil
+        return SwiftCode.call("CalculationCard", [
+            .text("systemImage", "banknote.fill"),
+            .labeled("color", "AppColors.Status.positive"),
+            .text("title", "How it's calculated"),
+            heroLabel,
+            heroValue,
+            .labeled("rows", SwiftCode.array(rows)),
+            .text("explanation", "The share of income you did not spend this month."),
+            recommendation,
+        ])
+    }
+
+    /// A row's amount as Swift writes it: `.amount(640_000, currency: "KZT")`.
+    private func amountCode(_ amount: Double) -> String {
+        ".amount(" + SwiftCode.number(amount) + ", currency: " + SwiftCode.string("KZT") + ")"
+    }
+
+    /// The full card, the rows alone, the figure without advice.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Full") {
+                showsHero = true; showsRecommendation = true; state = .content
+            },
+            SpecimenCase("No advice") {
+                showsHero = true; showsRecommendation = false; state = .content
+            },
+            SpecimenCase("Rows only") {
+                showsHero = false; showsRecommendation = false; state = .content
+            },
+        ]
+    }
 }
 
 private struct WeightBreakdownCardPage: View {
@@ -394,7 +821,9 @@ private struct WeightBreakdownCardPage: View {
             summary: "A whole split into weighted parts: a stacked bar and a row per part.",
             since: "1.1.0",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 WeightBreakdownCardSkeleton(segments: segments)
@@ -411,6 +840,40 @@ private struct WeightBreakdownCardPage: View {
             StateControl(state: $state)
             StepperControl("Parts", value: $segments, in: 1...4)
         }
+    }
+
+    /// The card (or its skeleton) as the controls set it; `incomeColor` is the app's own.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("WeightBreakdownCardSkeleton", [.number("segments", Double(segments), default: 3)])
+        }
+        // The colours `all` passes, as Swift writes them.
+        let colors = ["AppColors.Status.positive", "AppColors.accent", "incomeColor", "AppColors.Status.negative"]
+        var parts: [String] = []
+        for (index, segment) in all.prefix(segments).enumerated() {
+            parts.append(SwiftCode.call(".init", [
+                .text("title", segment.title),
+                .text("systemImage", segment.systemImage),
+                .labeled("color", colors[index]),
+                .labeled("weight", SwiftCode.number(segment.weight)),
+            ]))
+        }
+        return SwiftCode.call("WeightBreakdownCard", [
+            .text("title", "How the score works"),
+            .text("message", "Each part counts by how much it matters for the whole."),
+            .text("caption", "Based on the last 3 months"),
+            .labeled("segments", SwiftCode.array(parts)),
+            .text("footnote", "No budgets set, so their weight is shared among the other parts."),
+        ])
+    }
+
+    /// A score made of four parts, of two, of one.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Four parts") { segments = 4; state = .content },
+            SpecimenCase("Two parts") { segments = 2; state = .content },
+            SpecimenCase("One part") { segments = 1; state = .content },
+        ]
     }
 }
 

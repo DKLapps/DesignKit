@@ -206,7 +206,8 @@ enum CanvasContext: String, CaseIterable, Identifiable {
 /// 3. **Cases** (8.22.3) — ready data from life, one tap each.
 /// 4. **Controls** — its state (default, loading = its skeleton, empty, error, disabled) and
 ///    its parameters.
-/// 5. **Code** (8.22.3) — the call as the controls set it, to copy.
+/// 5. **Code** (8.22.3) — the call as the controls set it, to copy; **Anatomy** (vNext) — the
+///    parts of a composite card or row and what goes in each.
 /// 6. **Parameters** (8.22.3) — its initialisers from docs/components.json.
 /// 7. **Notes** — a rule or two from docs/design-system.md.
 /// 8. **Do / Don't** (8.9.0) — how to use it and how not to, side by side; docs/components.md
@@ -227,6 +228,9 @@ struct ComponentPage<Preview: View, Controls: View>: View {
     var dos: [String] = []
     /// What not to do with it, a line each (8.9.0).
     var donts: [String] = []
+    /// The parts of a composite card or row and what goes in each (vNext), a line each:
+    /// "Icon: the category's symbol on its tint". docs/components.md lists them too.
+    var anatomy: [String] = []
     /// The Swift that draws the preview as the controls set it (8.22.3), built by the page from
     /// its state with `SwiftCode`; nil hides the panel.
     var code: String? = nil
@@ -254,6 +258,7 @@ extension ComponentPage where Controls == EmptyView {
         styles: [String] = [],
         dos: [String] = [],
         donts: [String] = [],
+        anatomy: [String] = [],
         code: String? = nil,
         @ViewBuilder preview: () -> Preview
     ) {
@@ -266,6 +271,7 @@ extension ComponentPage where Controls == EmptyView {
         self.styles = styles
         self.dos = dos
         self.donts = donts
+        self.anatomy = anatomy
         self.code = code
         self.preview = preview()
         self.controls = EmptyView()
@@ -299,6 +305,7 @@ private struct ComponentPageBody<Preview: View, Controls: View>: View {
                         VStack(alignment: .leading, spacing: AppSpacing.xl) {
                             canvas
                             code
+                            anatomy
                             parameters
                             usage
                         }
@@ -317,6 +324,7 @@ private struct ComponentPageBody<Preview: View, Controls: View>: View {
                     cases
                     controls
                     code
+                    anatomy
                     parameters
                     usage
                 }
@@ -361,6 +369,14 @@ private struct ComponentPageBody<Preview: View, Controls: View>: View {
         }
     }
 
+    @ViewBuilder private var anatomy: some View {
+        if !page.anatomy.isEmpty {
+            PanelSection("Anatomy") {
+                AnatomyList(parts: page.anatomy)
+            }
+        }
+    }
+
     @ViewBuilder private var parameters: some View {
         let declarations = ComponentReference.bundled?.declarations(forPage: page.name) ?? []
         if !declarations.isEmpty {
@@ -399,6 +415,49 @@ private struct ComponentPageBody<Preview: View, Controls: View>: View {
                 .formCardStyle(radius: AppRadius.lg)
             }
         }
+    }
+}
+
+/// A composite component's parts (vNext): a numbered line each, the part's name in bold
+/// ("Icon: the category's symbol on its tint" → **Icon** the category's symbol on its tint).
+private struct AnatomyList: View {
+    let parts: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            ForEach(parts.indices, id: \.self) { index in
+                HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
+                    Text(verbatim: "\(index + 1)")
+                        .font(AppTypography.caption.weight(.semibold))
+                        .foregroundStyle(AppColors.Text.action)
+                        .frame(minWidth: 20, minHeight: 20)
+                        .background(AppColors.pale(AppColors.accent), in: Circle())
+                    line(parts[index])
+                        .font(AppTypography.bodySmall)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(AppSpacing.lg)
+        .formCardStyle(radius: AppRadius.lg)
+    }
+
+    /// The part's name (before the first ": ") in bold, what goes in it after; a parameter in
+    /// backticks reads as code (`icon:`).
+    private func line(_ part: String) -> Text {
+        guard let colon = part.range(of: ": ") else {
+            return Text(verbatim: part).foregroundStyle(AppColors.Text.primary)
+        }
+        let name = Text(verbatim: String(part[..<colon.lowerBound])).bold().foregroundStyle(AppColors.Text.primary)
+        let detail = Text(Self.inline(" " + String(part[colon.upperBound...]))).foregroundStyle(AppColors.Text.secondary)
+        return Text("\(name)\(detail)")
+    }
+
+    /// Inline Markdown (code spans), the text as it is when it does not parse.
+    private static func inline(_ text: String) -> AttributedString {
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
     }
 }
 

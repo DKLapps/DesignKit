@@ -25,6 +25,7 @@ struct ContentScreen: View {
         ActivityTimelinePage()
         MonthCalendarPage()
         FlowLayoutPage()
+        ChipFlowPage()
         ReadableWidthPage()
         AdaptiveColumnsPage()
         FormSectionPage()
@@ -35,6 +36,7 @@ struct ContentScreen: View {
         ArticleBodyPage()
         MessageBubblePage()
         ConversationDividerPage()
+        ActionLogPage()
         RelativeTimePage()
     }
 }
@@ -121,6 +123,154 @@ private struct ConversationDividerPage: View {
             },
             SpecimenCase("Long file name") {
                 kind = 3; event = "Ten imported kaspi_gold_statement_2026-10-01_2026-10-31.pdf"; state = .content
+            },
+        ]
+    }
+}
+
+/// The steps of an assistant's answer: Ten's money questions, Plati's walkthrough.
+private struct ActionLogPage: View {
+    @State private var state: SpecimenState = .content
+    @State private var scenario = 0
+    @State private var progress = 0
+    @State private var count = 4
+    @State private var title = ""
+    @State private var playing: Int?
+
+    /// (id, title, detail, symbol) of each scenario's steps.
+    private static let scenarios: [[(String, String, String?, String)]] = [
+        [
+            ("spending", "Looked at spending", "October, 214 expenses", "chart.pie"),
+            ("compare", "Compared with September", "Cafés up 18 %", "arrow.left.arrow.right"),
+            ("budget", "Checked the café budget", "46 200 of 40 000 ₸ spent", "gauge.with.needle"),
+            ("draft", "Drafted a new budget", "45 000 ₸ a month", "square.and.pencil"),
+            ("subscriptions", "Looked for subscriptions", nil, "magnifyingglass"),
+            ("reply", "Wrote the answer", nil, "text.bubble"),
+        ],
+        [
+            ("guides", "Found the game's guides", "PowerPyx, PSNProfiles", "magnifyingglass"),
+            ("read", "Read the trophy guide", "54 trophies, 2 missable", "book"),
+            ("plan", "Planned the chapters", "12 chapters, about 40 hours", "list.number"),
+            ("chapter", "Wrote chapter 1", "The Village", "square.and.pencil"),
+            ("spoilers", "Hid the spoilers", nil, "eye.slash"),
+            ("ready", "Saved the walkthrough", nil, "checkmark"),
+        ],
+    ]
+
+    var body: some View {
+        ComponentPage(
+            name: "ActionLog",
+            summary: "The actions an assistant took for one answer, in order: the steps come in while it works, then fold into one line that opens them again.",
+            since: "vNext",
+            canvas: .fill,
+            notes: [
+                "A step keeps its id while its status changes (.running → .done or .failed), so it changes in place; a new step rises in under the last.",
+                "While a step runs every step shows and the running one shimmers; when none runs they fold under “Steps” and their count (title: for your own words), with a red mark when one failed.",
+                "A primitive: under a message or in a card as it is. VoiceOver reads each step with its status, and the folded line as a heading, expanded or collapsed.",
+            ],
+            dos: [
+                "Name a step the way a person would say it: “Looked at spending”, “Drafted a new budget”.",
+                "Say why a step failed in its detail: “The budget could not be saved”.",
+            ],
+            donts: [
+                "Show every tool call: one step for what a person would count as one action.",
+                "Use it for a plan the person follows (that is StepTracker) or for a record's history (ActivityTimeline).",
+            ],
+            anatomy: [
+                "**Line**: a check, or a red mark when a step failed; the title (“Steps”), how many, the chevron. Shows once nothing runs.",
+                "**Marker**: the step's symbol on a pale disc: the accent and pulsing while it runs, grey when done, a red “!” when it failed, a grey “–” when skipped.",
+                "**Title**: what the step does, shimmering while it runs.",
+                "**Detail**: what it found, or why it failed (in red).",
+                "**Thread**: the line from marker to marker, the order.",
+            ],
+            code: logCode,
+            cases: logCases
+        ) {
+            if state == .loading {
+                ActionLogSkeleton(count: count)
+            } else {
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
+                    MessageBubble(scenario == 0 ? "Why did I spend more on cafés?" : "Make me a walkthrough for the platinum", status: .read)
+                    ActionLog(steps, title: title.isEmpty ? nil : title)
+                }
+            }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Assistant", selection: $scenario, options: [("Ten", 0), ("Plati", 1)])
+            ChoiceControl("Progress", selection: $progress, options: [("Working", 0), ("Done", 1), ("One failed", 2)])
+            StepperControl("Steps", value: $count, in: 1...6)
+            TextControl("Title", text: $title)
+            ActionControl("Play", systemImage: "play.fill") { play() }
+        }
+        .task(id: playing) {
+            // One step a second: each runs, then the next comes in.
+            guard let playing, playing < count else {
+                if playing != nil { progress = 1; self.playing = nil }
+                return
+            }
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            withAnimation(AppAnimation.smooth) { self.playing = playing + 1 }
+        }
+    }
+
+    /// The steps as the controls set them: the last one running while it works, one failed (and
+    /// the rest skipped) when asked, all done otherwise; while playing, those reached so far.
+    private var steps: [ActionLog.Step] {
+        let shown = playing.map { min($0 + 1, count) } ?? count
+        return Self.scenarios[scenario].prefix(shown).enumerated().map { index, step in
+            var status: ActionLog.Step.Status = .done
+            var detail = step.2
+            if let playing {
+                status = index == playing ? .running : .done
+            } else if progress == 0, index == shown - 1 {
+                status = .running
+            } else if progress == 2, index == max(shown - 2, 0) {
+                status = .failed
+                detail = scenario == 0 ? "The budget could not be saved. Try again." : "The guide's site did not answer."
+            } else if progress == 2, index > max(shown - 2, 0) {
+                status = .skipped
+            }
+            return ActionLog.Step(id: step.0, step.1, detail: detail, systemImage: step.3, status: status)
+        }
+    }
+
+    private func play() {
+        progress = 0
+        withAnimation(AppAnimation.smooth) { playing = 0 }
+    }
+
+    /// The call with the steps as they are now.
+    private var logCode: String {
+        if state == .loading {
+            return SwiftCode.call("ActionLogSkeleton", [.number("count", Double(count), default: 3)])
+        }
+        let elements = steps.map { step in
+            SwiftCode.call(".init", [
+                .text("id", step.id),
+                .text(step.title),
+                step.detail.map { SwiftCode.Argument.text("detail", $0) },
+                .text("systemImage", step.systemImage),
+                .option("status", ".\(step.status)", default: ".done"),
+            ])
+        }
+        return SwiftCode.call("ActionLog", [
+            .positional(SwiftCode.array(elements)),
+            title.isEmpty ? nil : .text("title", title),
+        ])
+    }
+
+    /// Ten at work and done, a step that failed, one step, Plati's walkthrough, long words.
+    private var logCases: [SpecimenCase] {
+        [
+            SpecimenCase("Ten at work") { state = .content; scenario = 0; progress = 0; count = 3; title = "" },
+            SpecimenCase("Ten done, folded") { state = .content; scenario = 0; progress = 1; count = 6; title = "What Ten did" },
+            SpecimenCase("A step failed") { state = .content; scenario = 0; progress = 2; count = 5; title = "" },
+            SpecimenCase("One step") { state = .content; scenario = 0; progress = 1; count = 1; title = "" },
+            SpecimenCase("Plati's walkthrough") { state = .content; scenario = 1; progress = 0; count = 4; title = "" },
+            SpecimenCase("Long title") {
+                state = .content; scenario = 1; progress = 1; count = 6
+                title = "What Plati did to build your walkthrough for the platinum"
             },
         ]
     }
@@ -286,7 +436,9 @@ private struct ActivityTimelinePage: View {
             summary: "Events on a vertical line with a dot or a symbol for each.",
             since: "0.7.0",
             apps: [.dalada, .platina],
-            canvas: .fill
+            canvas: .fill,
+            code: timelineCode,
+            cases: timelineCases
         ) {
             if state == .loading {
                 ActivityTimelineSkeleton(count: count)
@@ -316,6 +468,36 @@ private struct ActivityTimelinePage: View {
                 .foregroundStyle(AppColors.Text.secondary)
         }
     }
+
+    /// A trip's events as the controls set them: with their own markers, or the accent dots.
+    private var timelineCode: String {
+        if state == .loading {
+            return SwiftCode.call("ActivityTimelineSkeleton", [.number("count", Double(count), default: 3)])
+        }
+        let content = """
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                Text(event.title).font(AppTypography.bodyEmphasis)
+                Text(event.detail)
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.Text.secondary)
+            }
+            """
+        guard markers else {
+            return "ActivityTimeline(trip.events) { event in\n" + SwiftCode.indent(content) + "\n}"
+        }
+        let marker = "TimelineMarker(systemImage: event.symbol, color: event.color)"
+        return "ActivityTimeline(trip.events) { event in\n" + SwiftCode.indent(marker)
+            + "\n} content: { event in\n" + SwiftCode.indent(content) + "\n}"
+    }
+
+    /// A day of a trip, the same with plain dots, and a single event.
+    private var timelineCases: [SpecimenCase] {
+        [
+            SpecimenCase("Trip day") { markers = true; count = 4; state = .content },
+            SpecimenCase("Plain dots") { markers = false; count = 4; state = .content },
+            SpecimenCase("One event") { markers = true; count = 1; state = .content },
+        ]
+    }
 }
 
 private struct MonthCalendarPage: View {
@@ -329,7 +511,8 @@ private struct MonthCalendarPage: View {
             summary: "A week that opens into the month; markers on the days, a summary of the period. Swipe weeks or months.",
             since: "0.7.0",
             apps: [.tenra, .dalada],
-            canvas: .fill
+            canvas: .fill,
+            code: calendarCode
         ) {
             if state == .loading {
                 MonthCalendarSkeleton()
@@ -354,6 +537,26 @@ private struct MonthCalendarPage: View {
             tripsByDay = range.itemsByDay(SampleTrip.samples) { trip, _ in trip.days }
         }
     }
+
+    /// Trips on their days, the period's count of them in a badge.
+    private var calendarCode: String {
+        if state == .loading {
+            return SwiftCode.call("MonthCalendarSkeleton")
+        }
+        let call = SwiftCode.call("MonthCalendar", [
+            .labeled("range", "range"),
+            .labeled("itemsByDay", "tripsByDay"),
+            .labeled("itemName", "\\.name"),
+        ])
+        let accessory = """
+            let count = trips.filter { trip in trip.days.contains { period.interval.contains($0) } }.count
+            if count > 0 {
+                Badge("\\(count) trips", color: AppColors.accent)
+            }
+            """
+        return call + " { trip in\n" + SwiftCode.indent("trip.color")
+            + "\n} accessory: { period in\n" + SwiftCode.indent(accessory) + "\n}"
+    }
 }
 
 private struct FlowLayoutPage: View {
@@ -370,7 +573,9 @@ private struct FlowLayoutPage: View {
             since: "0.7.0",
             apps: [.dalada, .platina],
             canvas: .fill,
-            notes: ["alignment (2.9.0): each row leading, centred or trailing."]
+            notes: ["alignment (2.9.0): each row leading, centred or trailing."],
+            code: flowCode,
+            cases: flowCases
         ) {
             FlowLayout(spacing: spacing, lineSpacing: spacing, alignment: [HorizontalAlignment.leading, .center, .trailing][alignment]) {
                 ForEach(tags.prefix(count), id: \.self) {
@@ -382,6 +587,105 @@ private struct FlowLayoutPage: View {
             StepperControl("Items", value: $count, in: 1...9)
             ChoiceControl("Alignment", selection: $alignment, options: [("Leading", 0), ("Center", 1), ("Trailing", 2)])
         }
+    }
+
+    /// A place's tags as the controls lay them out, the spacing as a token where one matches.
+    private var flowCode: String {
+        let gap = spacingToken(spacing)
+        let alignments = [".leading", ".center", ".trailing"]
+        return SwiftCode.call("FlowLayout", [
+            .option("spacing", gap, default: "AppSpacing.sm"),
+            .option("lineSpacing", gap, default: "AppSpacing.sm"),
+            .option("alignment", alignments[alignment], default: ".leading"),
+        ], trailing: "ForEach(place.tags, id: \\.self) { tag in\n    Badge(tag, color: AppColors.accent)\n}")
+    }
+
+    /// The `AppSpacing` token for a number of points, or the number when none matches.
+    private func spacingToken(_ points: Double) -> String {
+        let tokens: [Double: String] = [
+            2: "AppSpacing.xxs", 4: "AppSpacing.xs", 8: "AppSpacing.sm", 12: "AppSpacing.md",
+            16: "AppSpacing.lg", 20: "AppSpacing.xl", 24: "AppSpacing.xxl",
+        ]
+        return tokens[points.rounded()] ?? SwiftCode.number(points.rounded())
+    }
+
+    /// A place's tags, centred, spread out, and a single one.
+    private var flowCases: [SpecimenCase] {
+        [
+            SpecimenCase("Place tags") { spacing = Double(AppSpacing.sm); count = 7; alignment = 0 },
+            SpecimenCase("Centred") { spacing = Double(AppSpacing.sm); count = 5; alignment = 1 },
+            SpecimenCase("Wide gaps") { spacing = Double(AppSpacing.lg); count = 9; alignment = 0 },
+            SpecimenCase("One tag") { spacing = Double(AppSpacing.sm); count = 1; alignment = 0 },
+        ]
+    }
+}
+
+private struct ChipFlowPage: View {
+    @State private var maxRows = 1
+    @State private var count = 9
+    @State private var opens = true
+    @State private var showsAll = false
+
+    private let tags = ["Lake", "Free camping", "Fire allowed", "No motorboats", "Pike", "Road: 4x4", "Toilets", "Kids", "Shade"]
+
+    var body: some View {
+        ComponentPage(
+            name: "ChipFlow",
+            summary: "Chips that wrap like FlowLayout up to a number of rows; the ones that do not fit become a last chip, +N.",
+            since: "vNext",
+            canvas: .fill,
+            notes: [
+                "maxRows: nil shows every chip. With onMore the +N chip is a button: it can show the rest, or open them in a sheet, and it is how VoiceOver reaches them.",
+                "The chips are measured once each out of sight, so keep the chip closure free of side effects.",
+            ],
+            dos: ["Keep a row's tags to one line in a list and open the rest on +N."],
+            donts: ["Don't use it for a choice: a picker of chips is ChipPicker."],
+            code: chipCode,
+            cases: chipCases
+        ) {
+            ChipFlow(Array(tags.prefix(count)), id: \.self, maxRows: shownRows, onMore: onMore) { tag in
+                Badge(tag, color: AppColors.accent)
+            }
+        } controls: {
+            StepperControl("Rows", value: $maxRows, in: 1...3)
+            StepperControl("Items", value: $count, in: 1...9)
+            ToggleControl("+N shows the rest", isOn: $opens)
+            ActionControl("Fold again", systemImage: "arrow.uturn.backward") { showsAll = false }
+        }
+        .onChange(of: maxRows) { showsAll = false }
+        .onChange(of: count) { showsAll = false }
+    }
+
+    /// The rows as set, or all of them once +N has opened the rest.
+    private var shownRows: Int? {
+        showsAll ? nil : maxRows
+    }
+
+    /// +N shows the rest when the control says so.
+    private var onMore: (() -> Void)? {
+        guard opens else { return nil }
+        return { withAnimation(AppAnimation.smooth) { showsAll = true } }
+    }
+
+    /// A place's tags as the controls set them; +N shows the rest when it opens them.
+    private var chipCode: String {
+        let rows = opens ? "showsAllTags ? nil : \(maxRows)" : "\(maxRows)"
+        return SwiftCode.call("ChipFlow", [
+            .positional("place.tags"),
+            .labeled("id", "\\.self"),
+            .labeled("maxRows", rows),
+            opens ? .labeled("onMore", "{ showsAllTags = true }") : nil,
+        ], trailing: "Badge($0, color: AppColors.accent)")
+    }
+
+    /// A place's tags in one line, two lines, a few that fit, and the whole set opened.
+    private var chipCases: [SpecimenCase] {
+        [
+            SpecimenCase("One line") { maxRows = 1; count = 9; opens = true; showsAll = false },
+            SpecimenCase("Two lines") { maxRows = 2; count = 9; opens = true; showsAll = false },
+            SpecimenCase("All fit") { maxRows = 1; count = 2; opens = true; showsAll = false },
+            SpecimenCase("Opened") { maxRows = 1; count = 9; opens = true; showsAll = true },
+        ]
     }
 }
 
@@ -420,7 +724,9 @@ private struct ReadableWidthPage: View {
             donts: [
                 "Check for an iPhone or a screen size: the column and the grid follow the width they get.",
                 "Put a form's rows in a card grid: a form is one column.",
-            ]
+            ],
+            code: layoutCode,
+            cases: layoutCases
         ) {
             LayoutScreenPreview(width: screen) {
                 let content = specimen.screenPadding()
@@ -470,6 +776,35 @@ private struct ReadableWidthPage: View {
             }
         }
     }
+
+    /// The scroll view's content in its column or its card grid, as the controls set it.
+    private var layoutCode: String {
+        var content: String
+        if grid {
+            content = "LazyVGrid(columns: AppLayout.cardColumns(), spacing: AppSpacing.lg)"
+                + SwiftCode.closure("ForEach(trips) { trip in\n    TripCard(trip)\n}")
+        } else {
+            content = "VStack(alignment: .leading, spacing: AppSpacing.lg)"
+                + SwiftCode.closure("tripSection\ntripNotes")
+        }
+        content = SwiftCode.modifier(content, "screenPadding")
+        if readable {
+            content = SwiftCode.modifier(content, "readableWidth", [
+                grid ? .positional("AppLayout.wideWidth") : nil,
+            ])
+        }
+        return "ScrollView" + SwiftCode.closure(content)
+    }
+
+    /// A trip's screen on an iPad and a phone, trips in a Mac window, and an iPad without the column.
+    private var layoutCases: [SpecimenCase] {
+        [
+            SpecimenCase("iPad column") { screen = 1194; grid = false; readable = true },
+            SpecimenCase("Mac grid") { screen = 1512; grid = true; readable = true },
+            SpecimenCase("Phone") { screen = 402; grid = false; readable = true },
+            SpecimenCase("No column") { screen = 1194; grid = false; readable = false },
+        ]
+    }
 }
 
 private struct AdaptiveColumnsPage: View {
@@ -509,7 +844,9 @@ private struct AdaptiveColumnsPage: View {
             donts: [
                 "Put a form in two columns: a form is one column.",
                 "Check for an iPad to choose the layout: a panel or a split window narrows the screen too.",
-            ]
+            ],
+            code: columnsCode,
+            cases: columnsCases
         ) {
             LayoutScreenPreview(width: screen) {
                 specimen
@@ -579,6 +916,36 @@ private struct AdaptiveColumnsPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardContentPadding()
         .cardStyle()
+    }
+
+    /// A trip's route with its weather and group beside it, and the phone's own layout when it is on.
+    private var columnsCode: String {
+        var code = "AdaptiveColumns {\n    route\n} side: {\n    weather\n    group\n}"
+        if chips {
+            let narrow = """
+                VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                    ChipPicker(options: TripPart.allCases, selection: $part) { $0.title }
+                    switch part ?? .route {
+                    case .route: route
+                    case .weather: weather
+                    case .group: group
+                    }
+                }
+                """
+            code += " narrow: {\n" + SwiftCode.indent(narrow) + "\n}"
+        }
+        code = SwiftCode.modifier(code, "screenPadding")
+        return SwiftCode.modifier(code, "readableWidth", [.positional("AppLayout.wideWidth")])
+    }
+
+    /// The trip on an iPad, a phone, an iPad mini without chips and a Mac window.
+    private var columnsCases: [SpecimenCase] {
+        [
+            SpecimenCase("iPad") { screen = 1194; chips = true; part = .route },
+            SpecimenCase("Phone") { screen = 402; chips = true; part = .route },
+            SpecimenCase("iPad mini") { screen = 744; chips = false; part = .route },
+            SpecimenCase("Mac window") { screen = 1512; chips = true; part = .route },
+        ]
     }
 }
 
@@ -770,7 +1137,7 @@ private struct ExpandableSectionPage: View {
             name: "ExpandableSection",
             summary: "A part of a screen that opens and closes: a title or a summary line with a chevron, and what opens under it. For what needs no action now but must stay at hand: closed loans, a trip's participants.",
             since: "8.25.0",
-            apps: [.dalada],
+            apps: [.tenra, .dalada],
             canvas: .fill,
             notes: [
                 "The whole line is one button: a light tap, the chevron turns from down to up and the content rises in (a fade under Reduce Motion). VoiceOver reads it as a heading, expanded or collapsed.",
@@ -1113,7 +1480,9 @@ private struct EditableHeroPage: View {
             name: "EditableHero",
             summary: "The top of an edit sheet: the icon (opens IconPicker), the name typed in place, an amount with its currency.",
             since: "1.10.0",
-            apps: [.tenra]
+            apps: [.tenra],
+            code: heroCode,
+            cases: heroCases
         ) {
             EditableHero(icon: $icon, title: $title, titlePlaceholder: "Account name",
                          amount: $amount, currency: $currency,
@@ -1121,6 +1490,38 @@ private struct EditableHeroPage: View {
         } controls: {
             ToggleControl("Amount and currency", isOn: $showsAmount)
         }
+    }
+
+    /// The hero as the toggle sets it: an account with its balance, or a name and a symbol only.
+    private var heroCode: String {
+        SwiftCode.call("EditableHero", [
+            .labeled("icon", "$icon"),
+            .labeled("title", "$name"),
+            .text("titlePlaceholder", "Account name"),
+            showsAmount ? .labeled("amount", "$balance") : nil,
+            showsAmount ? .labeled("currency", "$currency") : nil,
+            .labeled("options", showsAmount ? ".amountAndCurrency" : ".symbolsOnly"),
+        ])
+    }
+
+    /// An account to edit, a new one, a category without an amount and a long name.
+    private var heroCases: [SpecimenCase] {
+        [
+            SpecimenCase("Account") {
+                icon = .sfSymbol("creditcard.fill"); title = "Kaspi Gold"; amount = "120000"; currency = "KZT"
+                showsAmount = true
+            },
+            SpecimenCase("New account") {
+                icon = nil; title = ""; amount = ""; currency = "KZT"; showsAmount = true
+            },
+            SpecimenCase("Category") {
+                icon = .sfSymbol("cart.fill"); title = "Groceries"; showsAmount = false
+            },
+            SpecimenCase("Long name") {
+                icon = .sfSymbol("banknote.fill"); title = "Joint savings for the summer trip to Issyk-Kul"
+                amount = "1250000"; currency = "KZT"; showsAmount = true
+            },
+        ]
     }
 }
 
@@ -1311,6 +1712,13 @@ private struct MessageBubblePage: View {
             donts: [
                 "Put cards or charts inside the bubble: lay them out under it.",
                 "Animate the history a conversation opens with: only new messages enter.",
+            ],
+            anatomy: [
+                "Bubble: one's own trailing in the accent, a reply leading in grey; the far 56 pt stays empty (`role:`)",
+                "Text: selectable plain text, or Markdown read into paragraphs, lists and notes (first argument, `markdown:`)",
+                "Time and status, optional: under the bubble on its side, such as “14:20 · Read” (`time:`, `status:`)",
+                "Failure, optional: why it was not sent, in red in place of the time; the bubble fades (`failure:`)",
+                "Retry, optional: a button after the failure (`onRetry:`)",
             ],
             code: bubbleCode,
             cases: bubbleCases

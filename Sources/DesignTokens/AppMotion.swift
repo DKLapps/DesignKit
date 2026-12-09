@@ -2,8 +2,9 @@
 //  AppMotion.swift
 //  DesignKit
 //
-//  The motion system's vocabulary (2.2.0): four springs named for what they do, the timing
-//  budgets, and one switch for DesignKit's own motion. docs/motion.md has the rules.
+//  The motion system's vocabulary (2.2.0): four springs named for what they do, the exit curve
+//  (vNext), the timing budgets, and one switch for DesignKit's own motion. docs/motion.md has
+//  the rules.
 //
 //  The older tokens in AppAnimation.swift (contentSpring, gentleSpring, heroSpring, …) keep
 //  working; new code picks a spring by its purpose here.
@@ -30,6 +31,13 @@ public extension AppAnimation {
     /// settle (0.55 s, bounce 0.3). Rare by design.
     static let expressive = Animation.spring(duration: 0.55, bounce: 0.3)
 
+    /// Leaving the screen: a banner, a card, a section going away (vNext). Quicker than the
+    /// entrance, accelerating away, no bounce (`MotionBudget.exit`, 0.2 s). The one curve among
+    /// the springs: nothing picks a leaving view up halfway, it comes back as a new one. A
+    /// tooltip, a menu and a popover do not animate out at all; they go at once
+    /// (docs/motion.md, "Leaving").
+    static let exit = Animation.timingCurve(0.4, 0, 1, 1, duration: MotionBudget.exit)
+
     /// `animation`, or `nil` when motion is off: under Reduce Motion, or with
     /// `.designKitMotion(false)`. A `nil` animation makes the change instant; pair movement
     /// with an opacity change so it still reads (docs/motion.md, "Reduce Motion").
@@ -47,6 +55,9 @@ public enum MotionBudget {
     public static let feedback: Double = 0.25
     /// Something entering the screen: a sheet's content, a card, a banner.
     public static let entrance: Double = 0.35
+    /// Something leaving the screen (vNext): quicker than its entrance, so the screen is free
+    /// again before the next thing is wanted.
+    public static let exit: Double = 0.2
     /// A celebration from start to fade-out.
     public static let celebration: Double = 1.4
     /// The delay between neighbours in a staggered entrance.

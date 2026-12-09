@@ -86,6 +86,34 @@ extension ComponentSnapshots {
             )
         }
 
+        /// vNext: an assistant's steps while it works (the last one running), opened with a
+        /// failed step and the skipped one after it, and folded under its title.
+        @Test func actionLog() async {
+            let working: [ActionLog.Step] = [
+                .init(id: "spending", "Looked at spending", detail: "October, 214 expenses", systemImage: "chart.pie"),
+                .init(id: "compare", "Compared with September", detail: "Cafés up 18 %", systemImage: "arrow.left.arrow.right"),
+                .init(id: "budget", "Checked the café budget", systemImage: "gauge.with.needle", status: .running),
+            ]
+            var failed = working
+            failed[2].status = .failed
+            failed[2].detail = "The budget could not be saved. Try again."
+            failed.append(.init(id: "reply", "Wrote the answer", systemImage: "text.bubble", status: .skipped))
+            let done = failed.map { step -> ActionLog.Step in
+                var step = step
+                step.status = .done
+                return step
+            }
+            await assertComponentSnapshot(
+                VStack(alignment: .leading, spacing: AppSpacing.xl) {
+                    ActionLog(working)
+                    ActionLog(failed, isExpanded: .constant(true))
+                    ActionLog(done, title: "What Ten did")
+                }
+                .frame(width: 360),
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
         /// 4.6.0: prompts in one row and wrapped.
         @Test func suggestionChips() async {
             await assertComponentSnapshot(

@@ -105,6 +105,13 @@ private struct UniversalRowPage: View {
             donts: [
                 "Build a row from an HStack: it loses the padding, the icon size and the divider inset.",
             ],
+            anatomy: [
+                "Leading icon, optional: a symbol in the accent, 24 pt in every row so titles line up (`icon:`, `iconColor:`)",
+                "Title: in the body type, red with `role: .destructive` (the first argument, `titleColor:`)",
+                "Value, optional: what is set, in grey on the trailing edge, before a chevron (`value:`)",
+                "Accessory: a switch, menu, list, date, stepper, slider, check, chevron, action or value (`accessory:`)",
+                "Hint, optional: a caption line under the title, starting where the title does (`hint:`)",
+            ],
             code: rowCode,
             cases: rowCases
         ) {

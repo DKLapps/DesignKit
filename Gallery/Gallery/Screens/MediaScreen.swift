@@ -192,26 +192,94 @@ private struct AvatarPage: View {
     @State private var name = "Aida Nurlanovna"
     @State private var size = Double(AppIconSize.xxl)
     @State private var hasPhoto = false
+    /// 0 none, then online, away, busy, offline.
+    @State private var status = 0
     @State private var state: SpecimenState = .content
+
+    private static let statuses: [(name: String, code: String, value: AvatarStatus?)] = [
+        ("None", "", nil),
+        ("Online", ".online", .online),
+        ("Away", ".away", .away),
+        ("Busy", ".busy", .busy),
+        ("Offline", ".offline", .offline),
+    ]
 
     var body: some View {
         ComponentPage(
             name: "Avatar",
             summary: "A round avatar: the photo when there is one, otherwise the initials on a pale tint.",
             since: "0.4.0",
-            apps: [.dalada]
+            apps: [.dalada],
+            notes: [
+                "status: (vNext) is a dot on the lower trailing edge, ringed in the surface's colour; VoiceOver reads it. An app's own round picture takes it through .avatarStatus(_:).",
+            ],
+            code: avatarCode,
+            cases: avatarCases
         ) {
             if state == .loading {
                 AvatarSkeleton(size: size)
             } else {
-                Avatar(name: name, image: hasPhoto ? Image(systemName: "photo.artframe") : nil, size: size)
+                Avatar(name: name, image: hasPhoto ? Image(systemName: "photo.artframe") : nil, size: size,
+                       status: Self.statuses[status].value)
             }
         } controls: {
             StateControl(state: $state)
             TextControl("Name", text: $name)
             SliderControl("Size", value: $size, in: 24...96, step: 4) { "\(Int($0)) pt" }
             ToggleControl("Photo", isOn: $hasPhoto)
+            ChoiceControl("Status", selection: $status,
+                          options: Self.statuses.indices.map { (Self.statuses[$0].name, $0) })
         }
+    }
+
+    /// The avatar (or its skeleton) as the controls set it, the defaults left out.
+    private var avatarCode: String {
+        if state == .loading {
+            return SwiftCode.call("AvatarSkeleton", [.option("size", sizeCode, default: "AppIconSize.xxl")])
+        }
+        return SwiftCode.call("Avatar", [
+            .text("name", name),
+            hasPhoto ? .labeled("image", "Image(uiImage: photo)") : nil,
+            .option("size", sizeCode, default: "AppIconSize.xxl"),
+            .option("status", Self.statuses[status].code, default: ""),
+        ])
+    }
+
+    /// The size as its token where it has one.
+    private var sizeCode: String {
+        switch Int(size.rounded()) {
+        case 24: return "AppIconSize.lg"
+        case 32: return "AppIconSize.xl"
+        case 40: return "AppIconSize.xxl"
+        case 44: return "AppIconSize.Tile.sm"
+        case 48: return "AppIconSize.Tile.md"
+        case 52: return "AppIconSize.Tile.lg"
+        case 64: return "AppIconSize.Tile.xl"
+        case 72: return "AppIconSize.Tile.xxl"
+        case 80: return "AppIconSize.Tile.xxxl"
+        default: return SwiftCode.number(size)
+        }
+    }
+
+    /// People as the apps show them: a full name, one name, none, a photo.
+    private var avatarCases: [SpecimenCase] {
+        [
+            SpecimenCase("Full name") {
+                name = "Aida Nurlanovna"; size = 40; hasPhoto = false; status = 0; state = .content
+            },
+            SpecimenCase("One name") {
+                name = "Timur"; size = 32; hasPhoto = false; status = 0; state = .content
+            },
+            SpecimenCase("No name") {
+                name = ""; size = 40; hasPhoto = false; status = 0; state = .content
+            },
+            SpecimenCase("With photo") {
+                name = "Aida Nurlanovna"; size = 64; hasPhoto = true; status = 0; state = .content
+            },
+            SpecimenCase("Friend online") {
+                name = "Marat Abenov"; size = 40; hasPhoto = false; status = 1; state = .content
+            },
+        ]
     }
 }
 
@@ -326,7 +394,9 @@ private struct ParticleCreaturePage: View {
             ],
             donts: [
                 "Leave it on .thinking for every step, or use a busy mood as the only sign of progress: it is decorative and hidden from VoiceOver.",
-            ]
+            ],
+            code: creatureCode,
+            cases: creatureCases
         ) {
             Group {
                 if state == .loading {
@@ -385,6 +455,155 @@ private struct ParticleCreaturePage: View {
             ChoiceControl("Dozes after", selection: $doze, options: Self.dozes.indices.map { (Self.dozes[$0].0, $0) })
         }
     }
+
+    /// The creature (its skeleton, or its still picture) as the controls set it, the defaults
+    /// left out, with the modifiers it wears.
+    private var creatureCode: String {
+        let styleCode = compact ? ".compact" : ".hero"
+        if state == .loading {
+            return SwiftCode.call("ParticleCreatureSkeleton", [.option("style", styleCode, default: ".hero")])
+        }
+        let sideCode = SwiftCode.number(Double(side))
+        let accessoryArgument: SwiftCode.Argument? = Self.accessories[accessory].1.map {
+            SwiftCode.Argument.labeled("accessory", ".\($0)")
+        }
+        if still {
+            return SwiftCode.call("ParticleCreature.image", [
+                .option("mood", moodCode, default: ".idle"),
+                .option("style", styleCode, default: ".hero"),
+                accessoryArgument,
+                .labeled("side", sideCode),
+                .labeled("colorScheme", "colorScheme"),
+            ])
+        }
+        let speechArgument: SwiftCode.Argument? = speech.map {
+            SwiftCode.Argument.labeled("speech", speechCode($0))
+        }
+        var code = SwiftCode.call("ParticleCreature", [
+            .option("mood", moodCode, default: ".idle"),
+            .option("style", styleCode, default: ".hero"),
+            Self.moods[mood].1 == .listening ? .labeled("level", SwiftCode.number(level)) : nil,
+            .flag("isInteractive", interactive),
+            speechArgument,
+            accessoryArgument,
+        ])
+        code = SwiftCode.modifier(code, "frame", [.labeled("width", sideCode), .labeled("height", sideCode)])
+        if played > 0 {
+            code = SwiftCode.modifier(code, "creatureGesture", [
+                .positional(gestureCode),
+                .labeled("trigger", "gestureCount"),
+                .flag("haptic", haptic),
+            ])
+        }
+        if let ambience = ambienceCode {
+            code = SwiftCode.modifier(code, "creatureAmbience", [.positional(ambience)])
+        }
+        if followsTilt {
+            code = SwiftCode.modifier(code, "creatureFollowsTilt")
+        }
+        return code
+    }
+
+    /// The mood as Swift writes it, Working with its work done.
+    private var moodCode: String {
+        switch currentMood {
+        case .idle: return ".idle"
+        case .listening: return ".listening"
+        case .thinking: return ".thinking"
+        case .answering: return ".answering"
+        case .working(let progress): return ".working(progress: " + SwiftCode.number(progress) + ")"
+        case .searching: return ".searching"
+        case .calculating: return ".calculating"
+        case .connecting: return ".connecting"
+        case .writing: return ".writing"
+        case .happy: return ".happy"
+        case .celebrating: return ".celebrating"
+        case .surprised: return ".surprised"
+        case .love: return ".love"
+        case .proud: return ".proud"
+        case .wink: return ".wink"
+        case .confused: return ".confused"
+        case .determined: return ".determined"
+        case .worried: return ".worried"
+        case .sad: return ".sad"
+        case .sleepy: return ".sleepy"
+        case .asleep: return ".asleep"
+        case .glyph(let glyph): return ".glyph(" + SwiftCode.string(glyph) + ")"
+        }
+    }
+
+    /// The gesture picked, as Swift writes it.
+    private var gestureCode: String {
+        switch Self.gestures[gesture].1 {
+        case .nod: return ".nod"
+        case .shake: return ".shake"
+        case .hop: return ".hop"
+        case .shrug: return ".shrug"
+        case .flinch: return ".flinch"
+        case .perk: return ".perk"
+        case .wave: return ".wave"
+        case .point(let direction): return ".point(.\(direction))"
+        }
+    }
+
+    /// What it says or thinks, as Swift writes it, the defaults left out.
+    private func speechCode(_ speech: CreatureSpeech) -> String {
+        let placement = SwiftCode.Argument.option("placement", ".\(speech.placement)", default: ".above")
+        if let symbol = speech.symbol {
+            return SwiftCode.call("CreatureSpeech", [
+                .text("symbol", symbol),
+                .text("label", speech.text),
+                .option("emotion", ".\(speech.emotion)", default: ".thought"),
+                placement,
+            ])
+        }
+        return SwiftCode.call("CreatureSpeech", [
+            .text(speech.text),
+            .option("emotion", ".\(speech.emotion)", default: ".automatic"),
+            placement,
+        ])
+    }
+
+    /// The life of its own the controls give it; nil when it stands still, the default.
+    private var ambienceCode: String? {
+        let dozesAfter = Self.dozes[doze].1
+        if !fidgets && dozesAfter == nil && !dreams { return nil }
+        if fidgets && dozesAfter == nil && !dreams { return ".lively" }
+        let pictures = Self.pictures.map { SwiftCode.string($0.1) }
+        let dozing: SwiftCode.Argument? = dozesAfter.map {
+            SwiftCode.Argument.labeled("dozesAfter", SwiftCode.number($0))
+        }
+        return SwiftCode.call("CreatureAmbience", [
+            .flag("fidgets", fidgets, default: true),
+            dozing,
+            dreams ? .labeled("daydreams", SwiftCode.array(pictures)) : nil,
+        ])
+    }
+
+    /// The assistant as the apps show it: a greeting, thinking, an import, the tab icon.
+    private var creatureCases: [SpecimenCase] {
+        [
+            SpecimenCase("Greeting") {
+                state = .content; still = false; mood = 0; compact = false; size = 280; accessory = 0
+                line = "Hi! Three payments are due this week."; emotion = 2; placement = 0
+                said += 1
+                speech = CreatureSpeech("Hi! Three payments are due this week.", emotion: .joy,
+                                        placement: .above, id: said)
+            },
+            SpecimenCase("Thinking") {
+                state = .content; still = false; mood = 2; compact = false; size = 280; accessory = 0
+                speech = nil
+            },
+            SpecimenCase("Import") {
+                state = .content; still = false; mood = 4; work = 0.65; compact = false; size = 280
+                accessory = 0; speech = nil
+            },
+            SpecimenCase("Tab icon") {
+                state = .content; still = false; mood = 0; compact = true; size = 32; accessory = 0
+                speech = nil
+            },
+        ]
+    }
 }
 
 /// `ParticleCreature.image(…)` drawn as a picture, in the page's colour scheme.
@@ -419,7 +638,9 @@ private struct CreatureGlyphPage: View {
                 "A Shape: fill it with any colour. For where the live creature cannot go: a tab bar item (CreatureTabLabel) and sizes under 24 pt.",
                 "CreatureGlyph.templateImage(size:) gives a template UIImage for a tab bar or a UIKit button.",
                 "5.2.0: filled (the owner's variant B), so it weighs as much as the tab bar's filled symbols; the ring and the eyes alone before.",
-            ]
+            ],
+            code: glyphCode,
+            cases: glyphCases
         ) {
             HStack(spacing: AppSpacing.lg) {
                 CreatureGlyph().fill(AppColors.accent).frame(width: size, height: size)
@@ -429,6 +650,22 @@ private struct CreatureGlyphPage: View {
         } controls: {
             SliderControl("Size", value: $size, in: 16...160, step: 4) { "\(Int($0)) pt" }
         }
+    }
+
+    /// The glyph in the accent at the size set.
+    private var glyphCode: String {
+        let sideCode = SwiftCode.number(size)
+        let filled = SwiftCode.modifier("CreatureGlyph()", "fill", [.positional("AppColors.accent")])
+        return SwiftCode.modifier(filled, "frame", [.labeled("width", sideCode), .labeled("height", sideCode)])
+    }
+
+    /// Where the glyph goes: a line of text, the tab bar, an empty screen.
+    private var glyphCases: [SpecimenCase] {
+        [
+            SpecimenCase("Inline") { size = 16 },
+            SpecimenCase("Tab bar") { size = 28 },
+            SpecimenCase("Empty screen") { size = 120 },
+        ]
     }
 }
 
@@ -449,7 +686,9 @@ private struct AvatarGroupPage: View {
             notes: [
                 "AvatarGroup(names:) draws initials. With photos (5.5.0), AvatarGroup(people) { person in … } takes the app's own avatar view, which loads the photo its way and shows the initials until then; the group cuts it to a circle of its size and rings it.",
                 "Here every other person has a photo, through the Gallery's DesignKitPhotoLoader.",
-            ]
+            ],
+            code: groupCode,
+            cases: groupCases
         ) {
             if state == .loading {
                 AvatarGroupSkeleton(count: min(count, maxVisible))
@@ -471,6 +710,37 @@ private struct AvatarGroupPage: View {
             StepperControl("Visible", value: $maxVisible, in: 1...6)
             ToggleControl("Photos", isOn: $photos)
         }
+    }
+
+    /// The group (or its skeleton) as the controls set it: initials, or the app's own avatar view
+    /// with the photo when there is one.
+    private var groupCode: String {
+        if state == .loading {
+            return SwiftCode.call("AvatarGroupSkeleton", [
+                .option("count", String(min(count, maxVisible)), default: "3"),
+            ])
+        }
+        let visible = SwiftCode.Argument.option("maxVisible", String(maxVisible), default: "4")
+        if photos {
+            let photo = SwiftCode.call("RemotePhoto", [.labeled("key", "member.photoKey"), .labeled("url", "url")])
+            let initials = SwiftCode.call("Avatar", [.labeled("name", "member.name"), .labeled("size", "32")])
+            let face = "if let url = member.photoURL {\n" + SwiftCode.indent(photo) + "\n} else {\n"
+                + SwiftCode.indent(initials) + "\n}"
+            return SwiftCode.call("AvatarGroup", [.positional("members"), visible])
+                + " { member in\n" + SwiftCode.indent(face) + "\n}"
+        }
+        let nameLiterals = names.prefix(count).map { SwiftCode.string($0) }
+        return SwiftCode.call("AvatarGroup", [.labeled("names", SwiftCode.array(nameLiterals)), visible])
+    }
+
+    /// The people of a trip, from one to a crowd.
+    private var groupCases: [SpecimenCase] {
+        [
+            SpecimenCase("Trip of six") { count = 6; maxVisible = 4; photos = true; state = .content },
+            SpecimenCase("Two people") { count = 2; maxVisible = 4; photos = false; state = .content },
+            SpecimenCase("Big group") { count = 8; maxVisible = 3; photos = true; state = .content },
+            SpecimenCase("One person") { count = 1; maxVisible = 4; photos = false; state = .content },
+        ]
     }
 }
 
@@ -587,7 +857,9 @@ private struct PackedCircleIconsPage: View {
                 "orbit (4.7.0): a carousel of coins of one size, the largest amount in front, on a ring that turns once in 24 s; the far coins smaller and out of focus, each turning its face to its side and showing its rim. Swipe to spin it, with inertia and a tick per coin. Reads from about 240 pt wide (choosing it sets 300 pt and six). Before 4.7.0: a marble in the middle with the rest on a tilted orbit.",
                 "Every style is 160 pt wide by default (4.15.0; 120 pt before). Items past Visible fold into a \u{201C}+N\u{201D} circle or tile. Under Reduce Motion everything stands still.",
             ],
-            styles: ["glossy", "flat", "shelf", "orbit"]
+            styles: ["glossy", "flat", "shelf", "orbit"],
+            code: iconsCode,
+            cases: iconsCases
         ) {
             if inCard {
                 // As on Tenra's home: the trailing side of a FinanceCard, on Liquid Glass.
@@ -633,6 +905,43 @@ private struct PackedCircleIconsPage: View {
                 .id("\(style)-\(showsLogos)-\(maxVisible)")
         }
     }
+
+    /// The icons (or their skeleton) as the controls set them, the defaults left out; the items
+    /// map the app's accounts or subscriptions, and the card round them is the app's.
+    private var iconsCode: String {
+        let widthArgument = SwiftCode.Argument.option("containerWidth", SwiftCode.number(width), default: "160")
+        let styleArgument = SwiftCode.Argument.option("style", ".\(style)", default: ".glossy")
+        if state == .loading {
+            return SwiftCode.call("PackedCircleIconsSkeleton", [widthArgument, styleArgument])
+        }
+        let items = showsLogos
+            ? "subscriptions.map { PackedCircleItem(id: $0.id, iconSource: .brandService($0.domain), amount: $0.amount) }"
+            : "accounts.map { PackedCircleItem(id: $0.id, iconSource: $0.icon, amount: $0.balance, tint: $0.color) }"
+        return SwiftCode.call("PackedCircleIcons", [
+            .labeled("items", items),
+            .option("maxVisible", String(maxVisible), default: "5"),
+            widthArgument,
+            styleArgument,
+        ])
+    }
+
+    /// Home cards as Tenra draws them: accounts, subscriptions on a shelf, a carousel, most folded.
+    private var iconsCases: [SpecimenCase] {
+        [
+            SpecimenCase("Accounts") {
+                style = .glossy; showsLogos = false; inCard = true; maxVisible = 5; width = 160; state = .content
+            },
+            SpecimenCase("Subscriptions") {
+                style = .shelf; showsLogos = true; inCard = true; maxVisible = 5; width = 160; state = .content
+            },
+            SpecimenCase("Carousel") {
+                style = .orbit; showsLogos = false; inCard = false; maxVisible = 6; width = 300; state = .content
+            },
+            SpecimenCase("Most folded") {
+                style = .flat; showsLogos = false; inCard = true; maxVisible = 2; width = 160; state = .content
+            },
+        ]
+    }
 }
 
 private struct AchievementMedalPage: View {
@@ -645,7 +954,9 @@ private struct AchievementMedalPage: View {
             name: "AchievementMedal",
             summary: "A round medal: in its colour once earned, grey until then.",
             since: "1.12.0",
-            apps: [.dalada, .platina]
+            apps: [.dalada, .platina],
+            code: medalCode,
+            cases: medalCases
         ) {
             if state == .loading {
                 AchievementMedalSkeleton(size: size)
@@ -657,6 +968,30 @@ private struct AchievementMedalPage: View {
             ToggleControl("Earned", isOn: $isEarned)
             SliderControl("Size", value: $size, in: 32...96, step: 4) { "\(Int($0)) pt" }
         }
+    }
+
+    /// The medal (or its skeleton) as the controls set it, its colour from the palette.
+    private var medalCode: String {
+        let sizeCode = SwiftCode.number(size)
+        if state == .loading {
+            return SwiftCode.call("AchievementMedalSkeleton", [.labeled("size", sizeCode)])
+        }
+        return SwiftCode.call("AchievementMedal", [
+            .text("systemImage", "figure.hiking"),
+            .labeled("color", "AppColors.Palette.green.color"),
+            .labeled("isEarned", isEarned ? "true" : "false"),
+            .labeled("size", sizeCode),
+        ])
+    }
+
+    /// Medals on a profile, in a list and on a moment of success.
+    private var medalCases: [SpecimenCase] {
+        [
+            SpecimenCase("Earned") { isEarned = true; size = 64; state = .content },
+            SpecimenCase("Not yet") { isEarned = false; size = 64; state = .content },
+            SpecimenCase("In a list") { isEarned = true; size = 40; state = .content },
+            SpecimenCase("Large") { isEarned = true; size = 96; state = .content },
+        ]
     }
 }
 
@@ -670,7 +1005,9 @@ private struct AchievementTilePage: View {
             name: "AchievementTile",
             summary: "A medal with its title under it and, while not earned, the progress towards it.",
             since: "1.12.0",
-            apps: [.dalada]
+            apps: [.dalada],
+            code: achievementCode,
+            cases: achievementCases
         ) {
             if state == .loading {
                 AchievementTileSkeleton(medalSize: 64)
@@ -685,6 +1022,30 @@ private struct AchievementTilePage: View {
             ToggleControl("Progress", isOn: $showsProgress)
         }
     }
+
+    /// The tile (or its skeleton) as the controls set it, its colour from the palette.
+    private var achievementCode: String {
+        if state == .loading {
+            return SwiftCode.call("AchievementTileSkeleton", [.labeled("medalSize", "AppIconSize.Tile.xl")])
+        }
+        return SwiftCode.call("AchievementTile", [
+            .text("title", "10 trips"),
+            .text("systemImage", "map.fill"),
+            .labeled("color", "AppColors.Palette.blue.color"),
+            .labeled("isEarned", isEarned ? "true" : "false"),
+            .labeled("medalSize", "AppIconSize.Tile.xl"),
+            showsProgress ? .text("progressText", "7 of 10") : nil,
+        ])
+    }
+
+    /// An achievement on its way, earned, and not started.
+    private var achievementCases: [SpecimenCase] {
+        [
+            SpecimenCase("In progress") { isEarned = false; showsProgress = true; state = .content },
+            SpecimenCase("Earned") { isEarned = true; showsProgress = true; state = .content },
+            SpecimenCase("Locked") { isEarned = false; showsProgress = false; state = .content },
+        ]
+    }
 }
 
 private struct AchievementProgressRowPage: View {
@@ -697,7 +1058,9 @@ private struct AchievementProgressRowPage: View {
             summary: "The achievement closest to being earned: “Up next:”, its title, the progress and a bar.",
             since: "1.12.0",
             apps: [.dalada, .platina],
-            canvas: .fill
+            canvas: .fill,
+            code: rowCode,
+            cases: rowCases
         ) {
             if state == .loading {
                 AchievementProgressRowSkeleton()
@@ -711,24 +1074,70 @@ private struct AchievementProgressRowPage: View {
             SliderControl("Progress", value: $fraction, in: 0...1, step: 0.1) { "\(Int($0 * 100))%" }
         }
     }
+
+    /// The row (or its skeleton) as the controls set it, its colour from the palette.
+    private var rowCode: String {
+        if state == .loading {
+            return SwiftCode.call("AchievementProgressRowSkeleton")
+        }
+        return SwiftCode.call("AchievementProgressRow", [
+            .text("label", "Up next:"),
+            .text("title", "10 trips"),
+            .text("progressText", String(Int(fraction * 10)) + " of 10"),
+            .labeled("fraction", SwiftCode.number(fraction)),
+            .text("systemImage", "map.fill"),
+            .labeled("color", "AppColors.Palette.blue.color"),
+        ])
+    }
+
+    /// The next achievement from its start to its last step.
+    private var rowCases: [SpecimenCase] {
+        [
+            SpecimenCase("Not started") { fraction = 0; state = .content },
+            SpecimenCase("Halfway") { fraction = 0.5; state = .content },
+            SpecimenCase("Almost there") { fraction = 0.9; state = .content },
+        ]
+    }
 }
 
 private struct ThumbnailPlaceholderPage: View {
     @State private var tint = 0
+    /// The symbol on the tint; the cases set it.
+    @State private var symbol = "tent.fill"
 
     var body: some View {
         ComponentPage(
             name: "ThumbnailPlaceholder",
             summary: "The picture of a ThumbnailCard or ThumbnailRow when there is no photo: a symbol on a pale tint.",
             since: "1.12.0",
-            apps: [.dalada]
+            apps: [.dalada],
+            code: placeholderCode,
+            cases: placeholderCases
         ) {
-            ThumbnailPlaceholder(systemImage: "tent.fill", tint: [AppColors.accent, .orange, .teal][tint])
+            ThumbnailPlaceholder(systemImage: symbol, tint: [AppColors.accent, .orange, .teal][tint])
                 .frame(width: 200, height: 110)
                 .clipShape(RoundedRectangle(cornerRadius: AppRadius.md))
         } controls: {
             ChoiceControl("Tint", selection: $tint, options: [("Accent", 0), ("Orange", 1), ("Teal", 2)])
         }
+    }
+
+    /// The placeholder as the controls set it, the orange and the teal from the palette.
+    private var placeholderCode: String {
+        let tints = ["AppColors.accent", "AppColors.Palette.orange.color", "AppColors.Palette.teal.color"]
+        return SwiftCode.call("ThumbnailPlaceholder", [
+            .text("systemImage", symbol),
+            .option("tint", tints[tint], default: "AppColors.accent"),
+        ])
+    }
+
+    /// Places with no photo yet: a camp, a lake, a trail.
+    private var placeholderCases: [SpecimenCase] {
+        [
+            SpecimenCase("Camp") { symbol = "tent.fill"; tint = 1 },
+            SpecimenCase("Lake") { symbol = "drop.fill"; tint = 2 },
+            SpecimenCase("Trail") { symbol = "figure.hiking"; tint = 0 },
+        ]
     }
 }
 
@@ -746,7 +1155,8 @@ private struct SquareImageCropperPage: View {
                 "IconPicker's Photo tab opens it after the photo library when the app sets DesignKitIconPhotos.save, which keeps the square and returns its icon.",
                 "The picture fills the square to start and never gets smaller than it; up to six times bigger.",
                 "SquareImageCropper.downsampled(_:) reads a big photo at 2048 px, upright; crop(_:square:scale:offset:outputSize:) is the pure crop.",
-            ]
+            ],
+            code: cropperCode
         ) {
             VStack(spacing: AppSpacing.lg) {
                 PhotoTile(image: result, size: 120)
@@ -766,6 +1176,12 @@ private struct SquareImageCropperPage: View {
         } controls: {
             EmptyView()
         }
+    }
+
+    /// The cropper over the picked photo: the square goes to the app, Cancel closes it.
+    private var cropperCode: String {
+        "SquareImageCropper(image: photo) { cropped in\n" + SwiftCode.indent("saveIcon(cropped)")
+            + "\n} onCancel: {\n" + SwiftCode.indent("isCropping = false") + "\n}"
     }
 }
 
@@ -798,7 +1214,9 @@ private struct PhotoTilePage: View {
             notes: [
                 "The app passes the image view (its loader, its cache); PhotoTile(image:) takes a UIImage and shows the photo symbol without one.",
                 "size: nil fills the width and stays square (a grid cell).",
-            ]
+            ],
+            code: photoTileCode,
+            cases: photoTileCases
         ) {
             if state == .loading {
                 PhotoTileSkeleton(size: size)
@@ -812,6 +1230,28 @@ private struct PhotoTilePage: View {
             ToggleControl("Photo", isOn: $hasPhoto)
             SliderControl("Size", value: $size, in: 64...160, step: 8)
         }
+    }
+
+    /// The tile (or its skeleton) as the controls set it: the app's photo view, or no photo.
+    private var photoTileCode: String {
+        let sizeArgument = SwiftCode.Argument.number("size", size, default: 88)
+        if state == .loading {
+            return SwiftCode.call("PhotoTileSkeleton", [sizeArgument])
+        }
+        if !hasPhoto {
+            return SwiftCode.call("PhotoTile", [.labeled("image", "nil"), sizeArgument])
+        }
+        return SwiftCode.call("PhotoTile", [sizeArgument], trailing: "RemotePhoto(key: photo.path, url: photo.url)")
+    }
+
+    /// Tiles of a photo row, a picked photo with none yet, a large preview, a small one.
+    private var photoTileCases: [SpecimenCase] {
+        [
+            SpecimenCase("Photo") { hasPhoto = true; size = 88; state = .content },
+            SpecimenCase("No photo") { hasPhoto = false; size = 88; state = .content },
+            SpecimenCase("Large") { hasPhoto = true; size = 160; state = .content },
+            SpecimenCase("Small") { hasPhoto = true; size = 64; state = .content },
+        ]
     }
 }
 
@@ -835,7 +1275,9 @@ private struct RemotePhotoPage: View {
                 "A slow load of a large photo comes into focus; a quick one (from the app's disk) or a small photo (an icon, a thumbnail) fades in over 0.15 s, so a list of icons does not blur in at once. Once shown, the view keeps the photo, even when the app's cache lets it go (8.23.0).",
                 ".remotePhotoLoading(.still) (8.15.0): a still grey, or the small version blurred, with no shimmer and no symbol, for a picture behind text and buttons. .heroBackground(picture:) sets it.",
                 ".remotePhotoLoading(.hidden) (8.17.0): nothing while it loads, nor when it fails, for a cut-out figure over another picture. .heroBackground(picture:subject:) sets it on its figure.",
-            ]
+            ],
+            code: remoteCode,
+            cases: remoteCases
         ) {
             HStack(spacing: AppSpacing.md) {
                 ForEach(0..<3, id: \.self) { index in
@@ -861,6 +1303,28 @@ private struct RemotePhotoPage: View {
             ActionControl("Load again", systemImage: "arrow.clockwise") { attempt += 1 }
         }
     }
+
+    /// One photo of the row as the controls set it, in its tile, with how it looks while it loads.
+    private var remoteCode: String {
+        let photo = state == .loading
+            ? SwiftCode.call("RemotePhotoSkeleton")
+            : SwiftCode.call("RemotePhoto", [.labeled("key", "photo.path"), .labeled("url", hasURL ? "photo.url" : "nil")])
+        let tile = SwiftCode.call("PhotoTile", [], trailing: photo)
+        if loading == .skeleton {
+            return tile
+        }
+        return SwiftCode.modifier(tile, "remotePhotoLoading", [.positional(".\(loading)")])
+    }
+
+    /// Photos as they come in: a tile, no address, behind text, a cut-out figure.
+    private var remoteCases: [SpecimenCase] {
+        [
+            SpecimenCase("Photo") { hasURL = true; loading = .skeleton; state = .content; attempt += 1 },
+            SpecimenCase("No address") { hasURL = false; loading = .skeleton; state = .content; attempt += 1 },
+            SpecimenCase("Behind text") { hasURL = true; loading = .still; state = .content; attempt += 1 },
+            SpecimenCase("Cut-out figure") { hasURL = true; loading = .hidden; state = .content; attempt += 1 },
+        ]
+    }
 }
 
 private struct PhotoStripPage: View {
@@ -875,7 +1339,9 @@ private struct PhotoStripPage: View {
             summary: "A row of photo tiles that scrolls sideways: a report's photos (a tap opens one), or the photos picked for a form, each with a remove button.",
             since: "2.8.0",
             apps: [.dalada],
-            canvas: .fill
+            canvas: .fill,
+            code: stripCode,
+            cases: stripCases
         ) {
             if state == .loading {
                 PhotoStripSkeleton()
@@ -895,6 +1361,33 @@ private struct PhotoStripPage: View {
             ActionControl("Restore photos") { photos = GalleryPhoto.samples }
         }
     }
+
+    /// The strip (or its skeleton) as the controls set it: a tap opens a photo, or ✕ removes it.
+    private var stripCode: String {
+        if state == .loading {
+            return SwiftCode.call("PhotoStripSkeleton")
+        }
+        let action: SwiftCode.Argument = removable
+            ? .labeled("onRemove", "{ remove($0) }")
+            : .labeled("onOpen", "{ opened = $0 }")
+        return SwiftCode.call("PhotoStrip", [.positional("photos"), action],
+                              trailing: "RemotePhoto(key: $0.path, url: $0.url)")
+    }
+
+    /// A report's photos, the photos picked for a form, a single one.
+    private var stripCases: [SpecimenCase] {
+        [
+            SpecimenCase("Report") {
+                photos = GalleryPhoto.samples; removable = false; state = .content
+            },
+            SpecimenCase("Picked for a form") {
+                photos = Array(GalleryPhoto.samples.prefix(3)); removable = true; state = .content
+            },
+            SpecimenCase("One photo") {
+                photos = Array(GalleryPhoto.samples.prefix(1)); removable = false; state = .content
+            },
+        ]
+    }
 }
 
 private struct PhotoGridPage: View {
@@ -910,7 +1403,9 @@ private struct PhotoGridPage: View {
             apps: [.dalada],
             canvas: .fill,
             notes: ["Lazy: put it in a ScrollView. onReachEnd loads the next page."],
-            styles: ["rounded", "edgeToEdge"]
+            styles: ["rounded", "edgeToEdge"],
+            code: gridCode,
+            cases: gridCases
         ) {
             if state == .loading {
                 PhotoGridSkeleton(style: style)
@@ -926,6 +1421,28 @@ private struct PhotoGridPage: View {
             ChoiceControl("Style", selection: $style, options: [("Rounded", .rounded), ("Edge to edge", .edgeToEdge)])
         }
     }
+
+    /// The grid (or its skeleton) as the controls set it, the default style left out.
+    private var gridCode: String {
+        let styleArgument = SwiftCode.Argument.option("style", ".\(style)", default: ".rounded")
+        if state == .loading {
+            return SwiftCode.call("PhotoGridSkeleton", [styleArgument])
+        }
+        return SwiftCode.call("PhotoGrid", [
+            .positional("photos"),
+            styleArgument,
+            .labeled("onOpen", "{ opened = $0 }"),
+            .labeled("label", "{ $0.caption }"),
+        ], trailing: "RemotePhoto(key: $0.path, url: $0.url)")
+    }
+
+    /// A person's photos on a profile, a gallery that fills the screen.
+    private var gridCases: [SpecimenCase] {
+        [
+            SpecimenCase("Profile") { style = .rounded; state = .content },
+            SpecimenCase("Gallery") { style = .edgeToEdge; state = .content },
+        ]
+    }
 }
 
 private struct PhotoCarouselPage: View {
@@ -939,7 +1456,9 @@ private struct PhotoCarouselPage: View {
             summary: "The photos of a post, one at a time in a rounded 4:3 frame, swiped sideways with page dots; a tap opens the photo.",
             since: "2.8.0",
             apps: [.dalada],
-            canvas: .fill
+            canvas: .fill,
+            code: carouselCode,
+            cases: carouselCases
         ) {
             let photos = Array(GalleryPhoto.samples.prefix(Int(count)))
             if state == .loading {
@@ -954,6 +1473,24 @@ private struct PhotoCarouselPage: View {
             StateControl(state: $state)
             SliderControl("Photos", value: $count, in: 1...6, step: 1)
         }
+    }
+
+    /// The carousel (or its skeleton); a tap opens the photo.
+    private var carouselCode: String {
+        if state == .loading {
+            return SwiftCode.call("PhotoCarouselSkeleton")
+        }
+        return SwiftCode.call("PhotoCarousel", [.positional("photos"), .labeled("onOpen", "{ opened = $0 }")],
+                              trailing: "RemotePhoto(key: $0.path, url: $0.url)")
+    }
+
+    /// Posts with one photo, a few, the most a post holds here.
+    private var carouselCases: [SpecimenCase] {
+        [
+            SpecimenCase("One photo") { count = 1; state = .content },
+            SpecimenCase("Post") { count = 3; state = .content },
+            SpecimenCase("Full post") { count = 6; state = .content },
+        ]
     }
 }
 
@@ -971,7 +1508,9 @@ private struct PhotoViewerPage: View {
             notes: [
                 "Present it with .fullScreenCover; it closes itself. Pass the photo fitted (.scaledToFit()): the viewer zooms it.",
                 "At 1× a drag turns the page; zoomed in, it moves the photo. VoiceOver zooms with its own gesture.",
-            ]
+            ],
+            code: viewerCode,
+            cases: viewerCases
         ) {
             Button("Open the viewer") { opened = GalleryPhoto.samples[0] }
                 .dsButton(.secondary)
@@ -982,6 +1521,39 @@ private struct PhotoViewerPage: View {
             ToggleControl("Caption", isOn: $showsCaption)
             ToggleControl("Menu", isOn: $showsMenu)
         }
+    }
+
+    /// The viewer as the controls set it, full screen over the grid it opens from; the photo
+    /// fitted, the caption and the menu for the photo on screen.
+    private var viewerCode: String {
+        var viewer = SwiftCode.call("PhotoViewer", [.positional("photos"), .labeled("selection", "start.id")],
+                                    trailing: "RemotePhoto(key: $0.path, url: $0.url, contentMode: .fit)")
+        if showsCaption {
+            var caption = SwiftCode.modifier(SwiftCode.call("Text", [.positional("photo.caption")]),
+                                             "font", [.positional("AppTypography.bodyEmphasis")])
+            if showsMenu {
+                let credit = SwiftCode.modifier(SwiftCode.call("Text", [.positional("photo.credit")]),
+                                                "font", [.positional("AppTypography.caption")])
+                caption += "\n" + SwiftCode.modifier(credit, "foregroundStyle", [.positional(".white.opacity(0.8)")])
+                viewer += " caption: { photo in\n" + SwiftCode.indent(caption) + "\n} actions: { photo in\n"
+                    + SwiftCode.indent("photo.isMine ? nil : ReportMenu(photo: photo)") + "\n}"
+            } else {
+                viewer += " caption: { photo in\n" + SwiftCode.indent(caption) + "\n}"
+            }
+        }
+        let grid = SwiftCode.call("PhotoGrid", [.positional("photos"), .labeled("onOpen", "{ opened = $0 }")],
+                                  trailing: "RemotePhoto(key: $0.path, url: $0.url)")
+        let cover = ".fullScreenCover(item: $opened) { start in\n" + SwiftCode.indent(viewer) + "\n}"
+        return grid + "\n" + SwiftCode.indent(cover)
+    }
+
+    /// Someone else's photos with a caption and a menu, a caption alone, the photos alone.
+    private var viewerCases: [SpecimenCase] {
+        [
+            SpecimenCase("With menu") { showsCaption = true; showsMenu = true },
+            SpecimenCase("Caption only") { showsCaption = true; showsMenu = false },
+            SpecimenCase("Photos only") { showsCaption = false; showsMenu = false },
+        ]
     }
 
     @ViewBuilder

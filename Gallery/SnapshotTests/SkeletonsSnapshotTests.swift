@@ -115,6 +115,14 @@ extension ComponentSnapshots {
             )
         }
 
+        /// An assistant's steps loading with its conversation (vNext).
+        @Test func actionLogSkeleton() async {
+            await assertComponentSnapshot(
+                ActionLogSkeleton()
+                    .frame(width: 360, alignment: .leading)
+            )
+        }
+
         /// SearchablePicker's options loading (8.9.0): one glass card of choice rows.
         @Test func searchablePickerSkeleton() async {
             await assertComponentSnapshot(

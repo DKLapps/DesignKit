@@ -194,7 +194,17 @@ private struct HeroSectionPage: View {
             summary: "The top of a detail screen: the icon, the name, the main amount, a subtitle and progress.",
             apps: [.tenra],
             canvas: onColor ? .bleed : .tall(minHeight: 300),
-            notes: ["Inside .heroBackground (4.5.0) its text is white and the subtitle semibold."]
+            notes: ["Inside .heroBackground (4.5.0) its text is white and the subtitle semibold."],
+            anatomy: [
+                "Icon: an 80 pt glass circle that springs in; `nil` draws a placeholder, `showsIcon: false` none (`icon:`)",
+                "Progress ring, optional: around the icon, with its label and percent at the bottom (`progress:`)",
+                "Title: centred, in `h1` (`title:`)",
+                "Amount, optional: formatted, or a metric as text in its place (`primaryAmount:`, `primaryText:`)",
+                "Accessory, optional: centred under the amount, such as a trend badge (`accessory:`)",
+                "Subtitle, optional: a line under it all, white and semibold on a hero background (`subtitle:`)",
+            ],
+            code: heroCode,
+            cases: heroCases
         ) {
             if state == .loading {
                 HeroSectionSkeleton(showsIcon: showsIcon, showsProgress: showsProgress)
@@ -219,6 +229,52 @@ private struct HeroSectionPage: View {
             SliderControl("Spent of 250 000", value: $spent, in: 0...400_000, step: 1_000)
         }
     }
+
+    /// The call as the controls set it, the defaults left out.
+    private var heroCode: String {
+        if state == .loading {
+            return SwiftCode.call("HeroSectionSkeleton", [
+                .flag("showsIcon", showsIcon, default: true),
+                .flag("showsProgress", showsProgress),
+            ])
+        }
+        let amount = SwiftCode.number(spent)
+        let progress = SwiftCode.call("ProgressConfig", [
+            .labeled("current", amount),
+            .labeled("total", "250_000"),
+            .text("label", "Budget"),
+            .labeled("color", "category.color"),
+        ])
+        let hero = SwiftCode.call("HeroSection", [
+            .labeled("icon", #".sfSymbol("fork.knife")"#),
+            .text("title", "Food"),
+            .labeled("iconTint", ".monochrome(category.color)"),
+            .flag("showsIcon", showsIcon, default: true),
+            .labeled("primaryAmount", amount),
+            .text("primaryCurrency", "KZT"),
+            .text("subtitle", "This month"),
+            showsProgress ? .labeled("progress", progress) : nil,
+        ])
+        return onColor ? SwiftCode.modifier(hero, "heroBackground", [.positional("AppColors.Status.warning")]) : hero
+    }
+
+    /// A category's month as Tenra's detail screen shows it.
+    private var heroCases: [SpecimenCase] {
+        [
+            SpecimenCase("Under budget") {
+                spent = 120_000; showsProgress = true; showsIcon = true; onColor = false; state = .content
+            },
+            SpecimenCase("Over budget") {
+                spent = 320_000; showsProgress = true; showsIcon = true; onColor = false; state = .content
+            },
+            SpecimenCase("Nothing spent") {
+                spent = 0; showsProgress = false; showsIcon = true; onColor = false; state = .content
+            },
+            SpecimenCase("On colour") {
+                spent = 185_000; showsProgress = true; showsIcon = true; onColor = true; state = .content
+            },
+        ]
+    }
 }
 
 private struct UniversalCarouselPage: View {
@@ -232,7 +288,9 @@ private struct UniversalCarouselPage: View {
             summary: "The only horizontal scroller: filter chips or cards; .carouselItemTransition() dims cards as they scroll off.",
             apps: [.tenra],
             canvas: .bleed,
-            notes: ["Presets: .standard, .filter, .cards (spacing, padding, snapping)."]
+            notes: ["Presets: .standard, .filter, .cards (spacing, padding, snapping)."],
+            code: carouselCode,
+            cases: carouselCases
         ) {
             if cards {
                 UniversalCarousel(config: .cards) {
@@ -254,6 +312,46 @@ private struct UniversalCarouselPage: View {
             ToggleControl("Dim cards off-screen", isOn: $dims)
         }
     }
+
+    /// The call as the controls set it.
+    private var carouselCode: String {
+        if cards {
+            let card = SwiftCode.call("BalanceCard", [
+                .labeled("iconSource", "account.icon"),
+                .labeled("title", "account.name"),
+                .labeled("amount", "account.balance"),
+                .labeled("currency", "account.currency"),
+            ])
+            let item = dims ? SwiftCode.modifier(card, "carouselItemTransition") : card
+            return SwiftCode.call("UniversalCarousel", [.labeled("config", ".cards")],
+                                  trailing: "ForEach(accounts) { account in\n" + SwiftCode.indent(item) + "\n}")
+        }
+        let chip = SwiftCode.call("UniversalFilterButton", [
+            .labeled("title", "period.title"),
+            .labeled("isSelected", "selection == period"),
+            .labeled("onTap", "{ selection = period }"),
+        ])
+        return SwiftCode.call("UniversalCarousel", [.labeled("config", ".filter")],
+                              trailing: "ForEach(periods) { period in\n" + SwiftCode.indent(chip) + "\n}")
+    }
+
+    /// The carousels of Tenra's screens.
+    private var carouselCases: [SpecimenCase] {
+        [
+            SpecimenCase("Accounts") {
+                cards = true; dims = true; filter = "month"
+            },
+            SpecimenCase("No dimming") {
+                cards = true; dims = false; filter = "month"
+            },
+            SpecimenCase("Periods") {
+                cards = false; dims = true; filter = "month"
+            },
+            SpecimenCase("Whole year") {
+                cards = false; dims = true; filter = "year"
+            },
+        ]
+    }
 }
 
 private struct OnboardingStepIndicatorPage: View {
@@ -263,12 +361,38 @@ private struct OnboardingStepIndicatorPage: View {
         ComponentPage(
             name: "OnboardingStepIndicator",
             summary: "Where onboarding is: a symbol per step, the current one in the accent.",
-            apps: [.tenra, .dalada]
+            apps: [.tenra, .dalada],
+            code: indicatorCode,
+            cases: indicatorCases
         ) {
             OnboardingStepIndicator(currentStep: step, symbols: ["map", "tent.fill", "person.2.fill", "checkmark.seal.fill"])
         } controls: {
             StepperControl("Step", value: $step, in: 0...3)
         }
+    }
+
+    /// The call as the controls set it.
+    private var indicatorCode: String {
+        let symbols = SwiftCode.array(["map", "tent.fill", "person.2.fill", "checkmark.seal.fill"].map(SwiftCode.string))
+        return SwiftCode.call("OnboardingStepIndicator", [
+            .number("currentStep", Double(step)),
+            .labeled("symbols", symbols),
+        ])
+    }
+
+    /// Steps of Dalada's first sign-in.
+    private var indicatorCases: [SpecimenCase] {
+        [
+            SpecimenCase("First step") {
+                step = 0
+            },
+            SpecimenCase("Halfway") {
+                step = 2
+            },
+            SpecimenCase("Last step") {
+                step = 3
+            },
+        ]
     }
 }
 
@@ -279,7 +403,9 @@ private struct PlusTabLabelPage: View {
         ComponentPage(
             name: "PlusTabLabel",
             summary: "The tab bar's “+” that turns into × while its menu is open.",
-            apps: [.tenra]
+            apps: [.tenra],
+            code: plusCode,
+            cases: plusCases
         ) {
             PlusTabLabel(isExpanded: isExpanded)
                 .font(AppTypography.bodyEmphasis)
@@ -287,6 +413,23 @@ private struct PlusTabLabelPage: View {
         } controls: {
             ToggleControl("Expanded", isOn: $isExpanded)
         }
+    }
+
+    /// The call as the controls set it.
+    private var plusCode: String {
+        SwiftCode.call("PlusTabLabel", [.labeled("isExpanded", isExpanded ? "true" : "false")])
+    }
+
+    /// The tab with its menu closed and open.
+    private var plusCases: [SpecimenCase] {
+        [
+            SpecimenCase("Closed") {
+                isExpanded = false
+            },
+            SpecimenCase("Menu open") {
+                isExpanded = true
+            },
+        ]
     }
 }
 
@@ -302,13 +445,35 @@ private struct CreatureTabLabelPage: View {
             notes: [
                 "A tab item takes only an image and a text, so the live creature waits inside the screen the tab opens.",
                 "The glyph is CreatureGlyph.templateImage(): a template image, so the bar tints it like a symbol.",
-            ]
+            ],
+            code: creatureTabCode,
+            cases: creatureTabCases
         ) {
             CreatureTabLabel(title: title)
                 .foregroundStyle(AppColors.accent)
         } controls: {
             TextControl("Title", text: $title)
         }
+    }
+
+    /// The call as the controls set it.
+    private var creatureTabCode: String {
+        SwiftCode.call("CreatureTabLabel", [.text("title", title)])
+    }
+
+    /// The assistants' tab titles.
+    private var creatureTabCases: [SpecimenCase] {
+        [
+            SpecimenCase("Assistant") {
+                title = "Assistant"
+            },
+            SpecimenCase("Short name") {
+                title = "Ten"
+            },
+            SpecimenCase("Long name") {
+                title = "Ask your assistant"
+            },
+        ]
     }
 }
 
@@ -328,7 +493,15 @@ private struct LiveSessionBarPage: View {
             notes: [
                 ".liveSessionAccessory(isEnabled:) puts it in the tab bar's bottom accessory (iOS 26.1). On iOS 26.0 nothing is shown: offer another way back (LiveSessionAccessory.isAvailable).",
                 "The dot beats three times when the bar appears and when the session resumes, then stays still; the system counts the clock (“12:05”, “1:02:34”). Nothing redraws the bar's glass every frame for the hours a session runs (8.23.0). Turn “Paused” off to see the beats.",
-            ]
+            ],
+            anatomy: [
+                "State: a red recording dot that beats a few times, or an amber pause sign (`isPaused:`)",
+                "Clock: the time since it started, counted by the system (`startedAt:`)",
+                "Detail, optional: after the clock in grey, such as “3.2 km” (`detail:`)",
+                "Chevron: up, on the trailing edge; a tap anywhere on the bar opens the session (`onOpen:`)",
+            ],
+            code: sessionCode,
+            cases: sessionCases
         ) {
             if state == .loading {
                 LiveSessionBarSkeleton()
@@ -346,6 +519,39 @@ private struct LiveSessionBarPage: View {
             ActionControl("Restart the clock") { startedAt = .now }
         }
     }
+
+    /// The bar in the tab bar's accessory, as the controls set it, the defaults left out.
+    private var sessionCode: String {
+        if state == .loading {
+            return SwiftCode.call("LiveSessionBarSkeleton")
+        }
+        let bar = SwiftCode.call("LiveSessionBar", [
+            .labeled("startedAt", "recorder.startedAt"),
+            .flag("isPaused", isPaused),
+            showsDetail ? .text("detail", "3.2 km") : nil,
+            .text("accessibilityLabel", "Trip recording in progress"),
+        ], trailing: "showsRecording = true")
+        return SwiftCode.modifier("TabView { … }", "liveSessionAccessory", [.labeled("isEnabled", "recorder.isActive")],
+                                  trailing: bar)
+    }
+
+    /// Sessions as the apps record them.
+    private var sessionCases: [SpecimenCase] {
+        [
+            SpecimenCase("Recording") {
+                isPaused = false; showsDetail = true; startedAt = Date.now.addingTimeInterval(-754); state = .content
+            },
+            SpecimenCase("Paused") {
+                isPaused = true; showsDetail = true; startedAt = Date.now.addingTimeInterval(-754); state = .content
+            },
+            SpecimenCase("Over an hour") {
+                isPaused = false; showsDetail = true; startedAt = Date.now.addingTimeInterval(-3_754); state = .content
+            },
+            SpecimenCase("No detail") {
+                isPaused = false; showsDetail = false; startedAt = Date.now.addingTimeInterval(-42); state = .content
+            },
+        ]
+    }
 }
 
 private struct PagerArrowsPage: View {
@@ -361,7 +567,9 @@ private struct PagerArrowsPage: View {
             since: "2.9.0",
             apps: [.tenra],
             canvas: .fill,
-            notes: ["Put it over a paged TabView's content: the swipe animates itself, an arrow animates the page change."]
+            notes: ["Put it over a paged TabView's content: the swipe animates itself, an arrow animates the page change."],
+            code: pagerCode,
+            cases: pagerCases
         ) {
             PagerArrows(index: $index, count: months.count, showsArrows: showsArrows) {
                 TabView(selection: $index) {
@@ -379,6 +587,35 @@ private struct PagerArrowsPage: View {
             ToggleControl("Arrows", isOn: $showsArrows)
             StepperControl("Page", value: $index, in: 0...3)
         }
+    }
+
+    /// The call as the controls set it, the defaults left out.
+    private var pagerCode: String {
+        let page = SwiftCode.modifier(SwiftCode.call("MonthView", [.labeled("month", "months[page]")]),
+                                      "tag", [.positional("page")])
+        let pages = "ForEach(months.indices, id: \\.self) { page in\n" + SwiftCode.indent(page) + "\n}"
+        let tabs = SwiftCode.modifier(SwiftCode.call("TabView", [.labeled("selection", "$month")], trailing: pages),
+                                      "tabViewStyle", [.positional(".page(indexDisplayMode: .never)")])
+        return SwiftCode.call("PagerArrows", [
+            .labeled("index", "$month"),
+            .labeled("count", "months.count"),
+            .flag("showsArrows", showsArrows, default: true),
+        ], trailing: tabs)
+    }
+
+    /// Months of a period pager.
+    private var pagerCases: [SpecimenCase] {
+        [
+            SpecimenCase("First month") {
+                index = 0; showsArrows = true
+            },
+            SpecimenCase("Last month") {
+                index = 3; showsArrows = true
+            },
+            SpecimenCase("Swipe only") {
+                index = 1; showsArrows = false
+            },
+        ]
     }
 }
 

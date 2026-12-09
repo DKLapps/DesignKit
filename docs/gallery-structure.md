@@ -64,9 +64,9 @@ Dalada (зелёный, серые карточки), Platina (Плазма, с�
 кнопкой Copy (`ComponentPage(code:)`, строится `SwiftCode`), и «Parameters»: инициализаторы
 компонента из `docs/components.json` (файл в бандле Gallery), по параметру в строке. Над
 параметрами — «Cases»: готовые данные из жизни одним нажатием (`ComponentPage(cases:)`: длинное
-имя, ноль, огромная сумма, нет фото, офлайн). Код и кейсы есть у 40 страниц компонентов, которые
-приложения используют чаще всего; остальные получают их, когда их трогают, а задание CI Changelog
-пишет в сводку, у каких их ещё нет (`.github/scripts/gallery_coverage.py`). Gallery работает на
+имя, ноль, огромная сумма, нет фото, офлайн). Код есть у каждой страницы компонента, кейсы — у
+каждой, где есть что менять (с vNext); задание CI Changelog считает их в сводке и падает на
+странице без кода (`.github/scripts/gallery_coverage.py --strict`). Gallery работает на
 iPad и на Mac (как приложение для iPad): главная — боковая панель, раздел открывается рядом; на
 широкой странице кейсы и параметры стоят справа от холста.
 
@@ -111,7 +111,7 @@ Gallery — сколько в нём компонентов; оно считае
 | **Status & Feedback** | `Badge`, `TrendBadge`, `StatusIndicatorBadge`, `StatusBanner`, `MessageBanner`, `InlineStatusText`, `Tooltip`, `.spotlight` (2.6.0), `TypingIndicator`, `EmptyState`, `StepTracker`, `ImportProgressSheet`, `.progressOverlay` (2.9.0), примитивы скелетонов (`Skeleton`, `SkeletonText`, `SkeletonRow`), `PendingItemCard` (3.6.0), `LoadMoreFooter` (4.1.0), `.dsRefreshable` · `RefreshIndicator` (8.21.0), `NoticeCard` (4.14.0), `InfoTip` (8.9.0), `MomentOverlay` и `MomentPresenter` (8.18.0) | M3 Communication, Atlassian Messaging + Loading |
 | **Headers & Navigation** | `SectionHeader` (три стиля, `.card` с 2.0.0; с 3.2.0 иконки до и после заголовка в каждом, `.list` стал `.compact`, удалён в 4.0.0; `.compact` удалён в 8.0.0), `HeroSection`, `UniversalCarousel`, `OnboardingStepIndicator`, `PlusTabLabel`, `CreatureTabLabel` (4.8.0), `LiveSessionBar` (2.8.0), `PagerArrows` (2.9.0) | M3 Navigation, HIG Navigation and search |
 | **Media & Identity** | `Icon` (символы, картинки, логотипы брендов), `Avatar`, `AvatarGroup`, `HeroSymbol`, `PackedCircleIcons`, `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`, `ThumbnailPlaceholder`, `SquareImageCropper` (8.5.0), фото (2.8.0: `PhotoTile`, `PhotoStrip`, `PhotoGrid`, `PhotoCarousel`, `PhotoViewer`; 3.1.0: `RemotePhoto`), `ShareCardFrame`, `ParticleCreature` (4.6.0), `CreatureGlyph` (4.8.0) | Atlassian Images and icons |
-| **Content & Layout** | `ExpandableText`, `ExpandableSection` (8.25.0), `ActivityTimeline`, `MonthCalendar`, `FlowLayout`, `FormSection`, `CardList` (8.0.0), `EditSheetContainer`, `EditableHero`, `ArticleBody` (2.8.0), `MessageBubble` (4.6.0), `ConversationDivider`, `RelativeTime` (8.9.0), `.readableWidth()` · `AppLayout` (8.13.0), `AdaptiveColumns` (8.15.0); `FormSection`'s glass style took 4.14.0's `ListCard` page (5.0.0), and since 8.0.0 every section is glass (or the grey of `SurfaceStyle.fill`, 8.12.0) | HIG Layout and organization |
+| **Content & Layout** | `ExpandableText`, `ExpandableSection` (8.25.0), `ActivityTimeline`, `MonthCalendar`, `FlowLayout`, `ChipFlow` (vNext), `FormSection`, `CardList` (8.0.0), `EditSheetContainer`, `EditableHero`, `ArticleBody` (2.8.0), `MessageBubble` (4.6.0), `ConversationDivider`, `RelativeTime` (8.9.0), `ActionLog` (vNext), `.readableWidth()` · `AppLayout` (8.13.0), `AdaptiveColumns` (8.15.0); `FormSection`'s glass style took 4.14.0's `ListCard` page (5.0.0), and since 8.0.0 every section is glass (or the grey of `SurfaceStyle.fill`, 8.12.0) | HIG Layout and organization |
 | **Sheets & Flows** | `PromptSheet` (и праймер разрешения), `NotificationPermissionPrompt`, `OnboardingPager`, `OnboardingPage`, `OnboardingPageContainer`, `LoopOnboardingHero`, `ShareCardSheet` (2.8.0), `DateRangePickerSheet` (2.9.0), `AmountEntrySheet` (4.14.0) | HIG Presentation, M3 Containment (sheets) |
 | **Effects** | `.celebration`, `.sparkleBurst`, `.shine`, `.attentionPulse`, `AuroraBackground`, `.interactiveTilt` (2.2.0), `.completionMoment`, `.ripple` / `.rippleOnTap` (2.3.0), `VoiceWave`, `EdgeGlow` (вместо `SiriGlow`, `SiriWave`, удалены в 3.0.0), `.thinkingShimmer` (2.4.0), `.grain` (2.5.0), `.holographic`, `.dissolve` (2.6.0), `.accentGlow`, `.borderBeam` / `.borderGlow`, `.heroBackground` (4.5.0), `.heroBackground(picture:)` (8.14.0) | — (своё: Liquid Glass, Siri) |
 
@@ -159,9 +159,12 @@ Gallery — сколько в нём компонентов; оно считае
 5. **Код** (8.22.3, `ComponentPage(code:)`): вызов с текущими параметрами, кнопка Copy. Страница
    строит его в своём свойстве (`SwiftCode.call`, `.option(_:_:default:)` пропускает значение по
    умолчанию), а не в аргументах `ComponentPage(...)`: их читает `components_reference.py`.
-6. **Справка по параметрам** (8.22.3): инициализаторы из docs/components.json, свёрнуты.
-7. **Как использовать**: пара строк из `design-system.md`, если есть правило.
-8. **Do and don't** (8.9.0): как надо и как не надо, по строке (`ComponentPage(dos:donts:)`). Эти
+6. **Анатомия** (vNext, `ComponentPage(anatomy:)`): у составной карточки или строки её части по
+   порядку и что в каждой, строкой «Часть: что в ней (`параметр:`)»; имя части жирным, параметр
+   кодом. Попадает в docs/components.md.
+7. **Справка по параметрам** (8.22.3): инициализаторы из docs/components.json, свёрнуты.
+8. **Как использовать**: пара строк из `design-system.md`, если есть правило.
+9. **Do and don't** (8.9.0): как надо и как не надо, по строке (`ComponentPage(dos:donts:)`). Эти
    строки, заметки, версия и приложения страницы попадают в docs/components.md и
    docs/components.json (`.github/scripts/components_reference.py`; их пишет релизный бот после
    каждого слияния, PR их не трогает, docs/releasing.md).

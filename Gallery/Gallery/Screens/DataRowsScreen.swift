@@ -104,7 +104,17 @@ private struct AmountRowPage: View {
                 "A limit row keeps the ring's room around its icon with or without a limit, so a list of both lines up.",
                 "The info style stacks the value under the name at accessibility text sizes.",
             ],
-            styles: ["info", "list"]
+            styles: ["info", "list"],
+            anatomy: [
+                "Leading: a 44 pt icon or a symbol on a pale disc of its colour; `.limit` rings it in `.list` (`leading:`)",
+                "Name: `body` in `style: .info`, `h4` in `style: .list` (the first argument)",
+                "Subtitle, optional: a grey line under the name, or a view of its own (`subtitle:`, `subtitleLineLimit:`)",
+                "Detail, optional: a caption line, its text then an amount in the row's currency (`detail:`)",
+                "Value: an amount, a share or spent of a limit, trailing, or under the name in `.list` (`value:`, `currency:`)",
+                "Accessory, optional: a chevron or a grey symbol, such as a lock (`accessory:`)",
+            ],
+            code: code,
+            cases: cases
         ) {
             InCard {
                 if state == .loading {
@@ -139,6 +149,86 @@ private struct AmountRowPage: View {
             ToggleControl("Amounts hidden", isOn: $hidden)
         }
     }
+
+    /// The row as the controls set it, the defaults left out; the skeleton while loading.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("AmountRowSkeleton", [
+                .option("style", ".\(style)", default: ".info"),
+                .flag("showsRing", value >= 2 && style == .list),
+                .flag("showsDetail", detail != 0),
+            ])
+        }
+        let leadingCode: String
+        switch leading {
+        case 0: leadingCode = ".icon(.sfSymbol(\"banknote.fill\"))"
+        case 1: leadingCode = ".tinted(.sfSymbol(\"fork.knife\"), AppColors.Status.warning)"
+        default: leadingCode = ".none"
+        }
+        let valueCode: String
+        switch value {
+        case 0:
+            let caption: SwiftCode.Argument? = style == .info ? .text("caption", "per month") : nil
+            valueCode = SwiftCode.call(".amount", [
+                .positional(SwiftCode.number(85_000)),
+                .option("color", style == .list ? "AppColors.Text.secondary" : "AppColors.Text.primary",
+                        default: "AppColors.Text.primary"),
+                caption,
+            ])
+        case 1: valueCode = ".share(85_000, percentage: 42)"
+        case 2: valueCode = ".limit(LimitProgress(spent: " + SwiftCode.number(spent) + ", limit: 250_000))"
+        default: valueCode = ".limit(nil, placeholder: \"No budget set\")"
+        }
+        let detailArgument: SwiftCode.Argument?
+        switch detail {
+        case 1:
+            detailArgument = .labeled("detail", "AmountRow.Detail(" + SwiftCode.string("Posting: 30 Oct  ·  ")
+                                      + ", amount: 12_400)")
+        case 2: detailArgument = .labeled("detail", "AmountRow.Detail(" + SwiftCode.string("Next posting: 1 Nov") + ")")
+        default: detailArgument = nil
+        }
+        let accessoryCode: String
+        switch accessory {
+        case 1: accessoryCode = ".chevron"
+        case 2: accessoryCode = ".systemImage(\"lock.square.stack.fill\")"
+        default: accessoryCode = ".none"
+        }
+        let subtitle: SwiftCode.Argument? = showsSubtitle ? .text("subtitle", "Groceries, Cafés") : nil
+        let row = SwiftCode.call("AmountRow", [
+            .text(value >= 2 ? "Food" : "Deposit"),
+            subtitle,
+            .labeled("subtitleLineLimit", "1"),
+            .labeled("leading", leadingCode),
+            .labeled("value", valueCode),
+            .text("currency", "KZT"),
+            .option("style", ".\(style)", default: ".info"),
+            detailArgument,
+            .option("accessory", accessoryCode, default: ".none"),
+        ])
+        return hidden ? SwiftCode.modifier(row, "amountsHidden", [.positional("true")]) : row
+    }
+
+    /// Budgets and a deposit as Tenra lists them.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Budget") {
+                style = .list; leading = 1; value = 2; spent = 185_000; showsSubtitle = true; detail = 0
+                accessory = 1; hidden = false; state = .content
+            },
+            SpecimenCase("Over budget") {
+                style = .list; leading = 1; value = 2; spent = 380_000; showsSubtitle = true; detail = 0
+                accessory = 1; hidden = false; state = .content
+            },
+            SpecimenCase("No budget") {
+                style = .list; leading = 1; value = 3; showsSubtitle = false; detail = 0
+                accessory = 0; hidden = false; state = .content
+            },
+            SpecimenCase("Deposit") {
+                style = .info; leading = 0; value = 0; showsSubtitle = false; detail = 1
+                accessory = 2; hidden = false; state = .content
+            },
+        ]
+    }
 }
 
 /// Categories with and without a budget in one list: the names line up (2.1.0; before, a
@@ -152,7 +242,8 @@ private struct AmountRowLimitListPage: View {
             summary: "Categories with and without a budget: every limit row keeps the ring's room, so icons and names line up.",
             since: "2.1.0",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            code: code
         ) {
             InCard {
                 if state == .loading {
@@ -175,6 +266,29 @@ private struct AmountRowLimitListPage: View {
             StateControl(state: $state)
         }
     }
+
+    /// The three rows, or their skeletons while the list loads.
+    private var code: String {
+        if state == .loading {
+            return "ForEach(0..<3, id: \\.self) { _ in\n    AmountRowSkeleton(style: .list, showsRing: true)\n}"
+        }
+        let rows = [
+            ("Food", "fork.knife", ".orange", ".limit(LimitProgress(spent: 185_000, limit: 250_000))"),
+            ("Transport", "car.fill", ".blue", ".limit(nil, placeholder: \"No budget set\")"),
+            ("Shopping", "bag.fill", "AppColors.accent", ".limit(LimitProgress(spent: 320_000, limit: 300_000))"),
+        ]
+        let lines: [String] = rows.map { title, symbol, color, value in
+            let leading: String = ".tinted(.sfSymbol(" + SwiftCode.string(symbol) + "), " + color + ")"
+            return SwiftCode.call("AmountRow", [
+                .text(title),
+                .labeled("leading", leading),
+                .labeled("value", value),
+                .text("currency", "KZT"),
+                .labeled("style", ".list"),
+            ])
+        }
+        return lines.joined(separator: "\n")
+    }
 }
 
 private struct NetAmountRowPage: View {
@@ -188,7 +302,9 @@ private struct NetAmountRowPage: View {
             summary: "A period's net with what came in and went out; or a single value.",
             since: "1.1.0",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            code: code,
+            cases: cases
         ) {
             InCard {
                 if state == .loading {
@@ -206,6 +322,41 @@ private struct NetAmountRowPage: View {
             ToggleControl("Single value", isOn: $single)
         }
     }
+
+    /// The row as the controls set it, the defaults left out; the skeleton while loading.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("NetAmountRowSkeleton", [.flag("showsFlows", !single, default: true)])
+        }
+        if single {
+            return SwiftCode.call("NetAmountRow", [
+                .text("label", "March 2026"),
+                .labeled("inflow", "0"),
+                .labeled("outflow", "0"),
+                .labeled("net", "0"),
+                .text("currency", "KZT"),
+                .labeled("singleValue", SwiftCode.number(410_000)),
+                .labeled("singleColor", "AppColors.Status.positive"),
+            ])
+        }
+        return SwiftCode.call("NetAmountRow", [
+            .text("label", "May 2026"),
+            .labeled("inflow", SwiftCode.number(530_000)),
+            .labeled("outflow", SwiftCode.number(530_000 - net)),
+            .labeled("net", SwiftCode.number(net)),
+            .text("currency", "KZT"),
+        ])
+    }
+
+    /// Months of a cash flow.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Saved") { net = 210_000; single = false; state = .content },
+            SpecimenCase("Overspent") { net = -150_000; single = false; state = .content },
+            SpecimenCase("Break even") { net = 0; single = false; state = .content },
+            SpecimenCase("Single value") { single = true; state = .content },
+        ]
+    }
 }
 
 private struct ScheduleRowPage: View {
@@ -219,7 +370,16 @@ private struct ScheduleRowPage: View {
             summary: "A schedule entry (a loan payment): number, date, amount, a detail; done ones are muted.",
             since: "1.1.0",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            anatomy: [
+                "Mark: a 24 pt check in `doneColor:` once done; before, an empty circle and the row dimmed (`isDone:`)",
+                "Title: the entry, such as “#3” (`title:`)",
+                "Subtitle: its date, in grey under the title (`subtitle:`)",
+                "Amount: on the trailing edge, formatted by the component (`amount:`, `currency:`)",
+                "Detail, optional: a line under the amount, such as the interest part (`detail:`, `detailColor:`)",
+            ],
+            code: code,
+            cases: cases
         ) {
             InCard {
                 if state == .loading {
@@ -234,6 +394,31 @@ private struct ScheduleRowPage: View {
             ToggleControl("Done", isOn: $isDone)
             ToggleControl("Detail", isOn: $showsDetail)
         }
+    }
+
+    /// The row as the controls set it, the defaults left out; the skeleton while loading.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("ScheduleRowSkeleton")
+        }
+        let detail: SwiftCode.Argument? = showsDetail ? .text("detail", "int: 2 950 ₸") : nil
+        return SwiftCode.call("ScheduleRow", [
+            .text("title", "#4"),
+            .text("subtitle", "12 Apr 2026"),
+            .labeled("amount", SwiftCode.number(45_000)),
+            .text("currency", "KZT"),
+            detail,
+            .labeled("isDone", isDone ? "true" : "false"),
+        ])
+    }
+
+    /// Payments of a loan's schedule.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Next payment") { isDone = false; showsDetail = true; state = .content },
+            SpecimenCase("Paid") { isDone = true; showsDetail = true; state = .content },
+            SpecimenCase("No interest") { isDone = false; showsDetail = false; state = .content },
+        ]
     }
 }
 
@@ -263,6 +448,13 @@ private struct ItemRowPage: View {
                 "Inside a Button or NavigationLink the divider's inset stays in the label: put .rowDividerInset(ItemRowStyle.standard.symbolDividerInset) on the link.",
             ],
             styles: ["standard", "large"],
+            anatomy: [
+                "Leading, optional: `.symbol` on a 40 pt pale circle, or `.glyph`, a bare symbol at the top (`leading:`)",
+                "Title: `bodyEmphasis`, or `body` with `style: .large`, a `Badge` after it (the first argument, `badge:`)",
+                "Detail, optional: a description under the title, up to two lines (`detail:`)",
+                "Meta, optional: lines of short facts, each a `MetaLine` joined by “·” (`meta:`)",
+                "Accessory, optional: on the trailing edge, a chevron, a status symbol or a button (`accessory:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -495,6 +687,13 @@ private struct PersonRowPage: View {
             canvas: .fill,
             notes: ["style: .card (2.8.0): a 64 pt avatar, the name in h4, the @username and a third line (detail), in a card that pads itself."],
             styles: ["list", "card"],
+            anatomy: [
+                "Avatar: the app's picture or the name's initials, 40 pt in a list, 64 pt in a card (`avatar:`)",
+                "Name: one line in a list, wrapping with `style: .card` (`name:`)",
+                "Subtitle, optional: in grey under the name, the @username or a status (`subtitle:`)",
+                "Detail, optional: a third line in the fainter grey, such as the city (`detail:`)",
+                "Trailing, optional: a chevron, friend request buttons or a relationship mark (`trailing:`)",
+            ],
             code: code,
             cases: cases
         ) {
@@ -584,7 +783,16 @@ private struct CommentRowPage: View {
             summary: "A comment or a reply: small avatar, author, time, a menu, the quoted message, the text, actions.",
             since: "1.12.0",
             apps: [.dalada],
-            canvas: .fill
+            canvas: .fill,
+            anatomy: [
+                "Avatar: the author's picture or initials, 32 pt, at the top (`avatar:`)",
+                "Header: the author on one line, then how long ago and the app's menu (`author:`, `date:`, `menu:`)",
+                "Quote, optional: the message this one answers, behind a grey bar, up to three lines (`quote:`)",
+                "Text: selectable; an `AttributedString` keeps links and mentions (`text:`)",
+                "Actions, optional: reactions, Reply, edited, in a caption row under the text (`actions:`)",
+            ],
+            code: code,
+            cases: cases
         ) {
             InCard {
                 if state == .loading {
@@ -617,6 +825,41 @@ private struct CommentRowPage: View {
             ToggleControl("Actions and menu", isOn: $showsActions)
         }
     }
+
+    /// The comment as the controls set it, the defaults left out; the skeleton while loading.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("CommentRowSkeleton")
+        }
+        let quote: SwiftCode.Argument? = showsQuote
+            ? .labeled("quote", "MessageQuote(title: \"Aida\", text: \"Was anyone on the lake this weekend?\")")
+            : nil
+        let row = SwiftCode.call("CommentRow", [
+            .text("author", "Timur"),
+            .labeled("date", "comment.createdAt"),
+            .labeled("text", "AttributedString(" + SwiftCode.string("Thin near the north shore, fine in the bay.") + ")"),
+            quote,
+        ], trailing: showsActions ? "Image(systemName: \"ellipsis\").foregroundStyle(AppColors.Text.tertiary)" : nil)
+        guard showsActions else { return row }
+        let reaction = SwiftCode.call("ReactionButton", [
+            .text("systemImage", "hand.thumbsup"),
+            .text("selectedSystemImage", "hand.thumbsup.fill"),
+            .labeled("count", "12"),
+            .labeled("isSelected", "true"),
+            .text("accessibilityLabel", "12"),
+        ], trailing: "react()")
+        let reply = SwiftCode.modifier("Button(\"Reply\") { reply() }", "buttonStyle", [.positional(".borderless")])
+        return row + " actions:" + SwiftCode.closure(reaction + "\n" + reply)
+    }
+
+    /// Comments of a thread.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Reply") { showsQuote = true; showsActions = true; state = .content },
+            SpecimenCase("Comment") { showsQuote = false; showsActions = true; state = .content },
+            SpecimenCase("Read only") { showsQuote = false; showsActions = false; state = .content },
+        ]
+    }
 }
 
 private struct ChecklistRowPage: View {
@@ -636,6 +879,11 @@ private struct ChecklistRowPage: View {
             canvas: .fill,
             notes: [
                 "A row of a glass section (8.1.0): it pads itself 12 pt above and below (verticalPadding), and the divider under it starts at its title, after the circle. verticalPadding: 0 in a stack that spaces its rows or a List.",
+            ],
+            anatomy: [
+                "Circle: empty, or a check in `tint:` once checked; a tap anywhere on the row toggles it (`isChecked:`)",
+                "Title: struck through and grey once checked (the first argument)",
+                "Mark, optional: a grey symbol on the trailing edge, where the item came from (`accessorySystemImage:`)",
             ],
             code: code,
             cases: cases
@@ -716,7 +964,16 @@ private struct ChecklistSummaryRowPage: View {
             summary: "A checklist in a list: its title (a seal once complete), the day, the bar and “12 of 20”.",
             since: "1.12.0",
             apps: [.dalada, .platina],
-            canvas: .fill
+            canvas: .fill,
+            anatomy: [
+                "Title: the checklist's name (`title:`)",
+                "Seal: green, on the trailing edge, once every item is checked; drawn by the row, not passed",
+                "Subtitle, optional: a caption with a calendar symbol, the day it is for (`subtitle:`)",
+                "Bar: checked of total, in the accent, green once complete (`checked:`, `total:`)",
+                "Progress: “12 of 20” under the bar; with no items, “No items yet” instead (`progressText:`, `emptyText:`)",
+            ],
+            code: code,
+            cases: cases
         ) {
             InCard {
                 if state == .loading {
@@ -733,6 +990,30 @@ private struct ChecklistSummaryRowPage: View {
             ToggleControl("Date", isOn: $showsDate)
         }
     }
+
+    /// The row as the controls set it, the defaults left out; the skeleton while loading.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("ChecklistSummaryRowSkeleton")
+        }
+        let subtitle: SwiftCode.Argument? = showsDate ? .text("subtitle", "Sat, 12 Oct") : nil
+        return SwiftCode.call("ChecklistSummaryRow", [
+            .text("title", "Weekend at the lake"),
+            subtitle,
+            .labeled("checked", "\(min(checked, total))"),
+            .labeled("total", "\(total)"),
+        ])
+    }
+
+    /// Packing lists at different points.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Half packed") { checked = 12; total = 20; showsDate = true; state = .content },
+            SpecimenCase("All packed") { checked = 20; total = 20; showsDate = true; state = .content },
+            SpecimenCase("Not started") { checked = 0; total = 15; showsDate = true; state = .content },
+            SpecimenCase("Empty list") { checked = 0; total = 0; showsDate = false; state = .content },
+        ]
+    }
 }
 
 private struct ThumbnailRowPage: View {
@@ -746,7 +1027,9 @@ private struct ThumbnailRowPage: View {
             summary: "Something with a picture in a list: a 64 pt picture, the title with a seal and a bookmark, details.",
             since: "1.12.0",
             apps: [.dalada, .platina],
-            canvas: .fill
+            canvas: .fill,
+            code: code,
+            cases: cases
         ) {
             InCard {
                 if state == .loading {
@@ -767,6 +1050,32 @@ private struct ThumbnailRowPage: View {
             ToggleControl("Verified", isOn: $isVerified)
             ToggleControl("Saved", isOn: $isSaved)
         }
+    }
+
+    /// The row as the controls set it, the defaults left out; the skeleton while loading.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("ThumbnailRowSkeleton")
+        }
+        let details = SwiftCode.call("VStack", [
+            .labeled("alignment", ".leading"),
+            .labeled("spacing", "AppSpacing.xxs"),
+        ], trailing: "Text(\"Lake · 28 km · ★ 4.6\")\nText(\"Last report 2 days ago\")")
+        let row = SwiftCode.call("ThumbnailRow", [
+            .text("title", "Big Almaty Lake"),
+            .flag("isVerified", isVerified),
+            .flag("isSaved", isSaved),
+        ], trailing: "ThumbnailPlaceholder(systemImage: \"drop.fill\")")
+        return row + " details:" + SwiftCode.closure(details)
+    }
+
+    /// Places as a list shows them.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Verified place") { isVerified = true; isSaved = true; state = .content },
+            SpecimenCase("New spot") { isVerified = false; isSaved = false; state = .content },
+            SpecimenCase("Saved") { isVerified = false; isSaved = true; state = .content },
+        ]
     }
 }
 
@@ -805,7 +1114,9 @@ private struct DownloadRowPage: View {
             notes: [
                 "The app formats the caption (sizes, percent) and puts Delete in a long press (.contextMenu): no swipe actions since 8.0.0.",
                 "Its own padding is a List row's (AppSpacing.xxs): in a FormSection card give it .padding(.vertical, AppSpacing.md), as Dalada's offline maps do.",
-            ]
+            ],
+            code: code,
+            cases: cases
         ) {
             InCard {
                 if state == .loading {
@@ -822,6 +1133,38 @@ private struct DownloadRowPage: View {
             ])
             SliderControl("Progress", value: $progress, in: 0...1, step: 0.05)
         }
+    }
+
+    /// The row as the controls set it, the defaults left out; the skeleton while loading.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("DownloadRowSkeleton")
+        }
+        let statusCode: String
+        switch status {
+        case 0: statusCode = ".available"
+        case 1: statusCode = ".downloading(" + SwiftCode.number(progress) + ")"
+        case 2: statusCode = ".paused"
+        case 3: statusCode = ".downloaded"
+        default: statusCode = ".failed"
+        }
+        return SwiftCode.call("DownloadRow", [
+            .text("Almaty region"),
+            .labeled("status", statusCode),
+            .text("caption", caption),
+            .labeled("onDownload", "{ download() }"),
+            .labeled("onPause", "{ pause() }"),
+        ])
+    }
+
+    /// An offline map at each step.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Available") { status = 0; state = .content },
+            SpecimenCase("Halfway") { status = 1; progress = 0.5; state = .content },
+            SpecimenCase("Downloaded") { status = 3; state = .content },
+            SpecimenCase("Failed") { status = 4; state = .content },
+        ]
     }
 }
 
@@ -845,7 +1188,16 @@ private struct TransactionRowPage: View {
             notes: [
                 "The app passes what to show (the category's colours, the account's logo, the amount lines); its model and maths stay in the app.",
                 "A deleted account keeps its name in italic, without a logo (TransactionRow.Account.deleted).",
-            ]
+            ],
+            anatomy: [
+                "Icon: a 44 pt circle, a category's symbol in its colour or a merchant's logo (`icon:`, `iconTint:`)",
+                "Badge, optional: a small symbol on the icon's corner, for a repeating payment to come (`badgeSystemImage:`)",
+                "Subject: `.entry`, the title, details and account, or `.transfer`, the two accounts (the first argument)",
+                "Note, optional: a caption line under everything (`note:`)",
+                "Amounts: on the trailing edge, the amount over its equivalent, or a transfer's two legs (`amounts:`)",
+            ],
+            code: code,
+            cases: cases
         ) {
             InCard {
                 if state == .loading {
@@ -909,6 +1261,85 @@ private struct TransactionRowPage: View {
             lines.append(TransactionRow.Amount(36.5, currency: "USD", color: AppColors.Text.primary))
         }
         return lines
+    }
+
+    /// The row as the controls set it, the defaults left out; the skeleton while loading. The
+    /// income and transfer colours are the app's own.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("TransactionRowSkeleton")
+        }
+        let kaspiCode = "TransactionRow.Account(name: \"Kaspi Gold\", icon: .sfSymbol(\"creditcard.fill\"))"
+        let badge: SwiftCode.Argument? = showsBadge ? .text("badgeSystemImage", "arrow.clockwise") : nil
+        let pending = SwiftCode.Argument.flag("isPending", isPending)
+        switch kind {
+        case 1:
+            let amounts = SwiftCode.array([".init(450_000, currency: \"KZT\", prefix: \"+\", color: incomeColor)"])
+            return SwiftCode.call("TransactionRow", [
+                .positional(SwiftCode.call(".entry", [.text("title", "Salary"), .labeled("account", kaspiCode)])),
+                .labeled("icon", ".sfSymbol(\"banknote.fill\")"),
+                .labeled("iconTint", ".monochrome(incomeColor)"),
+                .labeled("iconBackground", "AppColors.pale(incomeColor)"),
+                badge,
+                .labeled("amounts", amounts),
+                pending,
+                .text("accessibilityLabel", "Salary, 450 000 tenge, Kaspi Gold"),
+            ])
+        case 2:
+            let depositCode = "TransactionRow.Account(name: \"Halyk Deposit\", icon: .sfSymbol(\"lock.fill\"))"
+            let amounts = SwiftCode.array([
+                ".init(100_000, currency: \"KZT\", prefix: \"-\")",
+                ".init(100_000, currency: \"KZT\", prefix: \"+\", color: incomeColor)",
+            ])
+            return SwiftCode.call("TransactionRow", [
+                .positional(SwiftCode.call(".transfer", [.labeled("from", kaspiCode), .labeled("to", depositCode)])),
+                .labeled("icon", ".sfSymbol(\"arrow.left.arrow.right\")"),
+                .labeled("iconTint", ".monochrome(transferColor)"),
+                .labeled("iconBackground", "AppColors.pale(transferColor)"),
+                .labeled("amounts", amounts),
+                pending,
+                .text("accessibilityLabel", "Transfer, 100 000 tenge, from Kaspi Gold to Halyk Deposit"),
+            ])
+        default:
+            let account = kind == 3 ? ".deleted(\"Old card\")" : kaspiCode
+            var amountLines = [".init(18_500, currency: \"KZT\", prefix: \"-\")"]
+            if showsEquivalent {
+                amountLines.append(".init(36.5, currency: \"USD\")")
+            }
+            return SwiftCode.call("TransactionRow", [
+                .positional(SwiftCode.call(".entry", [
+                    .text("title", "Groceries"),
+                    .text("details", "Vegetables, Bread"),
+                    .labeled("account", account),
+                ])),
+                .text("note", "Magnum"),
+                .labeled("icon", ".sfSymbol(\"cart.fill\")"),
+                .labeled("iconTint", ".monochrome(.orange)"),
+                .labeled("iconBackground", "AppColors.pale(.orange)"),
+                badge,
+                .labeled("amounts", SwiftCode.array(amountLines)),
+                pending,
+                .text("accessibilityLabel", "Groceries, 18 500 tenge, Kaspi Gold"),
+            ])
+        }
+    }
+
+    /// Movements of money as History lists them.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Groceries") {
+                kind = 0; showsEquivalent = false; isPending = false; showsBadge = false; state = .content
+            },
+            SpecimenCase("Paid in dollars") {
+                kind = 0; showsEquivalent = true; isPending = false; showsBadge = false; state = .content
+            },
+            SpecimenCase("Monthly salary") {
+                kind = 1; showsEquivalent = false; isPending = false; showsBadge = true; state = .content
+            },
+            SpecimenCase("Planned transfer") {
+                kind = 2; showsEquivalent = false; isPending = true; showsBadge = false; state = .content
+            },
+        ]
     }
 }
 

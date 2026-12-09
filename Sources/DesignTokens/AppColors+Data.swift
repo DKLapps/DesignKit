@@ -4,7 +4,9 @@
 //
 //  Colours for data (8.21.0): the colour of anything with a name (Tenra's categories, Platina's
 //  games, Dalada's place types, a letter avatar) and the colours of a chart's series. Before
-//  8.21.0 the first was `CategoryColors`, named for one app's categories.
+//  8.21.0 the first was `CategoryColors`, named for one app's categories. vNext: a chart's
+//  colours by the job they do (`categorical(_:)`, `sequential(_:step:of:)`, `neutral`),
+//  docs/charts.md, "Colours for data".
 //
 
 import SwiftUI
@@ -15,6 +17,7 @@ public extension AppColors {
     /// ```swift
     /// Circle().fill(AppColors.Data.color(for: game.title))
     /// UniversalRow("Colour", accessory: .colors($hex, palette: AppColors.Data.pickerPalette))
+    /// ChartSeries(name: "Dalada", points: trips, color: AppColors.Data.categorical(1))
     /// ```
     enum Data {
         /// The colour of a name that has none stored, hashed into the 14 palette colours: a
@@ -46,9 +49,37 @@ public extension AppColors {
             return "#" + String(repeating: "0", count: max(0, 6 - digits.count)) + digits
         }
 
-        /// Eight colours for a chart's series, in an order where each is far from the one
-        /// before it on the colour wheel: blue, orange, teal, pink, violet, yellow, green, rose.
-        public nonisolated static let series: [Color] = PaletteTable.series.map(PaletteTable.color)
+        /// Eight colours for a chart's series, in a fixed order (vNext): blue, orange, pink,
+        /// yellow, cyan, green, violet, rose. Each is told from its neighbours with colour
+        /// blindness too (protanopia and deuteranopia), and the first three from each other, so a
+        /// scatter of up to three series reads; each stands 3:1 off a white, grey or dark card.
+        /// Dark mode takes its own steps of the same hues. Read it through `categorical(_:)`.
+        public nonisolated static let series: [Color] = zip(PaletteTable.series, PaletteTable.seriesDark).map { light, dark in
+            AppColors.dynamic(light: PaletteTable.uiColor(light), dark: PaletteTable.uiColor(dark))
+        }
+
+        /// The colour of series `index` (from 0) in a chart with several: `series` in its order,
+        /// never cycled. A ninth series and on is `neutral`: fold it into "Other" rather than
+        /// give it a hue nobody can tell from the first. Colour follows the series, not its rank:
+        /// a series keeps its index when a filter hides the others.
+        public nonisolated static func categorical(_ index: Int) -> Color {
+            series.indices.contains(index) ? series[index] : neutral
+        }
+
+        /// Step `step` of a scale of one colour for an amount (a heatmap's days, ordered buckets,
+        /// a map's areas), from 0, the faintest, to `steps - 1`, the colour itself. The steps are
+        /// the colour's opacity over the surface, so the faintest stays nearest the card in both
+        /// themes; nothing at all is `Background.containerStrong`, not step 0. `CalendarHeatmap`
+        /// draws its days with it.
+        public nonisolated static func sequential(_ color: Color, step: Int, of steps: Int = 5) -> Color {
+            let count = max(steps, 1)
+            let clamped = min(max(step, 0), count - 1)
+            return color.opacity(Double(clamped + 1) / Double(count))
+        }
+
+        /// The colour of what is no series: "Other", the rest of a total, a target line. A grey
+        /// that reads as no hue in both themes (`Text.tertiary`).
+        public nonisolated static var neutral: Color { AppColors.Text.tertiary }
 
         private nonisolated static let hashedColors: [Color] = PaletteTable.hashed.map(PaletteTable.color)
     }

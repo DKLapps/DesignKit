@@ -70,7 +70,9 @@ private struct PromptSheetPage: View {
             notes: [
                 "A permission primer is a PromptSheet (PermissionPrimerView before 2.0): onPrimary is async, the main button shows a spinner while it runs.",
                 "The sheet is .medium by default and closes after either answer; detent: nil and dismissesOnAnswer: false leave both to the app.",
-            ]
+            ],
+            code: promptCode,
+            cases: promptCases
         ) {
             PresentButton(title: "Show the prompt") { isPresented = true }
                 .sheet(isPresented: $isPresented) {
@@ -91,6 +93,39 @@ private struct PromptSheetPage: View {
             ToggleControl("Main answer takes a second", isOn: $working)
         }
     }
+
+    /// The button and its sheet as the controls set them; the answers are the app's: an async
+    /// main answer shows a spinner while it runs.
+    private var promptCode: String {
+        let copy = copies[kind]
+        let primary = kind == 0 ? "askForReview()" : "requestNotifications()"
+        let secondary = kind == 0 ? "openFeedback()" : "remindLater()"
+        let onPrimary: String = "{ " + (working ? "await " : "") + primary + " }"
+        let onSecondary: String = "{ " + secondary + " }"
+        let prompt = SwiftCode.call("PromptSheet", [
+            .text("systemImage", copy.symbol),
+            .text("title", copy.title),
+            .text("message", copy.message),
+            .text("primaryTitle", copy.primary),
+            .text("secondaryTitle", copy.secondary),
+            .labeled("onPrimary", onPrimary),
+            .labeled("onSecondary", onSecondary),
+        ])
+        let button = "Button(" + SwiftCode.string("Show the prompt") + ") { isPresented = true }"
+        return SwiftCode.modifier(button, "sheet", [.labeled("isPresented", "$isPresented")], trailing: prompt)
+    }
+
+    /// A rating question and a permission primer that waits for the system.
+    private var promptCases: [SpecimenCase] {
+        [
+            SpecimenCase("Rate the app") {
+                kind = 0; working = false
+            },
+            SpecimenCase("Notifications") {
+                kind = 1; working = true
+            },
+        ]
+    }
 }
 
 private struct NotificationPermissionPromptPage: View {
@@ -102,7 +137,8 @@ private struct NotificationPermissionPromptPage: View {
             summary: "Tenra's notification primer: a PromptSheet with the notification wording built in.",
             since: "2.0.0",
             apps: [.tenra],
-            notes: ["NotificationPermissionView before 2.0."]
+            notes: ["NotificationPermissionView before 2.0."],
+            code: promptCode
         ) {
             PresentButton(title: "Show it") { isPresented = true }
                 .sheet(isPresented: $isPresented) {
@@ -113,6 +149,17 @@ private struct NotificationPermissionPromptPage: View {
                     .presentationDetents([.medium])
                 }
         }
+    }
+
+    /// The button and its sheet; the prompt closes after either answer, the app sets the detent.
+    private var promptCode: String {
+        let prompt = SwiftCode.call("NotificationPermissionPrompt", [
+            .labeled("onAllow", "{ await requestNotifications() }"),
+            .labeled("onSkip", "{ remindLater() }"),
+        ])
+        let sheet = SwiftCode.modifier(prompt, "presentationDetents", [.positional("[.medium]")])
+        let button = "Button(" + SwiftCode.string("Show it") + ") { isPresented = true }"
+        return SwiftCode.modifier(button, "sheet", [.labeled("isPresented", "$isPresented")], trailing: sheet)
     }
 }
 
@@ -127,13 +174,31 @@ private struct OnboardingPagerPage: View {
             apps: [.dalada, .platina],
             notes: [
                 "Parallax (2.3.0): as a page swipes, its HeroSymbol moves slower than the text and shrinks and fades a little. Off under Reduce Motion.",
-            ]
+            ],
+            code: pagerCode
         ) {
             PresentButton(title: "Show onboarding") { isPresented = true }
                 .fullScreenCover(isPresented: $isPresented) {
                     SampleOnboarding { isPresented = false }
                 }
         }
+    }
+
+    /// The pager in its cover; `Page` is the app's enum of pages, with a symbol, a title and a
+    /// message each, `next()` moves `page` on and `finish()` closes the cover.
+    private var pagerCode: String {
+        let pager = SwiftCode.call("OnboardingPager", [
+            .labeled("pages", "Page.allCases"),
+            .labeled("selection", "$page"),
+            .labeled("canSkip", "{ $0 != .location && $0 != .done }"),
+            .labeled("onSkip", "finish"),
+        ])
+        let page = "OnboardingPage(systemImage: page.symbol, title: page.title, message: page.message)"
+        let button = "DSButton(page == .done ? \"Start\" : \"Next\", fullWidth: true) { next() }"
+        var content: String = pager + " { page in\n" + SwiftCode.indent(page)
+        content += "\n} actions: { page in\n" + SwiftCode.indent(button) + "\n}"
+        let cover = "Button(" + SwiftCode.string("Show onboarding") + ") { isPresented = true }"
+        return SwiftCode.modifier(cover, "fullScreenCover", [.labeled("isPresented", "$isPresented")], trailing: content)
     }
 }
 
@@ -146,7 +211,9 @@ private struct OnboardingPagePage: View {
             summary: "One onboarding page: a hero symbol, a title, a message and an accessory.",
             since: "0.7.0",
             apps: [.dalada, .platina],
-            canvas: .tall(minHeight: 420)
+            canvas: .tall(minHeight: 420),
+            code: pageCode,
+            cases: pageCases
         ) {
             if showsAccessory {
                 OnboardingPage(systemImage: "mappin.and.ellipse", title: "Places",
@@ -163,6 +230,29 @@ private struct OnboardingPagePage: View {
             ToggleControl("Accessory", isOn: $showsAccessory)
         }
     }
+
+    /// The page as the control sets it, with its accessory in a trailing closure.
+    private var pageCode: String {
+        let badges = "ForEach([\"Lake\", \"River\", \"Camp\"], id: \\.self) { Badge($0) }"
+        let chips = "FlowLayout {\n" + SwiftCode.indent(badges) + "\n}"
+        return SwiftCode.call("OnboardingPage", [
+            .text("systemImage", "mappin.and.ellipse"),
+            .text("title", "Places"),
+            .text("message", "Lakes, rivers and camps with reviews from people who were there."),
+        ], trailing: showsAccessory ? chips : nil)
+    }
+
+    /// A page with chips under its text, and one with the text alone.
+    private var pageCases: [SpecimenCase] {
+        [
+            SpecimenCase("With chips") {
+                showsAccessory = true
+            },
+            SpecimenCase("Text only") {
+                showsAccessory = false
+            },
+        ]
+    }
 }
 
 private struct OnboardingPageContainerPage: View {
@@ -172,7 +262,8 @@ private struct OnboardingPageContainerPage: View {
         ComponentPage(
             name: "OnboardingPageContainer",
             summary: "Tenra's onboarding step: the step indicator, a title, content, Continue and Skip.",
-            apps: [.tenra]
+            apps: [.tenra],
+            code: stepCode
         ) {
             PresentButton(title: "Show a step") { isPresented = true }
                 .fullScreenCover(isPresented: $isPresented) {
@@ -193,6 +284,23 @@ private struct OnboardingPageContainerPage: View {
                 }
         }
     }
+
+    /// The step in its cover; `next()` and `skip()` are the app's flow.
+    private var stepCode: String {
+        let badge = SwiftCode.indent("Badge($0, color: AppColors.accent)")
+        let badges: String = "ForEach([\"KZT\", \"USD\", \"EUR\", \"RUB\"], id: \\.self) {\n" + badge + "\n}"
+        let chips: String = "FlowLayout {\n" + SwiftCode.indent(badges) + "\n}"
+        let step = SwiftCode.call("OnboardingPageContainer", [
+            .labeled("progressStep", "1"),
+            .text("title", "Main currency"),
+            .text("subtitle", "Totals and charts are shown in it. You can change it later."),
+            .text("primaryButtonTitle", "Continue"),
+            .labeled("onPrimaryTap", "{ next() }"),
+            .labeled("onSkip", "{ skip() }"),
+        ], trailing: chips)
+        let button = "Button(" + SwiftCode.string("Show a step") + ") { isPresented = true }"
+        return SwiftCode.modifier(button, "fullScreenCover", [.labeled("isPresented", "$isPresented")], trailing: step)
+    }
 }
 
 private struct LoopOnboardingHeroPage: View {
@@ -205,13 +313,35 @@ private struct LoopOnboardingHeroPage: View {
             name: "LoopOnboardingHero",
             summary: "An onboarding hero symbol with a pulsing ring; .blurSlideHero reveals the text under it.",
             apps: [.tenra],
-            canvas: .tall(minHeight: 280)
+            canvas: .tall(minHeight: 280),
+            code: heroCode,
+            cases: heroCases
         ) {
             LoopOnboardingHero(symbol: symbols[phase])
                 .id(phase)
         } controls: {
             ChoiceControl("Symbol", selection: $phase, options: [("Sparkles", 0), ("Chart", 1), ("Bell", 2)])
         }
+    }
+
+    /// The hero as the control sets it.
+    private var heroCode: String {
+        SwiftCode.call("LoopOnboardingHero", [.text("symbol", symbols[phase])])
+    }
+
+    /// The heroes of onboarding's steps: the welcome, the analytics, the reminders.
+    private var heroCases: [SpecimenCase] {
+        [
+            SpecimenCase("Welcome") {
+                phase = 0
+            },
+            SpecimenCase("Analytics") {
+                phase = 1
+            },
+            SpecimenCase("Reminders") {
+                phase = 2
+            },
+        ]
     }
 }
 
@@ -369,7 +499,9 @@ private struct DateRangePickerSheetPage: View {
                 "A tap sets From, the next one To; a day before the start starts the period there. Tapping a field on top picks which end the next tap sets.",
                 "5.2.0: DesignKit's own calendar in place of the system's two, which showed neither the period nor which end was picked.",
                 "Apply hands the range (both ends at the start of their day) to onApply; the app dismisses the sheet there.",
-            ]
+            ],
+            code: rangeCode,
+            cases: rangeCases
         ) {
             VStack(spacing: AppSpacing.md) {
                 Text("\(range.lowerBound.formatted(date: .abbreviated, time: .omitted)) – \(range.upperBound.formatted(date: .abbreviated, time: .omitted))")
@@ -385,6 +517,40 @@ private struct DateRangePickerSheetPage: View {
         } controls: {
             EmptyView()
         }
+    }
+
+    /// The button and its sheet; `range` is the app's `@State` of the period.
+    private var rangeCode: String {
+        let call = SwiftCode.call("DateRangePickerSheet", [.labeled("range", "range")])
+        let body = SwiftCode.indent("range = picked\nisPresented = false")
+        let sheet: String = call + " { picked in\n" + body + "\n}"
+        let button = "Button(" + SwiftCode.string("Pick a period") + ") { isPresented = true }"
+        return SwiftCode.modifier(button, "sheet", [.labeled("isPresented", "$isPresented")], trailing: sheet)
+    }
+
+    /// Periods a person picks: a week, this month, one day, a year.
+    private var rangeCases: [SpecimenCase] {
+        [
+            SpecimenCase("Last 7 days") {
+                range = Self.lastDays(7)
+            },
+            SpecimenCase("This month") {
+                let today = Calendar.current.startOfDay(for: .now)
+                range = (Calendar.current.dateInterval(of: .month, for: today)?.start ?? today)...today
+            },
+            SpecimenCase("One day") {
+                range = Self.lastDays(1)
+            },
+            SpecimenCase("Last year") {
+                range = Self.lastDays(365)
+            },
+        ]
+    }
+
+    /// The `days` days up to today, both ends at the start of their day.
+    private static func lastDays(_ days: Int) -> ClosedRange<Date> {
+        let today = Calendar.current.startOfDay(for: .now)
+        return (Calendar.current.date(byAdding: .day, value: 1 - days, to: today) ?? today)...today
     }
 }
 
@@ -402,7 +568,9 @@ private struct AmountEntrySheetPage: View {
             notes: [
                 "onSave gets the amount in the sheet's currency (through DesignKitCurrencyConverter.convertSync), the date and the trimmed note; the sheet dismisses itself.",
                 "Strings: moneyEntry.notePlaceholder, moneyEntry.invalidAmount, currency.error.conversionFailed; the bar is EditSheetContainer's (button.cancel, button.save; 5.0.0).",
-            ]
+            ],
+            code: entryCode,
+            cases: entryCases
         ) {
             VStack(spacing: AppSpacing.md) {
                 if !saved.isEmpty {
@@ -427,6 +595,39 @@ private struct AmountEntrySheetPage: View {
         } controls: {
             ToggleControl("Suggested amount", isOn: $suggests)
         }
+    }
+
+    /// The button and its sheet as the control sets it, the defaults left out; `save` is the
+    /// app's.
+    private var entryCode: String {
+        let suggested: SwiftCode.Argument? = suggests ? .number("suggestedAmount", 50_000) : nil
+        let icon: String = ".sfSymbol(" + SwiftCode.string("car.fill") + ")"
+        let currencies = SwiftCode.array(["KZT", "USD", "EUR"].map { SwiftCode.string($0) })
+        let call = SwiftCode.call("AmountEntrySheet", [
+            .text("title", "Car"),
+            .labeled("icon", icon),
+            .text("subtitle", "1 800 000 ₸ left"),
+            .text("currency", "KZT"),
+            .text("baseCurrency", "KZT"),
+            .labeled("currencies", currencies),
+            suggested,
+        ])
+        let save = SwiftCode.indent("save(amount, date, note)")
+        let sheet: String = call + " { amount, date, note in\n" + save + "\n}"
+        let button = "Button(" + SwiftCode.string("Put money towards the car") + ") { isPresented = true }"
+        return SwiftCode.modifier(button, "sheet", [.labeled("isPresented", "$isPresented")], trailing: sheet)
+    }
+
+    /// A goal with a monthly payment to suggest, and one with any amount.
+    private var entryCases: [SpecimenCase] {
+        [
+            SpecimenCase("Monthly payment") {
+                suggests = true
+            },
+            SpecimenCase("Any amount") {
+                suggests = false
+            },
+        ]
     }
 }
 

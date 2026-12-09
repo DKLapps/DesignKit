@@ -61,7 +61,7 @@ public extension DonutSlice {
     static func foldingSlivers(
         _ slices: [DonutSlice],
         otherLabel: String = String(localized: "insights.other"),
-        otherColor: Color = AppColors.Text.tertiary
+        otherColor: Color = AppColors.Data.neutral
     ) -> [DonutSlice] {
         var distinct = slices.filter { $0.percentage >= minVisiblePercentage }
         // Never collapse to an all-"Other" ring: if everything is a sliver, keep the largest.

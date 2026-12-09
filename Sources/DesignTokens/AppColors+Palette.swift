@@ -73,6 +73,7 @@ enum PaletteTable {
     static let blue600: UInt32 = 0x2563EB, indigo600: UInt32 = 0x4F46E5, violet600: UInt32 = 0x7C3AED
     static let purple600: UInt32 = 0x9333EA, pink600: UInt32 = 0xDB2777, red600: UInt32 = 0xDC2626
     static let orange600: UInt32 = 0xEA580C, lime600: UInt32 = 0x65A30D
+    static let yellow600: UInt32 = 0xCA8A04, green600: UInt32 = 0x16A34A, cyan600: UInt32 = 0x0891B2
     static let cyan700: UInt32 = 0x0E7490, teal700: UInt32 = 0x0F766E, green700: UInt32 = 0x15803D
     static let lime700: UInt32 = 0x4D7C0F, yellow700: UInt32 = 0xA16207, red700: UInt32 = 0xB91C1C
     static let pink700: UInt32 = 0xBE185D, fuchsia700: UInt32 = 0xA21CAF, violet700: UInt32 = 0x6D28D9
@@ -94,8 +95,18 @@ enum PaletteTable {
         violet400, blue700, slate500, stone500,
     ]
 
-    /// A chart's series: neighbours far apart on the wheel.
-    static let series: [UInt32] = [blue500, orange500, teal500, pink500, violet500, yellow500, green500, rose500]
+    /// A chart's series (`AppColors.Data.series`, vNext), light: the order and steps that pass
+    /// the categorical checks of docs/charts.md ("Colours for data") on a white and a grey card.
+    static let series: [UInt32] = [blue500, orange600, pink500, yellow700, cyan600, green700, violet500, rose500]
+    /// … and dark, on a dark and a raised dark card: the same hues, yellow and green a step lighter.
+    static let seriesDark: [UInt32] = [blue500, orange600, pink500, yellow600, cyan600, green600, violet500, rose500]
+
+    static func uiColor(_ rgb: UInt32) -> UIColor {
+        UIColor(red: CGFloat((rgb >> 16) & 0xFF) / 255,
+                green: CGFloat((rgb >> 8) & 0xFF) / 255,
+                blue: CGFloat(rgb & 0xFF) / 255,
+                alpha: 1)
+    }
 
     static func color(_ rgb: UInt32) -> Color {
         Color(.sRGB,

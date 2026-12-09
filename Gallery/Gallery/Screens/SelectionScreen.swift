@@ -343,7 +343,9 @@ private struct RatingPage: View {
             name: "Rating · RatingPicker",
             summary: "Stars: Rating shows a rating with half stars, RatingPicker is the tap-to-rate input.",
             since: "0.4.0",
-            apps: [.dalada]
+            apps: [.dalada],
+            code: ratingCode,
+            cases: ratingCases
         ) {
             VStack(spacing: AppSpacing.lg) {
                 if state == .loading {
@@ -359,6 +361,29 @@ private struct RatingPage: View {
             SliderControl("Picker size", value: $size, in: 20...44, step: 2)
         }
     }
+
+    /// The stars and the picker as the controls set them, the defaults left out; the stars'
+    /// skeleton while they load.
+    private var ratingCode: String {
+        let stars = state == .loading
+            ? SwiftCode.call("RatingSkeleton")
+            : SwiftCode.call("Rating", [.labeled("rating", SwiftCode.number(shown))])
+        let picker = SwiftCode.call("RatingPicker", [
+            .labeled("rating", "$rating"),
+            .number("size", size, default: 32),
+        ])
+        return stars + "\n" + picker
+    }
+
+    /// Ratings as places get them.
+    private var ratingCases: [SpecimenCase] {
+        [
+            SpecimenCase("No reviews") { state = .content; shown = 0; rating = 0; size = 32 },
+            SpecimenCase("Top rated") { state = .content; shown = 5; rating = 5; size = 32 },
+            SpecimenCase("Mixed") { state = .content; shown = 3.25; rating = 3; size = 32 },
+            SpecimenCase("Large picker") { state = .content; shown = 4.5; rating = 4; size = 44 },
+        ]
+    }
 }
 
 private struct SelectionIndicatorPage: View {
@@ -369,7 +394,9 @@ private struct SelectionIndicatorPage: View {
         ComponentPage(
             name: "SelectionIndicator",
             summary: "The check circle of a selectable row: empty, or filled in its tint.",
-            apps: [.tenra, .dalada]
+            apps: [.tenra, .dalada],
+            code: indicatorCode,
+            cases: indicatorCases
         ) {
             SelectionIndicator(isSelected: isSelected,
                                tint: [AppColors.accent, AppColors.Status.positive, AppColors.Text.tertiary][tint])
@@ -378,6 +405,24 @@ private struct SelectionIndicatorPage: View {
             ToggleControl("Selected", isOn: $isSelected)
             ChoiceControl("Tint", selection: $tint, options: [("Accent", 0), ("Success", 1), ("Muted", 2)])
         }
+    }
+
+    /// The circle as the controls set it, the accent left out.
+    private var indicatorCode: String {
+        let tints = ["AppColors.accent", "AppColors.Status.positive", "AppColors.Text.tertiary"]
+        return SwiftCode.call("SelectionIndicator", [
+            .labeled("isSelected", isSelected ? "true" : "false"),
+            .option("tint", tints[tint], default: "AppColors.accent"),
+        ])
+    }
+
+    /// Circles as list rows show them.
+    private var indicatorCases: [SpecimenCase] {
+        [
+            SpecimenCase("Picked") { isSelected = true; tint = 0 },
+            SpecimenCase("Not picked") { isSelected = false; tint = 0 },
+            SpecimenCase("Done") { isSelected = true; tint = 1 },
+        ]
     }
 }
 
@@ -391,7 +436,9 @@ private struct DateButtonsPage: View {
             summary: "Yesterday · Today · a past date: the date of a new transaction, above the keyboard.",
             apps: [.tenra],
             canvas: .fill,
-            notes: ["No future dates. .dateButtonsSafeArea() pins it above the keyboard."]
+            notes: ["No future dates. .dateButtonsSafeArea() pins it above the keyboard."],
+            code: datesCode,
+            cases: datesCases
         ) {
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 DateButtons(selectedDate: $date, isDisabled: disabled) { _ in }
@@ -402,6 +449,28 @@ private struct DateButtonsPage: View {
         } controls: {
             ToggleControl("Disabled", isOn: $disabled)
         }
+    }
+
+    /// The buttons as the control sets them.
+    private var datesCode: String {
+        SwiftCode.call("DateButtons", [
+            .labeled("selectedDate", "$date"),
+            .flag("isDisabled", disabled),
+        ], trailing: "save(on: $0)")
+    }
+
+    /// Dates of a new transaction.
+    private var datesCases: [SpecimenCase] {
+        [
+            SpecimenCase("Today") { date = Date(); disabled = false },
+            SpecimenCase("Yesterday") {
+                date = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date(); disabled = false
+            },
+            SpecimenCase("Last month") {
+                date = Calendar.current.date(byAdding: .month, value: -1, to: Date()) ?? Date(); disabled = false
+            },
+            SpecimenCase("Saving") { date = Date(); disabled = true },
+        ]
     }
 }
 
@@ -416,7 +485,9 @@ private struct IconPickerPage: View {
             summary: "A sheet to pick an SF Symbol (grouped, searchable in 11 languages) or a brand logo from the app's catalog.",
             since: "1.10.0",
             apps: [.tenra],
-            notes: ["The logos tab shows when the app sets DesignKitLogoCatalog and allowsLogos is on."]
+            notes: ["The logos tab shows when the app sets DesignKitLogoCatalog and allowsLogos is on."],
+            code: pickerCode,
+            cases: pickerCases
         ) {
             Button { showsPicker = true } label: {
                 Icon(source: icon, style: .glassHero(size: AppIconSize.Tile.xl))
@@ -429,6 +500,31 @@ private struct IconPickerPage: View {
             ToggleControl("Logos tab", isOn: $allowsLogos)
             ActionControl("Open the picker", systemImage: "square.grid.3x3") { showsPicker = true }
         }
+    }
+
+    /// The icon that opens the picker in a sheet, the logos tab left at its default.
+    private var pickerCode: String {
+        let tile = SwiftCode.call("Icon", [
+            .labeled("source", "icon"),
+            .labeled("style", ".glassHero(size: AppIconSize.Tile.xl)"),
+        ])
+        let button = "Button { showsIconPicker = true } label: {\n" + SwiftCode.indent(tile) + "\n}"
+        let plain = SwiftCode.modifier(button, "buttonStyle", [.positional(".plain")])
+        let picker = SwiftCode.call("IconPicker", [
+            .labeled("selection", "$icon"),
+            .flag("allowsLogos", allowsLogos, default: true),
+        ])
+        return SwiftCode.modifier(plain, "sheet", [.labeled("isPresented", "$showsIconPicker")], trailing: picker)
+    }
+
+    /// Icons as categories and accounts carry them.
+    private var pickerCases: [SpecimenCase] {
+        [
+            SpecimenCase("Groceries") { icon = .sfSymbol("cart.fill"); allowsLogos = true; showsPicker = false },
+            SpecimenCase("Brand logo") { icon = .brandService("Tunewave"); allowsLogos = true; showsPicker = false },
+            SpecimenCase("No icon") { icon = nil; allowsLogos = true; showsPicker = false },
+            SpecimenCase("Symbols only") { icon = .sfSymbol("house.fill"); allowsLogos = false; showsPicker = false },
+        ]
     }
 }
 
@@ -463,7 +559,9 @@ private struct SnapCardPickerPage: View {
                 "centered(width:): the neighbours a little smaller and paler, the selection following the centre as the row scrolls. PickerCarousel and OptionCardPicker are built on it.",
                 "5.2.0: fill's selection follows the centre during a drag too (it waited for the row to stop), and centered no longer clips its cards' outline at the top and bottom.",
             ],
-            styles: ["fill", "centered"]
+            styles: ["fill", "centered"],
+            code: pickerCode,
+            cases: pickerCases
         ) {
             if state == .loading {
                 SnapCardPickerSkeleton { SelectableBalanceCardSkeleton() }
@@ -485,6 +583,36 @@ private struct SnapCardPickerPage: View {
             ChoiceControl("Style", selection: $centered, options: [("Fill", false), ("Centered", true)])
             ChoiceControl("Selection", selection: $selection, options: wallets.map { ($0.name, Optional($0.id)) })
         }
+    }
+
+    /// The picker as the controls set it, the fill style left out; its skeleton while it loads.
+    private var pickerCode: String {
+        if state == .loading {
+            return SwiftCode.call("SnapCardPickerSkeleton", [], trailing: "SelectableBalanceCardSkeleton()")
+        }
+        let picker = SwiftCode.call("SnapCardPicker", [
+            .positional("accounts"),
+            .labeled("selection", "$accountID"),
+            centered ? .labeled("style", ".centered(width: 220)") : nil,
+        ])
+        let card = SwiftCode.call("SelectableBalanceCard", [
+            .labeled("iconSource", ".sfSymbol(account.symbol)"),
+            .labeled("title", "account.name"),
+            .labeled("amount", "account.balance"),
+            .labeled("currency", "account.currency"),
+            .labeled("isSelected", "isSelected"),
+            .labeled("action", "select"),
+        ])
+        return picker + " { account, isSelected, select in\n" + SwiftCode.indent(card) + "\n}"
+    }
+
+    /// Accounts as a transaction picks them.
+    private var pickerCases: [SpecimenCase] {
+        [
+            SpecimenCase("Main card") { state = .content; centered = false; selection = "gold" },
+            SpecimenCase("Cash") { state = .content; centered = false; selection = "cash" },
+            SpecimenCase("Deposit centered") { state = .content; centered = true; selection = "deposit" },
+        ]
     }
 }
 
@@ -515,7 +643,9 @@ private struct OptionCardPickerPage: View {
                 "6.0.0: the only look. A swipe or a tap on a neighbour changes the choice, with the selection haptic; only the centred preview moves.",
                 "settings: what the app sets for the chosen option, in DesignKit's rows: a FormSection of UniversalRows (a PhotosPicker's label, .toggle, .slider, a destructive .action), inset dividers between them.",
                 "artwork fills the frame it is given: a phone's shape, 180 × 270.",
-            ]
+            ],
+            code: pickerCode,
+            cases: pickerCases
         ) {
             if state == .loading {
                 OptionCardPickerSkeleton()
@@ -534,6 +664,46 @@ private struct OptionCardPickerPage: View {
             StateControl(state: $state)
             ToggleControl("Settings", isOn: $hasSettings)
         }
+    }
+
+    /// The picker as the controls set it, with the chosen option's settings when it has them;
+    /// its skeleton while it loads.
+    private var pickerCode: String {
+        if state == .loading {
+            return SwiftCode.call("OptionCardPickerSkeleton")
+        }
+        let picker = SwiftCode.call("OptionCardPicker", [
+            .positional("backgrounds"),
+            .labeled("selection", "$background"),
+            .labeled("title", "{ $0.title }"),
+        ])
+        var code = picker + " { background in\n" + SwiftCode.indent("BackgroundArtwork(background)") + "\n}"
+        if hasSettings {
+            code += " settings: { background in\n" + SwiftCode.indent("BackgroundSettings(background)") + "\n}"
+        }
+        return code
+    }
+
+    /// Home's backgrounds as people set them.
+    private var pickerCases: [SpecimenCase] {
+        [
+            SpecimenCase("Plain") {
+                state = .content; hasSettings = true; selection = .none; moves = true; intensity = 0.6
+                hasPhoto = true; blursPhoto = false
+            },
+            SpecimenCase("Faint gradient") {
+                state = .content; hasSettings = true; selection = .gradient; moves = false; intensity = 0.2
+                hasPhoto = true; blursPhoto = false
+            },
+            SpecimenCase("Blurred photo") {
+                state = .content; hasSettings = true; selection = .photo; moves = true; intensity = 0.6
+                hasPhoto = true; blursPhoto = true
+            },
+            SpecimenCase("Previews only") {
+                state = .content; hasSettings = false; selection = .gradient; moves = true; intensity = 0.6
+                hasPhoto = true; blursPhoto = false
+            },
+        ]
     }
 
     @ViewBuilder
@@ -615,7 +785,9 @@ private struct PickerCarouselPage: View {
                 "Scrolling and a tap on a card change focused; the app decides what that does (Ten tries the accessory on, an open one is put on at once).",
                 "Pictures are drawn still; draw the focused option large above the carousel.",
                 "Strings: common.locked (VoiceOver), unless lockedLabel is given.",
-            ]
+            ],
+            code: carouselCode,
+            cases: carouselCases
         ) {
             if state == .loading {
                 PickerCarouselSkeleton()
@@ -636,6 +808,34 @@ private struct PickerCarouselPage: View {
         } controls: {
             StateControl(state: $state)
         }
+    }
+
+    /// The carousel of accessories; its skeleton while it loads.
+    private var carouselCode: String {
+        if state == .loading {
+            return SwiftCode.call("PickerCarouselSkeleton")
+        }
+        let carousel = SwiftCode.call("PickerCarousel", [
+            .labeled("items", "accessories"),
+            .labeled("focused", "$focusedID"),
+            .labeled("chosen", "wornID"),
+            .labeled("title", "{ $0.name }"),
+            .labeled("condition", "{ $0.condition }"),
+        ])
+        let picture = SwiftCode.call("ParticleCreature", [
+            .labeled("mood", ".idle"),
+            .labeled("accessory", "item.accessory"),
+        ])
+        return carousel + " { item in\n" + SwiftCode.indent(picture) + "\n}"
+    }
+
+    /// The wardrobe as a person goes through it.
+    private var carouselCases: [SpecimenCase] {
+        [
+            SpecimenCase("Nothing on") { state = .content; focused = "none"; chosen = "none" },
+            SpecimenCase("Glasses") { state = .content; focused = "glasses"; chosen = "glasses" },
+            SpecimenCase("Locked crown") { state = .content; focused = "crown"; chosen = "glasses" },
+        ]
     }
 }
 

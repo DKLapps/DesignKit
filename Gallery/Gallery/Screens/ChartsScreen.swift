@@ -66,6 +66,48 @@ private struct TrendExtras {
     var key: String { "\(forecast)\(lastYear)\(average)\(limit)\(records)\(followsScroll)" }
 }
 
+/// The code of the extras (8.22.3): the series and the reference lines as the switches set them.
+extension TrendExtras {
+    /// `let name = ChartSeries<ChartValuePoint>.keyed(…)`, with the forecast and a year ago as switched on.
+    func seriesCode(_ variable: String, id: String, name: String, color: String, better: String) -> String {
+        let projected: SwiftCode.Argument? = forecast ? .text("projectedKey", id + "Forecast") : nil
+        let comparison: SwiftCode.Argument? = lastYear ? .text("comparisonKey", id + "LastYear") : nil
+        let coloring: String = ".solid(" + color + ")"
+        let keyed = SwiftCode.call("ChartSeries<ChartValuePoint>.keyed", [
+            .positional(SwiftCode.string(id)),
+            .text("name", name),
+            .labeled("coloring", coloring),
+            .labeled("better", better),
+            projected,
+            comparison,
+        ])
+        return "let " + variable + " = " + keyed
+    }
+
+    /// The income and the expenses series, a declaration each.
+    var incomeAndExpensesCode: String {
+        let income = seriesCode("income", id: "income", name: "Income", color: "AppColors.Status.positive",
+                                better: ".higher")
+        let expenses = seriesCode("expenses", id: "expenses", name: "Expenses",
+                                  color: "AppColors.Status.negative", better: ".lower")
+        return income + "\n" + expenses
+    }
+
+    /// `referenceLines: [.average(), .value(…)]`; nil when neither line is on.
+    func referenceLinesArgument(limit value: Double) -> SwiftCode.Argument? {
+        var lines: [String] = []
+        if average {
+            lines.append(".average()")
+        }
+        if limit {
+            let line: String = ".value(" + SwiftCode.number(value)
+                + ", label: \"Limit\", aboveColor: AppColors.Status.warning)"
+            lines.append(line)
+        }
+        return lines.isEmpty ? nil : .labeled("referenceLines", SwiftCode.array(lines))
+    }
+}
+
 /// The switches for `TrendExtras`.
 private struct TrendExtrasControls: View {
     @Binding var extras: TrendExtras
@@ -102,7 +144,9 @@ private struct ChartSwitcherPage: View {
                 "The selected period stays when you switch; zoom re-centres on it.",
                 "Press and drag across periods: the banner sums them up.",
                 "Under .chartDisplayOptions($options) a menu by the zoom turns the average, records, forecast, a year ago and the ruler on and off for every chart of the app (8.3.0).",
-            ]
+            ],
+            code: code,
+            cases: cases
         ) {
             Group {
                 switch state {
@@ -143,6 +187,56 @@ private struct ChartSwitcherPage: View {
             }
         }
     }
+
+    /// The series and the switcher as the controls set them, the defaults left out; `months` is
+    /// the app's `[ChartValuePoint]`, `chartOptions` its `@AppStorage` of `ChartDisplayOptions`.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("ChartSwitcherSkeleton", [
+                .option("style", ".\(initial)", default: ".line"),
+                .number("series", 2, default: 1),
+            ])
+        }
+        // With the menu the series offer their forecast and a year ago, and the person picks.
+        let offered = usesMenu ? TrendExtras(forecast: true, lastYear: true, limit: extras.limit) : extras
+        let records: SwiftCode.Argument? = usesMenu ? nil : .flag("marksExtremes", extras.records)
+        let followsScroll: SwiftCode.Argument? = usesMenu ? nil : .flag("followsScroll", extras.followsScroll)
+        let chart = SwiftCode.call("ChartSwitcher", [
+            .labeled("dataPoints", "months"),
+            .labeled("series", "[income, expenses]"),
+            .labeled("valueFormat", ".currency(\"KZT\")"),
+            .option("initialStyle", ".\(initial)", default: ".line"),
+            offered.referenceLinesArgument(limit: 560_000),
+            records,
+            followsScroll,
+        ])
+        let switcher = usesMenu
+            ? SwiftCode.modifier(chart, "chartDisplayOptions", [.positional("$chartOptions")])
+            : chart
+        return offered.incomeAndExpensesCode + "\n" + switcher
+    }
+
+    /// Insights as an app opens them, and a new account.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Options menu") {
+                initial = .line; inProgress = true; usesMenu = true; shown = .standard
+                extras = TrendExtras(); state = .content
+            },
+            SpecimenCase("Bars with records") {
+                initial = .bar; inProgress = true; usesMenu = false
+                extras = TrendExtras(average: true, records: true); state = .content
+            },
+            SpecimenCase("Month closed") {
+                initial = .line; inProgress = false; usesMenu = false
+                extras = TrendExtras(forecast: false, lastYear: true); state = .content
+            },
+            SpecimenCase("No data") {
+                initial = .line; inProgress = true; usesMenu = true; shown = .standard
+                extras = TrendExtras(); state = .empty
+            },
+        ]
+    }
 }
 
 /// `.chartDisplayOptions(_:)` when the page shows the menu.
@@ -176,7 +270,9 @@ private struct LineChartPage: View {
                 "Opens on the current period, selected and in the middle of the window; the banner always shows the selected period and its change from the one before (8.3.0).",
                 "A period that is not over (ChartPoint.chartIsPartial) ends the line in dashes and reads “so far”; with a forecast (ChartSeries.projected) a dotted rise goes to it.",
                 "Press and drag across periods: the banner sums them up. In dark mode the line glows.",
-            ]
+            ],
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 LineChartSkeleton(series: signed ? 1 : 2)
@@ -197,6 +293,64 @@ private struct LineChartPage: View {
             SliderControl("Months", value: $count, in: 4...120, step: 1)
             TrendExtrasControls(extras: $extras, limitLabel: "Limit line")
         }
+    }
+
+    /// The series and the chart as the controls set them, the defaults left out; `months` is the
+    /// app's `[ChartValuePoint]`.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("LineChartSkeleton", [.number("series", signed ? 1 : 2, default: 1)])
+        }
+        let records: SwiftCode.Argument? = .flag("marksExtremes", extras.records)
+        let followsScroll: SwiftCode.Argument? = .flag("followsScroll", extras.followsScroll)
+        if signed {
+            let net = SwiftCode.call("ChartSeries<ChartValuePoint>", [
+                .text("id", "net"),
+                .text("name", "Net"),
+                .labeled("coloring", ".signed(positive: AppColors.Status.positive, negative: AppColors.Status.negative)"),
+                .labeled("baseline", ".signed"),
+            ], trailing: "$0[\"income\"] - $0[\"expenses\"]")
+            let chart = SwiftCode.call("LineChart", [
+                .labeled("dataPoints", "months"),
+                .labeled("series", "net"),
+                .labeled("valueFormat", ".currency(\"KZT\")"),
+                extras.referenceLinesArgument(limit: 600_000),
+                records,
+                followsScroll,
+            ])
+            return "let net = " + net + "\n" + chart
+        }
+        let chart = SwiftCode.call("LineChart", [
+            .labeled("dataPoints", "months"),
+            .labeled("series", "[income, expenses]"),
+            .labeled("valueFormat", ".currency(\"KZT\")"),
+            extras.referenceLinesArgument(limit: 600_000),
+            records,
+            followsScroll,
+        ])
+        return extras.incomeAndExpensesCode + "\n" + chart
+    }
+
+    /// Histories from a new account to ten years, and the net of each month.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Two years") {
+                signed = false; inProgress = true; count = 24
+                extras = TrendExtras(average: true, records: true); state = .content
+            },
+            SpecimenCase("Net flow") {
+                signed = true; inProgress = true; count = 12
+                extras = TrendExtras(average: true); state = .content
+            },
+            SpecimenCase("Ten years") {
+                signed = false; inProgress = false; count = 120
+                extras = TrendExtras(forecast: false, followsScroll: true); state = .content
+            },
+            SpecimenCase("No data") {
+                signed = false; inProgress = true; count = 24
+                extras = TrendExtras(average: true, records: true); state = .empty
+            },
+        ]
     }
 }
 
@@ -381,7 +535,9 @@ private struct CalendarHeatmapPage: View {
             notes: [
                 "Five steps from an empty grey square to the full colour, by the quartiles of the days with a value.",
                 "Opens on today at the trailing end; days after today are not drawn.",
-            ]
+            ],
+            code: code,
+            cases: cases
         ) {
             switch state {
             case .loading:
@@ -402,6 +558,39 @@ private struct CalendarHeatmapPage: View {
             ChoiceControl("Colour", selection: $tint, options: [("Spending", .spending), ("Accent", .distance)])
         }
     }
+
+    /// The heatmap as the controls set it, the defaults left out; `spendingByDay` is the app's
+    /// `[Date: Double]`, a day each.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("CalendarHeatmapSkeleton", [.number("weeks", weeks, default: 16)])
+        }
+        let color = tint == .spending ? "AppColors.Status.negative" : "AppColors.accent"
+        return SwiftCode.call("CalendarHeatmap", [
+            .labeled("values", "spendingByDay"),
+            .number("weeks", weeks, default: 26),
+            .option("color", color, default: "AppColors.accent"),
+            .labeled("valueFormat", ".currency(\"KZT\")"),
+        ])
+    }
+
+    /// Spending over a month, half a year and a year, and a new account.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Half a year") {
+                weeks = 26; tint = .spending; state = .content
+            },
+            SpecimenCase("Whole year") {
+                weeks = 53; tint = .spending; state = .content
+            },
+            SpecimenCase("This month") {
+                weeks = 5; tint = .distance; state = .content
+            },
+            SpecimenCase("Nothing yet") {
+                weeks = 26; tint = .spending; state = .empty
+            },
+        ]
+    }
 }
 
 private struct HeroSparklinePage: View {
@@ -417,7 +606,9 @@ private struct HeroSparklinePage: View {
             since: "0.5.0",
             apps: [.tenra],
             canvas: .bleed,
-            notes: ["Inside .heroBackground (4.5.0): a white line over a white fade, white points, translucent white axes."]
+            notes: ["Inside .heroBackground (4.5.0): a white line over a white fade, white points, translucent white axes."],
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 HeroSparklineSkeleton()
@@ -439,6 +630,39 @@ private struct HeroSparklinePage: View {
             ToggleControl("Min and max", isOn: $marksExtremes)
         }
     }
+
+    /// The sparkline as the controls set it, the defaults left out; `months` and `distance` are
+    /// the app's points and series.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("HeroSparklineSkeleton")
+        }
+        let kilometres = ".custom({ \"\\($0.formatted(.number.precision(.fractionLength(0...1)))) km\" })"
+        let projection: SwiftCode.Argument? = projects ? .number("projectedValue", 64) : nil
+        let sparkline = SwiftCode.call("HeroSparkline", [
+            .labeled("dataPoints", "months"),
+            .labeled("series", "distance"),
+            projection,
+            .flag("markExtremes", marksExtremes),
+            .labeled("valueFormat", kilometres),
+        ])
+        return onColor ? SwiftCode.modifier(sparkline, "heroBackground", [.positional("AppColors.accent")]) : sparkline
+    }
+
+    /// A detail screen's trend on the page and on colour, and a plain one.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("With forecast") {
+                projects = true; marksExtremes = true; onColor = false; state = .content
+            },
+            SpecimenCase("On colour") {
+                projects = true; marksExtremes = true; onColor = true; state = .content
+            },
+            SpecimenCase("Plain line") {
+                projects = false; marksExtremes = false; onColor = false; state = .content
+            },
+        ]
+    }
 }
 
 private struct SparklinePage: View {
@@ -453,7 +677,9 @@ private struct SparklinePage: View {
             summary: "A tiny trend for cards and feeds, drawn on a Canvas.",
             since: "0.5.0",
             apps: [.tenra],
-            canvas: .fill
+            canvas: .fill,
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 SparklineSkeleton(height: height)
@@ -472,6 +698,45 @@ private struct SparklinePage: View {
             SliderControl("Height", value: $height, in: 32...120, step: 4)
         }
     }
+
+    /// The sparkline as the controls set it, the defaults left out; `months` is the app's
+    /// `[ChartValuePoint]`, `net` and `distance` its series.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("SparklineSkeleton", [.number("height", height, default: 60)])
+        }
+        if projects {
+            return SwiftCode.call("Sparkline", [
+                .labeled("values", "[12, 18, 15, 22, 27]"),
+                .labeled("coloring", ".solid(AppColors.Status.warning)"),
+                .number("height", height, default: 60),
+                .number("projectedValue", 34),
+            ])
+        }
+        return SwiftCode.call("Sparkline", [
+            .labeled("dataPoints", "months"),
+            .labeled("series", signed ? "net" : "distance"),
+            .number("height", height, default: 60),
+        ])
+    }
+
+    /// A card's trend, the net of each month, a forecast and a feed's thin line.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Distance") {
+                signed = false; projects = false; height = 60; state = .content
+            },
+            SpecimenCase("Net flow") {
+                signed = true; projects = false; height = 60; state = .content
+            },
+            SpecimenCase("With forecast") {
+                signed = false; projects = true; height = 60; state = .content
+            },
+            SpecimenCase("Feed row") {
+                signed = false; projects = false; height = 32; state = .content
+            },
+        ]
+    }
 }
 
 private struct OrbChartPage: View {
@@ -485,7 +750,9 @@ private struct OrbChartPage: View {
             name: "OrbChart",
             summary: "A breakdown as a glass orb with thin perimeter arcs and centred labels.",
             apps: [.tenra],
-            notes: ["DonutSlice.foldingSlivers merges shares under 5% into “Other”."]
+            notes: ["DonutSlice.foldingSlivers merges shares under 5% into “Other”."],
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 OrbChartSkeleton(size: size)
@@ -501,6 +768,34 @@ private struct OrbChartPage: View {
             ToggleControl("Names instead of %", isOn: $byName)
         }
     }
+
+    /// The orb as the controls set it, the defaults left out; `slices` is the app's `[DonutSlice]`.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("OrbChartSkeleton", [.number("size", size, default: 280)])
+        }
+        return SwiftCode.call("OrbChart", [
+            .labeled("slices", "slices"),
+            .number("size", size, default: 280),
+            .flag("showLabels", labels, default: true),
+            .option("labelStyle", byName ? ".name" : ".percent", default: ".percent"),
+        ])
+    }
+
+    /// Spending by category as shares and by name, and a small orb without labels.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Shares") {
+                size = 240; labels = true; byName = false; state = .content
+            },
+            SpecimenCase("Category names") {
+                size = 280; labels = true; byName = true; state = .content
+            },
+            SpecimenCase("Compact") {
+                size = 160; labels = false; byName = false; state = .content
+            },
+        ]
+    }
 }
 
 private struct ChartSelectionBannerPage: View {
@@ -514,7 +809,9 @@ private struct ChartSelectionBannerPage: View {
             summary: "The selected period: its title and one or more values; with several series it names each.",
             since: "0.5.0",
             canvas: .fill,
-            notes: ["A note after the title in the secondary colour, “so far” for a period that is not over (8.3.0)."]
+            notes: ["A note after the title in the secondary colour, “so far” for a period that is not over (8.3.0)."],
+            code: code,
+            cases: cases
         ) {
             if state == .loading {
                 ChartSelectionBannerSkeleton(values: twoValues ? 2 : 1)
@@ -534,6 +831,47 @@ private struct ChartSelectionBannerPage: View {
             ToggleControl("In progress", isOn: $inProgress)
         }
     }
+
+    /// The banner as the controls set it, the defaults left out.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("ChartSelectionBannerSkeleton", [.number("values", twoValues ? 2 : 1, default: 1)])
+        }
+        let note: SwiftCode.Argument? = inProgress ? .text("note", "so far") : nil
+        if twoValues {
+            let entries = SwiftCode.array([
+                ".init(value: 480_000, color: AppColors.Status.positive, label: \"Income\")",
+                ".init(value: 275_000, color: AppColors.Status.negative, label: \"Expenses\")",
+            ])
+            return SwiftCode.call("ChartSelectionBanner", [
+                .text("title", "January 2026"),
+                note,
+                .labeled("entries", entries),
+                .labeled("format", ".currency(\"KZT\")"),
+            ])
+        }
+        return SwiftCode.call("ChartSelectionBanner", [
+            .text("title", "Week 12"),
+            note,
+            .labeled("entries", "[.init(value: 42.5, color: AppColors.accent, showsDot: false)]"),
+            .labeled("format", ".custom({ \"\\($0.formatted()) km\" })"),
+        ])
+    }
+
+    /// A closed month of two series, this month so far, and one value.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Closed month") {
+                twoValues = true; inProgress = false; state = .content
+            },
+            SpecimenCase("So far") {
+                twoValues = true; inProgress = true; state = .content
+            },
+            SpecimenCase("One value") {
+                twoValues = false; inProgress = false; state = .content
+            },
+        ]
+    }
 }
 
 private struct ChartZoomControlsPage: View {
@@ -542,7 +880,8 @@ private struct ChartZoomControlsPage: View {
     var body: some View {
         ComponentPage(
             name: "ChartZoomControls",
-            summary: "Glass − and + to zoom a chart's time axis within a range."
+            summary: "Glass − and + to zoom a chart's time axis within a range.",
+            code: code
         ) {
             VStack(spacing: AppSpacing.sm) {
                 ChartZoomControls(zoomScale: $zoom, range: 1...4)
@@ -551,6 +890,15 @@ private struct ChartZoomControlsPage: View {
                     .foregroundStyle(AppColors.Text.secondary)
             }
         }
+    }
+
+    /// The controls over the chart's zoom; `zoomScale` is the chart's `@State`, handed to its
+    /// `zoomScale:` too.
+    private var code: String {
+        SwiftCode.call("ChartZoomControls", [
+            .labeled("zoomScale", "$zoomScale"),
+            .labeled("range", "1...4"),
+        ])
     }
 }
 

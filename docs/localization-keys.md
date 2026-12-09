@@ -17,9 +17,19 @@ text, not keys. A new key goes there as well.
 
 | Key | Used by | Default value |
 |---|---|---|
+| `actionLog.failedCount` | ActionLog (the folded line when a step failed, `%lld` failed steps, vNext) | `Failed: %lld` |
+| `actionLog.status.done` | ActionLog (VoiceOver, a finished step, vNext) | `Done` |
+| `actionLog.status.failed` | ActionLog (VoiceOver, a failed step, vNext) | `Failed` |
+| `actionLog.status.running` | ActionLog (VoiceOver, the step going on, vNext) | `In progress` |
+| `actionLog.status.skipped` | ActionLog (VoiceOver, a skipped step, vNext) | `Skipped` |
+| `actionLog.title` | ActionLog (the folded line when no `title:` is given, vNext) | `Steps` |
 | `amount.hidden` | FormattedAmountText under `.amountsHidden()` (VoiceOver) | `Hidden amount` |
 | `amount.hide` | AmountVisibilityToggle (VoiceOver, amounts shown) | `Hide amounts` |
 | `amount.show` | AmountVisibilityToggle (VoiceOver, amounts hidden) | `Show amounts` |
+| `avatar.status.away` | `AvatarStatus.away` (VoiceOver, with the avatar, vNext) | `Away` |
+| `avatar.status.busy` | `AvatarStatus.busy` (VoiceOver, with the avatar, vNext) | `Do not disturb` |
+| `avatar.status.offline` | `AvatarStatus.offline` (VoiceOver, with the avatar, vNext) | `Offline` |
+| `avatar.status.online` | `AvatarStatus.online` (VoiceOver, with the avatar, vNext) | `Online` |
 | `bulk.add` | `cardListToolbar` (the add button's VoiceOver name when no `addLabel` is given, 8.0.0) | `Add` |
 | `bulk.deleteCount` | `cardListToolbar`'s "Delete N" under a list (8.0.0; the apps' bulk-delete `DSButton` title before, BulkDeleteButton's until 3.0.0) | — |
 | `bulk.deselectAll` | `cardListToolbar` (selecting, everything picked, 8.0.0) | `Deselect All` |

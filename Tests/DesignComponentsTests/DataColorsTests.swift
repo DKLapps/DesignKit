@@ -5,7 +5,7 @@
 //  Pins the colours of named things (`AppColors.Data`, `CategoryColors` before 8.21.0): the
 //  palette slot must not change between launches (it did while it was based on
 //  `String.hashValue`, which is seeded per process), the hash palette is frozen, and the chart
-//  series keeps neighbours apart.
+//  series keeps the values that passed the categorical checks (vNext, docs/charts.md).
 //
 
 import SwiftUI
@@ -77,19 +77,53 @@ struct DataColorsTests {
         ])
     }
 
-    /// 8.21.0: eight colours for a chart's series, each far from the one before it on the wheel.
-    @Test("Chart series: eight distinct colours, neighbours at least 45° apart")
-    func seriesNeighboursDiffer() {
-        let hues = AppColors.Data.series.map { color -> Double in
-            var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
-            UIColor(color).getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
-            return Double(hue) * 360
+    /// vNext: the order and steps that pass the categorical checks (lightness band, chroma, CVD
+    /// separation of neighbours, 3:1 off white, grey and dark cards; docs/charts.md). A change
+    /// is a decision: re-run the checks, then change these.
+    @Test("Chart series: the validated values, light and dark")
+    func seriesValues() {
+        #expect(AppColors.Data.series.map { Self.rgb($0, .light) } == [
+            0x3B82F6, 0xEA580C, 0xEC4899, 0xA16207, 0x0891B2, 0x15803D, 0x8B5CF6, 0xF43F5E,
+        ])
+        #expect(AppColors.Data.series.map { Self.rgb($0, .dark) } == [
+            0x3B82F6, 0xEA580C, 0xEC4899, 0xCA8A04, 0x0891B2, 0x16A34A, 0x8B5CF6, 0xF43F5E,
+        ])
+    }
+
+    @Test("categorical(_:) follows the series in order and folds a ninth into neutral, never cycling")
+    func categoricalFoldsIntoNeutral() {
+        for index in AppColors.Data.series.indices {
+            #expect(Self.rgb(AppColors.Data.categorical(index), .light) == Self.rgb(AppColors.Data.series[index], .light))
         }
-        #expect(hues.count == 8)
-        #expect(Set(hues.map { Int($0.rounded()) }).count == 8)
-        for (a, b) in zip(hues, hues.dropFirst()) {
-            let apart = min(abs(a - b), 360 - abs(a - b))
-            #expect(apart >= 45, "\(a)° → \(b)°")
+        #expect(AppColors.Data.categorical(8) == AppColors.Data.neutral)
+        #expect(AppColors.Data.categorical(42) == AppColors.Data.neutral)
+        #expect(AppColors.Data.categorical(-1) == AppColors.Data.neutral)
+    }
+
+    @Test("sequential(_:step:of:) runs from faint to the colour itself, clamped; CalendarHeatmap's four steps")
+    func sequentialSteps() {
+        let opacity = { (step: Int, steps: Int) -> Double in
+            AppColors.Data.sequential(.black, step: step, of: steps).resolve(in: EnvironmentValues()).opacity.rounded(toPlaces: 3)
         }
+        #expect((0..<5).map { opacity($0, 5) } == [0.2, 0.4, 0.6, 0.8, 1.0])
+        #expect((0..<4).map { opacity($0, 4) } == [0.25, 0.5, 0.75, 1.0])
+        #expect(opacity(-3, 5) == 0.2)
+        #expect(opacity(9, 5) == 1.0)
+        #expect(opacity(0, 0) == 1.0)
+    }
+
+    private static func rgb(_ color: Color, _ style: UIUserInterfaceStyle) -> UInt32 {
+        let resolved = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        let byte = { (value: CGFloat) in UInt32((value * 255).rounded()) }
+        return byte(red) << 16 | byte(green) << 8 | byte(blue)
+    }
+}
+
+private extension Float {
+    func rounded(toPlaces places: Int) -> Double {
+        let scale = pow(10, Double(places))
+        return (Double(self) * scale).rounded() / scale
     }
 }
