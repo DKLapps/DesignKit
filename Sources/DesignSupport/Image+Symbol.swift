@@ -1,0 +1,36 @@
+//
+//  Image+Symbol.swift
+//  DesignKit
+//
+//  A symbol by Apple's name, drawn in the app's set (vNext): Phosphor's pair under
+//  `DesignKitTheme.symbols = .phosphor`, Apple's symbol otherwise (DesignKitSymbols.resolve).
+//  The same image as `Image(systemName:)` gives: it scales with the font, takes its weight, and
+//  takes `.symbolVariant`, `.symbolEffect` and `.foregroundStyle`.
+//
+
+import SwiftUI
+import UIKit
+
+public extension Image {
+    /// `Image(systemName:)` in the app's symbol set.
+    init(symbol name: String) {
+        switch DesignKitSymbols.resolve(name) {
+        case .system(let system):
+            self.init(systemName: system)
+        case .custom(let custom):
+            self.init(custom, bundle: DesignKitSymbols.bundle)
+        }
+    }
+}
+
+public extension UIImage {
+    /// `UIImage(systemName:withConfiguration:)` in the app's symbol set.
+    static func symbol(_ name: String, withConfiguration configuration: UIImage.Configuration? = nil) -> UIImage? {
+        switch DesignKitSymbols.resolve(name) {
+        case .system(let system):
+            return UIImage(systemName: system, withConfiguration: configuration) // design-lint:ignore the system's symbol, by design
+        case .custom(let custom):
+            return UIImage(named: custom, in: DesignKitSymbols.bundle, with: configuration)
+        }
+    }
+}

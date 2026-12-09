@@ -44,4 +44,21 @@ struct DesignKitSymbolsTests {
         #expect(missing.isEmpty, "not in the catalog as symbols: \(missing.prefix(20))")
         #expect(DesignKitSymbols.phosphor.count > 1_000)
     }
+
+    @Test func uiImageFollowsTheSet() {
+        let saved = DesignKitTheme.symbols
+        defer { DesignKitTheme.symbols = saved }
+
+        DesignKitTheme.symbols = .phosphor
+        let phosphor = UIImage.symbol("heart")
+        #expect(phosphor != nil)
+        #expect(phosphor?.pngData() == UIImage(named: "ph.heart", in: DesignKitSymbols.bundle, with: nil)?.pngData())
+        #expect(phosphor?.pngData() != UIImage(systemName: "heart")?.pngData())
+        #expect(UIImage.symbol("not.a.symbol") == nil)
+
+        DesignKitTheme.symbols = .apple
+        let apple = UIImage.symbol("heart")
+        #expect(apple != nil)
+        #expect(apple?.pngData() == UIImage(systemName: "heart")?.pngData())
+    }
 }
