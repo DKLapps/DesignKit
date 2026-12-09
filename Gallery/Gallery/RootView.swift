@@ -119,6 +119,7 @@ struct RootView: View {
             row("Typography", "textformat", .pink, to: .foundation(.typography))
             row("Spacing & Radius", "ruler.fill", .orange, to: .foundation(.spacing))
             row("Icon Sizes", "square.resize", .teal, to: .foundation(.iconSizes))
+            row("Icons", "square.grid.2x2.fill", .indigo, to: .foundation(.icons))
             row("Surfaces", "rectangle.on.rectangle", .green, to: .foundation(.surfaces))
             row("Motion", "wand.and.rays", .purple, to: .foundation(.motion))
         } header: {

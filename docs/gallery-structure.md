@@ -83,7 +83,9 @@ Removed / Fixed / Migration / Gallery and tooling (текст через `Articl
 заметки GitHub Release: `Gallery/project.yml` кладёт его в бандл, `ChangelogTests` проверяет,
 что он читается.
 
-Основы (6): **Colors**, **Typography**, **Spacing & Radius**, **Icon Sizes**, **Surfaces**
+Основы (7): **Colors**, **Typography**, **Spacing & Radius**, **Icon Sizes**, **Icons** (набор
+Phosphor собственными символами рядом с символами Apple: веса и масштабы, текст, строки, таб-бар,
+меню, анимации; vNext, docs/plans/2026-12-08-icon-set-design.md), **Surfaces**
 (`SurfaceStyle`: стекло или серая заливка, 8.12.0; `cardStyle`, `formCardStyle`,
 `filterChipStyle`), **Motion** (пружины по назначению,
 длительности, анимации SF Symbols, переходы `.popIn` / `.riseIn`, проявление текста, появление при

@@ -73,6 +73,10 @@ scripts/               snapshot-tests.sh (CI and local runs of the snapshot test
                        (8.9.0): designkit_lint.py (their design and section-rows lint, run from
                        the pinned version), migrate.py + migrations/ (rewrites and TODOs for a
                        major), sync_agents_block.py (docs/agents.md into an app's CLAUDE.md)
+                       build_symbols.py (vNext): an icon set's SVGs → the Gallery's custom symbols
+Icons/                 the icon set's sources: phosphor/ (SVGs by weight, symbols.json = the Apple
+                       name each stands in for, LICENSE); the Gallery's Foundations → Icons shows
+                       them (docs/plans/2026-12-08-icon-set-design.md)
 .github/scripts/       ci_changes.py (CI's What to build job: whether a run needs the macOS
                        jobs), changelog.py (CI's Changelog job, release notes),
                        gallery_coverage.py (CI fails a page without code, 8.27.0), gallery_badges.py (CI's
