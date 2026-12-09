@@ -22,7 +22,9 @@
 //  page in Apple's TV app does: a game's cover, a trip's photo, tall and edge to edge from the
 //  screen's top, sharp where nothing is over it, then flowing into its own colours, blurred and
 //  darkened, where the hero's text and buttons are, in white, in both modes. At its foot (8.24.0)
-//  the blurred picture fades into the page, below the hero's content, where it ended on an edge.
+//  the blurred picture fades into the page, below the hero's content, where it ended on an edge;
+//  or (vNext) behind the hero's last card, marked `.heroFoot()`, which then stands half on the
+//  picture and half on the page, frosted.
 //  The bar's buttons and the status bar are light while it is under them.
 //  `.heroScrollEdge(isHeroUnderBar:)` tells the screen while the hero is under the bar: a screen
 //  whose hero carries the title (a logo) keeps the bar's title empty until then.
@@ -66,6 +68,8 @@ extension EnvironmentValues {
     /// Inside `.heroBackground(_:)` in light mode (4.5.1): on its pale tint, where a hero's text
     /// that is grey on the page is black.
     @Entry var heroOnPale: Bool = false
+    /// Inside `.heroBackground(picture:)` (vNext): `.heroFoot()` lays its view across the foot.
+    @Entry var isInPictureHero: Bool = false
 }
 
 public extension View {
@@ -172,6 +176,28 @@ public extension View {
         modifier(HeroPictureBackgroundModifier(picture: picture(), subject: subject(), clearHeight: clearHeight))
     }
 
+    /// The last view of a picture hero, across its foot (vNext): the picture fades into the page
+    /// behind it, from its top to its foot, so it stands half on the picture and half on the
+    /// page, and a card in it (`cardStyle()`, a `StatsStrip`) is frosted: its grey, translucent,
+    /// over the picture blurred. The hero ends with it: it keeps no foot of its own below.
+    ///
+    /// ```swift
+    /// VStack(spacing: AppSpacing.lg) {
+    ///     GameTitleLogo(game)
+    ///     GameActions(game)
+    ///     StatsStrip(items: stats) { progress }
+    ///         .heroFoot()
+    /// }
+    /// .screenPadding()
+    /// .heroBackground(clearHeight: 352) { RemotePhoto(…) }
+    /// ```
+    ///
+    /// Only on the hero's last view, inside `.heroBackground(clearHeight:picture:)` (or with a
+    /// `subject:`); anywhere else it does nothing.
+    func heroFoot() -> some View {
+        modifier(HeroFootModifier())
+    }
+
     /// `.heroScrollEdge()` that also tells the screen whether the hero is under the navigation
     /// bar (8.14.0): true at rest, false once the content after the hero scrolls under the bar. A
     /// screen whose hero shows its title keeps the bar's title empty while it is true; start the
@@ -211,7 +237,8 @@ public enum HeroPictureMetrics {
     /// …and is blurred and shaded through this far below it.
     static let blendBelow: CGFloat = 120
     /// The hero's foot (8.24.0): this much room under its content, where the blurred picture fades
-    /// into the page. It ended on the page with an edge.
+    /// into the page. It ended on the page with an edge. Under a `.heroFoot()` view (vNext) the
+    /// picture fades behind that view instead, over its height.
     public static let fade: CGFloat = 64
     /// How opaque the picture is down its foot: eased at both ends, so the fade has no edge of
     /// its own where it starts or ends.
@@ -361,8 +388,10 @@ private struct HeroPictureBackgroundModifier<Picture: View, Subject: View>: View
             // dark look, hero pieces in white.
             .environment(\.colorScheme, .dark)
             .environment(\.heroTone, .onColor)
-            .background {
-                HeroPictureFill(picture: picture, subject: subject, clearHeight: clearHeight)
+            .environment(\.isInPictureHero, true)
+            // The view across the foot, if the hero marks one (vNext): the picture fades behind it.
+            .backgroundPreferenceValue(HeroFootKey.self) { foot in
+                HeroPictureFill(picture: picture, subject: subject, clearHeight: clearHeight, foot: foot)
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                 heroHeight = height
@@ -375,7 +404,8 @@ private struct HeroPictureBackgroundModifier<Picture: View, Subject: View>: View
 
 /// The picture from the screen's top edge to the hero's foot: sharp down to the end of the clear
 /// part, then a blurred copy and black over it take over, through `HeroPictureMetrics.blendBelow`;
-/// over the foot's last `HeroPictureMetrics.fade` it fades into the page (8.24.0).
+/// over the foot's last `HeroPictureMetrics.fade` it fades into the page (8.24.0), or behind the
+/// `.heroFoot()` view, from its top to its foot (vNext).
 /// Pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it
 /// moves at half the content's pace (8.15.0). While it loads, a still dark fill, or its small
 /// version blurred, stands in: no shimmer behind the hero's text (`RemotePhotoLoading.still`).
@@ -389,6 +419,9 @@ struct HeroPictureFill<Picture: View, Subject: View>: View {
     let picture: Picture
     let subject: Subject
     let clearHeight: CGFloat
+    /// The view across the foot (`.heroFoot()`, vNext), the picture fading behind it; nil: the
+    /// picture fades over the hero's last `HeroPictureMetrics.fade`.
+    var foot: Anchor<CGRect>? = nil
     /// From the hero's top up to the screen's top edge (`.heroScrollEdge()`).
     @Environment(\.heroBarInset) private var barInset
     /// How far the content has scrolled (`.heroScrollEdge()`).
@@ -454,12 +487,22 @@ struct HeroPictureFill<Picture: View, Subject: View>: View {
                 }
                 .clipped()
                 // The foot: the blurred picture fades into the page, eased, where it ended on an
-                // edge.
+                // edge; behind the view across the foot, over its height (vNext).
                 .mask {
-                    VStack(spacing: 0) {
-                        Rectangle()
-                        LinearGradient(stops: HeroPictureMetrics.fadeStops, startPoint: .top, endPoint: .bottom)
-                            .frame(height: min(HeroPictureMetrics.fade, proxy.size.height))
+                    if let foot = foot.map({ proxy[$0] }) {
+                        VStack(spacing: 0) {
+                            Rectangle()
+                                .frame(height: min(max(foot.minY, 0), proxy.size.height))
+                            LinearGradient(stops: HeroPictureMetrics.fadeStops, startPoint: .top, endPoint: .bottom)
+                                .frame(height: max(min(foot.height, proxy.size.height - foot.minY), 0))
+                            Color.clear
+                        }
+                    } else {
+                        VStack(spacing: 0) {
+                            Rectangle()
+                            LinearGradient(stops: HeroPictureMetrics.fadeStops, startPoint: .top, endPoint: .bottom)
+                                .frame(height: min(HeroPictureMetrics.fade, proxy.size.height))
+                        }
                     }
                 }
         }
@@ -541,6 +584,34 @@ final class HeroScrollState {
         let lift = min(max(0, scrolled), limit)
         if stretch != self.stretch { self.stretch = stretch }
         if lift != self.lift { self.lift = lift }
+    }
+}
+
+/// `.heroFoot()` (vNext): inside a picture hero, the view's bounds for the picture to fade behind,
+/// its cards frosted, and the hero's own foot taken back (the view ends the hero). Elsewhere,
+/// nothing.
+private struct HeroFootModifier: ViewModifier {
+    @Environment(\.isInPictureHero) private var isInPictureHero
+
+    func body(content: Content) -> some View {
+        if isInPictureHero {
+            content
+                .environment(\.isCardFrosted, true)
+                .anchorPreference(key: HeroFootKey.self, value: .bounds) { $0 }
+                // The hero keeps a foot of `HeroPictureMetrics.fade` under its content; this view
+                // is the foot now, so it takes that room back.
+                .padding(.bottom, -HeroPictureMetrics.fade)
+        } else {
+            content
+        }
+    }
+}
+
+/// The bounds of the view across a picture hero's foot (`.heroFoot()`, vNext); the first one.
+struct HeroFootKey: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
     }
 }
 
