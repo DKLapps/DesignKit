@@ -94,5 +94,5 @@ tasks: [2026-12-08-icon-probe, 2026-12-09-phosphor-designkit, 2026-12-09-phospho
 1. Набор: **Phosphor** (владелец, 2026-12-09, после пробы на телефоне;
    [decisions/2026-12-09-phosphor-icons.md](../decisions/2026-12-09-phosphor-icons.md)). План
    работ: [2026-12-09-phosphor-rollout.md](2026-12-09-phosphor-rollout.md).
-2. Пикер Tenra: меньше форм, но в одном стиле, или оставить в пикере символы Apple (задача
-   2026-12-09-phosphor-picker).
+2. Пикер Tenra: **только иконки с парой Phosphor**, меньше форм, но в одном стиле (владелец,
+   2026-12-09; задача 2026-12-09-phosphor-picker).
