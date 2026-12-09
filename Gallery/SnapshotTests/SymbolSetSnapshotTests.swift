@@ -2,7 +2,7 @@
 //  SymbolSetSnapshotTests.swift
 //  DesignKit Gallery snapshot tests
 //
-//  DesignKitTheme.symbols = .phosphor (vNext): the components draw Phosphor's pair for each
+//  DesignKitTheme.symbols = .phosphor (8.29.0): the components draw Phosphor's pair for each
 //  symbol name, in light, dark and large text, and `.symbolVariant(.fill)` finds a custom
 //  symbol's filled set as it finds Apple's, which a tab bar's selected tab relies on.
 //

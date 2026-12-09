@@ -2,7 +2,7 @@
 //  SymbolLabels.swift
 //  DesignKit
 //
-//  The system's `systemImage:` initialisers with `symbol:` (vNext): the same control, its icon
+//  The system's `systemImage:` initialisers with `symbol:` (8.29.0): the same control, its icon
 //  `Image(symbol:)`, so it follows `DesignKitTheme.symbols`. Each takes the title as a
 //  localized key, a string or a localized resource, as the system's does, and is `nonisolated`
 //  with the same overload ranking (a literal title is a localized key).

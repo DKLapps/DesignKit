@@ -2,7 +2,7 @@
 //  Image+Symbol.swift
 //  DesignKit
 //
-//  A symbol by Apple's name, drawn in the app's set (vNext): Phosphor's pair under
+//  A symbol by Apple's name, drawn in the app's set (8.29.0): Phosphor's pair under
 //  `DesignKitTheme.symbols = .phosphor`, Apple's symbol otherwise (DesignKitSymbols.resolve).
 //  The same image as `Image(systemName:)` gives: it scales with the font, takes its weight, and
 //  takes `.symbolVariant`, `.symbolEffect` and `.foregroundStyle`.

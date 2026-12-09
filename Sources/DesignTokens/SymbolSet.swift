@@ -2,7 +2,7 @@
 //  SymbolSet.swift
 //  DesignKit
 //
-//  The icons an app draws its symbols with (vNext, docs/plans/2026-12-09-phosphor-rollout.md):
+//  The icons an app draws its symbols with (8.29.0, docs/plans/2026-12-09-phosphor-rollout.md):
 //  Apple's SF Symbols or the Phosphor set DesignKit carries as custom symbols. The names stay
 //  Apple's either way; `DesignKitSymbols.resolve` (DesignSupport) picks the drawing.
 //

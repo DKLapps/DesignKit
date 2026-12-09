@@ -51,7 +51,7 @@ Sources/
 │                      modifiers, surfaces (SurfaceStyle: glass or a grey fill, 8.12.0), button
 │                      styles, AmbientMotionGate, DesignKitTheme, fonts
 ├── DesignSupport/     → DesignTokens — icons (IconSource/IconStyle/Icon; the Phosphor
-│                      symbol catalog in Resources/Symbols.xcassets and DesignKitSymbols, vNext),
+│                      symbol catalog in Resources/Symbols.xcassets and DesignKitSymbols, 8.29.0),
 │                      formatting, haptics, DominantColorExtractor, host hooks
 └── DesignComponents/  → DesignTokens + DesignSupport — by what a component does (1.13.0,
                        docs/gallery-structure.md): Actions, TextInput, Selection, Amounts,
@@ -75,7 +75,7 @@ scripts/               snapshot-tests.sh (CI and local runs of the snapshot test
                        the pinned version), migrate.py + migrations/ (rewrites and TODOs for a
                        major), sync_agents_block.py (docs/agents.md into an app's CLAUDE.md)
                        build_symbols.py: Icons/phosphor → DesignSupport's custom symbols and
-                       their table (vNext; --import, --unmapped, --check)
+                       their table (8.29.0; --import, --unmapped, --check)
 Icons/                 the icon set's sources: phosphor/ (SVGs by weight, symbols.json = the Apple
                        name → its Phosphor icon or null, LICENSE); build_symbols.py writes them
                        into DesignSupport (docs/design-system.md, "Symbol sets")
@@ -184,7 +184,7 @@ became `ScheduleRow`, and the app keeps a thin adapter under the old name that m
 The port is pixel-identical: the layout code moves as it is, only its inputs change.
 
 Host hooks (set once in `App.init()`): `DesignKitTheme.accent`, `DesignKitTheme.surface` (8.12.0,
-`.glass` or a grey `.fill`), `DesignKitTheme.symbols` (vNext, `.apple` or `.phosphor`; in each
+`.glass` or a grey `.fill`), `DesignKitTheme.symbols` (8.29.0, `.apple` or `.phosphor`; in each
 extension's entry point too), `DesignKitFonts.registerIfNeeded()`,
 `DesignKitLogoLoader.loader`, `DesignKitPhotoLoader.loader` / `.cached` (3.1.0, `RemotePhoto`),
 `DesignKitIconPhotos.save` / `.isPhoto` (8.5.0, `IconPicker`'s Photo tab),

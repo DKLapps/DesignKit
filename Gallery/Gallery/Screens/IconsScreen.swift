@@ -2,7 +2,7 @@
 //  IconsScreen.swift
 //  DesignKit Gallery
 //
-//  Foundations → Icons (vNext): the Phosphor set DesignKit carries as custom symbols
+//  Foundations → Icons (8.29.0): the Phosphor set DesignKit carries as custom symbols
 //  (DesignSupport's Resources/Symbols.xcassets, written by scripts/build_symbols.py) next to the
 //  Apple symbols it stands in for: side by side in every weight and scale, in text, in rows, in a
 //  real tab bar, a menu, a toolbar and the symbol effects, and every pair of the table with the

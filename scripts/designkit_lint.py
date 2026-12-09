@@ -114,7 +114,7 @@ TOKEN_WARNINGS = {
     # an error from 9.0.0.
     "system-refreshable": re.compile(r'(?<![\w])\.refreshable\s*[({]'),
     # A symbol handed to the system by name skips the app's symbol set (DesignKitTheme.symbols,
-    # vNext): Image(symbol:), UIImage.symbol, Label(_:symbol:) and the other symbol: labels draw
+    # 8.29.0): Image(symbol:), UIImage.symbol, Label(_:symbol:) and the other symbol: labels draw
     # it. A call that spans lines is not seen here; migrate.py --rules symbols rewrites both.
     "system-symbol": re.compile(
         r'(?<![\w.])(?:UI)?Image\(systemName:'

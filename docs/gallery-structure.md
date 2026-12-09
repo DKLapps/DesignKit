@@ -55,7 +55,7 @@ Dalada (зелёный, серые карточки), Platina (Плазма, с�
 **Панель холста, кейсы, код, параметры, iPad и Mac** (8.22.3). Под холстом каждой страницы —
 приложение (Tenra · Dalada · Platina: тот же пресет, что в меню главной, страница остаётся
 открытой), размер текста (как на устройстве или от xS до AX5), «справа налево», иконки (Apple
-или Phosphor: `DesignKitTheme.symbols`, vNext; пресеты приложений — Apple, пока приложение не
+или Phosphor: `DesignKitTheme.symbols`, 8.29.0; пресеты приложений — Apple, пока приложение не
 включило Phosphor) и на широком экране ширина (как у телефона, колонка `AppLayout.readableWidth`, во всю ширину). Размер,
 направление, иконки и ширина держатся на всех страницах сеанса, «Reset the canvas» в меню главной их
 возвращает. Пресет и эти настройки — `GallerySettings.shared`; при смене пресета пересобирается
@@ -86,7 +86,7 @@ Removed / Fixed / Migration / Gallery and tooling (текст через `Articl
 
 Основы (7): **Colors**, **Typography**, **Spacing & Radius**, **Icon Sizes**, **Icons** (набор
 Phosphor собственными символами рядом с символами Apple: веса и масштабы, текст, строки, таб-бар,
-меню, анимации; все пары таблицы с поиском, «Every symbol», и имена, что остаются Apple; vNext,
+меню, анимации; все пары таблицы с поиском, «Every symbol», и имена, что остаются Apple; 8.29.0,
 docs/plans/2026-12-09-phosphor-rollout.md), **Surfaces**
 (`SurfaceStyle`: стекло или серая заливка, 8.12.0; `cardStyle`, `formCardStyle`,
 `filterChipStyle`), **Motion** (пружины по назначению,

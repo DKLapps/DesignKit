@@ -40,7 +40,7 @@ public enum DesignKitTheme {
     /// A subtree can differ with `.surfaceStyle(_:)`.
     nonisolated(unsafe) public static var surface: SurfaceStyle = .glass
 
-    /// The icons every symbol draws with (vNext): `.apple` (SF Symbols, the default) or
+    /// The icons every symbol draws with (8.29.0): `.apple` (SF Symbols, the default) or
     /// `.phosphor`, the Phosphor set DesignKit carries. Names stay Apple's in code and data;
     /// what DesignKit draws by name (its components, `Image(symbol:)`, `Label(_:symbol:)`) is
     /// Phosphor's pair for it, or Apple's symbol where Phosphor has none.

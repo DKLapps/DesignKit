@@ -2,7 +2,7 @@
 //  DesignKitSymbols.swift
 //  DesignKit
 //
-//  What draws a symbol asked for by Apple's name (vNext). Under `SymbolSet.phosphor` a name
+//  What draws a symbol asked for by Apple's name (8.29.0). Under `SymbolSet.phosphor` a name
 //  with a pair in Icons/phosphor/symbols.json is a custom symbol of this module's catalog
 //  (Resources/Symbols.xcassets, written by scripts/build_symbols.py): `ph.<Phosphor name>` for
 //  the outline, `ph.<Phosphor name>.fill` for `<name>.fill`. Any other name, and every name

@@ -37,7 +37,7 @@ enum GalleryTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The app's icons (vNext): Apple's symbols until the app sets `DesignKitTheme.symbols =
+    /// The app's icons (8.29.0): Apple's symbols until the app sets `DesignKitTheme.symbols =
     /// .phosphor`; the custom preset keeps the canvas's choice.
     var symbols: SymbolSet? {
         switch self {
@@ -123,7 +123,7 @@ final class GallerySettings {
     private(set) var surface: SurfaceStyle = .glass
     /// The custom preset's accent (8.21.0).
     private(set) var customAccent: Color = .orange
-    /// The icons every symbol draws with (vNext): the preset's, or the canvas's choice.
+    /// The icons every symbol draws with (8.29.0): the preset's, or the canvas's choice.
     private(set) var symbols: SymbolSet = .apple
     /// Grows each time the accent or the surfaces change. `DesignKitTheme.accent` is a static
     /// read, so the views that show it and keep no state worth keeping take this as their `.id`
@@ -176,7 +176,7 @@ final class GallerySettings {
         renderKey += 1
     }
 
-    /// Every symbol in Apple's or Phosphor's icons (vNext), whatever the preset says: a canvas
+    /// Every symbol in Apple's or Phosphor's icons (8.29.0), whatever the preset says: a canvas
     /// choice, like the text size, that the next preset puts back.
     func setSymbols(_ newSymbols: SymbolSet) {
         DesignKitTheme.symbols = newSymbols

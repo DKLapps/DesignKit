@@ -16,7 +16,7 @@ Run it from the app's root, dry first:
     python3 <DesignKit>/scripts/migrate.py --from 7.4.0 --to 8.0.0 --source Tenra --apply  # change it
 
 Every major after --from up to --to runs, in order. A rules file that is not a version runs on
-its own with --rules and no versions (vNext): `--rules symbols` moves the calls that hand a
+its own with --rules and no versions (8.29.0): `--rules symbols` moves the calls that hand a
 symbol to the system by name onto Image(symbol:) / Label(_:symbol:), which follow
 DesignKitTheme.symbols. It prints each file it changes with its
 rewrites and TODOs, then the totals. A TODO already above a line is not added twice, so it can
