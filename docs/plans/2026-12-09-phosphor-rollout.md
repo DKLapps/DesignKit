@@ -253,7 +253,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
   tooling`. `changelog.py check`, `release.py check --base origin/main` — проходят.
 - [x] **Шаг 2:** PR, CI зелёный, мерж (владелец разрешил мержить самому); бот выпускает 8.29.0
   и сборку Gallery в TestFlight.
-- [ ] **Шаг 3:** владельцу: Foundations → Icons → «Every symbol», список пар, которые надо
+- [x] **Шаг 3:** владельцу: Foundations → Icons → «Every symbol», список пар, которые надо
   поменять; правки — патч-версией.
 
 ### Tasks 7–9: приложения (по сессии, в репозитории приложения)

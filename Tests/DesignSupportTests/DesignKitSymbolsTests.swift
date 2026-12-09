@@ -12,6 +12,7 @@ import SwiftUI
 import UIKit
 import DesignTokens
 @testable import DesignSupport
+import DesignKitPhosphor
 
 /// On the main actor and one at a time: two tests set `DesignKitTheme.symbols`, a global.
 @MainActor
@@ -37,6 +38,20 @@ struct DesignKitSymbolsTests {
     @Test func nullPairStaysApple() {
         #expect(DesignKitSymbols.resolve("wifi", in: .phosphor) == .system("wifi"))
         #expect(DesignKitSymbols.resolve("wifi.fill", in: .phosphor) == .system("wifi.fill"))
+    }
+
+    /// The catalog is its own product (vNext); DesignKitSymbols finds its bundle by name.
+    @Test func catalogIsFoundByName() {
+        #expect(DesignKitSymbols.isCatalogLinked, "\(DesignKitSymbols.catalogName) not found")
+        #expect(DesignKitSymbols.bundle.bundleURL.standardizedFileURL.resolvingSymlinksInPath()
+                == DesignKitPhosphor.bundle.bundleURL.standardizedFileURL.resolvingSymlinksInPath())
+    }
+
+    /// A target without the `DesignKitPhosphor` product draws Apple's symbols under `.phosphor`.
+    @Test func missingCatalogStaysApple() {
+        #expect(DesignKitSymbols.resolve("heart", in: .phosphor, catalogLinked: false) == .system("heart"))
+        #expect(DesignKitSymbols.resolve("gearshape", in: .phosphor, catalogLinked: false) == .system("gearshape"))
+        #expect(DesignKitSymbols.resolve("heart", in: .phosphor, catalogLinked: true) == .custom("ph.heart"))
     }
 
     @Test func everyTableEntryIsInTheBundle() {

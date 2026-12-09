@@ -74,7 +74,7 @@ tasks: [2026-12-08-icon-probe, 2026-12-09-phosphor-designkit, 2026-12-09-phospho
    `Icons/phosphor`, шаблоны пишет `scripts/build_symbols.py`); владелец смотрит на телефоне:
    толщина рядом с Inter, таб-бар, меню, крупный шрифт, анимации.
 1. **Конвейер (1–2).** `Icons/` (исходные SVG и таблица SF → новое имя),
-   `scripts/build_symbols.py`, `Sources/DesignSupport/Resources/Symbols.xcassets`,
+   `scripts/build_symbols.py`, `Sources/DesignKitPhosphor/Resources/Symbols.xcassets`,
    сгенерированный `DKSymbol`; проверка в CI, что каталог собран из текущих SVG. Только нужные
    иконки, не весь набор.
 2. **API (1).** `Icon(.wallet)`, `Image(dk:)`, `Label(_:dk:)`, `UIImage(dk:)`; таблица SF → DK;
