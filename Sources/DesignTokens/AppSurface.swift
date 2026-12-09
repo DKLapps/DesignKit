@@ -98,9 +98,9 @@ extension EnvironmentValues {
 /// hero, half on the picture and half on the page.
 package enum CardFrost {
     /// The card's grey (`AppColors.Background.card`) at this opacity over a blur of what lies
-    /// behind it: the picture shows through, and white text on it still reads where the card
-    /// lies on the white page.
-    package static let tint: Double = 0.6
+    /// behind it: the picture shows through, and secondary text on it keeps 4.5:1 where the card
+    /// lies on the white page (at 60% it was 4.1:1 there).
+    package static let tint: Double = 0.7
 }
 
 package extension View {
