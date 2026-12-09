@@ -196,14 +196,14 @@ public struct AmountInput: View {
                 Button {
                     UIPasteboard.general.string = amount.isEmpty ? "0" : amount
                 } label: {
-                    Label(String(localized: "button.copy"), systemImage: "doc.on.doc")
+                    Label(String(localized: "button.copy"), symbol: "doc.on.doc")
                 }
 
                 if UIPasteboard.general.hasStrings {
                     Button {
                         pasteAmount()
                     } label: {
-                        Label(String(localized: "button.paste"), systemImage: "doc.on.clipboard")
+                        Label(String(localized: "button.paste"), symbol: "doc.on.clipboard")
                     }
                 }
             } : nil)

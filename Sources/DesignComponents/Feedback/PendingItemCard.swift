@@ -121,12 +121,12 @@ public struct PendingItemCard<Content: View>: View {
         switch state {
         case .waiting:
             Label(String(localized: "pending.waiting", defaultValue: "Waiting to upload: it goes once you’re online"),
-                  systemImage: "icloud.and.arrow.up")
+                  symbol: "icloud.and.arrow.up")
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.Status.warningText)
         case .failed(let message):
             Label(String(localized: "pending.failed", defaultValue: "Couldn’t upload"),
-                  systemImage: "exclamationmark.triangle.fill")
+                  symbol: "exclamationmark.triangle.fill")
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.Status.negativeText)
             if !message.isEmpty {

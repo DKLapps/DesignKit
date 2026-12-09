@@ -186,7 +186,7 @@ public struct Icon: View {
 
     @ViewBuilder
     private func sfSymbolView(_ symbolName: String) -> some View {
-        let image = Image(systemName: symbolName)
+        let image = Image(symbol: symbolName)
             .resizable()
             .aspectRatio(contentMode: style.contentMode)
 
@@ -243,7 +243,7 @@ public struct Icon: View {
     // MARK: - Placeholder View
 
     private var placeholderView: some View {
-        Image(systemName: "photo")
+        Image(symbol: "photo")
             .resizable()
             .aspectRatio(contentMode: .fit)
             .foregroundStyle(AppColors.Text.secondary)

@@ -99,7 +99,7 @@ public struct EditSheetContainer<Content: View>: View {
         ToolbarItem(placement: .cancellationAction) {
             Button(action: onCancel) {
                 // A system bar's item: iOS draws its symbol (7.0.0, outside the Icon rule).
-                Image(systemName: "xmark")
+                Image(symbol: "xmark")
             }
             .accessibilityLabel(String(localized: "button.cancel"))
             .disabled(isSaving)
@@ -117,7 +117,7 @@ public struct EditSheetContainer<Content: View>: View {
                     onSave()
                 } label: {
                     // A system bar's item: iOS draws its symbol (7.0.0, outside the Icon rule).
-                    Image(systemName: "checkmark")
+                    Image(symbol: "checkmark")
                 }
                 .disabled(isSaveDisabled)
                 .dsButton()

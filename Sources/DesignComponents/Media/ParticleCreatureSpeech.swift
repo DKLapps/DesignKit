@@ -19,6 +19,7 @@
 import SwiftUI
 import UIKit
 import DesignTokens
+import DesignSupport
 
 /// A line `ParticleCreature` says (4.10.0): words that fly out of its mouth and move the way it
 /// feels.
@@ -321,7 +322,7 @@ struct CreatureSpeechWords: View {
 
     private func words(elapsed: Double?, schedule: [Double]) -> some View {
         // A symbol as a word of the speech, set in its font (7.0.0, outside the Icon rule).
-        let content = speech.symbol.map { Text(Image(systemName: $0)) } ?? Text(speech.text)
+        let content = speech.symbol.map { Text(Image(symbol: $0)) } ?? Text(speech.text)
         let line = content
             .font(speech.symbol == nil ? CreatureSpeechMetrics.font(emotion) : CreatureSpeechMetrics.pictureFont)
             .imageScale(.large)
@@ -608,7 +609,7 @@ final class CreatureSymbolDots: @unchecked Sendable {
 
     private static func sample(_ symbol: String) -> [CGPoint] {
         let configuration = UIImage.SymbolConfiguration(pointSize: 96, weight: .bold)
-        guard let image = UIImage(systemName: symbol, withConfiguration: configuration)?
+        guard let image = UIImage.symbol(symbol, withConfiguration: configuration)?
             .withTintColor(.black, renderingMode: .alwaysOriginal) else { return [] }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1

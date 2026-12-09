@@ -27,6 +27,22 @@ OLD = """struct Settings: View {
 """
 
 
+SYMBOLS = """Image(systemName: name)
+Label(title, systemImage: "gearshape")
+Label(
+    String(localized: "x"),
+    systemImage: "plus"
+)
+Button(t, systemImage: "trash") { remove() }
+Button("Close", systemImage: "xmark", role: .cancel) { close() }
+let image = UIImage(systemName: icon, withConfiguration: config)
+Tab("Home", systemImage: "house", value: .home) { HomeView() }
+Menu("More", systemImage: "ellipsis") { }
+ContentUnavailableView("None", systemImage: "tray", description: Text("Empty"))
+StatTile(title: "T", value: "7", systemImage: "fish")
+AppShortcut(intent: Log(), phrases: [], shortTitle: "Log", systemImageName: "plus")
+"""
+
 def run(root, *args):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
@@ -98,6 +114,31 @@ list.refreshable { await load() }
         self.assertIn("list.dsRefreshable { await load() }", text)
         self.assertIn("// TODO(DesignKit 9.0): AppColors.income", text)
         self.assertIn("// TODO(DesignKit 9.0): SurfaceNeutral is gone", text)
+
+    def test_symbols_rules_move_calls_to_the_symbol_api(self):
+        with open(self.path, "w") as f:
+            f.write(SYMBOLS)
+        status, _ = run(self.dir.name, "--rules", "symbols", "--apply")
+        self.assertEqual(status, 0)
+        text = self.text()
+        self.assertIn("Image(symbol: name)", text)
+        self.assertIn('Label(title, symbol: "gearshape")', text)
+        self.assertIn('    String(localized: "x"),\n    symbol: "plus"', text)
+        self.assertIn('Button(t, symbol: "trash") { remove() }', text)
+        self.assertIn('Button("Close", symbol: "xmark", role: .cancel)', text)
+        self.assertIn("UIImage.symbol(icon, withConfiguration: config)", text)
+        self.assertIn('Tab("Home", symbol: "house", value: .home)', text)
+        self.assertIn('Menu("More", symbol: "ellipsis")', text)
+        self.assertIn('ContentUnavailableView("None", symbol: "tray", description: Text("Empty"))', text)
+        # DesignKit's own parameters and Siri's symbols stay as they are.
+        self.assertIn('StatTile(title: "T", value: "7", systemImage: "fish")', text)
+        self.assertIn('systemImageName: "plus"', text)
+        self.assertNotIn("systemName:", text)
+
+    def test_symbols_rules_need_no_versions(self):
+        status, out = run(self.dir.name, "--rules", "symbols")
+        self.assertEqual(status, 0)
+        self.assertEqual(self.text(), OLD)
 
     def test_every_rules_file_is_valid(self):
         for name in os.listdir(os.path.join(HERE, "migrations")):

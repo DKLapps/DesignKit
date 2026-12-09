@@ -48,7 +48,7 @@
 //      Text("Kaspi Bank")
 //  } trailing: {
 //      if isSelected {
-//          Image(systemName: "checkmark")
+//          Image(symbol: "checkmark")
 //      }
 //  }
 //  .selectableRow(isSelected: isSelected) { select() }

@@ -1,0 +1,20 @@
+{
+  "guide": "docs/design-system.md",
+  "rewrite": [
+    {
+      "pattern": "(?<![\\w.])UIImage\\(systemName:\\s*",
+      "replace": "UIImage.symbol(",
+      "note": "UIImage(systemName:) → UIImage.symbol(_:)"
+    },
+    {
+      "pattern": "(?<![\\w])Image\\(systemName:",
+      "replace": "Image(symbol:",
+      "note": "Image(systemName:) → Image(symbol:)"
+    },
+    {
+      "pattern": "(?<![\\w.])(Label|Button|Menu|Toggle|Tab|ContentUnavailableView)\\(((?:[^()]|\\([^()]*\\))*?),(\\s*)systemImage:",
+      "replace": "\\1(\\2,\\3symbol:",
+      "note": "systemImage: → symbol: (Label, Button, Menu, Toggle, Tab, ContentUnavailableView)"
+    }
+  ]
+}

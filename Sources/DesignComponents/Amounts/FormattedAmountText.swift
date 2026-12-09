@@ -148,7 +148,7 @@ public struct FormattedAmountText: View {
             unit = Text(" " + unitString)
         case .systemImage(let name):
             // A symbol inside the text, set in its font (7.0.0, outside the Icon rule).
-            unit = Text(" \(Image(systemName: name))")
+            unit = Text(" \(Image(symbol: name))")
         case .numberOnly:
             return nil
         }

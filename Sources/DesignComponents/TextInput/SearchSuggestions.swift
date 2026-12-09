@@ -225,7 +225,7 @@ public struct SearchSuggestionsContent: View {
                         Button(role: .destructive) {
                             recent?.wrappedValue.remove(recentQuery)
                         } label: {
-                            Label(String(localized: "search.recent.remove", defaultValue: "Remove"), systemImage: "trash")
+                            Label(String(localized: "search.recent.remove", defaultValue: "Remove"), symbol: "trash")
                         }
                     }
                 }

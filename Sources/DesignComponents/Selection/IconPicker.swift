@@ -102,7 +102,7 @@ public struct IconPicker: View {
                         dismiss()
                     } label: {
                         // A system bar's item: iOS draws its symbol (7.0.0, outside the Icon rule).
-                        Image(systemName: "checkmark")
+                        Image(symbol: "checkmark")
                     }
                     .dsButton()
                 }

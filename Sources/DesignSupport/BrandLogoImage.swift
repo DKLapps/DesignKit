@@ -51,7 +51,7 @@ struct BrandLogoImage: View {
     }
 
     private var fallbackIcon: some View {
-        Image(systemName: "creditcard")
+        Image(symbol: "creditcard")
             .font(.system(size: size * 0.6))
             .foregroundStyle(.secondary)
             .frame(width: size, height: size)

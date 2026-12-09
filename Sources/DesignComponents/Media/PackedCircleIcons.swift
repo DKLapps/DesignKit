@@ -348,7 +348,7 @@ struct PackedSymbol: View {
 
     var body: some View {
         let side = diameter - 2 * PackedCircleMetrics.symbolPadding(for: diameter)
-        Image(systemName: name)
+        Image(symbol: name)
             .resizable()
             .aspectRatio(contentMode: .fit)
             .foregroundStyle(color)

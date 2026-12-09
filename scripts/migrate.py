@@ -15,7 +15,10 @@ Run it from the app's root, dry first:
     python3 <DesignKit>/scripts/migrate.py --from 7.4.0 --to 8.0.0 --source Tenra          # what would change
     python3 <DesignKit>/scripts/migrate.py --from 7.4.0 --to 8.0.0 --source Tenra --apply  # change it
 
-Every major after --from up to --to runs, in order. It prints each file it changes with its
+Every major after --from up to --to runs, in order. A rules file that is not a version runs on
+its own with --rules and no versions (vNext): `--rules symbols` moves the calls that hand a
+symbol to the system by name onto Image(symbol:) / Label(_:symbol:), which follow
+DesignKitTheme.symbols. It prints each file it changes with its
 rewrites and TODOs, then the totals. A TODO already above a line is not added twice, so it can
 run again. Build, read the TODOs, follow docs/migration-X.0.md for them, and remove them.
 """
@@ -40,7 +43,7 @@ def majors(start, end):
     """The rules files of the majors after `start` up to `end`, in order."""
     found = []
     for name in os.listdir(RULES):
-        if name.endswith(".json"):
+        if name.endswith(".json") and name[0].isdigit():
             v = version(name[:-5])
             if start < v <= end:
                 found.append((v, os.path.join(RULES, name)))
@@ -91,17 +94,25 @@ def swift_files(root, sources):
 
 def main(argv):
     parser = argparse.ArgumentParser(description="Move an app's code to a new major DesignKit.")
-    parser.add_argument("--from", dest="start", required=True, help="the DesignKit version the app is on")
-    parser.add_argument("--to", dest="end", required=True, help="the DesignKit version it moves to")
+    parser.add_argument("--from", dest="start", help="the DesignKit version the app is on")
+    parser.add_argument("--to", dest="end", help="the DesignKit version it moves to")
+    parser.add_argument("--rules", help="run one rules file that is not a major (scripts/migrations/<name>.json)")
     parser.add_argument("--root", default=os.getcwd(), help="the app's root (default: the current folder)")
     parser.add_argument("--source", action="append", required=True, help="a folder of Swift code (repeatable)")
     parser.add_argument("--apply", action="store_true", help="write the changes (default: only list them)")
     args = parser.parse_args(argv)
 
-    files = majors(version(args.start), version(args.end))
-    if not files:
-        print(f"No major between {args.start} and {args.end} has migration rules: nothing to do.")
-        return 0
+    if args.rules:
+        files = [os.path.join(RULES, f"{args.rules}.json")]
+        if not os.path.exists(files[0]):
+            parser.error(f"no rules file scripts/migrations/{args.rules}.json")
+    elif args.start and args.end:
+        files = majors(version(args.start), version(args.end))
+        if not files:
+            print(f"No major between {args.start} and {args.end} has migration rules: nothing to do.")
+            return 0
+    else:
+        parser.error("give --from and --to, or --rules")
     rule_sets = [load(path) for path in files]
     print("Majors: " + ", ".join(major for major, _, _ in rule_sets))
 

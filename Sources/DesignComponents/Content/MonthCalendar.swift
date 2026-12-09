@@ -19,7 +19,7 @@ import DesignSupport
 /// @State private var byDay: [Date: [Trip]] = [:]
 ///
 /// MonthCalendar(range: range, itemsByDay: byDay, itemName: \.title) { trip in
-///     Image(systemName: "tent.fill").foregroundStyle(AppColors.accent)
+///     Image(symbol: "tent.fill").foregroundStyle(AppColors.accent)
 /// } accessory: { period in
 ///     Text(verbatim: "\(count(in: period))")
 /// }

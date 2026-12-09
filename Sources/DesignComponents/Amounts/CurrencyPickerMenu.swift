@@ -52,7 +52,7 @@ public struct CurrencyPickerMenu: View {
                         Spacer()
                         if selection == currency.code {
                             // A system menu's item: iOS draws its symbol (7.0.0, outside the Icon rule).
-                            Image(systemName: "checkmark")
+                            Image(symbol: "checkmark")
                         }
                     }
                 }
@@ -64,7 +64,7 @@ public struct CurrencyPickerMenu: View {
                 Button(action: onCustomize) {
                     Label(
                         String(localized: "currency.customizeAction", defaultValue: "Customize…"),
-                        systemImage: "slider.horizontal.3"
+                        symbol: "slider.horizontal.3"
                     )
                 }
             }

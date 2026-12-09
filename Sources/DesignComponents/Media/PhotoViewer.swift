@@ -101,7 +101,7 @@ public struct PhotoViewer<Item: Identifiable, Photo: View, Caption: View, Action
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(closeTitle, systemImage: "xmark") { dismiss() }
+                    Button(closeTitle, symbol: "xmark") { dismiss() }
                 }
                 if hasActions, let item = current, let control = actions(item) {
                     ToolbarItem(placement: .topBarTrailing) {

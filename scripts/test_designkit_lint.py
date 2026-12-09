@@ -90,6 +90,31 @@ class TokensTests(unittest.TestCase):
             self.assertEqual(status, 0)
             self.assertNotIn("system-refreshable", text)
 
+    def test_system_symbol_is_a_warning(self):
+        code = ('Image(systemName: "x")\nLabel("T", systemImage: "x")\n'
+                'Button(title, systemImage: "plus") { add() }\nlet image = UIImage(systemName: name)\n')
+        with AppFolder({"Screen.swift": code}) as root:
+            status, text = run(root, "tokens")
+            self.assertEqual(status, 0)
+            self.assertEqual(text.count("design-lint system-symbol"), 4)
+
+    def test_symbol_api_and_component_parameters_pass(self):
+        code = ('Image(symbol: "x")\nLabel("T", symbol: "x")\nUIImage.symbol(name)\n'
+                'StatTile(title: "T", value: "7", systemImage: "fish")\n'
+                'AppShortcut(intent: Log(), phrases: [], shortTitle: "Log", systemImageName: "plus")\n')
+        with AppFolder({"Screen.swift": code}) as root:
+            status, text = run(root, "tokens")
+            self.assertEqual(status, 0)
+            self.assertNotIn("system-symbol", text)
+
+    def test_sources_draw_no_system_symbol(self):
+        # DesignKit's own components draw every symbol through DesignKitSymbols.
+        repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        hits = designkit_lint.scan_tokens(repo, ["Sources"], [], designkit_lint.TOKEN_WARNINGS)
+        found = [f"{rel}:{number}" for rel, rules in hits.items()
+                 for number, _ in rules.get("system-symbol", [])]
+        self.assertEqual(found, [])
+
     def test_form_section_is_not_a_form(self):
         with AppFolder({"Screen.swift": "FormSection { }\nEditForm { }\n"}) as root:
             self.assertEqual(run(root, "tokens")[0], 0)
