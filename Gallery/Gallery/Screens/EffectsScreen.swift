@@ -701,7 +701,7 @@ private struct HeroPicturePage: View {
                 "Any view fills it: RemotePhoto (the app's loader and cache), an Image that is .resizable().scaledToFill(). It is cropped to the hero. While a RemotePhoto loads, a still dark fill (or its placeholderKey's small version, blurred) stands in: no shimmer behind the text (8.15.0).",
                 "Pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it moves at half the content's pace, behind it (8.15.0, with .heroScrollEdge(); no parallax under Reduce Motion). “Open as a screen” shows both.",
                 ".heroScrollEdge(isHeroUnderBar:) on the scroll view: the picture reaches the screen's top, the bar's buttons and the status bar are light while it is under them, and the screen knows when to show the bar's title. “Open as a screen” shows it.",
-                ".heroFoot() (vNext) on the hero's last view lays it across the foot: the picture fades into the page behind it, from its top to its foot, so it stands half on the picture and half on the page, and a card in it is frosted, its grey translucent over the picture blurred. The hero ends with it, with no foot of its own below. Turn on “Card across the foot”.",
+                ".heroFoot() (8.28.0) on the hero's last view lays it across the foot: the picture fades into the page behind it, from its top to its foot, so it stands half on the picture and half on the page, and a card in it is frosted, its grey translucent over the picture blurred. The hero ends with it, with no foot of its own below. Turn on “Card across the foot”.",
                 "subject: (8.17.0) a cut-out figure in front of the picture, as a game's hero before its world: a square as wide as the hero, or as tall as the hero below the bars where that is less, centred, its top at the bars' foot. Blurred and darkened with the picture under the text; scrolled up, it moves at three quarters of the content's pace, the picture behind it at half. Nothing stands in for it while it loads or if it fails (RemotePhotoLoading.hidden). Turn on “Figure”.",
             ],
             dos: [
@@ -783,7 +783,7 @@ private struct HeroPicturePage: View {
 
 /// A trip's hero, centred: room for the picture, the name where a logo would be, a line of facts,
 /// the buttons and a short description; with `foot`, the progress on a card across the hero's
-/// foot (`.heroFoot()`, vNext).
+/// foot (`.heroFoot()`, 8.28.0).
 private struct HeroPictureSample: View {
     let sample: Int
     var foot = false

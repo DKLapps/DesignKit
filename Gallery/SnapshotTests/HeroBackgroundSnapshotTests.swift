@@ -9,7 +9,7 @@
 //  screen), and `ScoreGaugeCard(amount:)` as a hero, as on a screen, a long amount shrunk to
 //  stay inside the arc (4.5.1); a hero on a photo (8.14.0, `.heroBackground(picture:)`), and on a
 //  backdrop with a figure in front of it (8.17.0, `.heroBackground(picture:subject:)`), and with
-//  a frosted card across its foot (vNext, `.heroFoot()`).
+//  a frosted card across its foot (8.28.0, `.heroFoot()`).
 //
 
 import SwiftUI
@@ -84,7 +84,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// A card across the hero's foot (vNext, `.heroFoot()`): the picture fades into the page
+        /// A card across the hero's foot (8.28.0, `.heroFoot()`): the picture fades into the page
         /// behind it, from its top to its foot, and the card is frosted, its grey translucent over
         /// the picture blurred; under it the page goes on.
         @Test func heroOnPictureWithFoot() async {

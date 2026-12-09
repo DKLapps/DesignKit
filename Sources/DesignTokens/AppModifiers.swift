@@ -88,13 +88,13 @@ private struct CardSurface: ViewModifier {
         content
             // The content lies on the card: its knockouts take the card's colour (8.20.0).
             .environment(\.isOnCard, true)
-            // A card inside a frosted one is drawn as usual (vNext).
+            // A card inside a frosted one is drawn as usual (8.28.0).
             .environment(\.isCardFrosted, false)
             .contentShape(Rectangle())
             .clipShape(.rect(cornerRadius: radius))
             .background {
                 if isFrosted {
-                    // Frosted (vNext, `.heroFoot()`): what lies behind, blurred, under the card's
+                    // Frosted (8.28.0, `.heroFoot()`): what lies behind, blurred, under the card's
                     // grey made translucent.
                     Color.clear
                         .background(AppColors.Background.card.opacity(CardFrost.tint), in: .rect(cornerRadius: radius))

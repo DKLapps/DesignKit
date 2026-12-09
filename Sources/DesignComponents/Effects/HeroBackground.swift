@@ -23,7 +23,7 @@
 //  screen's top, sharp where nothing is over it, then flowing into its own colours, blurred and
 //  darkened, where the hero's text and buttons are, in white, in both modes. At its foot (8.24.0)
 //  the blurred picture fades into the page, below the hero's content, where it ended on an edge;
-//  or (vNext) behind the hero's last card, marked `.heroFoot()`, which then stands half on the
+//  or (8.28.0) behind the hero's last card, marked `.heroFoot()`, which then stands half on the
 //  picture and half on the page, frosted.
 //  The bar's buttons and the status bar are light while it is under them.
 //  `.heroScrollEdge(isHeroUnderBar:)` tells the screen while the hero is under the bar: a screen
@@ -68,7 +68,7 @@ extension EnvironmentValues {
     /// Inside `.heroBackground(_:)` in light mode (4.5.1): on its pale tint, where a hero's text
     /// that is grey on the page is black.
     @Entry var heroOnPale: Bool = false
-    /// Inside `.heroBackground(picture:)` (vNext): `.heroFoot()` lays its view across the foot.
+    /// Inside `.heroBackground(picture:)` (8.28.0): `.heroFoot()` lays its view across the foot.
     @Entry var isInPictureHero: Bool = false
 }
 
@@ -176,7 +176,7 @@ public extension View {
         modifier(HeroPictureBackgroundModifier(picture: picture(), subject: subject(), clearHeight: clearHeight))
     }
 
-    /// The last view of a picture hero, across its foot (vNext): the picture fades into the page
+    /// The last view of a picture hero, across its foot (8.28.0): the picture fades into the page
     /// behind it, from its top to its foot, so it stands half on the picture and half on the
     /// page, and a card in it (`cardStyle()`, a `StatsStrip`) is frosted: its grey, translucent,
     /// over the picture blurred. The hero ends with it: it keeps no foot of its own below.
@@ -237,7 +237,7 @@ public enum HeroPictureMetrics {
     /// …and is blurred and shaded through this far below it.
     static let blendBelow: CGFloat = 120
     /// The hero's foot (8.24.0): this much room under its content, where the blurred picture fades
-    /// into the page. It ended on the page with an edge. Under a `.heroFoot()` view (vNext) the
+    /// into the page. It ended on the page with an edge. Under a `.heroFoot()` view (8.28.0) the
     /// picture fades behind that view instead, over its height.
     public static let fade: CGFloat = 64
     /// How opaque the picture is down its foot: eased at both ends, so the fade has no edge of
@@ -389,7 +389,7 @@ private struct HeroPictureBackgroundModifier<Picture: View, Subject: View>: View
             .environment(\.colorScheme, .dark)
             .environment(\.heroTone, .onColor)
             .environment(\.isInPictureHero, true)
-            // The view across the foot, if the hero marks one (vNext): the picture fades behind it.
+            // The view across the foot, if the hero marks one (8.28.0): the picture fades behind it.
             .backgroundPreferenceValue(HeroFootKey.self) { foot in
                 HeroPictureFill(picture: picture, subject: subject, clearHeight: clearHeight, foot: foot)
             }
@@ -405,7 +405,7 @@ private struct HeroPictureBackgroundModifier<Picture: View, Subject: View>: View
 /// The picture from the screen's top edge to the hero's foot: sharp down to the end of the clear
 /// part, then a blurred copy and black over it take over, through `HeroPictureMetrics.blendBelow`;
 /// over the foot's last `HeroPictureMetrics.fade` it fades into the page (8.24.0), or behind the
-/// `.heroFoot()` view, from its top to its foot (vNext).
+/// `.heroFoot()` view, from its top to its foot (8.28.0).
 /// Pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it
 /// moves at half the content's pace (8.15.0). While it loads, a still dark fill, or its small
 /// version blurred, stands in: no shimmer behind the hero's text (`RemotePhotoLoading.still`).
@@ -419,7 +419,7 @@ struct HeroPictureFill<Picture: View, Subject: View>: View {
     let picture: Picture
     let subject: Subject
     let clearHeight: CGFloat
-    /// The view across the foot (`.heroFoot()`, vNext), the picture fading behind it; nil: the
+    /// The view across the foot (`.heroFoot()`, 8.28.0), the picture fading behind it; nil: the
     /// picture fades over the hero's last `HeroPictureMetrics.fade`.
     var foot: Anchor<CGRect>? = nil
     /// From the hero's top up to the screen's top edge (`.heroScrollEdge()`).
@@ -487,7 +487,7 @@ struct HeroPictureFill<Picture: View, Subject: View>: View {
                 }
                 .clipped()
                 // The foot: the blurred picture fades into the page, eased, where it ended on an
-                // edge; behind the view across the foot, over its height (vNext).
+                // edge; behind the view across the foot, over its height (8.28.0).
                 .mask {
                     if let foot = foot.map({ proxy[$0] }) {
                         VStack(spacing: 0) {
@@ -587,7 +587,7 @@ final class HeroScrollState {
     }
 }
 
-/// `.heroFoot()` (vNext): inside a picture hero, the view's bounds for the picture to fade behind,
+/// `.heroFoot()` (8.28.0): inside a picture hero, the view's bounds for the picture to fade behind,
 /// its cards frosted, and the hero's own foot taken back (the view ends the hero). Elsewhere,
 /// nothing.
 private struct HeroFootModifier: ViewModifier {
@@ -607,7 +607,7 @@ private struct HeroFootModifier: ViewModifier {
     }
 }
 
-/// The bounds of the view across a picture hero's foot (`.heroFoot()`, vNext); the first one.
+/// The bounds of the view across a picture hero's foot (`.heroFoot()`, 8.28.0); the first one.
 struct HeroFootKey: PreferenceKey {
     static let defaultValue: Anchor<CGRect>? = nil
     static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
