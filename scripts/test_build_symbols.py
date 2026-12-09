@@ -4,6 +4,7 @@ symbol catalog. Run: pip install svgelements==1.9.6; python3 scripts/test_build_
 (CI's Changelog job runs it)."""
 
 import contextlib
+import functools
 import io
 import json
 import os
@@ -20,6 +21,11 @@ STYLES = ("thin", "light", "regular", "bold", "fill")
 
 def table():
     return json.loads((build_symbols.SOURCES / "symbols.json").read_text(encoding="utf-8"))
+
+
+@functools.lru_cache(maxsize=1)
+def catalog():
+    return build_symbols.build()
 
 
 def run(*args):
@@ -45,6 +51,33 @@ class TableTests(unittest.TestCase):
         for name in ("wifi", "antenna.radiowaves.left.and.right", "waveform"):
             self.assertIn(name, table())
             self.assertIsNone(table()[name], name)
+
+
+class CatalogTests(unittest.TestCase):
+    def test_svg_size_budget(self):
+        files = catalog()
+        heavy = sorted((len(text.encode("utf-8")), name) for name, text in files.items()
+                       if name.endswith(".svg") and len(text.encode("utf-8")) > build_symbols.SVG_BUDGET)
+        self.assertEqual(heavy, [])
+
+    def test_sets_are_named_after_phosphor(self):
+        sets = {name.split("/")[0] for name in catalog() if name.endswith(".svg")}
+        self.assertIn("ph.gear-six.symbolset", sets)
+        self.assertIn("ph.gear-six.fill.symbolset", sets)
+        self.assertNotIn("ph.gearshape.symbolset", sets)
+
+    def test_table_has_outline_and_fill(self):
+        entries = build_symbols.table_entries()
+        for apple, phosphor in table().items():
+            if phosphor is None:
+                self.assertNotIn(apple, entries)
+                self.assertNotIn(f"{apple}.fill", entries)
+            else:
+                self.assertEqual(entries[apple], f"ph.{phosphor}")
+                self.assertEqual(entries[f"{apple}.fill"], f"ph.{phosphor}.fill")
+        swift = build_symbols.swift_table()
+        self.assertIn('"gearshape.fill": "ph.gear-six.fill",', swift)
+        self.assertIn("extension DesignKitSymbols", swift)
 
 
 class UnmappedTests(unittest.TestCase):

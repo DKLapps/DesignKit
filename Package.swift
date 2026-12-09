@@ -18,10 +18,12 @@ let package = Package(
             name: "DesignTokens",
             resources: [.process("Resources/Fonts")]
         ),
-        // Portable infrastructure: formatters, haptics, icon abstraction, IconView.
+        // Portable infrastructure: formatters, haptics, icon abstraction, IconView, and the
+        // Phosphor symbol catalog (Resources/Symbols.xcassets, scripts/build_symbols.py).
         .target(
             name: "DesignSupport",
-            dependencies: ["DesignTokens"]
+            dependencies: ["DesignTokens"],
+            resources: [.process("Resources")]
         ),
         // Pure presentation components built on Tokens + Support. The Metal shaders ship
         // compiled (Shaders/build.sh), so consumers need no Metal Toolchain.

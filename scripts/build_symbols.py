@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Phosphor icons → custom SF symbols for the Gallery's Foundations → Icons (docs/plans/2026-12-08-icon-set-design.md).
+"""Phosphor icons → custom SF symbols in DesignSupport (docs/plans/2026-12-09-phosphor-rollout.md).
 
-Each icon in Icons/phosphor/symbols.json becomes two symbol image sets in the Gallery's asset
-catalog: `ph.<name>` (the outline) and `ph.<name>.fill`, named after the Apple symbol it stands in
-for, so `.symbolVariant(.fill)` and a tab bar's selected state find the filled one.
+Icons/phosphor/symbols.json maps an Apple symbol's base name to a Phosphor icon (or null: the
+Apple symbol stays). Each Phosphor icon there becomes two symbol image sets in
+Sources/DesignSupport/Resources/Symbols.xcassets, `ph.<phosphor>` (the outline) and
+`ph.<phosphor>.fill`, and DesignKitSymbols+Table.swift maps every Apple name, with and without
+`.fill`, to its set: `DesignKitSymbols.resolve` reads it when `DesignKitTheme.symbols` is
+`.phosphor`.
 
 Phosphor draws four line weights and a fill as separate outlines whose paths do not match point
 for point, so iOS cannot interpolate between them. The template is therefore a static one with
@@ -16,8 +19,10 @@ Sizing: Phosphor's 256-unit grid keeps its drawing in about 208 units; those 208
 symbols, × 0.783 small and × 1.29 large. Margins sit `BEARING` units outside the drawing.
 
     pip install svgelements==1.9.6
-    python3 scripts/build_symbols.py            # writes the symbol sets
-    python3 scripts/build_symbols.py --check    # fails when they are out of date
+    python3 scripts/build_symbols.py            # writes the symbol sets and the Swift table
+    python3 scripts/build_symbols.py --check    # fails when either is out of date
+    python3 scripts/build_symbols.py --import <unpacked @phosphor-icons/core>   # the SVG sources
+    python3 scripts/build_symbols.py --unmapped Sources Gallery <app folders>   # names without a row
 """
 from __future__ import annotations
 
@@ -37,7 +42,11 @@ STYLES = ("thin", "light", "regular", "bold", "fill")
 # .sfSymbol(, symbol:, icon:).
 LITERAL = re.compile(r'(?:systemName:|systemImage:|Icon\(|\.sfSymbol\(|symbol:|systemImage =|icon:)\s*'
                      r'"([a-z0-9]+(?:\.[a-z0-9]+)*)"')
-CATALOG = ROOT / "Gallery" / "Gallery" / "Assets.xcassets" / "Phosphor"
+CATALOG = ROOT / "Sources" / "DesignSupport" / "Resources" / "Symbols.xcassets"
+TABLE = ROOT / "Sources" / "DesignSupport" / "DesignKitSymbols+Table.swift"
+# The largest a set's SVG may be: 27 drawings of the most detailed icon (brain, 175 KB) with
+# two decimals. The app ships the compiled catalog, not these files.
+SVG_BUDGET = 200_000
 
 WEIGHTS = ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"]
 OUTLINE_STYLE = {
@@ -54,7 +63,7 @@ BEARING = 3.0                  # template units from the drawing to each margin,
 
 
 def number(value: float) -> str:
-    text = f"{value:.4f}".rstrip("0").rstrip(".")
+    text = f"{value:.2f}".rstrip("0").rstrip(".")
     return "0" if text in ("-0", "") else text
 
 
@@ -104,6 +113,7 @@ def template(name: str, styles: dict[str, Path]) -> str:
     """A static template (SF Symbols template 3.0) with all 27 variants and their margins."""
     guides: list[str] = []
     symbols: list[str] = []
+    drawn: dict[tuple[int, float], tuple[str, float, float]] = {}
     line = 'style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;"'
     margin = 'style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;"'
     for size, (baseline, _) in SCALES.items():
@@ -114,7 +124,10 @@ def template(name: str, styles: dict[str, Path]) -> str:
         for index, weight in enumerate(WEIGHTS):
             variant = f"{weight}-{size}"
             column = FIRST_COLUMN + COLUMN_STEP * index
-            d, left, right = glyph(styles[weight], scale)
+            key = (id(styles[weight]), scale)
+            if key not in drawn:
+                drawn[key] = glyph(styles[weight], scale)
+            d, left, right = drawn[key]
             bearing = BEARING * scale
             top, bottom = baseline - 95.0 * scale, baseline + 24.0 * scale
             for side, x in (("left", column + left - bearing), ("right", column + right + bearing)):
@@ -157,23 +170,46 @@ def symbol_set(name: str, svg: str) -> dict[str, str]:
     }
 
 
+def read_table() -> dict[str, str | None]:
+    return json.loads((SOURCES / "symbols.json").read_text(encoding="utf-8"))
+
+
 def build() -> dict[str, str]:
-    table = json.loads((SOURCES / "symbols.json").read_text(encoding="utf-8"))
+    """The asset catalog's files by path: a pair of sets per Phosphor icon, however many Apple
+    names share it."""
     files = {"Contents.json": json.dumps({"info": {"author": "xcode", "version": 1}}, indent=2) + "\n"}
-    for apple_name, phosphor_name in table.items():
-        if phosphor_name is None:
-            continue
+    for phosphor_name in sorted({name for name in read_table().values() if name}):
         outline = {style: read_path(SOURCES / style / f"{phosphor_name}.svg")
                    for style in ("thin", "light", "regular", "bold")}
         fill = read_path(SOURCES / "fill" / f"{phosphor_name}.svg")
-        name = f"ph.{apple_name}"
+        name = f"ph.{phosphor_name}"
         files.update(symbol_set(name, template(name, {w: outline[OUTLINE_STYLE[w]] for w in WEIGHTS})))
         files.update(symbol_set(f"{name}.fill", template(f"{name}.fill", {w: fill for w in WEIGHTS})))
     return files
 
 
-def read_table() -> dict[str, str | None]:
-    return json.loads((SOURCES / "symbols.json").read_text(encoding="utf-8"))
+def table_entries() -> dict[str, str]:
+    """Every Apple name with a pair, and its `.fill`, → the set's name."""
+    entries: dict[str, str] = {}
+    for apple_name, phosphor_name in read_table().items():
+        if phosphor_name:
+            entries[apple_name] = f"ph.{phosphor_name}"
+            entries[f"{apple_name}.fill"] = f"ph.{phosphor_name}.fill"
+    return dict(sorted(entries.items()))
+
+
+def swift_table() -> str:
+    rows = "\n".join(f'        "{apple}": "{custom}",' for apple, custom in table_entries().items())
+    return (
+        "// Generated by scripts/build_symbols.py from Icons/phosphor/symbols.json. Do not edit.\n"
+        "\n"
+        "extension DesignKitSymbols {\n"
+        "    /// An Apple symbol's name → its Phosphor symbol set in `bundle`.\n"
+        "    static let phosphor: [String: String] = [\n"
+        f"{rows}\n"
+        "    ]\n"
+        "}\n"
+    )
 
 
 def import_sources(package: FilePath) -> int:
@@ -226,13 +262,18 @@ def main(argv: list[str] | None = None) -> int:
             print(name)
         return 0
     files = build()
+    swift = swift_table()
+    sets = sum(1 for name in files if name.endswith(".svg"))
+    size = sum(len(text.encode("utf-8")) for text in files.values())
+    summary = f"{sets} symbol sets, {size / 1_000_000:.1f} MB, {len(table_entries())} names"
     if args.check:
         on_disk = {str(p.relative_to(CATALOG)): p.read_text(encoding="utf-8")
                    for p in CATALOG.rglob("*") if p.is_file()} if CATALOG.exists() else {}
-        if on_disk != files:
+        table_on_disk = TABLE.read_text(encoding="utf-8") if TABLE.exists() else ""
+        if on_disk != files or table_on_disk != swift:
             print("Symbol sets are out of date: run python3 scripts/build_symbols.py", file=sys.stderr)
             return 1
-        print(f"{len(files) // 2} symbol sets up to date")
+        print(f"{summary}: up to date")
         return 0
     if CATALOG.exists():
         shutil.rmtree(CATALOG)
@@ -240,7 +281,8 @@ def main(argv: list[str] | None = None) -> int:
         target = CATALOG / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
-    print(f"wrote {len(files) // 2} symbol sets to {CATALOG.relative_to(ROOT)}")
+    TABLE.write_text(swift, encoding="utf-8")
+    print(f"wrote {summary} to {CATALOG.relative_to(ROOT)} and {TABLE.relative_to(ROOT)}")
     return 0
 
 

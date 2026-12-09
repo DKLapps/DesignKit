@@ -39,4 +39,19 @@ public enum DesignKitTheme {
     /// ```
     /// A subtree can differ with `.surfaceStyle(_:)`.
     nonisolated(unsafe) public static var surface: SurfaceStyle = .glass
+
+    /// The icons every symbol draws with (vNext): `.apple` (SF Symbols, the default) or
+    /// `.phosphor`, the Phosphor set DesignKit carries. Names stay Apple's in code and data;
+    /// what DesignKit draws by name (its components, `Image(symbol:)`, `Label(_:symbol:)`) is
+    /// Phosphor's pair for it, or Apple's symbol where Phosphor has none.
+    ///
+    /// Set it once, next to the accent, before any view renders, and in the entry point of each
+    /// extension (widgets, a Live Activity) too:
+    /// ```swift
+    /// init() {
+    ///     DesignKitTheme.accent = .teal
+    ///     DesignKitTheme.symbols = .phosphor
+    /// }
+    /// ```
+    nonisolated(unsafe) public static var symbols: SymbolSet = .apple
 }
