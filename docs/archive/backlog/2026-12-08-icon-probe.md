@@ -1,13 +1,13 @@
 ---
-status: blocked
+status: done
 type: research
 priority: 2
 size: m
 created: 2026-12-08
 updated: 2026-12-09
-needs-owner: "look at Foundations → Icons in the Gallery on TestFlight and choose: Phosphor, another set, or stay on SF Symbols"
 branch: claude/icon-probe
 plan: plans/2026-12-08-icon-set-design.md
+pr: 139
 ---
 # Icon set probe: 20 Phosphor icons as custom symbols
 
@@ -24,8 +24,8 @@ Done when:
 - the snapshot `phosphorNextToApple` is recorded, and the comparison page shows Apple's symbols
   from `appleSymbolSheets`.
 
-Notes: the first, second and fourth conditions are met. The page stays in the Gallery as
-Foundations → Icons (the owner, 2026-12-09), with the sources in `Icons/phosphor` and
-`scripts/build_symbols.py` on main; the comparison page's Apple sheets stay on the
-`claude/icon-probe` branch. What the owner decides goes into the plan's phase 1. Findings are in
-the plan ("Как подключать").
+Notes: done. The owner looked at Gallery 8.27.0 (166) on a phone and chose Phosphor
+(2026-12-09, [decisions/2026-12-09-phosphor-icons.md](../../decisions/2026-12-09-phosphor-icons.md)).
+The page stays in the Gallery as Foundations → Icons, with the sources in `Icons/phosphor` and
+`scripts/build_symbols.py`; the comparison page's Apple sheets stay on the `claude/icon-probe`
+branch. Next: [plans/2026-12-09-phosphor-rollout.md](../../plans/2026-12-09-phosphor-rollout.md).

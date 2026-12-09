@@ -1,9 +1,10 @@
 ---
-status: draft
+status: approved
 kind: design
 created: 2026-12-08
 updated: 2026-12-09
-tasks: [2026-12-08-icon-probe]
+approved: 2026-12-09
+tasks: [2026-12-08-icon-probe, 2026-12-09-phosphor-designkit, 2026-12-09-phosphor-picker]
 ---
 # Свой набор иконок вместо SF Symbols
 
@@ -90,5 +91,8 @@ tasks: [2026-12-08-icon-probe]
 
 ## Решения за владельцем
 
-1. Набор: Phosphor или другой (после пробы на телефоне).
-2. Пикер Tenra: меньше форм, но в одном стиле, или оставить в пикере символы Apple.
+1. Набор: **Phosphor** (владелец, 2026-12-09, после пробы на телефоне;
+   [decisions/2026-12-09-phosphor-icons.md](../decisions/2026-12-09-phosphor-icons.md)). План
+   работ: [2026-12-09-phosphor-rollout.md](2026-12-09-phosphor-rollout.md).
+2. Пикер Tenra: меньше форм, но в одном стиле, или оставить в пикере символы Apple (задача
+   2026-12-09-phosphor-picker).
