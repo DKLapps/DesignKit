@@ -4,7 +4,7 @@ kind: plan
 created: 2026-12-09
 updated: 2026-12-09
 approved: 2026-12-09
-tasks: [2026-12-09-phosphor-designkit, 2026-12-09-phosphor-picker]
+tasks: [2026-12-09-phosphor-designkit, 2026-12-09-phosphor-size, 2026-12-09-phosphor-picker]
 ---
 # Phosphor в DesignKit и в приложениях: план работ
 
@@ -77,28 +77,28 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
   (регулярное выражение из `sym_inventory`: `systemName:`, `systemImage:`, `Icon(`,
   `.sfSymbol(`, `symbol:`, `icon:`), у которых нет ключа в таблице; код выхода 0.
 
-- [ ] **Шаг 1: тесты** в `scripts/test_build_symbols.py` (unittest, как `test_migrate.py`):
+- [x] **Шаг 1: тесты** в `scripts/test_build_symbols.py` (unittest, как `test_migrate.py`):
   `test_every_phosphor_name_has_five_svgs` (у каждого не-`null` значения есть файл в пяти
   папках), `test_keys_are_bases` (ни один ключ не кончается на `.fill`),
   `test_layered_effects_stay_apple` (`wifi`, `antenna.radiowaves.left.and.right`,
   `waveform` — `null`), `test_unmapped_lists_literals_without_a_key` (во временной папке
   `Image(systemName: "foo.bar")` и `Label("x", systemImage: "heart")` → вывод содержит
   `foo.bar` и не содержит `heart`).
-- [ ] **Шаг 2:** `python3 scripts/test_build_symbols.py` — падает.
-- [ ] **Шаг 3:** `--import` и `--unmapped` в `build_symbols.py`.
-- [ ] **Шаг 4: таблица.** Имена — `--unmapped` по `Sources Gallery/Gallery` DesignKit и по
+- [x] **Шаг 2:** `python3 scripts/test_build_symbols.py` — падает.
+- [x] **Шаг 3:** `--import` и `--unmapped` в `build_symbols.py`.
+- [x] **Шаг 4: таблица.** Имена — `--unmapped` по `Sources Gallery/Gallery` DesignKit и по
   исходникам трёх приложений (`origin/main`). Пару ищут по смыслу, а не по слову: имя Phosphor,
   его теги и категории из `dist/index.mjs` пакета, форма в `assets/regular`. Составные символы —
   ближайшая составная иконка Phosphor (`plus.circle` → `plus-circle`,
   `person.crop.circle.badge.plus` → `user-circle-plus`), иначе основная форма. `null`, где формы
   нет или нужна анимация по слоям. Цифры в круге — `number-circle-*`.
-- [ ] **Шаг 5:** `--import`, затем `python3 scripts/test_build_symbols.py` — проходит;
+- [x] **Шаг 5:** `--import`, затем `python3 scripts/test_build_symbols.py` — проходит;
   `--unmapped` по тем же папкам печатает пусто.
-- [ ] **Шаг 6: CI.** В Linux-задаче с `test_migrate.py`: `pip install svgelements==1.9.6`,
+- [x] **Шаг 6: CI.** В Linux-задаче с `test_migrate.py`: `pip install svgelements==1.9.6`,
   `python3 scripts/test_build_symbols.py`, `python3 scripts/build_symbols.py --check`. В задаче
   Gallery badges: `--unmapped` по DesignKit и трём приложениям, каждая строка вывода —
   `::warning`.
-- [ ] **Шаг 7:** коммит «Icons: a Phosphor pair for every symbol the apps draw».
+- [x] **Шаг 7:** коммит «Icons: a Phosphor pair for every symbol the apps draw».
 
 ### Task 2: каталог в пакете и API выбора набора
 
@@ -124,7 +124,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
 - Набор символа в каталоге называется по иконке Phosphor (`ph.gear-six`, `ph.gear-six.fill`):
   несколько имён Apple делят один набор.
 
-- [ ] **Шаг 1: тесты** `DesignKitSymbolsTests`: `appleKeepsTheName`
+- [x] **Шаг 1: тесты** `DesignKitSymbolsTests`: `appleKeepsTheName`
   (`resolve("heart.fill", in: .apple) == .system("heart.fill")`), `phosphorFindsOutlineAndFill`
   (`"heart"` → `.custom("ph.heart")`, `"heart.fill"` → `.custom("ph.heart.fill")`, `"gearshape"`
   → `.custom("ph.gear-six")`), `unknownNameStaysApple` (`"not.a.symbol"` →
@@ -133,14 +133,14 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
   `UIImage(named:in: DesignKitSymbols.bundle, with: nil)` не `nil` и `isSymbolImage`).
   В `test_build_symbols.py`: `test_svg_size_budget` (каждый `.svg` ≤ 30 000 байт),
   `test_table_has_outline_and_fill`.
-- [ ] **Шаг 2:** генератор пишет каталог в `Sources/DesignSupport/Resources/Symbols.xcassets`
+- [x] **Шаг 2:** генератор пишет каталог в `Sources/DesignSupport/Resources/Symbols.xcassets`
   и `DesignKitSymbols+Table.swift`; числа шаблона с двумя знаками после точки; `--check`
   сравнивает оба и печатает число наборов и общий размер. `Package.swift`: у `DesignSupport`
   `resources: [.process("Resources")]`.
-- [ ] **Шаг 3:** `SymbolSet`, `DesignKitTheme.symbols`, `DesignKitSymbols`.
-- [ ] **Шаг 4:** Python-тесты и `--check` проходят здесь; пуш; задача Package + Gallery
+- [x] **Шаг 3:** `SymbolSet`, `DesignKitTheme.symbols`, `DesignKitSymbols`.
+- [x] **Шаг 4:** Python-тесты и `--check` проходят здесь; пуш; задача Package + Gallery
   собирается, `DesignKitSymbolsTests` зелёные в логе CI.
-- [ ] **Шаг 5:** коммит «DesignSupport: the Phosphor symbol catalog and DesignKitTheme.symbols».
+- [x] **Шаг 5:** коммит «DesignSupport: the Phosphor symbol catalog and DesignKitTheme.symbols».
 
 ### Task 3: символ по имени Apple в API SwiftUI и UIKit
 
@@ -158,15 +158,15 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
   `Tab(_:symbol:value:content:)` и `Tab(_:symbol:content:)`,
   `ContentUnavailableView(_:symbol:description:)` — оба вида заголовка
 
-- [ ] **Шаг 1: тест** `uiImageFollowsTheSet`: `UIImage.symbol("heart")` при `.phosphor` равен
+- [x] **Шаг 1: тест** `uiImageFollowsTheSet`: `UIImage.symbol("heart")` при `.phosphor` равен
   `UIImage(named: "ph.heart", in: DesignKitSymbols.bundle, with: nil)` по `pngData()`, при
   `.apple` — `UIImage(systemName: "heart")`; набор ставится и возвращается в `defer`.
-- [ ] **Шаг 2:** `Image(symbol:)` и `UIImage.symbol`: `.custom(name)` →
+- [x] **Шаг 2:** `Image(symbol:)` и `UIImage.symbol`: `.custom(name)` →
   `Image(name, bundle: DesignKitSymbols.bundle)`, `.system(name)` → `Image(systemName:)`.
-- [ ] **Шаг 3:** перегрузки в `SymbolLabels.swift` поверх `Label(title:icon:)` и
+- [x] **Шаг 3:** перегрузки в `SymbolLabels.swift` поверх `Label(title:icon:)` и
   `Tab(value:content:label:)`.
-- [ ] **Шаг 4:** пуш; CI собирает пакет и Gallery на Xcode 26 и 27, тест зелёный.
-- [ ] **Шаг 5:** коммит «DesignSupport: Image(symbol:), UIImage.symbol and the symbol: labels».
+- [x] **Шаг 4:** пуш; CI собирает пакет и Gallery на Xcode 26 и 27, тест зелёный.
+- [x] **Шаг 5:** коммит «DesignSupport: Image(symbol:), UIImage.symbol and the symbol: labels».
 
 ### Task 4: компоненты DesignKit через новый API, линт и перепись для приложений
 
@@ -187,7 +187,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
 - `migrate.py --rules symbols --source … [--apply]` выполняет `scripts/migrations/symbols.json`
   без проверки версий (`--from`/`--to` для него не нужны).
 
-- [ ] **Шаг 1: тесты.** Линт: `Image(systemName: "x")` и `Label("T", systemImage: "x")` →
+- [x] **Шаг 1: тесты.** Линт: `Image(systemName: "x")` и `Label("T", systemImage: "x")` →
   `system-symbol`; `StatTile(title: "T", systemImage: "x")`, `Image(symbol: "x")` и
   `AppShortcut(…, systemImageName: "x")` → ничего; `test_sources_draw_no_system_symbol` —
   `Sources/` DesignKit без `system-symbol`. Перепись: `Image(systemName: n)` → `Image(symbol: n)`,
@@ -196,14 +196,14 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
   withConfiguration: c)` → `UIImage.symbol(n, withConfiguration: c)`, `Tab(t, systemImage: "x",
   value: v)` → `Tab(t, symbol: "x", value: v)`; `systemImageName:` и параметры компонентов
   DesignKit не трогает.
-- [ ] **Шаг 2:** `python3 scripts/test_designkit_lint.py && python3 scripts/test_migrate.py` — падают.
-- [ ] **Шаг 3:** правило линта, `--rules`, `symbols.json` (шаблоны переписи многострочные:
+- [x] **Шаг 2:** `python3 scripts/test_designkit_lint.py && python3 scripts/test_migrate.py` — падают.
+- [x] **Шаг 3:** правило линта, `--rules`, `symbols.json` (шаблоны переписи многострочные:
   флаг `re.S` в пределах одного вызова).
-- [ ] **Шаг 4:** `migrate.py --rules symbols --source Sources --apply`, остаток руками (`Icon`,
+- [x] **Шаг 4:** `migrate.py --rules symbols --source Sources --apply`, остаток руками (`Icon`,
   `ParticleCreatureSpeech`); Python-тесты проходят.
-- [ ] **Шаг 5:** пуш; все снапшоты прежние (набор по умолчанию `.apple`), пакет и три
+- [x] **Шаг 5:** пуш; все снапшоты прежние (набор по умолчанию `.apple`), пакет и три
   приложения собираются.
-- [ ] **Шаг 6:** коммит «Components draw symbols through DesignKitSymbols; lint and rewrite for the apps».
+- [x] **Шаг 6:** коммит «Components draw symbols through DesignKitSymbols; lint and rewrite for the apps».
 
 ### Task 5: Gallery — переключатель набора, страница Icons, снапшоты
 
@@ -222,19 +222,19 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
   раздел «Every symbol»: строка на каждый ключ таблицы — символ Apple, иконка Phosphor, имя, с
   поиском по имени; `null` подписан «Apple».
 
-- [ ] **Шаг 1: тесты.** `SymbolSetSnapshotTests.componentsInPhosphor` — одна карточка:
+- [x] **Шаг 1: тесты.** `SymbolSetSnapshotTests.componentsInPhosphor` — одна карточка:
   `UniversalRow` с иконкой, `DSButton` с `systemImage`, `StatTile`, `SectionHeader` со значком,
   `Icon` на плашке, при `DesignKitTheme.symbols = .phosphor` с возвратом в `defer`, как
   `FoundationsSnapshotTests` с акцентом. `fillVariantFindsTheFillSet`: `ImageRenderer` от
   `Image(symbol: "heart").symbolVariant(.fill)` и от `Image(symbol: "heart.fill")` при
   `.phosphor` дают одинаковый `pngData()`.
-- [ ] **Шаг 2:** переключатель, пресеты, страница.
-- [ ] **Шаг 3:** пуш; ручной запуск CI с `record_snapshots: missing`; посмотреть записанные PNG
+- [x] **Шаг 2:** переключатель, пресеты, страница.
+- [x] **Шаг 3:** пуш; ручной запуск CI с `record_snapshots: missing`; посмотреть записанные PNG
   (Phosphor в светлой, тёмной теме и крупном шрифте); `phosphorNextToApple` — `failed`, если он
   сдвинулся от новых чисел шаблона. Если `fillVariantFindsTheFillSet` красный — `symbolVariant`
   не находит заливку у собственного символа: остановиться и сообщить владельцу (выбранная
   вкладка будет контуром).
-- [ ] **Шаг 4:** коммит «Gallery: the symbol set on the canvas and every pair on Foundations → Icons».
+- [x] **Шаг 4:** коммит «Gallery: the symbol set on the canvas and every pair on Foundations → Icons».
 
 ### Task 6: документы и выпуск DesignKit
 
@@ -246,26 +246,28 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
 - Перенести: `docs/backlog/2026-12-09-phosphor-designkit.md` в `docs/archive/backlog/` (`done`,
   номер PR) тем же PR; работа в приложениях — задачи в их `docs/backlog/`
 
-- [ ] **Шаг 1:** заметка: `### Added` (`SymbolSet`, `DesignKitTheme.symbols`, `Image(symbol:)`,
+- [x] **Шаг 1:** заметка: `### Added` (`SymbolSet`, `DesignKitTheme.symbols`, `Image(symbol:)`,
   `UIImage.symbol`, `symbol:` у `Label`, `Button`, `Menu`, `Toggle`, `Tab`,
   `ContentUnavailableView`, каталог Phosphor), `### Migration` (как включить: строка в
   `App.init()` и в точке входа расширений, `migrate.py --rules symbols`), `### Gallery and
   tooling`. `changelog.py check`, `release.py check --base origin/main` — проходят.
-- [ ] **Шаг 2:** PR, CI зелёный, мерж (владелец разрешил мержить самому); бот выпускает 8.28.0
+- [x] **Шаг 2:** PR, CI зелёный, мерж (владелец разрешил мержить самому); бот выпускает 8.29.0
   и сборку Gallery в TestFlight.
 - [ ] **Шаг 3:** владельцу: Foundations → Icons → «Every symbol», список пар, которые надо
   поменять; правки — патч-версией.
 
 ### Tasks 7–9: приложения (по сессии, в репозитории приложения)
 
-Порядок: Platina → Dalada → Tenra. Начинать, когда workflow **DesignKit update** приложения
+Порядок: Platina → Dalada → Tenra. Начинать после задачи `2026-12-09-phosphor-size` (каталог —
+отдельный продукт `DesignKitPhosphor`) и когда workflow **DesignKit update** приложения
 поднял версию до выпуска задачи 6 (или запустить его вручную).
 
 - [ ] **Шаг 1:** задача в `docs/backlog/` приложения, ветка `claude/…`.
 - [ ] **Шаг 2:** `python3 <DesignKit>/scripts/migrate.py --rules symbols --source <папки Swift> --apply`;
   остаток по `designkit_lint.py tokens` (`system-symbol`) руками; `systemImageName:` App
   Shortcuts не трогать.
-- [ ] **Шаг 3:** `DesignKitTheme.symbols = .phosphor` рядом с `accent` в `App.init()` и в точке
+- [ ] **Шаг 3:** продукт `DesignKitPhosphor` в цели приложения и в каждом расширении, где
+  включается набор; `DesignKitTheme.symbols = .phosphor` рядом с `accent` в `App.init()` и в точке
   входа расширения виджетов (Live Activity там же): Platina `PlatinaApp`, `PlatinaWidgets`;
   Dalada `AppEnvironment`, `DaladaWidgets`; Tenra `DesignKitBridge.configure()`, `TenraWidgets`.
 - [ ] **Шаг 4:** документ DesignKit приложения (Platina `docs/domains/design.md`, Dalada
