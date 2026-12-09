@@ -1006,7 +1006,9 @@ processes of their own.
   for Regular, bold from Semibold up) but Medium, the fill once, as Regular. iOS draws a weight
   the template leaves out as Regular, which is Phosphor's regular for Medium and the same fill
   for every weight; `DesignKitSymbolsTests.reducedSetsDrawLikeFullTemplates` checks this against
-  full templates of a few icons in the tests' resources. A symbol scales with the font and
+  full templates of a few icons in the tests' resources. Compiled, the catalog is about 21 MB
+  (`Assets.car` in `DesignKit_DesignSupport.bundle`, CI's Package + Gallery job prints it), in
+  the app and in each extension that links DesignKit. A symbol scales with the font and
   takes `.fontWeight`, `.imageScale`, `.symbolVariant(.fill)`, bounce,
   wiggle and the other effects that move the whole symbol.
 - **What stays Apple's**: symbols animated by layer (`wifi`, `waveform`, `speaker.wave.*`,

@@ -10,6 +10,10 @@ DesignKit carries the Phosphor icon set as custom symbols, and an app turns ever
 - `DesignKitSymbols.resolve(_:in:)` says what draws a name (`.system` or `.custom`), `DesignKitSymbols.names` lists every name the table knows, and `DesignKitSymbols.bundle` holds the catalog.
 - The catalog: 372 Phosphor icons (2.1.1, MIT), each as an outline and a filled symbol set (`ph.<name>`, `ph.<name>.fill`) in every weight and scale, for the 546 symbol names DesignKit, the Gallery, Tenra, Dalada and Platina draw. `.symbolVariant(.fill)` finds the filled set. Symbols animated by layer (`wifi`, `waveform`, `speaker.wave.*`, the radio waves) and the shapes Phosphor lacks (some currency signs, Apple devices) stay Apple's.
 
+### Changed
+
+- An app is about 21 MB larger once installed, and so is each extension that links DesignKit (widgets, a Live Activity): DesignSupport now carries the Phosphor catalog, whatever `DesignKitTheme.symbols` is.
+
 ### Migration
 
 An app opts in with one line, and moves its own `systemImage:` calls with the rewrite (a warning in the lint lists the ones left):
