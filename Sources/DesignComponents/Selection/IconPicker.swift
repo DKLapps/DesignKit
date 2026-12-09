@@ -118,15 +118,17 @@ public struct IconPicker: View {
 
 // MARK: - Symbols
 
-/// Every catalog symbol by group, "Frequently Used" first, with the catalog's search.
+/// Every catalog symbol by group, "Frequently Used" first, with the catalog's search. Under
+/// Phosphor (`DesignKitTheme.symbols`, vNext) only the symbols with a Phosphor pair, one per icon.
 private struct IconPickerSymbolsTab: View {
     @Binding var selection: IconSource?
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
 
     private var sections: [(title: String, symbols: [String])] {
-        [(String(localized: "iconPicker.frequentlyUsed", defaultValue: "Frequently Used"), IconCatalog.frequentlyUsed)]
-            + IconCatalog.groups.map { ($0.localizedTitle, $0.symbols) }
+        ([(String(localized: "iconPicker.frequentlyUsed", defaultValue: "Frequently Used"), IconCatalog.offeredFrequentlyUsed())]
+            + IconCatalog.offeredGroups().map { ($0.localizedTitle, $0.symbols) })
+            .filter { !$0.symbols.isEmpty }
     }
 
     private var query: String {
@@ -150,6 +152,7 @@ private struct IconPickerSymbolsTab: View {
                 }
             } else {
                 let results = IconCatalog.search(query, groupTitles: IconCatalog.groups.map(\.localizedTitle))
+                // `search` offers the app's set (DesignKitTheme.symbols), as the sections do.
                 if results.isEmpty {
                     ContentUnavailableView.search(text: query)
                 } else {

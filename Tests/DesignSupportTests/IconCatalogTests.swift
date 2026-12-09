@@ -8,6 +8,7 @@
 
 import Testing
 import UIKit
+import DesignTokens
 @testable import DesignSupport
 
 struct IconCatalogTests {
@@ -67,5 +68,55 @@ struct IconCatalogTests {
     @Test func emptyAndUnknownQueries() {
         #expect(IconCatalog.search("   ").isEmpty)
         #expect(IconCatalog.search("zzqxw").isEmpty)
+    }
+
+    // MARK: - Phosphor (vNext)
+
+    private static func phosphorIcon(_ symbol: String) -> String? {
+        guard case .custom(let name) = DesignKitSymbols.resolve(symbol, in: .phosphor) else { return nil }
+        return name.hasSuffix(".fill") ? String(name.dropLast(5)) : name
+    }
+
+    @Test func appleOffersTheWholeCatalog() {
+        #expect(IconCatalog.offeredGroups(in: .apple).map(\.symbols) == IconCatalog.groups.map(\.symbols))
+        #expect(IconCatalog.offeredFrequentlyUsed(in: .apple) == IconCatalog.frequentlyUsed)
+        #expect(IconCatalog.search("кофе", in: .apple) == IconCatalog.search("кофе"))
+    }
+
+    @Test func phosphorOffersOneSymbolPerIcon() {
+        let groups = IconCatalog.offeredGroups(in: .phosphor)
+        #expect(groups.map(\.titleKey) == IconCatalog.groups.map(\.titleKey))
+        let symbols = groups.flatMap(\.symbols)
+        #expect(symbols.count >= 300)
+        let icons = symbols.map(Self.phosphorIcon)
+        #expect(icons.allSatisfy { $0 != nil }, "a symbol without a pair")
+        #expect(Set(icons).count == icons.count, "two symbols share a Phosphor icon")
+        // In catalog order: the first symbol of a shared icon keeps it.
+        #expect(symbols.contains("simcard.fill"))
+        #expect(!symbols.contains("esim.fill"))
+
+        let frequent = IconCatalog.offeredFrequentlyUsed(in: .phosphor)
+        #expect(!frequent.isEmpty)
+        #expect(Set(frequent.map(Self.phosphorIcon)).count == frequent.count)
+    }
+
+    @Test(arguments: ["кофе", "машины", "pet", "dog", "kahve", "コーヒー"])
+    func phosphorSearchStaysInTheSet(query: String) {
+        let offered = Set(IconCatalog.offeredGroups(in: .phosphor).flatMap(\.symbols))
+        let results = IconCatalog.search(query, in: .phosphor)
+        #expect(!results.isEmpty, "\(query)")
+        #expect(results.allSatisfy(offered.contains), "\(query) → \(results.prefix(8))")
+    }
+
+    /// A name a person picked before stays drawable: the set leaves it out of the picker, and
+    /// it draws as Apple's symbol.
+    @Test func leftOutNameStillDraws() {
+        let offered = Set(IconCatalog.offeredGroups(in: .phosphor).flatMap(\.symbols))
+        let leftOut = IconCatalog.allSymbols.filter { !offered.contains($0) }
+        #expect(!leftOut.isEmpty)
+        for symbol in leftOut where Self.phosphorIcon(symbol) == nil {
+            #expect(DesignKitSymbols.resolve(symbol, in: .phosphor) == .system(symbol))
+            #expect(UIImage(systemName: symbol) != nil, "\(symbol)")
+        }
     }
 }

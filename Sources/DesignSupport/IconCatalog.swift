@@ -14,8 +14,14 @@
 //   3. Apple's English keywords and the symbol names themselves.
 //  Pure and `nonisolated`; the index is built once, on first search.
 //
+//  Under `SymbolSet.phosphor` (vNext) the catalog offers only the symbols with a Phosphor pair,
+//  one per Phosphor icon: the first in catalog order keeps it ("simcard.fill" and "esim.fill"
+//  draw one SIM card, so only "simcard.fill" is offered). A stored name the set leaves out still draws,
+//  as Apple's symbol (DesignKitSymbols.resolve).
+//
 
 import Foundation
+import DesignTokens
 
 public nonisolated struct IconCatalogGroup: Sendable {
     /// Localization key of the group's title (`iconPicker.…`, docs/localization-keys.md).
@@ -43,10 +49,31 @@ public nonisolated enum IconCatalog {
     /// Every grouped symbol once, in group order.
     public static let allSymbols: [String] = groups.flatMap(\.symbols)
 
+    /// The groups `set` offers (the app's `DesignKitTheme.symbols` by default), in the order and
+    /// with the titles of `groups`: under `.phosphor` only the symbols with a Phosphor pair, one
+    /// per Phosphor icon across the catalog. A group can come out empty; the picker skips it.
+    public static func offeredGroups(in set: SymbolSet = DesignKitTheme.symbols) -> [IconCatalogGroup] {
+        set == .phosphor ? phosphorGroups : groups
+    }
+
+    /// The "Frequently Used" row `set` offers (the app's `DesignKitTheme.symbols` by default):
+    /// under `.phosphor`, its symbols with a Phosphor pair, one per Phosphor icon.
+    public static func offeredFrequentlyUsed(in set: SymbolSet = DesignKitTheme.symbols) -> [String] {
+        set == .phosphor ? phosphorFrequentlyUsed : frequentlyUsed
+    }
+
     /// Symbols matching `query`, best matches first, then catalog order.
     /// `groupTitles` are the localized titles of `groups`, in the same order, so a
-    /// group name ("Транспорт") finds the whole group.
-    public static func search(_ query: String, groupTitles: [String] = []) -> [String] {
+    /// group name ("Транспорт") finds the whole group. Only the symbols `set` offers (the app's
+    /// `DesignKitTheme.symbols` by default, `offeredGroups(in:)`) come back.
+    public static func search(_ query: String, groupTitles: [String] = [],
+                              in set: SymbolSet = DesignKitTheme.symbols) -> [String] {
+        let all = rankedSearch(query, groupTitles: groupTitles)
+        guard set == .phosphor else { return all }
+        return all.filter(phosphorSymbols.contains)
+    }
+
+    private static func rankedSearch(_ query: String, groupTitles: [String]) -> [String] {
         let whole = normalize(query)
         guard !whole.isEmpty else { return [] }
         let words = whole.split(separator: " ").map(String.init)
@@ -108,6 +135,31 @@ public nonisolated enum IconCatalog {
         "iconPicker.group.nature": "Nature & Weather",
         "iconPicker.group.symbols": "Symbols",
     ]
+
+    // MARK: - Phosphor
+
+    /// One symbol per Phosphor icon: the first in `symbols` whose name has a pair, skipping
+    /// icons already in `seen`.
+    private static func onePerPhosphorIcon(_ symbols: [String], seen: inout Set<String>) -> [String] {
+        symbols.filter { symbol in
+            guard case .custom(let custom) = DesignKitSymbols.resolve(symbol, in: .phosphor) else { return false }
+            // The outline and the fill of an icon are one icon.
+            let icon = custom.hasSuffix(".fill") ? String(custom.dropLast(5)) : custom
+            return seen.insert(icon).inserted
+        }
+    }
+
+    private static let phosphorGroups: [IconCatalogGroup] = {
+        var seen = Set<String>()
+        return groups.map { IconCatalogGroup(titleKey: $0.titleKey, symbols: onePerPhosphorIcon($0.symbols, seen: &seen)) }
+    }()
+
+    private static let phosphorFrequentlyUsed: [String] = {
+        var seen = Set<String>()
+        return onePerPhosphorIcon(frequentlyUsed, seen: &seen)
+    }()
+
+    private static let phosphorSymbols: Set<String> = Set(phosphorGroups.flatMap(\.symbols))
 
     // MARK: - Matching
 
