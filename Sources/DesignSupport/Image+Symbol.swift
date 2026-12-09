@@ -14,7 +14,7 @@ import DesignTokens
 
 public extension Image {
     /// `Image(systemName:)` in the app's symbol set, or in `set` (to show both side by side).
-    init(symbol name: String, in set: SymbolSet = DesignKitTheme.symbols) {
+    nonisolated init(symbol name: String, in set: SymbolSet = DesignKitTheme.symbols) {
         switch DesignKitSymbols.resolve(name, in: set) {
         case .system(let system):
             self.init(systemName: system)

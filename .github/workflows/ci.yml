@@ -189,6 +189,15 @@ jobs:
             -quiet \
             CODE_SIGNING_ALLOWED=NO
 
+      # What the Phosphor symbol catalog adds to an app that links DesignSupport, with or without
+      # DesignKitTheme.symbols = .phosphor: DesignSupport's resource bundle and its compiled
+      # Assets.car (an app extension that links DesignKit carries its own copy).
+      - name: Size of DesignSupport's resources
+        working-directory: Gallery
+        run: |
+          find build/Build/Products -name '*DesignSupport.bundle' -prune -exec du -sh {} + | tee -a "$GITHUB_STEP_SUMMARY"
+          find build/Build/Products -path '*DesignSupport.bundle/Assets.car' -exec du -h {} + | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Toolchain
         if: always()
         run: |

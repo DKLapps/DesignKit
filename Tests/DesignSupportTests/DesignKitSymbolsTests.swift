@@ -13,7 +13,9 @@ import UIKit
 import DesignTokens
 @testable import DesignSupport
 
-@Suite("DesignKit symbols")
+/// On the main actor and one at a time: two tests set `DesignKitTheme.symbols`, a global.
+@MainActor
+@Suite("DesignKit symbols", .serialized)
 struct DesignKitSymbolsTests {
 
     @Test func appleKeepsTheName() {
@@ -55,19 +57,31 @@ struct DesignKitSymbolsTests {
         #expect(Set(names).count == names.count)
     }
 
-    @MainActor
     @Test func imageTakesAnExplicitSet() {
         func png(_ image: Image) -> Data? {
             ImageRenderer(content: image.font(.title)).uiImage?.pngData()
         }
         let explicit = png(Image(symbol: "heart", in: .phosphor))
-        let saved = DesignKitTheme.symbols
-        DesignKitTheme.symbols = .phosphor
-        let viaTheme = png(Image(symbol: "heart"))
-        DesignKitTheme.symbols = saved
         #expect(explicit != nil)
-        #expect(explicit == viaTheme)
+        #expect(explicit == png(Image("ph.heart", bundle: DesignKitSymbols.bundle)))
         #expect(explicit != png(Image(symbol: "heart", in: .apple)))
+    }
+
+    /// The `symbol:` controls with a literal title, as `migrate.py --rules symbols` writes them:
+    /// a literal is a localized key, not ambiguous with a localized resource.
+    @Test func symbolControlsTakeLiteralTitles() {
+        let title = "Close"
+        let views: [any View] = [
+            Label("Edit", symbol: "pencil"),
+            Label(title, symbol: "xmark"),
+            Button("Delete", symbol: "trash", role: .destructive) {},
+            Button(title, symbol: "xmark") {},
+            Menu("More", symbol: "ellipsis") { Text("Item") },
+            Toggle("Sounds", symbol: "bell", isOn: .constant(true)),
+            ContentUnavailableView("No trips", symbol: "map"),
+            TabView(selection: .constant(0)) { Tab("Home", symbol: "house", value: 0) { Text("Home") } },
+        ]
+        #expect(views.count == 8)
     }
 
     @Test func uiImageFollowsTheSet() {
