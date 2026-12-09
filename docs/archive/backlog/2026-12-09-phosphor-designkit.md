@@ -6,6 +6,7 @@ size: l
 created: 2026-12-09
 updated: 2026-12-09
 plan: plans/2026-12-09-phosphor-rollout.md
+pr: 141
 ---
 # Phosphor icons in DesignKit: the catalog, the symbol set switch, the components
 
