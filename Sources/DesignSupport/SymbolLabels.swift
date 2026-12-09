@@ -22,6 +22,7 @@ public extension Label where Title == Text, Icon == Image {
     }
 
     /// `Label(_:systemImage:)` in the app's symbol set.
+    @_disfavoredOverload
     init(_ titleResource: LocalizedStringResource, symbol name: String) {
         self.init { Text(titleResource) } icon: { Image(symbol: name) }
     }
@@ -41,6 +42,7 @@ public extension Button where Label == SwiftUI.Label<Text, Image> {
     }
 
     /// `Button(_:systemImage:role:action:)` in the app's symbol set.
+    @_disfavoredOverload
     init(_ titleResource: LocalizedStringResource, symbol name: String, role: ButtonRole? = nil,
          action: @escaping () -> Void) {
         self.init(role: role, action: action) { SwiftUI.Label(titleResource, symbol: name) }
@@ -80,7 +82,7 @@ public extension Toggle where Label == SwiftUI.Label<Text, Image> {
     }
 }
 
-public extension Tab where Label == SwiftUI.Label<Text, Image> {
+public extension Tab where Value: Hashable, Content: View, Label == SwiftUI.Label<Text, Image> {
     /// `Tab(_:systemImage:value:content:)` in the app's symbol set. The selected tab takes the
     /// symbol's `.fill`, as with Apple's symbols.
     init(_ titleKey: LocalizedStringKey, symbol name: String, value: Value,

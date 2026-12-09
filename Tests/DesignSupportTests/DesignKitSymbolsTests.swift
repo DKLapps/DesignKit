@@ -55,17 +55,19 @@ struct DesignKitSymbolsTests {
         #expect(Set(names).count == names.count)
     }
 
+    @MainActor
     @Test func imageTakesAnExplicitSet() {
-        #expect(DesignKitSymbols.resolve("heart", in: .phosphor) != DesignKitSymbols.resolve("heart", in: .apple))
-        let explicit = ImageRenderer(content: Image(symbol: "heart", in: .phosphor).font(.title))
-        let viaTheme: ImageRenderer<some View> = {
-            let saved = DesignKitTheme.symbols
-            DesignKitTheme.symbols = .phosphor
-            defer { DesignKitTheme.symbols = saved }
-            return ImageRenderer(content: Image(symbol: "heart").font(.title))
-        }()
-        #expect(explicit.uiImage?.pngData() != nil)
-        #expect(explicit.uiImage?.pngData() == viaTheme.uiImage?.pngData())
+        func png(_ image: Image) -> Data? {
+            ImageRenderer(content: image.font(.title)).uiImage?.pngData()
+        }
+        let explicit = png(Image(symbol: "heart", in: .phosphor))
+        let saved = DesignKitTheme.symbols
+        DesignKitTheme.symbols = .phosphor
+        let viaTheme = png(Image(symbol: "heart"))
+        DesignKitTheme.symbols = saved
+        #expect(explicit != nil)
+        #expect(explicit == viaTheme)
+        #expect(explicit != png(Image(symbol: "heart", in: .apple)))
     }
 
     @Test func uiImageFollowsTheSet() {
