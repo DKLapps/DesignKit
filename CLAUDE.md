@@ -50,9 +50,12 @@ Sources/
 │                      column, 8.13.0; its side column, 8.15.0), typography (Inter), animation,
 │                      modifiers, surfaces (SurfaceStyle: glass or a grey fill, 8.12.0), button
 │                      styles, AmbientMotionGate, DesignKitTheme, fonts
-├── DesignSupport/     → DesignTokens — icons (IconSource/IconStyle/Icon; the Phosphor
-│                      symbol catalog in Resources/Symbols.xcassets and DesignKitSymbols, 8.29.0),
-│                      formatting, haptics, DominantColorExtractor, host hooks
+├── DesignSupport/     → DesignTokens — icons (IconSource/IconStyle/Icon; DesignKitSymbols and
+│                      its table of Phosphor pairs, 8.29.0), formatting, haptics,
+│                      DominantColorExtractor, host hooks
+├── DesignKitPhosphor/ no dependencies — the Phosphor symbol catalog (Resources/Symbols.xcassets,
+│                      ~21 MB compiled), its own product so only a target that turns Phosphor
+│                      on carries it; DesignKitSymbols finds its bundle by name
 └── DesignComponents/  → DesignTokens + DesignSupport — by what a component does (1.13.0,
                        docs/gallery-structure.md): Actions, TextInput, Selection, Amounts,
                        Rows, Cards, Charts, Progress, Feedback, Navigation, Media, Content,
@@ -74,11 +77,11 @@ scripts/               snapshot-tests.sh (CI and local runs of the snapshot test
                        (8.9.0): designkit_lint.py (their design and section-rows lint, run from
                        the pinned version), migrate.py + migrations/ (rewrites and TODOs for a
                        major), sync_agents_block.py (docs/agents.md into an app's CLAUDE.md)
-                       build_symbols.py: Icons/phosphor → DesignSupport's custom symbols and
+                       build_symbols.py: Icons/phosphor → DesignKitPhosphor's custom symbols and
                        their table (8.29.0; --import, --unmapped, --check)
 Icons/                 the icon set's sources: phosphor/ (SVGs by weight, symbols.json = the Apple
                        name → its Phosphor icon or null, LICENSE); build_symbols.py writes them
-                       into DesignSupport (docs/design-system.md, "Symbol sets")
+                       into DesignKitPhosphor (docs/design-system.md, "Symbol sets")
 .github/scripts/       ci_changes.py (CI's What to build job: whether a run needs the macOS
                        jobs), changelog.py (CI's Changelog job, release notes),
                        gallery_coverage.py (CI fails a page without code, 8.27.0), gallery_badges.py (CI's
@@ -102,8 +105,10 @@ CHANGELOG.md           every release, newest first: what it added and changed, h
                        app to it (the GitHub Release notes and the Gallery's Updates screen)
 ```
 
-Dependencies only point down the list. One product, `DesignKit`, exports all three modules;
-consumers `import DesignTokens` / `DesignSupport` / `DesignComponents` as needed.
+Dependencies only point down the list. One product, `DesignKit`, exports the three layered
+modules; consumers `import DesignTokens` / `DesignSupport` / `DesignComponents` as needed. A
+second product, `DesignKitPhosphor`, is the icon catalog, linked only by the targets that set
+`DesignKitTheme.symbols = .phosphor`.
 
 ## Consumers
 
@@ -185,7 +190,7 @@ The port is pixel-identical: the layout code moves as it is, only its inputs cha
 
 Host hooks (set once in `App.init()`): `DesignKitTheme.accent`, `DesignKitTheme.surface` (8.12.0,
 `.glass` or a grey `.fill`), `DesignKitTheme.symbols` (8.29.0, `.apple` or `.phosphor`; in each
-extension's entry point too), `DesignKitFonts.registerIfNeeded()`,
+extension's entry point too, each such target linking the `DesignKitPhosphor` product), `DesignKitFonts.registerIfNeeded()`,
 `DesignKitLogoLoader.loader`, `DesignKitPhotoLoader.loader` / `.cached` (3.1.0, `RemotePhoto`),
 `DesignKitIconPhotos.save` / `.isPhoto` (8.5.0, `IconPicker`'s Photo tab),
 `DesignKitCurrencyConverter.convert` / `.convertSync`, `DesignKitLogoCatalog` (the icon picker's

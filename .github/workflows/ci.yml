@@ -189,14 +189,18 @@ jobs:
             -quiet \
             CODE_SIGNING_ALLOWED=NO
 
-      # What the Phosphor symbol catalog adds to an app that links DesignSupport, with or without
-      # DesignKitTheme.symbols = .phosphor: DesignSupport's resource bundle and its compiled
-      # Assets.car (an app extension that links DesignKit carries its own copy).
-      - name: Size of DesignSupport's resources
+      # What the Phosphor symbol catalog adds to a target that links the DesignKitPhosphor
+      # product (the Gallery does; an app extension that links it carries its own copy), and
+      # that the DesignKit product alone carries no catalog: DesignSupport has no resources.
+      - name: Size of the Phosphor catalog
         working-directory: Gallery
         run: |
-          find build/Build/Products -name '*DesignSupport.bundle' -prune -exec du -sh {} + | tee -a "$GITHUB_STEP_SUMMARY"
-          find build/Build/Products -path '*DesignSupport.bundle/Assets.car' -exec du -h {} + | tee -a "$GITHUB_STEP_SUMMARY"
+          find build/Build/Products -name '*DesignKitPhosphor.bundle' -prune -exec du -sh {} + | tee -a "$GITHUB_STEP_SUMMARY"
+          find build/Build/Products -path '*DesignKitPhosphor.bundle/Assets.car' -exec du -h {} + | tee -a "$GITHUB_STEP_SUMMARY"
+          if find build/Build/Products -path '*DesignSupport.bundle/Assets.car' | grep -q .; then
+            echo "::error::DesignSupport carries an asset catalog: the Phosphor catalog belongs to DesignKitPhosphor"
+            exit 1
+          fi
 
       - name: Toolchain
         if: always()
