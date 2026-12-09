@@ -78,6 +78,9 @@ class CatalogTests(unittest.TestCase):
         swift = build_symbols.swift_table()
         self.assertIn('"gearshape.fill": "ph.gear-six.fill",', swift)
         self.assertIn("extension DesignKitSymbols", swift)
+        # The names that stay Apple's, for DesignKitSymbols.names (the Gallery's list).
+        self.assertIn("    static let withoutPair: [String] = [\n", swift)
+        self.assertIn('        "wifi",\n', swift)
 
 
 class UnmappedTests(unittest.TestCase):

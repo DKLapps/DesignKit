@@ -22,6 +22,10 @@ public enum DesignKitSymbols {
     /// The bundle of the Phosphor catalog.
     public static let bundle: Bundle = .module
 
+    /// Every Apple name the table knows, without `.fill`, in order: those with a Phosphor pair
+    /// and those that stay Apple's (the Gallery's list of pairs).
+    public static let names: [String] = (phosphor.keys.filter { !$0.hasSuffix(".fill") } + withoutPair).sorted()
+
     /// What draws `name` in `set` (the app's `DesignKitTheme.symbols` by default).
     public static func resolve(_ name: String, in set: SymbolSet = DesignKitTheme.symbols) -> Resolved {
         guard set == .phosphor, let custom = phosphor[name] else { return .system(name) }

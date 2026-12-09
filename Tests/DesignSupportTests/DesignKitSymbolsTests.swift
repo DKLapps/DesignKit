@@ -8,6 +8,7 @@
 //
 
 import Testing
+import SwiftUI
 import UIKit
 import DesignTokens
 @testable import DesignSupport
@@ -43,6 +44,28 @@ struct DesignKitSymbolsTests {
         }
         #expect(missing.isEmpty, "not in the catalog as symbols: \(missing.prefix(20))")
         #expect(DesignKitSymbols.phosphor.count > 1_000)
+    }
+
+    @Test func namesListEveryBaseOnce() {
+        let names = DesignKitSymbols.names
+        #expect(names.contains("heart"))
+        #expect(names.contains("wifi"))
+        #expect(!names.contains("heart.fill"))
+        #expect(names == names.sorted())
+        #expect(Set(names).count == names.count)
+    }
+
+    @Test func imageTakesAnExplicitSet() {
+        #expect(DesignKitSymbols.resolve("heart", in: .phosphor) != DesignKitSymbols.resolve("heart", in: .apple))
+        let explicit = ImageRenderer(content: Image(symbol: "heart", in: .phosphor).font(.title))
+        let viaTheme: ImageRenderer<some View> = {
+            let saved = DesignKitTheme.symbols
+            DesignKitTheme.symbols = .phosphor
+            defer { DesignKitTheme.symbols = saved }
+            return ImageRenderer(content: Image(symbol: "heart").font(.title))
+        }()
+        #expect(explicit.uiImage?.pngData() != nil)
+        #expect(explicit.uiImage?.pngData() == viaTheme.uiImage?.pngData())
     }
 
     @Test func uiImageFollowsTheSet() {
