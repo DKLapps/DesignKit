@@ -4,7 +4,7 @@
 //
 //  What draws a symbol asked for by Apple's name (8.29.0). Under `SymbolSet.phosphor` a name
 //  with a pair in Icons/phosphor/symbols.json is a custom symbol of the Phosphor catalog
-//  (the `DesignKitPhosphor` product, vNext; written by scripts/build_symbols.py):
+//  (the `DesignKitPhosphor` product, 8.30.0; written by scripts/build_symbols.py):
 //  `ph.<Phosphor name>` for the outline, `ph.<Phosphor name>.fill` for `<name>.fill`. Any other
 //  name, every name under `.apple`, and every name when the target does not link the catalog,
 //  stays Apple's symbol, so a symbol never draws blank.

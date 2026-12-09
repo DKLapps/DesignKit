@@ -40,7 +40,7 @@ struct DesignKitSymbolsTests {
         #expect(DesignKitSymbols.resolve("wifi.fill", in: .phosphor) == .system("wifi.fill"))
     }
 
-    /// The catalog is its own product (vNext); DesignKitSymbols finds its bundle by name.
+    /// The catalog is its own product (8.30.0); DesignKitSymbols finds its bundle by name.
     @Test func catalogIsFoundByName() {
         #expect(DesignKitSymbols.isCatalogLinked, "\(DesignKitSymbols.catalogName) not found")
         #expect(DesignKitSymbols.bundle.bundleURL.standardizedFileURL.resolvingSymlinksInPath()

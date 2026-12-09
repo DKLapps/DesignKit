@@ -11,7 +11,7 @@ let package = Package(
             name: "DesignKit",
             targets: ["DesignTokens", "DesignSupport", "DesignComponents"]
         ),
-        // The Phosphor symbol catalog (vNext, about 21 MB compiled), apart so that only the
+        // The Phosphor symbol catalog (8.30.0, about 21 MB compiled), apart so that only the
         // targets that set `DesignKitTheme.symbols = .phosphor` carry it: an app adds this
         // product to its app target and to each extension that turns Phosphor on.
         .library(

@@ -987,7 +987,7 @@ An app draws its symbols in Apple's SF Symbols (the default) or in Phosphor, whi
 carries as custom symbols: `DesignKitTheme.symbols = .phosphor`, set once next to the accent in
 `App.init()`, and in the entry point of each extension (widgets, a Live Activity), as they are
 processes of their own. Each of those targets also links the `DesignKitPhosphor` product (the
-catalog, vNext); a target without it draws Apple's symbols under `.phosphor`.
+catalog, 8.30.0); a target without it draws Apple's symbols under `.phosphor`.
 
 - **Names stay Apple's** in code and data (CoreData, CSV, `IconSource.sfSymbol`).
   `DesignKitSymbols.resolve(_:in:)` decides what draws a name: under `.phosphor` a name with a
