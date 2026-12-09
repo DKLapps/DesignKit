@@ -2,7 +2,7 @@
 //  ActionLog.swift
 //  DesignKit
 //
-//  The actions an assistant took for one answer (vNext): what it looked at, what it changed, what
+//  The actions an assistant took for one answer (8.27.0): what it looked at, what it changed, what
 //  failed, in order. While it works the steps come in one by one, the running one shimmering;
 //  once it is done they fold into one line ("Steps 4") that opens them again. Tenra's Ten shows
 //  only the running step today (its `AssistantStep` under `.thinkingShimmer`); Platina's Plati

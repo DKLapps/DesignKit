@@ -206,7 +206,7 @@ enum CanvasContext: String, CaseIterable, Identifiable {
 /// 3. **Cases** (8.22.3) — ready data from life, one tap each.
 /// 4. **Controls** — its state (default, loading = its skeleton, empty, error, disabled) and
 ///    its parameters.
-/// 5. **Code** (8.22.3) — the call as the controls set it, to copy; **Anatomy** (vNext) — the
+/// 5. **Code** (8.22.3) — the call as the controls set it, to copy; **Anatomy** (8.27.0) — the
 ///    parts of a composite card or row and what goes in each.
 /// 6. **Parameters** (8.22.3) — its initialisers from docs/components.json.
 /// 7. **Notes** — a rule or two from docs/design-system.md.
@@ -228,7 +228,7 @@ struct ComponentPage<Preview: View, Controls: View>: View {
     var dos: [String] = []
     /// What not to do with it, a line each (8.9.0).
     var donts: [String] = []
-    /// The parts of a composite card or row and what goes in each (vNext), a line each:
+    /// The parts of a composite card or row and what goes in each (8.27.0), a line each:
     /// "Icon: the category's symbol on its tint". docs/components.md lists them too.
     var anatomy: [String] = []
     /// The Swift that draws the preview as the controls set it (8.22.3), built by the page from
@@ -418,7 +418,7 @@ private struct ComponentPageBody<Preview: View, Controls: View>: View {
     }
 }
 
-/// A composite component's parts (vNext): a numbered line each, the part's name in bold
+/// A composite component's parts (8.27.0): a numbered line each, the part's name in bold
 /// ("Icon: the category's symbol on its tint" → **Icon** the category's symbol on its tint).
 private struct AnatomyList: View {
     let parts: [String]

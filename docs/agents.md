@@ -63,14 +63,14 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
 | Explain a number | `InfoTip` / `.infoTip(_:title:)` |
 | A value over what was tapped, a coachmark | `Tooltip`, `.spotlight` |
 | A state that lasts | `StatusBanner` |
-| An outcome that comes and goes | `.messageBanner($message, type:)`: a `MessageBanner` over the whole app, an open sheet included (vNext) |
+| An outcome that comes and goes | `.messageBanner($message, type:)`: a `MessageBanner` over the whole app, an open sheet included (8.27.0) |
 | Nothing here, or loading failed | `EmptyState` (`.error` with Retry) |
 | Loading | the component's `<Name>Skeleton`, `.skeletonReveal` when it gives way |
 | A chat | `MessageBubble` (`markdown:`, `time:`, `status:`), `ConversationDivider`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`; what the assistant did, `ActionLog` |
 | Charts | `LineChart`, `BarChart`, `ChartSwitcher`, `Sparkline`, `OrbChart`, `CalendarHeatmap` (docs/charts.md); several series in `AppColors.Data.categorical(index)`, never colours of your own |
 | Progress | `ProgressRing`, `LinearProgressBar`, `LimitProgressCard`, `StepTracker` |
-| People | `Avatar` (`status:` a dot for online, vNext), `AvatarGroup`, `PersonRow`, `CommentRow` |
-| Tags or chips that should not take the screen | `ChipFlow` (rows up to `maxRows`, the rest "+N", vNext) |
+| People | `Avatar` (`status:` a dot for online, 8.27.0), `AvatarGroup`, `PersonRow`, `CommentRow` |
+| Tags or chips that should not take the screen | `ChipFlow` (rows up to `maxRows`, the rest "+N", 8.27.0) |
 | Photos | `RemotePhoto`, `PhotoTile`, `PhotoGrid`, `PhotoCarousel`, `PhotoViewer` |
 | Edit sheet | `EditSheetContainer`, `EditableHero`, `AmountEntrySheet` |
 | The top of a detail screen | `HeroSection`; on colour `.heroBackground(color)`, on a picture `.heroBackground(clearHeight:picture:)` (8.14.0), with `.heroScrollEdge()` on the scroll view |

@@ -2,7 +2,7 @@
 //  MessageBannerPresenter.swift
 //  DesignKit
 //
-//  A `MessageBanner` at the top of the screen over the whole app (vNext): over an open sheet,
+//  A `MessageBanner` at the top of the screen over the whole app (8.27.0): over an open sheet,
 //  the tab bar and navigation, as a toast stays over dialogs. It lives in a window of its own,
 //  the size of the banner, so touches beside and under it reach the app; the window goes when
 //  the banner does.

@@ -17,6 +17,67 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 8.27.0 - 2026-12-09
+
+What an assistant did for an answer, as a list of steps that folds away once the work is done.
+
+A chart's colours by the job they do, and a way out for what leaves the screen.
+
+The Gallery shows the code and the cases of every component, not only of the 40 the apps use most, and the parts of its composite cards and rows.
+
+Three small pieces from the benchmark: a banner that stays over an open sheet, chips that stop at a number of rows with "+N", and a status dot on an avatar.
+[#137](https://github.com/dkicekeeper/DesignKit/pull/137)
+
+### Added
+
+- `ActionLog(_:title:isExpanded:)` with `ActionLog.Step(id:_:detail:systemImage:status:)`: the steps of a piece of work in order, each `.running`, `.done`, `.failed` or `.skipped`. While a step runs every step shows, a marker per step on a line, the running one pulsing in the accent with its title shimmering; once none runs they fold under one line (the title, how many, "Failed: 1" when one failed) that opens them again. A failed step is red and says why in its detail. For the steps an assistant took under its reply, and for an app's own work in steps (an import, a restore).
+- `ActionLogSkeleton(count:)`.
+- `AppColors.Data.categorical(_ index:)`: the colour of a chart's series `index`, the eight `series` colours in a fixed order, never cycled; a ninth series and on is `neutral`, to fold into "Other".
+- `AppColors.Data.sequential(_ color:step:of:)`: step `step` of one colour from faint to full (five steps by default), for an amount: a heatmap's days, ordered buckets. `CalendarHeatmap` draws its days with it, as before.
+- `AppColors.Data.neutral`: the grey of what is no series ("Other", the rest of a total), the colour `OrbChart` already gives "Other".
+- `AppAnimation.exit` and `MotionBudget.exit`: leaving the screen in 0.2 s, accelerating, without a bounce. `AnyTransition.quickExit(_:)` (`.transition(.quickExit(.riseIn))`) brings a view in on the caller's spring and takes it out on the exit curve.
+- `.messageBanner(_:type:duration:)` and `.messageBanner(_:type:actionTitle:duration:action:)`: show a screen's message as a `MessageBanner` at the top of the screen over the whole app, an open sheet, the tab bar and navigation included, and set it back to nil once it goes (after four seconds, six with an action, or on a swipe up). The banner lives in a window of its own the size of the banner, so touches beside and under it reach the app.
+- `MessageBannerPresenter.shared.show(_:duration:onDismissed:)` and `dismiss()`: the same from code. One banner at a time; a new one replaces the one up.
+- `ChipFlow(_:id:maxRows:spacing:lineSpacing:onMore:chip:more:)`: chips in rows like `FlowLayout`, up to `maxRows`; the ones that do not fit become a last chip, "+N" (a grey `Badge` by default). With `onMore` the "+N" chip is a button that can show the rest, which is also how VoiceOver reaches them.
+- `Avatar(status:)` and `.avatarStatus(_:)`: a dot on the avatar's lower trailing edge, ringed in the surface's colour, for `.online`, `.away`, `.busy` (do not disturb), `.offline` or an `AvatarStatus(color:label:)` of the app's own. VoiceOver reads the status with the avatar (`avatar.status.away`, `avatar.status.busy`, `avatar.status.offline`, `avatar.status.online`).
+
+### Changed
+
+- `AppColors.Data.series` takes a new order and new steps, each with its own dark value: blue, orange, pink, yellow, cyan, green, violet, rose. Neighbours stay apart with colour blindness (the old order ran pink into teal under deuteranopia), and each stands 3:1 off a white, grey or dark card. No app uses it yet.
+
+### Migration
+
+- An app that shows `ActionLog` adds its six keys to its string catalog: `actionLog.title`, `actionLog.failedCount`, `actionLog.status.running`, `actionLog.status.done`, `actionLog.status.failed`, `actionLog.status.skipped` (docs/localization-keys.md).
+- A screen that shows its banner in an overlay can move to the modifier, and the banner then shows over an open sheet too:
+
+```swift
+// Before
+.overlay(alignment: .top) {
+    if let msg = errorMessage {
+        MessageBanner.error(msg).padding(.horizontal, AppSpacing.md).transition(.popIn)
+    }
+}
+.animation(AppAnimation.gentleSpring, value: errorMessage)
+
+// After
+.messageBanner($errorMessage, type: .error)
+```
+
+- An app that uses `Avatar(status:)` adds the four `avatar.status.*` keys to its string catalog (docs/localization-keys.md).
+
+### Gallery and tooling
+
+- An `ActionLog` page in Content with Ten's and Plati's steps, a Play button that runs them one by one, its code and cases.
+- Snapshot tests of `ActionLog` working, failed and open, and done and folded, and of its skeleton.
+- Colours shows the chart colours (the eight series, the neutral, a sequential scale) with a snapshot; Motion plays `exit` beside the springs and `.quickExit(_:)` with `.popIn` and `.riseIn`.
+- docs/charts.md, "Colours for data": which token for which job and the rules (order, no cycling, three in a scatter); docs/motion.md, "Leaving".
+- Every component page in the Gallery shows the call that draws its example as the controls set it, with a Copy button: the 147 pages that had none (amounts, selection, rows, cards, charts, progress, effects, media, sheets, feedback, navigation, text input) get it. 130 of them, those with data to vary, also get cases from life: a long name, zero, a huge amount, no photo, a loading state.
+- A page's code names the app's own values where the Gallery uses its samples: `category.color` for a category's colour, `incomeColor` for the app's money colour, `photo.url` for a photo, so the copied call reads as an app writes it.
+- The pages of 25 composite cards and rows (`UniversalRow`, `ItemRow`, `TransactionRow`, `PersonRow`, `CommentRow`, `HoldingCard`, `LimitProgressCard`, `MessageBubble`, `EmptyState` and others) show their anatomy: the parts in order, what goes in each and the parameter that sets it (`ComponentPage(anatomy:)`). docs/components.md lists them under the component.
+- CI's `Gallery pages with code and cases` step fails on a page without code (`gallery_coverage.py --strict`); a new component's page gives `code:` from the start.
+- A `ChipFlow` page; `Avatar` gets a status control and a "Friend online" case; `MessageBanner` shows its banner over a sheet ("Show over a sheet").
+- Snapshot tests of the status dot at four sizes and on an app's own picture, and of `ChipFlow` in one row, two rows and with no limit.
+
 ## 8.26.0 - 2026-12-08
 
 Rows and cards give a large text more room: their padding above and below grows with the person's text size, up to half as much again at the accessibility sizes.

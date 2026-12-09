@@ -3,7 +3,7 @@
 //  DesignKit
 //
 //  Chips in rows like `FlowLayout`, up to a number of rows, the rest as a last chip "+N"
-//  (vNext): a place's tags in one line of a row, a game's platforms, the filters of a card that
+//  (8.27.0): a place's tags in one line of a row, a game's platforms, the filters of a card that
 //  should not take the screen.
 //
 

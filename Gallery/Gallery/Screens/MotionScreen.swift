@@ -65,7 +65,7 @@ private struct MotionSpringsPage: View {
             notes: [
                 "AppAnimation.motion(_:reduceMotion:) returns nil under Reduce Motion: pair movement with a fade so the change still reads.",
                 "Budgets (MotionBudget): feedback 0.25 s, entrance 0.35 s, exit 0.2 s, stagger 0.04 s per item, 0.3 s at most.",
-                "AppAnimation.exit (vNext) is the one curve: leaving is quicker than arriving and does not bounce. A tooltip, a menu and a popover go at once.",
+                "AppAnimation.exit (8.27.0) is the one curve: leaving is quicker than arriving and does not bounce. A tooltip, a menu and a popover go at once.",
             ]
         ) {
             VStack(alignment: .leading, spacing: AppSpacing.lg) {
@@ -200,7 +200,7 @@ private struct MotionTransitionsPage: View {
                 ".popIn: grows from 92 % — a chip, a badge, a toast, a tooltip, TypingIndicator.",
                 ".riseIn: rises 12 pt and sharpens from a blur — a card, a section, a banner.",
                 "Insert with an animation: withAnimation(AppAnimation.bouncy) { isShown = true }.",
-                ".quickExit(_:) (vNext): .transition(.quickExit(.riseIn)) leaves on AppAnimation.exit, 0.2 s and accelerating, whatever spring brought it in.",
+                ".quickExit(_:) (8.27.0): .transition(.quickExit(.riseIn)) leaves on AppAnimation.exit, 0.2 s and accelerating, whatever spring brought it in.",
             ]
         ) {
             ZStack {

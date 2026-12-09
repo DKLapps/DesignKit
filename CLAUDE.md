@@ -65,7 +65,7 @@ Gallery/               showcase app (xcodegen; the .xcodeproj is not in git): Fo
                        searches the pages and picks an app's preset (accent and surfaces,
                        8.21.0); the canvas switches the app, text size, direction and width, and
                        a page shows its parameters (docs/components.json), the code of its
-                       configuration and cases (8.22.3; every page since vNext); iPhone, iPad and
+                       configuration and cases (8.22.3; every page since 8.27.0); iPhone, iPad and
                        Mac; an Updates screen reads CHANGELOG.md; ships to TestFlight
                        (docs/testflight.md)
 Gallery/SnapshotTests/ snapshot tests hosted in the Gallery app; references in __Snapshots__
@@ -75,7 +75,7 @@ scripts/               snapshot-tests.sh (CI and local runs of the snapshot test
                        major), sync_agents_block.py (docs/agents.md into an app's CLAUDE.md)
 .github/scripts/       ci_changes.py (CI's What to build job: whether a run needs the macOS
                        jobs), changelog.py (CI's Changelog job, release notes),
-                       gallery_coverage.py (CI fails a page without code, vNext), gallery_badges.py (CI's
+                       gallery_coverage.py (CI fails a page without code, 8.27.0), gallery_badges.py (CI's
                        Gallery badges job: each page's `apps:` against Tenra's, Dalada's and
                        Platina's code),
                        components_reference.py (docs/components.md + .json; the release bot
@@ -218,11 +218,11 @@ rather than importing an app type.
    needs `xcodegen generate`. Its `apps:` names the apps whose code uses it: CI's `Gallery
    badges` job compares them with Tenra's, Dalada's and Platina's sources (5.2.0; Platina 8.17.1). Give it `dos:` / `donts:` when
    there is a way it is misused (8.9.0), and `anatomy:` when it is a composite card or row (its
-   parts in order and what goes in each, vNext); its `since:` is the token `vNext`, which the release bot
+   parts in order and what goes in each, 8.27.0); its `since:` is the token `vNext`, which the release bot
    turns into the number. `python3 .github/scripts/components_reference.py build` shows the
    page reads; the release bot writes docs/components.md after the merge. Every page gives
    `code:` (its call as the controls set it, built with `SwiftCode` in a property of the page;
-   CI fails a page without it since vNext) and, when it has data to vary, `cases:` (ready data
+   CI fails a page without it since 8.27.0) and, when it has data to vary, `cases:` (ready data
    from life), 8.22.3. Add a snapshot test in `Gallery/SnapshotTests` (the skeleton's in
    `SkeletonsSnapshotTests`; one Liquid Glass card per snapshot; `named:` tells them apart),
    then record it with a manual CI run, `record_snapshots: missing` (docs/snapshots.md).

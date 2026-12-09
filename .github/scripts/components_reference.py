@@ -4,7 +4,7 @@
 
 One entry per Gallery page, read from the Gallery and the sources so it cannot drift from them:
 the section, what the component is for, since which version, which apps use it, its styles, its
-usage notes, anatomy (vNext) and do / don't lines (`ComponentPage`), the file it lives in, its doc comment, its
+usage notes, anatomy (8.27.0) and do / don't lines (`ComponentPage`), the file it lives in, its doc comment, its
 public initialisers and its skeleton. An app session greps docs/components.md for `### Name`
 instead of reading docs/design-system.md whole; docs/components.json is the same as data.
 

@@ -676,7 +676,7 @@ private struct MessageBannerPage: View {
     @State private var hasAction = false
     /// The text of the banner without an action, which the cases change.
     @State private var message = "Transaction saved."
-    /// The sheet the banner shows over (vNext), and the message it shows.
+    /// The sheet the banner shows over (8.27.0), and the message it shows.
     @State private var showsSheet = false
     @State private var shownMessage: String?
 
@@ -687,7 +687,7 @@ private struct MessageBannerPage: View {
             apps: [.tenra, .platina],
             canvas: .fill,
             notes: [
-                ".messageBanner($message, type:) (vNext) shows it at the top of the screen over the whole app, an open sheet included, and sets the message back to nil when it goes: after four seconds (six with an action) or on a swipe up. MessageBannerPresenter.shared shows one from code.",
+                ".messageBanner($message, type:) (8.27.0) shows it at the top of the screen over the whole app, an open sheet included, and sets the message back to nil when it goes: after four seconds (six with an action) or on a swipe up. MessageBannerPresenter.shared shows one from code.",
             ],
             dos: [
                 "Confirm an action briefly (“Saved”), with Undo or Retry when there is one.",
@@ -750,7 +750,7 @@ private struct MessageBannerPage: View {
 }
 
 /// A sheet with a button that sets the page's message: the banner shows over the sheet,
-/// though the page under it keeps the message (vNext).
+/// though the page under it keeps the message (8.27.0).
 private struct BannerOverSheetDemo: View {
     @Binding var message: String?
     let text: String

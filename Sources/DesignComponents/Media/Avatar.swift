@@ -21,7 +21,7 @@ import DesignSupport
 ///
 /// Initials are the first letters of the first two words, upper-cased; an empty name shows "?".
 /// The avatar is decorative for VoiceOver: the row next to it carries the name. A status
-/// (vNext) is a dot on its lower trailing edge, and VoiceOver reads it ("Online").
+/// (8.27.0) is a dot on its lower trailing edge, and VoiceOver reads it ("Online").
 public struct Avatar: View {
     let name: String?
     let image: Image?

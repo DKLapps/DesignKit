@@ -115,7 +115,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// An assistant's steps loading with its conversation (vNext).
+        /// An assistant's steps loading with its conversation (8.27.0).
         @Test func actionLogSkeleton() async {
             await assertComponentSnapshot(
                 ActionLogSkeleton()

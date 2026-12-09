@@ -77,7 +77,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// A chart's colours (vNext): the eight series, the neutral a ninth folds into, and a
+        /// A chart's colours (8.27.0): the eight series, the neutral a ninth folds into, and a
         /// sequential scale of five steps of the first series, light and dark.
         @Test func chartColors() async {
             let names = ["blue", "orange", "pink", "yellow", "cyan", "green", "violet", "rose", "neutral"]

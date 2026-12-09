@@ -18,6 +18,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "DSButton",
@@ -47,6 +48,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".dsButton",
@@ -73,6 +75,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": []
   },
   {
@@ -87,6 +90,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ReactionButton",
@@ -109,6 +113,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AmountVisibilityToggle",
@@ -133,6 +138,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "UniversalFilterButton",
@@ -163,6 +169,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "VoiceOrbButton",
@@ -191,6 +198,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "GlassActionMenu",
@@ -220,6 +228,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "SuggestionChips",
@@ -256,6 +265,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "FormTextField",
@@ -278,6 +288,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AnimatedTitleInput",
@@ -309,6 +320,13 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Error and count, optional: why the send failed, and the count from 80% of `limit:` (`errorMessage:`)",
+      "Quote, optional: the message being answered, above the text, with a remove button (`quote:`, `onCancelQuote:`)",
+      "Leading, optional: an attach button or menu, `MessageComposerAccessory` as its label (`leading:`)",
+      "Field: Liquid Glass that grows to five lines, almost opaque while focused (`text:`, `placeholder:`)",
+      "Send: an arrow, a spinner while sending, or a microphone while the text is blank (`onSend:`, `onVoice:`)"
+    ],
     "code": [
       {
         "name": "MessageComposer",
@@ -345,6 +363,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "TagInput",
@@ -374,6 +393,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".dsSearchSuggestions",
@@ -438,6 +458,7 @@
       "Use it for a few options: a menu row or ChipPicker shows them at once.",
       "Put it outside a NavigationStack: the search field lives in the navigation bar."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "SearchablePicker",
@@ -467,6 +488,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "SegmentedPicker",
@@ -496,6 +518,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ChipPicker",
@@ -521,6 +544,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "Rating",
@@ -555,6 +579,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "SelectionIndicator",
@@ -581,6 +606,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "DateButtons",
@@ -616,6 +642,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "IconPicker",
@@ -648,6 +675,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "SnapCardPicker",
@@ -677,6 +705,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "OptionCardPicker",
@@ -706,6 +735,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "PickerCarousel",
@@ -733,6 +763,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "FormattedAmountText",
@@ -755,6 +786,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AmountInput",
@@ -777,6 +809,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AmountDigitDisplay",
@@ -801,6 +834,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "CalculatorKeypad",
@@ -828,6 +862,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "CurrencyAmountInput",
@@ -852,6 +887,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "CurrencyPickerMenu",
@@ -876,6 +912,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "CurrencyList",
@@ -902,6 +939,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "CurrencyRow",
@@ -928,6 +966,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ConvertedAmount",
@@ -952,6 +991,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "SpentBudgetText",
@@ -974,6 +1014,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AmountPercentage",
@@ -998,6 +1039,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "RedactableAmount",
@@ -1026,6 +1068,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "LiveAmountText",
@@ -1061,6 +1104,13 @@
     "donts": [
       "Build a row from an HStack: it loses the padding, the icon size and the divider inset."
     ],
+    "anatomy": [
+      "Leading icon, optional: a symbol in the accent, 24 pt in every row so titles line up (`icon:`, `iconColor:`)",
+      "Title: in the body type, red with `role: .destructive` (the first argument, `titleColor:`)",
+      "Value, optional: what is set, in grey on the trailing edge, before a chevron (`value:`)",
+      "Accessory: a switch, menu, list, date, stepper, slider, check, chevron, action or value (`accessory:`)",
+      "Hint, optional: a caption line under the title, starting where the title does (`hint:`)"
+    ],
     "code": [
       {
         "name": "UniversalRow",
@@ -1092,6 +1142,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "DisclosureChevron",
@@ -1123,6 +1174,14 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Leading: a 44 pt icon or a symbol on a pale disc of its colour; `.limit` rings it in `.list` (`leading:`)",
+      "Name: `body` in `style: .info`, `h4` in `style: .list` (the first argument)",
+      "Subtitle, optional: a grey line under the name, or a view of its own (`subtitle:`, `subtitleLineLimit:`)",
+      "Detail, optional: a caption line, its text then an amount in the row's currency (`detail:`)",
+      "Value: an amount, a share or spent of a limit, trailing, or under the name in `.list` (`value:`, `currency:`)",
+      "Accessory, optional: a chevron or a grey symbol, such as a lock (`accessory:`)"
+    ],
     "code": [
       {
         "name": "AmountRow",
@@ -1149,6 +1208,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AmountRow",
@@ -1186,6 +1246,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "NetAmountRow",
@@ -1210,6 +1271,13 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Mark: a 24 pt check in `doneColor:` once done; before, an empty circle and the row dimmed (`isDone:`)",
+      "Title: the entry, such as “#3” (`title:`)",
+      "Subtitle: its date, in grey under the title (`subtitle:`)",
+      "Amount: on the trailing edge, formatted by the component (`amount:`, `currency:`)",
+      "Detail, optional: a line under the amount, such as the interest part (`detail:`, `detailColor:`)"
+    ],
     "code": [
       {
         "name": "ScheduleRow",
@@ -1244,6 +1312,13 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Leading, optional: `.symbol` on a 40 pt pale circle, or `.glyph`, a bare symbol at the top (`leading:`)",
+      "Title: `bodyEmphasis`, or `body` with `style: .large`, a `Badge` after it (the first argument, `badge:`)",
+      "Detail, optional: a description under the title, up to two lines (`detail:`)",
+      "Meta, optional: lines of short facts, each a `MetaLine` joined by “·” (`meta:`)",
+      "Accessory, optional: on the trailing edge, a chevron, a status symbol or a button (`accessory:`)"
+    ],
     "code": [
       {
         "name": "ItemRow",
@@ -1275,6 +1350,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "MetaLine",
@@ -1305,6 +1381,13 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Avatar: the app's picture or the name's initials, 40 pt in a list, 64 pt in a card (`avatar:`)",
+      "Name: one line in a list, wrapping with `style: .card` (`name:`)",
+      "Subtitle, optional: in grey under the name, the @username or a status (`subtitle:`)",
+      "Detail, optional: a third line in the fainter grey, such as the city (`detail:`)",
+      "Trailing, optional: a chevron, friend request buttons or a relationship mark (`trailing:`)"
+    ],
     "code": [
       {
         "name": "PersonRow",
@@ -1330,6 +1413,13 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Avatar: the author's picture or initials, 32 pt, at the top (`avatar:`)",
+      "Header: the author on one line, then how long ago and the app's menu (`author:`, `date:`, `menu:`)",
+      "Quote, optional: the message this one answers, behind a grey bar, up to three lines (`quote:`)",
+      "Text: selectable; an `AttributedString` keeps links and mentions (`text:`)",
+      "Actions, optional: reactions, Reply, edited, in a caption row under the text (`actions:`)"
+    ],
     "code": [
       {
         "name": "CommentRow",
@@ -1358,6 +1448,11 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Circle: empty, or a check in `tint:` once checked; a tap anywhere on the row toggles it (`isChecked:`)",
+      "Title: struck through and grey once checked (the first argument)",
+      "Mark, optional: a grey symbol on the trailing edge, where the item came from (`accessorySystemImage:`)"
+    ],
     "code": [
       {
         "name": "ChecklistRow",
@@ -1383,6 +1478,13 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Title: the checklist's name (`title:`)",
+      "Seal: green, on the trailing edge, once every item is checked; drawn by the row, not passed",
+      "Subtitle, optional: a caption with a calendar symbol, the day it is for (`subtitle:`)",
+      "Bar: checked of total, in the accent, green once complete (`checked:`, `total:`)",
+      "Progress: “12 of 20” under the bar; with no items, “No items yet” instead (`progressText:`, `emptyText:`)"
+    ],
     "code": [
       {
         "name": "ChecklistSummaryRow",
@@ -1408,6 +1510,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ThumbnailRow",
@@ -1435,6 +1538,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "DownloadRow",
@@ -1462,6 +1566,13 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Icon: a 44 pt circle, a category's symbol in its colour or a merchant's logo (`icon:`, `iconTint:`)",
+      "Badge, optional: a small symbol on the icon's corner, for a repeating payment to come (`badgeSystemImage:`)",
+      "Subject: `.entry`, the title, details and account, or `.transfer`, the two accounts (the first argument)",
+      "Note, optional: a caption line under everything (`note:`)",
+      "Amounts: on the trailing edge, the amount over its equivalent, or a transfer's two legs (`amounts:`)"
+    ],
     "code": [
       {
         "name": "TransactionRow",
@@ -1491,6 +1602,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "BalanceCard",
@@ -1515,6 +1627,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "SelectableBalanceCard",
@@ -1544,6 +1657,13 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Header: a 44 pt icon, the name up to two lines and a grey subtitle (`iconSource:`, `title:`, `subtitle:`)",
+      "Accessory, optional: on the header's trailing edge, such as a status badge (`accessory:`)",
+      "Value: large, formatted by the component; `isLive:` rolls it up (`amount:`, `currency:`)",
+      "Change, optional: a trend pill and a caption the app formats (`change:`)",
+      "Sparkline: the values over time, oldest first, in the change's colour; fewer than two, none (`history:`)"
+    ],
     "code": [
       {
         "name": "HoldingCard",
@@ -1569,6 +1689,13 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Title: the section's name in `h3` (`title:`)",
+      "Hero: the main value, usually a `RedactableAmount` (`hero:`)",
+      "Subtitle: a count or context line under the hero (`subtitle:`)",
+      "Trailing: an icon facepile on the right, in the width the amount leaves (`trailing:`)",
+      "Empty state: with `isEmpty:`, a compact `EmptyState` alone under the title (`emptyTitle:`)"
+    ],
     "code": [
       {
         "name": "FinanceCard",
@@ -1593,6 +1720,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "CashFlowCard",
@@ -1619,6 +1747,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "TotalsCard",
@@ -1644,6 +1773,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ComparisonCard",
@@ -1668,6 +1798,14 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Icon: a 44 pt tile, a brand's logo or a symbol (`iconSource:`)",
+      "Title: the payment's name (`title:`)",
+      "Amount: in grey under the name, formatted by the component (`amount:`, `currency:`)",
+      "Converted, optional: in the base currency when it differs, by the host's converter (`baseCurrency:`)",
+      "Caption, optional: a line at the bottom, such as “Next charge on 12 Oct” (`caption:`)",
+      "Status, optional: a mark on the trailing edge (`status:`)"
+    ],
     "code": [
       {
         "name": "RecurringPaymentCard",
@@ -1692,6 +1830,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "CalculationCard",
@@ -1717,6 +1856,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "WeightBreakdownCard",
@@ -1742,6 +1882,14 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Icon: a 44 pt circle, the symbol in `color:` on a pale disc of it (`iconSource:`)",
+      "Title: what the limit is for (`title:`)",
+      "Percentage: on the trailing edge, red over the limit; passed in, not worked out (`percentage:`)",
+      "Bar: filled in `color:` to the percentage, the overshoot red past the limit (`isOverLimit:`)",
+      "Spent of limit: both amounts, formatted by the component (`spent:`, `limit:`, `currency:`)",
+      "Caption, optional: on the trailing edge under the bar, such as “9 days left” (`caption:`)"
+    ],
     "code": [
       {
         "name": "LimitProgressCard",
@@ -1766,6 +1914,14 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Header: a symbol in `color:`, the title and a grey capsule on the right (`systemImage:`, `title:`, `badge:`)",
+      "Summary, optional: a grey line under the header, such as “Score 50 of 100” (`summary:`)",
+      "Values: current large, target on the trailing edge, each under its label (`currentValue:`, `targetValue:`)",
+      "Bar: the share reached, 0 to 1; red under a third, amber under two thirds, then green (`progress:`)",
+      "Explanation, optional: what the metric means, in grey (`explanation:`)",
+      "Recommendation, optional: a `RecommendationBox` in `color:` (`recommendation:`)"
+    ],
     "code": [
       {
         "name": "TargetProgressCard",
@@ -1790,6 +1946,13 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Header: a 44 pt icon, the name and a grey subtitle (`iconSource:`, `title:`, `subtitle:`)",
+      "Accessory, optional: on the header's trailing edge, a type or status badge (`accessory:`)",
+      "Amounts: what is left on the leading edge, the total on the trailing (`remaining:`, `total:`)",
+      "Bar: the share already paid, 0 to 1, passed in, not worked out from the amounts (`progress:`)",
+      "Footer: the next date and what is left, or a check and a caption once repaid (`phase:`)"
+    ],
     "code": [
       {
         "name": "PayoffProgressCard",
@@ -1817,6 +1980,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ScoreCard",
@@ -1849,6 +2013,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ScoreGaugeCard",
@@ -1877,6 +2042,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "MetricCard",
@@ -1902,6 +2068,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "InsightsStatCard",
@@ -1927,6 +2094,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "StatTile",
@@ -1961,6 +2129,7 @@
     "donts": [
       "Don't shrink a number to keep a row: the strip moves to two columns by itself."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "StatsStrip",
@@ -1988,6 +2157,12 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Symbol: 24 pt, in the accent while the streak runs, grey once it has stopped (`systemImage:`, `isActive:`)",
+      "Title: what the streak is, such as “3 weeks in a row” (`title:`)",
+      "Subtitle: what to do next to keep it, in grey (`subtitle:`)",
+      "Best: on the trailing edge, the value over its caption (`value:`, `valueCaption:`)"
+    ],
     "code": [
       {
         "name": "StreakCard",
@@ -2012,6 +2187,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ProgressRingTile",
@@ -2036,6 +2212,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ProgressRingTileGrid",
@@ -2060,6 +2237,13 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Title: the discussion's subject, up to two lines (`title:`)",
+      "Preview, optional: the start of its text, up to two lines; left out when empty (`preview:`)",
+      "Replies: a bubble symbol and the count, first in the footer (`repliesCount:`)",
+      "Author: who started it, after the count (`author:`)",
+      "Last activity: how long ago, on the footer's trailing edge (`lastActivity:`)"
+    ],
     "code": [
       {
         "name": "ThreadCard",
@@ -2084,6 +2268,14 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Author and stars: the name on one line, then the rating out of five (`author:`, `rating:`)",
+      "Time and menu: how long ago, then the app's menu, on the trailing edge (`date:`, `menu:`)",
+      "Subtitle, optional: a caption under the author, such as when the place was visited (`subtitle:`)",
+      "Text, optional: folded to four lines with More (`text:`)",
+      "Media, optional: the photos, under the text (`media:`)",
+      "Actions, optional: the last row, such as Helpful, comments and edited (`actions:`)"
+    ],
     "code": [
       {
         "name": "ReviewCard",
@@ -2112,6 +2304,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "RatingSummary",
@@ -2138,6 +2331,13 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Picture: a photo or a `ThumbnailPlaceholder`, 200 by 110 pt, with no glass around it (`picture:`, `width:`)",
+      "Bookmark, optional: an accent disc on the picture's top trailing corner (`isSaved:`)",
+      "Title: one line under the picture (`title:`)",
+      "Seal, optional: an accent seal after the title, for a curated or official item (`isVerified:`)",
+      "Details, optional: the app's caption lines, in grey under the title (`details:`)"
+    ],
     "code": [
       {
         "name": "ThumbnailCard",
@@ -2163,6 +2363,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "RecommendationBox",
@@ -2187,6 +2388,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "EmptyCard",
@@ -2216,6 +2418,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ChartSwitcher",
@@ -2245,6 +2448,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "LineChart",
@@ -2278,6 +2482,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "BarChart",
@@ -2307,6 +2512,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "CalendarHeatmap",
@@ -2333,6 +2539,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "HeroSparkline",
@@ -2357,6 +2564,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "Sparkline",
@@ -2384,6 +2592,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "OrbChart",
@@ -2408,6 +2617,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ChartSelectionBanner",
@@ -2432,6 +2642,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ChartZoomControls",
@@ -2458,6 +2669,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "LinearProgressBar",
@@ -2486,6 +2698,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ProgressRing",
@@ -2510,6 +2723,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ProportionBar",
@@ -2532,6 +2746,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AmountComparisonBar",
@@ -2556,6 +2771,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "MiniDonut",
@@ -2582,6 +2798,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "HeroProportionBar",
@@ -2612,6 +2829,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "HeroHalfGauge",
@@ -2638,6 +2856,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "HeroMilestoneGauge",
@@ -2664,6 +2883,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "HeroBarPair",
@@ -2691,6 +2911,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "MiniBars",
@@ -2726,6 +2947,7 @@
       "Don't put it on a view around the scroll view: it reads the scroll view's pull.",
       "Don't add a spinner of your own while it refreshes: the beads are the spinner."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": ".dsRefreshable",
@@ -2764,6 +2986,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "LoadMoreFooter",
@@ -2802,6 +3025,14 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Symbol, optional: a glyph in the accent before the title (`systemImage:`)",
+      "Title: the item's name on one line (`title:`)",
+      "Time, optional: how long ago it was made, running, on the trailing edge (`date:`)",
+      "Status: waiting to upload in amber, or could not upload in red with the reason (`state:`)",
+      "Retry and Delete: only once it failed; Delete asks first (`onRetry:`, `onDiscard:`)",
+      "Content, optional: the item's own facts or note, under the status (`content:`)"
+    ],
     "code": [
       {
         "name": "PendingItemCard",
@@ -2838,6 +3069,7 @@
       "Make it a button.",
       "Colour its text yourself: the tint is made readable for you."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "Badge",
@@ -2868,6 +3100,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "TrendBadge",
@@ -2892,6 +3125,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "StatusIndicatorBadge",
@@ -2925,6 +3159,7 @@
     "donts": [
       "Use it for the outcome of an action that comes and goes: that is MessageBanner."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "StatusBanner",
@@ -2947,7 +3182,9 @@
       "Tenra"
     ],
     "styles": [],
-    "notes": [],
+    "notes": [
+      ".messageBanner($message, type:) (8.27.0) shows it at the top of the screen over the whole app, an open sheet included, and sets the message back to nil when it goes: after four seconds (six with an action) or on a swipe up. MessageBannerPresenter.shared shows one from code."
+    ],
     "dos": [
       "Confirm an action briefly (“Saved”), with Undo or Retry when there is one."
     ],
@@ -2955,6 +3192,7 @@
       "Keep it for a state that lasts: that is StatusBanner.",
       "Announce it to VoiceOver yourself: it does on appear."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "MessageBanner",
@@ -2981,6 +3219,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "InlineStatusText",
@@ -3014,6 +3253,7 @@
     "donts": [
       "Write paragraphs in it: an explanation is an InfoTip."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "Tooltip",
@@ -3051,6 +3291,7 @@
       "Hide something the person needs to act: say it on the screen.",
       "Use it for a value the person tapped (that is a Tooltip) or for errors."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "InfoTip",
@@ -3087,6 +3328,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "TypingIndicator",
@@ -3125,6 +3367,12 @@
     "donts": [
       "Show it while the list is loading: that is the skeleton."
     ],
+    "anatomy": [
+      "Icon or artwork: an 80 pt symbol on its plate, or any picture; none in `.compact` (`icon:`, `artwork:`)",
+      "Title: what is missing, in `h3`, red with `style: .error` (`title:`)",
+      "Description, optional: a centred line in grey (`description:`)",
+      "Button, optional: shown with both `actionTitle:` and `action:`, with a retry arrow in `.error`"
+    ],
     "code": [
       {
         "name": "EmptyState",
@@ -3151,6 +3399,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "StepTracker",
@@ -3175,6 +3424,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ImportProgressSheet",
@@ -3203,6 +3453,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "Skeleton",
@@ -3257,6 +3508,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".progressOverlay",
@@ -3297,6 +3549,7 @@
       "A moment for every small step: a like or a saved form is a .sparkleBurst or a MessageBanner.",
       "Buttons inside the hero: the action is primary:, what the moment gives is reward:."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "MomentOverlay",
@@ -3336,6 +3589,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "NoticeCard",
@@ -3366,6 +3620,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".spotlight",
@@ -3402,6 +3657,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "SectionHeader",
@@ -3429,6 +3685,14 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "Icon: an 80 pt glass circle that springs in; `nil` draws a placeholder, `showsIcon: false` none (`icon:`)",
+      "Progress ring, optional: around the icon, with its label and percent at the bottom (`progress:`)",
+      "Title: centred, in `h1` (`title:`)",
+      "Amount, optional: formatted, or a metric as text in its place (`primaryAmount:`, `primaryText:`)",
+      "Accessory, optional: centred under the amount, such as a trend badge (`accessory:`)",
+      "Subtitle, optional: a line under it all, white and semibold on a hero background (`subtitle:`)"
+    ],
     "code": [
       {
         "name": "HeroSection",
@@ -3456,6 +3720,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "UniversalCarousel",
@@ -3481,6 +3746,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "OnboardingStepIndicator",
@@ -3505,6 +3771,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "PlusTabLabel",
@@ -3533,6 +3800,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "CreatureTabLabel",
@@ -3561,6 +3829,12 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [
+      "State: a red recording dot that beats a few times, or an amber pause sign (`isPaused:`)",
+      "Clock: the time since it started, counted by the system (`startedAt:`)",
+      "Detail, optional: after the clock in grey, such as “3.2 km” (`detail:`)",
+      "Chevron: up, on the trailing edge; a tap anywhere on the bar opens the session (`onOpen:`)"
+    ],
     "code": [
       {
         "name": "LiveSessionBar",
@@ -3587,6 +3861,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "PagerArrows",
@@ -3616,6 +3891,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "Icon",
@@ -3639,16 +3915,19 @@
       "Dalada"
     ],
     "styles": [],
-    "notes": [],
+    "notes": [
+      "status: (8.27.0) is a dot on the lower trailing edge, ringed in the surface's colour; VoiceOver reads it. An app's own round picture takes it through .avatarStatus(_:)."
+    ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "Avatar",
         "file": "Sources/DesignComponents/Media/Avatar.swift",
         "doc": "Round person avatar.",
         "initialisers": [
-          "init(name: String?, image: Image? = nil, size: CGFloat = AppIconSize.xxl, tint: Color = AppColors.accent)"
+          "init(name: String?, image: Image? = nil, size: CGFloat = AppIconSize.xxl, tint: Color = AppColors.accent, status: AvatarStatus? = nil)"
         ],
         "skeleton": "AvatarSkeleton"
       }
@@ -3694,6 +3973,7 @@
     "donts": [
       "Leave it on .thinking for every step, or use a busy mood as the only sign of progress: it is decorative and hidden from VoiceOver."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "ParticleCreature",
@@ -3722,6 +4002,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "CreatureGlyph",
@@ -3749,6 +4030,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AvatarGroup",
@@ -3779,6 +4061,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "HeroSymbol",
@@ -3813,6 +4096,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "PackedCircleIcons",
@@ -3838,6 +4122,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AchievementMedal",
@@ -3862,6 +4147,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AchievementTile",
@@ -3887,6 +4173,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AchievementProgressRow",
@@ -3911,6 +4198,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ThumbnailPlaceholder",
@@ -3939,6 +4227,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "SquareImageCropper",
@@ -3967,6 +4256,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "PhotoTile",
@@ -4001,6 +4291,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "RemotePhoto",
@@ -4025,6 +4316,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "PhotoStrip",
@@ -4054,6 +4346,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "PhotoGrid",
@@ -4078,6 +4371,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "PhotoCarousel",
@@ -4106,6 +4400,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "PhotoViewer",
@@ -4138,6 +4433,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ShareCardFrame",
@@ -4171,6 +4467,7 @@
     "donts": [
       "Use it as a section header outside a conversation (that is SectionHeader)."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "ConversationDivider",
@@ -4181,6 +4478,46 @@
           "init(date: Date)"
         ],
         "skeleton": "ConversationDividerSkeleton"
+      }
+    ]
+  },
+  {
+    "name": "ActionLog",
+    "section": "Content & Layout",
+    "summary": "The actions an assistant took for one answer, in order: the steps come in while it works, then fold into one line that opens them again.",
+    "since": "8.27.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "A step keeps its id while its status changes (.running → .done or .failed), so it changes in place; a new step rises in under the last.",
+      "While a step runs every step shows and the running one shimmers; when none runs they fold under “Steps” and their count (title: for your own words), with a red mark when one failed.",
+      "A primitive: under a message or in a card as it is. VoiceOver reads each step with its status, and the folded line as a heading, expanded or collapsed."
+    ],
+    "dos": [
+      "Name a step the way a person would say it: “Looked at spending”, “Drafted a new budget”.",
+      "Say why a step failed in its detail: “The budget could not be saved”."
+    ],
+    "donts": [
+      "Show every tool call: one step for what a person would count as one action.",
+      "Use it for a plan the person follows (that is StepTracker) or for a record's history (ActivityTimeline)."
+    ],
+    "anatomy": [
+      "**Line**: a check, or a red mark when a step failed; the title (“Steps”), how many, the chevron. Shows once nothing runs.",
+      "**Marker**: the step's symbol on a pale disc: the accent and pulsing while it runs, grey when done, a red “!” when it failed, a grey “–” when skipped.",
+      "**Title**: what the step does, shimmering while it runs.",
+      "**Detail**: what it found, or why it failed (in red).",
+      "**Thread**: the line from marker to marker, the order."
+    ],
+    "code": [
+      {
+        "name": "ActionLog",
+        "file": "Sources/DesignComponents/Content/ActionLog.swift",
+        "doc": "The steps of a piece of work, in order, each running, done, failed or skipped.",
+        "initialisers": [
+          "init(id: String, _ title: String, detail: String? = nil, systemImage: String = \"circle.dotted\", status: Status = .done)",
+          "init(_ steps: [Step], title: String? = nil, isExpanded: Binding<Bool>? = nil)"
+        ],
+        "skeleton": "ActionLogSkeleton"
       }
     ]
   },
@@ -4209,6 +4546,7 @@
       "Format the date by hand next to it: older dates follow DesignKitDateFormat.day.",
       "Use it for a date the person picks or plans (that is a date row)."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "RelativeTime",
@@ -4234,6 +4572,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ExpandableText",
@@ -4259,6 +4598,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ActivityTimeline",
@@ -4284,6 +4624,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "MonthCalendar",
@@ -4312,6 +4653,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "FlowLayout",
@@ -4319,6 +4661,39 @@
         "doc": "Rows of subviews at their ideal size, wrapping at the proposed width.",
         "initialisers": [
           "init(spacing: CGFloat = AppSpacing.sm, lineSpacing: CGFloat = AppSpacing.sm, alignment: HorizontalAlignment = .leading)"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": "ChipFlow",
+    "section": "Content & Layout",
+    "summary": "Chips that wrap like FlowLayout up to a number of rows; the ones that do not fit become a last chip, +N.",
+    "since": "8.27.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "maxRows: nil shows every chip. With onMore the +N chip is a button: it can show the rest, or open them in a sheet, and it is how VoiceOver reaches them.",
+      "The chips are measured once each out of sight, so keep the chip closure free of side effects."
+    ],
+    "dos": [
+      "Keep a row's tags to one line in a list and open the rest on +N."
+    ],
+    "donts": [
+      "Don't use it for a choice: a picker of chips is ChipPicker."
+    ],
+    "anatomy": [],
+    "code": [
+      {
+        "name": "ChipFlow",
+        "file": "Sources/DesignComponents/Content/ChipFlow.swift",
+        "doc": "Chips that wrap like `FlowLayout` and stop at `maxRows`; the ones that do not fit become a last chip, \"+N\".",
+        "initialisers": [
+          "init(_ data: Data, id: KeyPath<Data.Element, ID>, maxRows: Int?, spacing: CGFloat = AppSpacing.sm, lineSpacing: CGFloat = AppSpacing.sm, onMore: (() -> Void)? = nil, @ViewBuilder chip: @escaping (Data.Element) -> Chip, @ViewBuilder more: @escaping (Int) -> More)",
+          "init(_ data: Data, maxRows: Int?, spacing: CGFloat = AppSpacing.sm, lineSpacing: CGFloat = AppSpacing.sm, onMore: (() -> Void)? = nil, @ViewBuilder chip: @escaping (Data.Element) -> Chip, @ViewBuilder more: @escaping (Int) -> More)",
+          "init(_ data: Data, id: KeyPath<Data.Element, ID>, maxRows: Int?, spacing: CGFloat = AppSpacing.sm, lineSpacing: CGFloat = AppSpacing.sm, onMore: (() -> Void)? = nil, @ViewBuilder chip: @escaping (Data.Element) -> Chip)",
+          "init(_ data: Data, maxRows: Int?, spacing: CGFloat = AppSpacing.sm, lineSpacing: CGFloat = AppSpacing.sm, onMore: (() -> Void)? = nil, @ViewBuilder chip: @escaping (Data.Element) -> Chip)"
         ],
         "skeleton": null
       }
@@ -4347,6 +4722,7 @@
       "Check for an iPhone or a screen size: the column and the grid follow the width they get.",
       "Put a form's rows in a card grid: a form is one column."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": ".readableWidth",
@@ -4389,6 +4765,7 @@
       "Put a form in two columns: a form is one column.",
       "Check for an iPad to choose the layout: a panel or a split window narrows the screen too."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "AdaptiveColumns",
@@ -4426,6 +4803,7 @@
       "Use the system Form or a List for a form.",
       "Add dividers between its rows yourself."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "FormSection",
@@ -4445,7 +4823,8 @@
     "summary": "A part of a screen that opens and closes: a title or a summary line with a chevron, and what opens under it. For what needs no action now but must stay at hand: closed loans, a trip's participants.",
     "since": "8.25.0",
     "apps": [
-      "Dalada"
+      "Dalada",
+      "Tenra"
     ],
     "styles": [],
     "notes": [
@@ -4461,6 +4840,7 @@
       "Hide what a person needs on every visit: it stays open, or the screen is a list.",
       "Use DisclosureGroup around glass cards: it clips their glow."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": "ExpandableSection",
@@ -4493,6 +4873,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "CardList",
@@ -4519,6 +4900,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "EditSheetContainer",
@@ -4543,6 +4925,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "EditableHero",
@@ -4572,6 +4955,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ArticleBody",
@@ -4609,6 +4993,13 @@
       "Put cards or charts inside the bubble: lay them out under it.",
       "Animate the history a conversation opens with: only new messages enter."
     ],
+    "anatomy": [
+      "Bubble: one's own trailing in the accent, a reply leading in grey; the far 56 pt stays empty (`role:`)",
+      "Text: selectable plain text, or Markdown read into paragraphs, lists and notes (first argument, `markdown:`)",
+      "Time and status, optional: under the bubble on its side, such as “14:20 · Read” (`time:`, `status:`)",
+      "Failure, optional: why it was not sent, in red in place of the time; the bubble fades (`failure:`)",
+      "Retry, optional: a button after the failure (`onRetry:`)"
+    ],
     "code": [
       {
         "name": "MessageBubble",
@@ -4638,6 +5029,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "PromptSheet",
@@ -4664,6 +5056,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "NotificationPermissionPrompt",
@@ -4691,6 +5084,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "OnboardingPager",
@@ -4716,6 +5110,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "OnboardingPage",
@@ -4741,6 +5136,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "OnboardingPageContainer",
@@ -4765,6 +5161,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "LoopOnboardingHero",
@@ -4794,6 +5191,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "ShareCardSheet",
@@ -4822,6 +5220,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "DateRangePickerSheet",
@@ -4849,6 +5248,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AmountEntrySheet",
@@ -4878,6 +5278,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".celebration",
@@ -4902,6 +5303,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".sparkleBurst",
@@ -4928,6 +5330,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".shine",
@@ -4951,6 +5354,7 @@
     "notes": [],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".attentionPulse",
@@ -4981,6 +5385,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "AuroraBackground",
@@ -5010,6 +5415,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".interactiveTilt",
@@ -5039,6 +5445,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "VoiceWave",
@@ -5067,6 +5474,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": "EdgeGlow",
@@ -5095,6 +5503,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".thinkingShimmer",
@@ -5120,6 +5529,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".grain",
@@ -5148,6 +5558,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".accentGlow",
@@ -5175,6 +5586,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".borderBeam",
@@ -5224,6 +5636,7 @@
       "Lay a scrim or a gradient of your own over it.",
       "Put a figure as subject: over a cover that already shows it: it stands twice."
     ],
+    "anatomy": [],
     "code": [
       {
         "name": ".heroBackground",
@@ -5255,6 +5668,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".completionMoment",
@@ -5281,6 +5695,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".ripple",
@@ -5319,6 +5734,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".holographic",
@@ -5344,6 +5760,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": []
   },
   {
@@ -5363,6 +5780,7 @@
     ],
     "dos": [],
     "donts": [],
+    "anatomy": [],
     "code": [
       {
         "name": ".heroBackground",

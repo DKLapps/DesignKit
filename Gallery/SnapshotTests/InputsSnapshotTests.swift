@@ -86,7 +86,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// vNext: an assistant's steps while it works (the last one running), opened with a
+        /// 8.27.0: an assistant's steps while it works (the last one running), opened with a
         /// failed step and the skipped one after it, and folded under its title.
         @Test func actionLog() async {
             let working: [ActionLog.Step] = [

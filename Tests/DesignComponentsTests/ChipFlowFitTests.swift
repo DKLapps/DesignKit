@@ -2,7 +2,7 @@
 //  ChipFlowFitTests.swift
 //  DesignKit
 //
-//  vNext: how many chips `ChipFlow` shows in its rows, the rest as "+N".
+//  8.27.0: how many chips `ChipFlow` shows in its rows, the rest as "+N".
 //
 
 import CoreGraphics

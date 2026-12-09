@@ -211,7 +211,7 @@ private struct AvatarPage: View {
             since: "0.4.0",
             apps: [.dalada],
             notes: [
-                "status: (vNext) is a dot on the lower trailing edge, ringed in the surface's colour; VoiceOver reads it. An app's own round picture takes it through .avatarStatus(_:).",
+                "status: (8.27.0) is a dot on the lower trailing edge, ringed in the surface's colour; VoiceOver reads it. An app's own round picture takes it through .avatarStatus(_:).",
             ],
             code: avatarCode,
             cases: avatarCases

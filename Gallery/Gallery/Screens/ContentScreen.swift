@@ -161,7 +161,7 @@ private struct ActionLogPage: View {
         ComponentPage(
             name: "ActionLog",
             summary: "The actions an assistant took for one answer, in order: the steps come in while it works, then fold into one line that opens them again.",
-            since: "vNext",
+            since: "8.27.0",
             canvas: .fill,
             notes: [
                 "A step keeps its id while its status changes (.running → .done or .failed), so it changes in place; a new step rises in under the last.",
@@ -632,7 +632,7 @@ private struct ChipFlowPage: View {
         ComponentPage(
             name: "ChipFlow",
             summary: "Chips that wrap like FlowLayout up to a number of rows; the ones that do not fit become a last chip, +N.",
-            since: "vNext",
+            since: "8.27.0",
             canvas: .fill,
             notes: [
                 "maxRows: nil shows every chip. With onMore the +N chip is a button: it can show the rest, or open them in a sheet, and it is how VoiceOver reaches them.",

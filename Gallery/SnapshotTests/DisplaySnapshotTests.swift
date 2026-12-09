@@ -200,7 +200,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// vNext: a status dot on the avatar's edge, ringed in the surface's colour, at the
+        /// 8.27.0: a status dot on the avatar's edge, ringed in the surface's colour, at the
         /// sizes the apps use; an app's own round picture takes it through `.avatarStatus`.
         @Test func avatarStatus() async {
             await assertComponentSnapshot(
@@ -219,7 +219,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// vNext: chips stop at their rows and the rest is "+N"; with no limit every chip shows.
+        /// 8.27.0: chips stop at their rows and the rest is "+N"; with no limit every chip shows.
         @Test func chipFlow() async {
             let tags = ["Lake", "Free camping", "Fire allowed", "No motorboats", "Pike", "Road: 4x4", "Toilets"]
             await assertComponentSnapshot(

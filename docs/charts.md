@@ -53,7 +53,7 @@ Several series: `LineChart` overlays them (no fill under the lines), `BarChart` 
 (`position(by:)`), the banner lists each value under the series' name with a dot (the chart's
 legend), VoiceOver reads `name: value` per series.
 
-### Colours for data *(vNext)*
+### Colours for data *(8.27.0)*
 
 A chart's colour does one job, and the job picks the token (`AppColors.Data`):
 

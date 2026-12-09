@@ -5,7 +5,7 @@
 //  Pins the colours of named things (`AppColors.Data`, `CategoryColors` before 8.21.0): the
 //  palette slot must not change between launches (it did while it was based on
 //  `String.hashValue`, which is seeded per process), the hash palette is frozen, and the chart
-//  series keeps the values that passed the categorical checks (vNext, docs/charts.md).
+//  series keeps the values that passed the categorical checks (8.27.0, docs/charts.md).
 //
 
 import SwiftUI
@@ -77,7 +77,7 @@ struct DataColorsTests {
         ])
     }
 
-    /// vNext: the order and steps that pass the categorical checks (lightness band, chroma, CVD
+    /// 8.27.0: the order and steps that pass the categorical checks (lightness band, chroma, CVD
     /// separation of neighbours, 3:1 off white, grey and dark cards; docs/charts.md). A change
     /// is a decision: re-run the checks, then change these.
     @Test("Chart series: the validated values, light and dark")

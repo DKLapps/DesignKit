@@ -2,7 +2,7 @@
 //  AvatarStatus.swift
 //  DesignKit
 //
-//  A dot on the edge of a round avatar for whether the person is there (vNext): online, away,
+//  A dot on the edge of a round avatar for whether the person is there (8.27.0): online, away,
 //  busy, offline, or a colour and a word of the app's own ("Playing"). `Avatar(status:)` draws
 //  it; `.avatarStatus(_:)` puts it on an app's own round picture.
 //

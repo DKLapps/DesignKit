@@ -95,7 +95,7 @@ struct ColorsScreen: View {
             ShowcaseSection(title: "Data", subtitle: "AppColors.Data · 30 picker colours, the first 14 also hashed by name") {
                 paletteDemo
             }
-            ShowcaseSection(title: "Data for charts (vNext)", subtitle: "AppColors.Data · categorical(_:) for series, sequential(_:step:) for amounts, neutral for the rest") {
+            ShowcaseSection(title: "Data for charts (8.27.0)", subtitle: "AppColors.Data · categorical(_:) for series, sequential(_:step:) for amounts, neutral for the rest") {
                 chartColorsDemo
             }
             ShowcaseSection(title: "Palette (3.7.0)", subtitle: "AppColors.Palette · deep hues for markers, lines and zones · the same in both themes") {
@@ -326,7 +326,7 @@ struct ColorsScreen: View {
 }
 
 extension ColorsScreen {
-    /// A chart's colours by their job (vNext): the eight series in their fixed order and the
+    /// A chart's colours by their job (8.27.0): the eight series in their fixed order and the
     /// neutral a ninth folds into, a sequential scale of five steps, and the series side by side
     /// as bars, the way a chart puts neighbours next to each other.
     var chartColorsDemo: some View {

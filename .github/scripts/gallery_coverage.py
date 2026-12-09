@@ -3,7 +3,7 @@
 
 A component page shows the call that draws its preview as the controls set it
 (`ComponentPage(code:)`) and, when it has data to vary, ready data from life
-(`ComponentPage(cases:)`). Every page has its code since vNext; this counts them in CI's run
+(`ComponentPage(cases:)`). Every page has its code since 8.27.0; this counts them in CI's run
 summary, lists a page without code, and with `--strict` (CI) fails on one.
 
     python3 .github/scripts/gallery_coverage.py            # the summary, on standard output

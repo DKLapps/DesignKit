@@ -411,7 +411,7 @@ JSON: `component Button` печатает API, правила и темизац�
     `MessageBanner` (временное сообщение, незрячий его пропустит), ошибка отправки
     `MessageBubble` и `MessageComposer`, ошибка `LoadMoreFooter`, `PendingItemCard` молчат.
     Решение: `AccessibilityAnnouncer.announce(_:)` в `DesignSupport` и объявление в них.
-13. ~~**P3. Палитра данных.**~~ Сделано в vNext: `AppColors.Data.categorical(_:)` (восемь серий в
+13. ~~**P3. Палитра данных.**~~ Сделано в 8.27.0: `AppColors.Data.categorical(_:)` (восемь серий в
     фиксированном порядке, проверенном на дальтонизм в обеих темах; девятая — `neutral`),
     `sequential(_:step:of:)`, `neutral`; docs/charts.md, «Colours for data». Astryx: 10 категориальных цветов серий в фиксированном порядке,
     9 последовательных шкал по 5 ступеней, нейтральный для осей и опорных линий, одна группа
@@ -419,7 +419,7 @@ JSON: `component Button` печатает API, правила и темизац�
     `CalendarHeatmap` берёт пять ступеней прозрачности одного цвета, категории берут
     `CategoryColors`, карта `AppColors.Palette`; набора для нескольких серий по порядку нет.
     Решение: `AppColors.Data` (`categorical(_:)`, `sequential(_:step:)`, `neutral`).
-14. ~~**P3. Движение ухода.**~~ Сделано в vNext: `AppAnimation.exit` (0,2 с, ускоряется, без
+14. ~~**P3. Движение ухода.**~~ Сделано в 8.27.0: `AppAnimation.exit` (0,2 с, ускоряется, без
     отскока), `MotionBudget.exit`, `.transition(.quickExit(.riseIn))`; docs/motion.md, «Leaving». У Astryx своя кривая и длительность ухода (`--ease-exit`, 175 мс,
     ускоряется, без отскока) и правило: подсказка и меню исчезают сразу, уход повторяет путь
     входа. У нас пружины по назначению и бюджеты, ухода среди них нет. Решение: `AppMotion.exit`
@@ -446,7 +446,7 @@ JSON: `component Button` печатает API, правила и темизац�
     (категории и подкатегории Tenra, снаряжение и места Dalada) приложения собирают из
     `UniversalRow(accessory: .checkmark)` сами. Решение: `SearchablePicker` (шторка: поиск,
     строки с отметкой, «Создать», один или несколько).
-19. ~~**P2. Переписка ассистента.**~~ Сделано в 8.9.0: `MessageBubble(markdown:time:status:)`, `ConversationDivider`, `ArticleBody.Block.parse(markdown:)`; список действий ассистента — `ActionLog` в vNext. У Astryx раздел Chat: системная строка (дата, «думает…»,
+19. ~~**P2. Переписка ассистента.**~~ Сделано в 8.9.0: `MessageBubble(markdown:time:status:)`, `ConversationDivider`, `ArticleBody.Block.parse(markdown:)`; список действий ассистента — `ActionLog` в 8.27.0. У Astryx раздел Chat: системная строка (дата, «думает…»,
     событие), метаданные под сообщением (время, доставлено, ошибка), свёрнутый список действий
     агента со статусом и временем (`ChatToolCalls`), Markdown в ответе. У нас `MessageBubble`
     (текст, ошибка с «Повторить»), `TypingIndicator`, `StreamingText`, `SuggestionChips`,
@@ -455,12 +455,12 @@ JSON: `component Button` печатает API, правила и темизац�
     ассистент Tenra показывает, что сделал.
 20. ~~**P3. По мелочи.**~~ Сделано: `ExpandableSection` и `FormSection(isExpanded:)` в 8.25.0
     (секция «Дополнительно»; системный `DisclosureGroup` обрезает свечение стеклянной
-    карточки); в vNext `ChipFlow(maxRows:)` с чипом «+N», `.messageBanner(_:type:)` поверх открытой
+    карточки); в 8.27.0 `ChipFlow(maxRows:)` с чипом «+N», `.messageBanner(_:type:)` поверх открытой
     шторки (у Astryx тосты остаются над диалогами), `Avatar(status:)` с точкой статуса.
 
 #### Документация и Gallery
 
-21. ~~**P2. «Как надо / как не надо» и анатомия на странице компонента.**~~ «Do and don't» сделано в 8.9.0 (`ComponentPage(dos:donts:)`, двенадцать страниц), анатомия в vNext (`ComponentPage(anatomy:)`, 25 составных карточек и строк). У Astryx у каждого
+21. ~~**P2. «Как надо / как не надо» и анатомия на странице компонента.**~~ «Do and don't» сделано в 8.9.0 (`ComponentPage(dos:donts:)`, двенадцать страниц), анатомия в 8.27.0 (`ComponentPage(anatomy:)`, 25 составных карточек и строк). У Astryx у каждого
     компонента таблица Do / Don't и анатомия (части и что в них). У нас правила разбросаны по
     design-system.md (3000 строк) и деревьям решений, на странице Gallery пара строк «Usage».
     Решение: `ComponentPage(dos:donts:)` и анатомия у составных карточек и строк, из одного
@@ -510,4 +510,4 @@ JSON: `component Button` печатает API, правила и темизац�
 внешность на три приложения, тема — акцент (`DesignKitTheme.accent`) и поверхности
 (`DesignKitTheme.surface`, 8.12.0), и Gallery уже переключает Tenra, Dalada и Platina.
 
-**Порядок.** Задуман как 8.9.0, 8.10.0 и 8.11.0; одна ветка выходит одним тегом, поэтому всё вошло в 8.9.0. Остальное: 15 сделан в 8.26.0, 13, 14 и 20 в vNext; 24 и 28 сделаны в 8.17.4, 23 в 8.22.3.
+**Порядок.** Задуман как 8.9.0, 8.10.0 и 8.11.0; одна ветка выходит одним тегом, поэтому всё вошло в 8.9.0. Остальное: 15 сделан в 8.26.0, 13, 14 и 20 в 8.27.0; 24 и 28 сделаны в 8.17.4, 23 в 8.22.3.

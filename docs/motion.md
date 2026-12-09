@@ -31,7 +31,7 @@ device asks. This page is the rule book and the catalogue (2.2.0, 2.3.0). The Ga
 | `AppAnimation.smooth` | 0.35 s, no overshoot | Content that changes or moves: a value, a list, a layout |
 | `AppAnimation.bouncy` | 0.4 s, small overshoot | A playful confirmation: added, liked, done |
 | `AppAnimation.expressive` | 0.55 s, bounce 0.3 | A moment that matters: a goal reached, a hero's first appearance |
-| `AppAnimation.exit` (vNext) | 0.2 s, accelerating, no bounce | Something leaving: a banner, a card, a section (§5, "Leaving") |
+| `AppAnimation.exit` (8.27.0) | 0.2 s, accelerating, no bounce | Something leaving: a banner, a card, a section (§5, "Leaving") |
 
 `AppAnimation.exit` is the one curve among the springs: nothing picks a leaving view up halfway (it
 comes back as a new one), so it can accelerate away on a fixed timing.
@@ -45,7 +45,7 @@ the components that use them.
 |---|---|---|
 | `feedback` | 0.25 s | a press, a toggle, a selection |
 | `entrance` | 0.35 s | something entering: a card, a sheet's content, a banner |
-| `exit` (vNext) | 0.2 s | something leaving: quicker than its entrance |
+| `exit` (8.27.0) | 0.2 s | something leaving: quicker than its entrance |
 | `celebration` | 1.4 s | a burst, start to fade-out |
 | `stagger` | 0.04 s | between neighbours in a staggered entrance |
 | `maxStagger` | 0.3 s | the whole stagger: later items arrive together (`staggerDelay(_:)`) |
@@ -85,7 +85,7 @@ Loops go through `AmbientMotionGate`; all of them stop under Reduce Motion and
 
 Insert with a spring: `withAnimation(AppAnimation.bouncy) { isShown = true }`.
 
-### Leaving (vNext)
+### Leaving (8.27.0)
 
 Leaving is quicker than arriving and does not bounce: the person has already moved on, and the
 screen should be free again before they want the next thing.

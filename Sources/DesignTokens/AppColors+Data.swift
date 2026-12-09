@@ -4,7 +4,7 @@
 //
 //  Colours for data (8.21.0): the colour of anything with a name (Tenra's categories, Platina's
 //  games, Dalada's place types, a letter avatar) and the colours of a chart's series. Before
-//  8.21.0 the first was `CategoryColors`, named for one app's categories. vNext: a chart's
+//  8.21.0 the first was `CategoryColors`, named for one app's categories. 8.27.0: a chart's
 //  colours by the job they do (`categorical(_:)`, `sequential(_:step:of:)`, `neutral`),
 //  docs/charts.md, "Colours for data".
 //
@@ -49,7 +49,7 @@ public extension AppColors {
             return "#" + String(repeating: "0", count: max(0, 6 - digits.count)) + digits
         }
 
-        /// Eight colours for a chart's series, in a fixed order (vNext): blue, orange, pink,
+        /// Eight colours for a chart's series, in a fixed order (8.27.0): blue, orange, pink,
         /// yellow, cyan, green, violet, rose. Each is told from its neighbours with colour
         /// blindness too (protanopia and deuteranopia), and the first three from each other, so a
         /// scatter of up to three series reads; each stands 3:1 off a white, grey or dark card.

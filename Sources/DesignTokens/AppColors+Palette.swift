@@ -95,7 +95,7 @@ enum PaletteTable {
         violet400, blue700, slate500, stone500,
     ]
 
-    /// A chart's series (`AppColors.Data.series`, vNext), light: the order and steps that pass
+    /// A chart's series (`AppColors.Data.series`, 8.27.0), light: the order and steps that pass
     /// the categorical checks of docs/charts.md ("Colours for data") on a white and a grey card.
     static let series: [UInt32] = [blue500, orange600, pink500, yellow700, cyan600, green700, violet500, rose500]
     /// … and dark, on a dark and a raised dark card: the same hues, yellow and green a step lighter.
