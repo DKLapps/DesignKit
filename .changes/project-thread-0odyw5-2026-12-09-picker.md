@@ -11,8 +11,8 @@ The icon picker speaks Phosphor: under `DesignKitTheme.symbols = .phosphor` it o
 
 ### Changed
 
-- `IconPicker` under `.phosphor` shows the symbols the set offers and skips a group left empty. A symbol a person picked before that the set leaves out still draws, as Apple's symbol.
-- Under `.phosphor`, the 149 newly paired names draw as Phosphor wherever DesignKit draws them. The compiled symbol catalog grows with the 107 new icons, from about 21 MB to about 27 MB (`Assets.car`, in the app and in each extension that links DesignKit).
+- `IconPicker` under `.phosphor` shows the symbols the set offers and skips a group left empty. A symbol a person picked before that the set leaves out still draws, as Apple's symbol. A target that does not link `DesignKitPhosphor` draws every symbol as Apple's, so its picker offers the whole catalog.
+- Under `.phosphor`, the 149 newly paired names draw as Phosphor wherever DesignKit draws them. The compiled symbol catalog grows with the 107 new icons, from about 21 MB to about 27 MB (`Assets.car` of `DesignKitPhosphor`, only in the targets that link that product).
 
 ### Migration
 

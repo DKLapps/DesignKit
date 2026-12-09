@@ -31,6 +31,9 @@ targets:
     dependencies:
       - package: DesignKit
         product: DesignKit
+      # The Phosphor catalog (8.30.0): the canvas switches the symbol set.
+      - package: DesignKit
+        product: DesignKitPhosphor
     # Shared "Gallery" scheme: builds and archives the app, `xcodebuild test` runs the
     # snapshot tests hosted in it (docs/snapshots.md).
     scheme:

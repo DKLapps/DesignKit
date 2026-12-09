@@ -53,13 +53,13 @@ public nonisolated enum IconCatalog {
     /// with the titles of `groups`: under `.phosphor` only the symbols with a Phosphor pair, one
     /// per Phosphor icon across the catalog. A group can come out empty; the picker skips it.
     public static func offeredGroups(in set: SymbolSet = DesignKitTheme.symbols) -> [IconCatalogGroup] {
-        set == .phosphor ? phosphorGroups : groups
+        offersPhosphor(set) ? phosphorGroups : groups
     }
 
     /// The "Frequently Used" row `set` offers (the app's `DesignKitTheme.symbols` by default):
     /// under `.phosphor`, its symbols with a Phosphor pair, one per Phosphor icon.
     public static func offeredFrequentlyUsed(in set: SymbolSet = DesignKitTheme.symbols) -> [String] {
-        set == .phosphor ? phosphorFrequentlyUsed : frequentlyUsed
+        offersPhosphor(set) ? phosphorFrequentlyUsed : frequentlyUsed
     }
 
     /// Symbols matching `query`, best matches first, then catalog order.
@@ -69,7 +69,7 @@ public nonisolated enum IconCatalog {
     public static func search(_ query: String, groupTitles: [String] = [],
                               in set: SymbolSet = DesignKitTheme.symbols) -> [String] {
         let all = rankedSearch(query, groupTitles: groupTitles)
-        guard set == .phosphor else { return all }
+        guard offersPhosphor(set) else { return all }
         return all.filter(phosphorSymbols.contains)
     }
 
@@ -138,11 +138,17 @@ public nonisolated enum IconCatalog {
 
     // MARK: - Phosphor
 
+    /// Phosphor narrows the catalog only where it draws: without the `DesignKitPhosphor`
+    /// product (8.30.0) every name stays Apple's, so the whole catalog is offered.
+    private static func offersPhosphor(_ set: SymbolSet) -> Bool {
+        set == .phosphor && DesignKitSymbols.isCatalogLinked
+    }
+
     /// One symbol per Phosphor icon: the first in `symbols` whose name has a pair, skipping
     /// icons already in `seen`.
     private static func onePerPhosphorIcon(_ symbols: [String], seen: inout Set<String>) -> [String] {
         symbols.filter { symbol in
-            guard case .custom(let custom) = DesignKitSymbols.resolve(symbol, in: .phosphor) else { return false }
+            guard case .custom(let custom) = DesignKitSymbols.resolve(symbol, in: .phosphor, catalogLinked: true) else { return false }
             // The outline and the fill of an icon are one icon.
             let icon = custom.hasSuffix(".fill") ? String(custom.dropLast(5)) : custom
             return seen.insert(icon).inserted

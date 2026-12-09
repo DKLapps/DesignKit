@@ -11,6 +11,13 @@ let package = Package(
             name: "DesignKit",
             targets: ["DesignTokens", "DesignSupport", "DesignComponents"]
         ),
+        // The Phosphor symbol catalog (8.30.0, about 21 MB compiled), apart so that only the
+        // targets that set `DesignKitTheme.symbols = .phosphor` carry it: an app adds this
+        // product to its app target and to each extension that turns Phosphor on.
+        .library(
+            name: "DesignKitPhosphor",
+            targets: ["DesignKitPhosphor"]
+        ),
     ],
     targets: [
         // Foundation: colors, spacing, typography, animation, modifiers. No dependencies.
@@ -18,11 +25,16 @@ let package = Package(
             name: "DesignTokens",
             resources: [.process("Resources/Fonts")]
         ),
-        // Portable infrastructure: formatters, haptics, icon abstraction, IconView, and the
-        // Phosphor symbol catalog (Resources/Symbols.xcassets, scripts/build_symbols.py).
+        // Portable infrastructure: formatters, haptics, icon abstraction, IconView, and
+        // DesignKitSymbols (which Phosphor symbol draws an Apple name, from the generated table).
         .target(
             name: "DesignSupport",
-            dependencies: ["DesignTokens"],
+            dependencies: ["DesignTokens"]
+        ),
+        // The Phosphor catalog itself (Resources/Symbols.xcassets, scripts/build_symbols.py).
+        // Nothing depends on it: DesignKitSymbols finds its bundle by name when an app links it.
+        .target(
+            name: "DesignKitPhosphor",
             resources: [.process("Resources")]
         ),
         // Pure presentation components built on Tokens + Support. The Metal shaders ship
@@ -37,7 +49,7 @@ let package = Package(
         // expression evaluator, the calculator model. Moved here from Tenra with the code.
         .testTarget(
             name: "DesignSupportTests",
-            dependencies: ["DesignSupport"],
+            dependencies: ["DesignSupport", "DesignKitPhosphor"],
             // Full templates of a few Phosphor icons (scripts/build_symbols.py).
             resources: [.process("Resources")]
         ),

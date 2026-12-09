@@ -3,13 +3,15 @@
 //  DesignKit
 //
 //  What draws a symbol asked for by Apple's name (8.29.0). Under `SymbolSet.phosphor` a name
-//  with a pair in Icons/phosphor/symbols.json is a custom symbol of this module's catalog
-//  (Resources/Symbols.xcassets, written by scripts/build_symbols.py): `ph.<Phosphor name>` for
-//  the outline, `ph.<Phosphor name>.fill` for `<name>.fill`. Any other name, and every name
-//  under `.apple`, stays Apple's symbol, so a symbol never draws blank.
+//  with a pair in Icons/phosphor/symbols.json is a custom symbol of the Phosphor catalog
+//  (the `DesignKitPhosphor` product, 8.30.0; written by scripts/build_symbols.py):
+//  `ph.<Phosphor name>` for the outline, `ph.<Phosphor name>.fill` for `<name>.fill`. Any other
+//  name, every name under `.apple`, and every name when the target does not link the catalog,
+//  stays Apple's symbol, so a symbol never draws blank.
 //
 
 import Foundation
+import os
 import DesignTokens
 
 public enum DesignKitSymbols {
@@ -19,8 +21,43 @@ public enum DesignKitSymbols {
         case custom(String)
     }
 
-    /// The bundle of the Phosphor catalog.
-    public static let bundle: Bundle = .module
+    /// The bundle of the Phosphor catalog, `DesignKit_DesignKitPhosphor.bundle`, when the
+    /// target links the `DesignKitPhosphor` product; `Bundle.main` otherwise (and then
+    /// `resolve` never returns `.custom`).
+    public static var bundle: Bundle { catalog ?? .main }
+
+    /// Whether the target links the `DesignKitPhosphor` product, so `.phosphor` can draw it.
+    public static var isCatalogLinked: Bool { catalog != nil }
+
+    /// The catalog's bundle, found by name where SwiftPM's `Bundle.module` looks (the app's or
+    /// extension's resources, this code's bundle, the test products' folder), then among the
+    /// loaded bundles. DesignSupport cannot import the target above it, and an app should not
+    /// need a second line next to `DesignKitTheme.symbols`.
+    static let catalog: Bundle? = {
+        let name = DesignKitSymbols.catalogName
+        let here = Bundle(for: DesignKitSymbols.Marker.self)
+        let roots: [URL?] = [Bundle.main.resourceURL, here.resourceURL, Bundle.main.bundleURL,
+                             here.bundleURL, here.bundleURL.deletingLastPathComponent()]
+        for case let root? in roots {
+            if let bundle = Bundle(url: root.appendingPathComponent(name)) { return bundle }
+        }
+        return (Bundle.allBundles + Bundle.allFrameworks).first { bundle in
+            bundle.bundleURL.lastPathComponent == name
+        }
+    }()
+
+    static let catalogName = "DesignKit_DesignKitPhosphor.bundle"
+
+    private final class Marker {}
+
+    /// Logged once in a debug build: `.phosphor` is set but the catalog is not linked.
+    private static let warnMissingCatalog: Void = {
+        #if DEBUG
+        Logger(subsystem: "DesignKit", category: "symbols").warning(
+            "DesignKitTheme.symbols is .phosphor, but this target does not link the DesignKitPhosphor product: symbols stay Apple's."
+        )
+        #endif
+    }()
 
     /// Every Apple name the table knows, without `.fill`, in order: those with a Phosphor pair
     /// and those that stay Apple's (the Gallery's list of pairs).
@@ -28,7 +65,16 @@ public enum DesignKitSymbols {
 
     /// What draws `name` in `set` (the app's `DesignKitTheme.symbols` by default).
     public static func resolve(_ name: String, in set: SymbolSet = DesignKitTheme.symbols) -> Resolved {
-        guard set == .phosphor, let custom = phosphor[name] else { return .system(name) }
+        resolve(name, in: set, catalogLinked: isCatalogLinked)
+    }
+
+    static func resolve(_ name: String, in set: SymbolSet, catalogLinked: Bool) -> Resolved {
+        guard set == .phosphor else { return .system(name) }
+        guard catalogLinked else {
+            _ = warnMissingCatalog
+            return .system(name)
+        }
+        guard let custom = phosphor[name] else { return .system(name) }
         return .custom(custom)
     }
 }

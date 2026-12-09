@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Phosphor icons → custom SF symbols in DesignSupport (docs/plans/2026-12-09-phosphor-rollout.md).
+"""Phosphor icons → custom SF symbols in DesignKitPhosphor (docs/plans/2026-12-09-phosphor-rollout.md).
 
 Icons/phosphor/symbols.json maps an Apple symbol's base name to a Phosphor icon (or null: the
 Apple symbol stays). Each Phosphor icon there becomes two symbol image sets in
-Sources/DesignSupport/Resources/Symbols.xcassets, `ph.<phosphor>` (the outline) and
-`ph.<phosphor>.fill`, and DesignKitSymbols+Table.swift maps every Apple name, with and without
+Sources/DesignKitPhosphor/Resources/Symbols.xcassets (its own product, so only an app that turns
+Phosphor on carries it), `ph.<phosphor>` (the outline) and `ph.<phosphor>.fill`, and
+DesignSupport's DesignKitSymbols+Table.swift maps every Apple name, with and without
 `.fill`, to its set: `DesignKitSymbols.resolve` reads it when `DesignKitTheme.symbols` is
 `.phosphor`.
 
@@ -47,7 +48,7 @@ STYLES = ("thin", "light", "regular", "bold", "fill")
 # .sfSymbol(, symbol:, icon:).
 LITERAL = re.compile(r'(?:systemName:|systemImage:|Icon\(|\.sfSymbol\(|symbol:|systemImage =|icon:)\s*'
                      r'"([a-z0-9]+(?:\.[a-z0-9]+)*)"')
-CATALOG = ROOT / "Sources" / "DesignSupport" / "Resources" / "Symbols.xcassets"
+CATALOG = ROOT / "Sources" / "DesignKitPhosphor" / "Resources" / "Symbols.xcassets"
 TABLE = ROOT / "Sources" / "DesignSupport" / "DesignKitSymbols+Table.swift"
 # Full templates of a few icons, for DesignKitSymbolsTests.reducedSetsDrawLikeFullTemplates.
 FIXTURES = ROOT / "Tests" / "DesignSupportTests" / "Resources" / "Fixtures.xcassets"

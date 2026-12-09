@@ -986,7 +986,8 @@ shelf's symbol is set in type, as before 7.0.0; its logos stay `Icon`s.
 An app draws its symbols in Apple's SF Symbols (the default) or in Phosphor, which DesignKit
 carries as custom symbols: `DesignKitTheme.symbols = .phosphor`, set once next to the accent in
 `App.init()`, and in the entry point of each extension (widgets, a Live Activity), as they are
-processes of their own.
+processes of their own. Each of those targets also links the `DesignKitPhosphor` product (the
+catalog, 8.30.0); a target without it draws Apple's symbols under `.phosphor`.
 
 - **Names stay Apple's** in code and data (CoreData, CSV, `IconSource.sfSymbol`).
   `DesignKitSymbols.resolve(_:in:)` decides what draws a name: under `.phosphor` a name with a
@@ -999,7 +1000,8 @@ processes of their own.
   `Image(systemName:)` and `systemImage:` stay Apple's: the lint warns about them
   (`system-symbol`) and `migrate.py --rules symbols` rewrites them. Siri and App Shortcuts
   (`systemImageName:`) keep Apple's symbols.
-- **The catalog**: `Sources/DesignSupport/Resources/Symbols.xcassets`, written with
+- **The catalog**: `Sources/DesignKitPhosphor/Resources/Symbols.xcassets`, the
+  `DesignKitPhosphor` product, written with
   `DesignKitSymbols+Table.swift` by `scripts/build_symbols.py` from the SVG sources in
   `Icons/phosphor/` (Phosphor 2.1.1, MIT). Each icon is a static template at the three scales:
   the outline in every weight (Phosphor's thin for Ultralight and Thin, light for Light, regular
@@ -1007,8 +1009,9 @@ processes of their own.
   the template leaves out as Regular, which is Phosphor's regular for Medium and the same fill
   for every weight; `DesignKitSymbolsTests.reducedSetsDrawLikeFullTemplates` checks this against
   full templates of a few icons in the tests' resources. Compiled, the catalog is about 27 MB
-  (`Assets.car` in `DesignKit_DesignSupport.bundle`, CI's Package + Gallery job prints it), in
-  the app and in each extension that links DesignKit. A symbol scales with the font and
+  (`Assets.car` in `DesignKit_DesignKitPhosphor.bundle`, CI's Package + Gallery job prints it),
+  only in the targets that link `DesignKitPhosphor`. Nothing imports it: `DesignKitSymbols` finds
+  the bundle by name (`isCatalogLinked`), and without it every name resolves to `.system`. A symbol scales with the font and
   takes `.fontWeight`, `.imageScale`, `.symbolVariant(.fill)`, bounce,
   wiggle and the other effects that move the whole symbol.
 - **What stays Apple's**: symbols animated by layer (`wifi`, `waveform`, `speaker.wave.*`,

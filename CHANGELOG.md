@@ -17,6 +17,41 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 8.30.0 - 2026-12-09
+
+The Phosphor catalog moves out of DesignSupport into a product of its own, `DesignKitPhosphor`, so only the targets that turn Phosphor on carry its 21 MB. An app and each of its extensions that keep Apple's symbols are about 21 MB smaller again.
+[#143](https://github.com/dkicekeeper/DesignKit/pull/143)
+
+### Added
+
+- The `DesignKitPhosphor` library product: the Phosphor symbol catalog, resources only. A target that sets `DesignKitTheme.symbols = .phosphor` links it; `DesignKitSymbols` finds it by name, so no code imports it.
+- `DesignKitSymbols.isCatalogLinked` says whether the target links the catalog.
+
+### Changed
+
+- The `DesignKit` product no longer carries the Phosphor catalog: an app and each extension that links only `DesignKit` are about 21 MB smaller than with 8.29.0.
+- Under `.phosphor`, a target that does not link `DesignKitPhosphor` draws Apple's symbols (a debug build logs it once). `DesignKitSymbols.bundle` is the catalog's bundle when it is linked and `Bundle.main` otherwise.
+
+### Migration
+
+An app that turns Phosphor on adds the `DesignKitPhosphor` product, from the same package reference, to its app target and to each extension that sets `DesignKitTheme.symbols = .phosphor` (widgets, a Live Activity):
+
+```yaml
+# XcodeGen
+dependencies:
+  - package: DesignKit
+    product: DesignKit
+  - package: DesignKit
+    product: DesignKitPhosphor
+```
+
+In an Xcode project: the target's General tab, Frameworks, Libraries, and Embedded Content, add `DesignKitPhosphor`. An app that keeps Apple's symbols changes nothing.
+
+### Gallery and tooling
+
+- The Gallery links `DesignKitPhosphor`; CI's size step reports the catalog's bundle and fails if DesignSupport carries an asset catalog again.
+- `scripts/build_symbols.py` writes the catalog to `Sources/DesignKitPhosphor/Resources/Symbols.xcassets`.
+
 ## 8.29.0 - 2026-12-09
 
 DesignKit carries the Phosphor icon set as custom symbols, and an app turns every symbol it draws to Phosphor with one line. Names stay Apple's in code and data; the default stays Apple's symbols, so nothing changes until an app opts in.
