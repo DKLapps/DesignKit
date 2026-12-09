@@ -40,8 +40,8 @@
 
 | Module | Contents |
 |---|---|
-| `DesignTokens` | `AppColors` (grouped `Text` / `Background` / `Status` / `Border` since 1.6.0, roles since 8.21.0, `pale(_:)`, `readable(_:)`, `Data` and `Palette` 3.7.0; the flat 1.x names and `CategoryColors` deprecated in 8.21.0), `AppSpacing`, `AppRadius`, `AppIconSize`, `AppLayout` (a large screen's column and card grid, 8.13.0; its side column, 8.15.0), `AppTypography`, `AppAnimation` (+ `AppMotion`: springs by purpose, `MotionBudget`, `designKitMotion`, 2.2.0), `AppModifiers` (`cardStyle`, `formCardStyle`, `filterChipStyle`, paddings, `readableWidth` 8.13.0, `chartAppear`, `staggeredEntrance`, `softScrollEdges` 5.4.0, inline field styles), `SurfaceStyle` with `.surfaceStyle(_:)` (8.12.0, glass or a grey fill), `Background.container` / `.containerStrong` (8.21.0) and `.surfaceBackground` (8.20.0), `DSButtonStyle` (`.dsButton`, 2.0.0; `.bounce`), `AmbientMotionGate`, `DesignKitTheme` (`accent`, `surface`), `DesignKitFonts` (Inter) |
-| `DesignSupport` | `IconSource`, `IconStyle`/`IconTint`, `Icon` (a brand logo is `Icon(source: .brandService(name))`; `BrandLogoView` was removed in 2.0.0), `Formatting`, `AmountFormatter`, `AmountDisplayConfiguration`, `AmountInputFormatting`, `ExpressionEvaluator`, `CurrencyInfo`, `RecentSearches` and `SearchMatch` (search suggestions, 3.5.0), `Formatting.relativeTime` / `elapsedTime` / `clockTime` / `dayTitle` (8.9.0), `AccessibilityAnnouncer` and `.voiceOverAnnouncement` (8.9.0), `HapticManager`, `HapticCue` (haptics by meaning, 2.3.0), `DominantColorExtractor`, host hooks (`DesignKitLogoLoader`, `DesignKitPhotoLoader` (3.1.0), `DesignKitCurrencyConverter`), `amountsHidden` (1.7.0), `matchedTransitionSourceIfPresent`, `swipeActionsContainerIfAvailable` |
+| `DesignTokens` | `AppColors` (grouped `Text` / `Background` / `Status` / `Border` since 1.6.0, roles since 8.21.0, `pale(_:)`, `readable(_:)`, `Data` and `Palette` 3.7.0; the flat 1.x names and `CategoryColors` deprecated in 8.21.0), `AppSpacing`, `AppRadius`, `AppIconSize`, `AppLayout` (a large screen's column and card grid, 8.13.0; its side column, 8.15.0), `AppTypography`, `AppAnimation` (+ `AppMotion`: springs by purpose, `MotionBudget`, `designKitMotion`, 2.2.0), `AppModifiers` (`cardStyle`, `formCardStyle`, `filterChipStyle`, paddings, `readableWidth` 8.13.0, `chartAppear`, `staggeredEntrance`, `softScrollEdges` 5.4.0, inline field styles), `SurfaceStyle` with `.surfaceStyle(_:)` (8.12.0, glass or a grey fill), `Background.container` / `.containerStrong` (8.21.0) and `.surfaceBackground` (8.20.0), `DSButtonStyle` (`.dsButton`, 2.0.0; `.bounce`), `AmbientMotionGate`, `DesignKitTheme` (`accent`, `surface`, `symbols`), `SymbolSet` (vNext), `DesignKitFonts` (Inter) |
+| `DesignSupport` | `IconSource`, `IconStyle`/`IconTint`, `Icon` (a brand logo is `Icon(source: .brandService(name))`; `BrandLogoView` was removed in 2.0.0), `Formatting`, `AmountFormatter`, `AmountDisplayConfiguration`, `AmountInputFormatting`, `ExpressionEvaluator`, `CurrencyInfo`, `RecentSearches` and `SearchMatch` (search suggestions, 3.5.0), `Formatting.relativeTime` / `elapsedTime` / `clockTime` / `dayTitle` (8.9.0), `AccessibilityAnnouncer` and `.voiceOverAnnouncement` (8.9.0), `HapticManager`, `HapticCue` (haptics by meaning, 2.3.0), `DominantColorExtractor`, the Phosphor symbol catalog with `DesignKitSymbols`, `Image(symbol:)`, `UIImage.symbol(_:)` and the `symbol:` labels (vNext, "Symbol sets" in §3), host hooks (`DesignKitLogoLoader`, `DesignKitPhotoLoader` (3.1.0), `DesignKitCurrencyConverter`), `amountsHidden` (1.7.0), `matchedTransitionSourceIfPresent`, `swipeActionsContainerIfAvailable` |
 | `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included) |
 
 **Names (2.0.0).** A component is named for what it is, without `View` or `App`: `SectionHeader`,
@@ -975,10 +975,47 @@ the colour around it (`tint: .inherit`); its size says glyph or tile (Icon Sizes
 
 **Where iOS draws the symbol (the exceptions):** a system bar's item (a toolbar button), a system
 menu's or context menu's item, a swipe action, a tab, a segmented picker's segment, and a symbol
-inside a line of text (`Text("… \(Image(systemName:))")`): there `Image` / `Label` stay, with a
-comment saying so. And `PackedCircleIcons` *(7.1.0, the owner's call)*: its circles come in every
+inside a line of text (`Text("… \(Image(symbol:))")`): there `Image` / `Label` stay, with a
+comment saying so, and take the symbol by name through `Image(symbol:)` / `Label(_:symbol:)`
+(Symbol sets below). And `PackedCircleIcons` *(7.1.0, the owner's call)*: its circles come in every
 size, so its symbols keep their disc and their room at any diameter (`PackedSymbol`), and the
 shelf's symbol is set in type, as before 7.0.0; its logos stay `Icon`s.
+
+#### Symbol sets *(vNext)*
+
+An app draws its symbols in Apple's SF Symbols (the default) or in Phosphor, which DesignKit
+carries as custom symbols: `DesignKitTheme.symbols = .phosphor`, set once next to the accent in
+`App.init()`, and in the entry point of each extension (widgets, a Live Activity), as they are
+processes of their own.
+
+- **Names stay Apple's** in code and data (CoreData, CSV, `IconSource.sfSymbol`).
+  `DesignKitSymbols.resolve(_:in:)` decides what draws a name: under `.phosphor` a name with a
+  pair in `Icons/phosphor/symbols.json` is `.custom("ph.<phosphor>")` (its `.fill` the filled
+  set), any other name `.system(name)`, so nothing draws blank.
+- **Draw a symbol through DesignKit**: `Icon`, every component, and for an app's own symbols
+  `Image(symbol:)`, `UIImage.symbol(_:withConfiguration:)` and `symbol:` in place of
+  `systemImage:` on `Label`, `Button`, `Menu`, `Toggle`, `Tab` and `ContentUnavailableView`.
+  `Image(symbol:in:)` draws one set whatever the app's is (the Gallery's side by side).
+  `Image(systemName:)` and `systemImage:` stay Apple's: the lint warns about them
+  (`system-symbol`) and `migrate.py --rules symbols` rewrites them. Siri and App Shortcuts
+  (`systemImageName:`) keep Apple's symbols.
+- **The catalog**: `Sources/DesignSupport/Resources/Symbols.xcassets`, written with
+  `DesignKitSymbols+Table.swift` by `scripts/build_symbols.py` from the SVG sources in
+  `Icons/phosphor/` (Phosphor 2.1.1, MIT). Each icon is a static template with all 27
+  variants: Phosphor's thin for Ultralight and Thin, light for Light, regular for Regular and
+  Medium, bold from Semibold up, one fill for every weight. A symbol scales with the font and
+  takes `.fontWeight`, `.imageScale`, `.symbolVariant(.fill)` (a selected tab too), bounce,
+  wiggle and the other effects that move the whole symbol.
+- **What stays Apple's**: symbols animated by layer (`wifi`, `waveform`, `speaker.wave.*`,
+  `antenna.radiowaves.*`: variable colour needs layers a custom symbol has not), and the shapes
+  Phosphor lacks (some currency signs, Apple devices, a few sports). Their keys are `null` in the
+  table.
+- **A new symbol name** in DesignKit or an app: add its row to `symbols.json`, then
+  `python3 scripts/build_symbols.py --import <unpacked @phosphor-icons/core>` and
+  `python3 scripts/build_symbols.py` (`pip install svgelements==1.9.6`). CI checks the generated
+  files and warns about names in the three apps' code without a row (`--unmapped`).
+- **Directional symbols** (`chevron.forward`, `arrow.uturn.backward`) do not mirror right to
+  left in Phosphor: a set serves `.right` and `.forward` names alike.
 
 **Accessibility:** `Icon.body` has `accessibilityHidden(true)` — it is always decorative within its parent row/card. The parent element owns the accessibility label. An icon that says something on its own (a status, "Saved") gets `.accessibilityElement(children: .ignore).accessibilityLabel(…)`.
 

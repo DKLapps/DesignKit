@@ -1,5 +1,5 @@
 ---
-status: ready
+status: done
 type: feature
 priority: 2
 size: l
@@ -10,7 +10,7 @@ plan: plans/2026-12-09-phosphor-rollout.md
 # Phosphor icons in DesignKit: the catalog, the symbol set switch, the components
 
 Why: the owner chose Phosphor for every app (2026-12-09,
-[decisions/2026-12-09-phosphor-icons.md](../decisions/2026-12-09-phosphor-icons.md)). The icons
+[decisions/2026-12-09-phosphor-icons.md](../../decisions/2026-12-09-phosphor-icons.md)). The icons
 live in DesignKit; an app switches them on with one line, and the names it passes stay Apple's.
 
 Done when:
@@ -25,4 +25,4 @@ Done when:
 - the release is out (a minor version) and its Gallery build is in TestFlight.
 
 Notes: tasks 1 to 6 of the plan. The apps (tasks 7 to 9) are tasks in their own repositories;
-the icon picker waits for [2026-12-09-phosphor-picker](2026-12-09-phosphor-picker.md).
+the icon picker waits for [2026-12-09-phosphor-picker](../../backlog/2026-12-09-phosphor-picker.md).
