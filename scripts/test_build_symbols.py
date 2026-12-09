@@ -92,14 +92,13 @@ def variants(svg):
 
 
 class VariantTests(unittest.TestCase):
-    """The shipped sets draw only what differs; iOS takes the nearest variant for the rest. The
-    test bundle's full templates of a few icons let DesignKitSymbolsTests check that it draws
-    the same."""
+    """The shipped sets leave out the weights iOS draws as Regular anyway. The test bundle's full
+    templates of a few icons let DesignKitSymbolsTests check that it draws the same."""
 
-    def test_outline_draws_five_weights(self):
+    def test_outline_draws_every_weight_but_medium(self):
         drawn, margins = variants(catalog()["ph.heart.symbolset/ph.heart.svg"])
         expected = sorted(f"{weight}-{size}" for size in "SML"
-                          for weight in ("Thin", "Light", "Regular", "Medium", "Semibold"))
+                          for weight in build_symbols.WEIGHTS if weight != "Medium")
         self.assertEqual(drawn, expected)
         self.assertEqual(margins, expected)
 

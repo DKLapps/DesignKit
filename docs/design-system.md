@@ -1001,12 +1001,12 @@ processes of their own.
   (`systemImageName:`) keep Apple's symbols.
 - **The catalog**: `Sources/DesignSupport/Resources/Symbols.xcassets`, written with
   `DesignKitSymbols+Table.swift` by `scripts/build_symbols.py` from the SVG sources in
-  `Icons/phosphor/` (Phosphor 2.1.1, MIT). Each icon is a static template that draws only what
-  differs, at the three scales: the outline in five weights (Phosphor's thin as Thin, light as
-  Light, regular as Regular and Medium, bold as Semibold), the fill once, as Regular. iOS takes
-  the nearest drawn weight for the rest: Ultralight draws thin, Bold to Black bold, a fill the
-  same at every weight. `DesignKitSymbolsTests.reducedSetsDrawLikeFullTemplates` checks this
-  against full templates of a few icons in the tests' resources. A symbol scales with the font and
+  `Icons/phosphor/` (Phosphor 2.1.1, MIT). Each icon is a static template at the three scales:
+  the outline in every weight (Phosphor's thin for Ultralight and Thin, light for Light, regular
+  for Regular, bold from Semibold up) but Medium, the fill once, as Regular. iOS draws a weight
+  the template leaves out as Regular, which is Phosphor's regular for Medium and the same fill
+  for every weight; `DesignKitSymbolsTests.reducedSetsDrawLikeFullTemplates` checks this against
+  full templates of a few icons in the tests' resources. A symbol scales with the font and
   takes `.fontWeight`, `.imageScale`, `.symbolVariant(.fill)`, bounce,
   wiggle and the other effects that move the whole symbol.
 - **What stays Apple's**: symbols animated by layer (`wifi`, `waveform`, `speaker.wave.*`,

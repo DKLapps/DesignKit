@@ -9,13 +9,13 @@ Sources/DesignSupport/Resources/Symbols.xcassets, `ph.<phosphor>` (the outline) 
 `.phosphor`.
 
 Phosphor draws four line weights and a fill as separate outlines whose paths do not match point
-for point, so iOS cannot interpolate between them. The template is therefore a static one, and
-it draws only the variants that differ; iOS takes the nearest drawn weight for the rest at the
-same scale. An outline draws five weights at each scale: Thin (Phosphor's thin, also for
-Ultralight), Light, Regular and Medium (its regular), Semibold (its bold, also for Bold, Heavy
-and Black). A filled symbol draws Phosphor's one fill as Regular. 27 variants of every icon
-made the compiled catalog 35 MB; this keeps a third of it. A few icons are also written as full
-templates with all 27 variants into DesignSupportTests' resources, and
+for point, so iOS cannot interpolate between them. The template is therefore a static one with
+the variants drawn explicitly: Ultralight and Thin take Phosphor's thin, Light its light,
+Regular its regular, Semibold to Black its bold. A weight the template leaves out draws as
+Regular (iOS 26 does not take the nearest drawn weight), so the outline leaves out only Medium,
+which is Phosphor's regular too, and the fill draws its one shape as Regular alone, at the three
+scales. All 27 variants of every icon made the compiled catalog 35 MB. A few icons are also
+written as full templates into DesignSupportTests' resources, and
 DesignKitSymbolsTests.reducedSetsDrawLikeFullTemplates checks that both draw the same at every
 weight and scale.
 
@@ -52,18 +52,18 @@ TABLE = ROOT / "Sources" / "DesignSupport" / "DesignKitSymbols+Table.swift"
 # Full templates of a few icons, for DesignKitSymbolsTests.reducedSetsDrawLikeFullTemplates.
 FIXTURES = ROOT / "Tests" / "DesignSupportTests" / "Resources" / "Fixtures.xcassets"
 FIXTURE_ICONS = ("export", "gear-six", "heart")
-# The largest a shipped set's SVG may be: 15 drawings of the most detailed icon (brain) with two
+# The largest a shipped set's SVG may be: 24 drawings of the most detailed icon (brain) with two
 # decimals. The app ships the compiled catalog, not these files.
-SVG_BUDGET = 120_000
+SVG_BUDGET = 180_000
 
 WEIGHTS = ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"]
 OUTLINE_STYLE = {
     "Ultralight": "thin", "Thin": "thin", "Light": "light", "Regular": "regular", "Medium": "regular",
     "Semibold": "bold", "Bold": "bold", "Heavy": "bold", "Black": "bold",
 }
-# The weights a shipped set draws. The nearest drawn weight stands in for the others, whether
-# "nearest" counts in steps or in font weight: Ultralight → Thin, Bold to Black → Semibold.
-OUTLINE_WEIGHTS = ["Thin", "Light", "Regular", "Medium", "Semibold"]
+# The weights a shipped set draws. A weight left out draws as Regular, so only those whose
+# drawing is Regular's may go.
+OUTLINE_WEIGHTS = [weight for weight in WEIGHTS if weight != "Medium"]
 FILL_WEIGHTS = ["Regular"]
 # Baseline of each scale's row in the template, and the size of that scale against medium.
 SCALES = {"S": (696.0, 0.783), "M": (1126.0, 1.0), "L": (1556.0, 1.29)}
