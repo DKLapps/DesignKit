@@ -318,7 +318,7 @@ private struct PackedShelfTile: View {
             )
             // Set at the tile's type size, outside the icon rule, as every symbol of
             // PackedCircleIcons (7.1.0; an Icon in 7.0.0 drew it a quarter larger).
-            Image(systemName: symbolName)
+            Image(symbol: symbolName)
                 .font(.system(size: side * 0.4, weight: .semibold))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.2), radius: 0.5, y: 0.5)

@@ -82,7 +82,7 @@ public struct SquareImageCropper: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(action: onCancel) {
                         // A system bar's item: iOS draws its symbol (7.0.0, outside the Icon rule).
-                        Image(systemName: "xmark")
+                        Image(symbol: "xmark")
                     }
                     .accessibilityLabel(String(localized: "imageCropper.cancel", defaultValue: "Cancel"))
                 }
@@ -91,7 +91,7 @@ public struct SquareImageCropper: View {
                         HapticManager.selection()
                         onCrop(cropped())
                     } label: {
-                        Image(systemName: "checkmark")
+                        Image(symbol: "checkmark")
                     }
                     .dsButton()
                     .disabled(side <= 1)

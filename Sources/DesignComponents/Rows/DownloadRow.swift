@@ -18,7 +18,7 @@ import DesignSupport
 /// DownloadRow("Almaty region", status: .downloading(0.4), caption: "40% · 32 MB",
 ///             onDownload: { maps.download(region) }, onPause: { maps.pause(region) })
 ///     .padding(.vertical, AppSpacing.md)   // a row of a FormSection card
-///     .contextMenu { Button("Delete", systemImage: "trash", role: .destructive) { maps.remove(region) } }
+///     .contextMenu { Button("Delete", symbol: "trash", role: .destructive) { maps.remove(region) } }
 /// ```
 ///
 /// Padding: vertical only, `AppSpacing.xxs` (a `List` row); a `FormSection` card's row adds

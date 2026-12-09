@@ -50,7 +50,8 @@ Sources/
 │                      column, 8.13.0; its side column, 8.15.0), typography (Inter), animation,
 │                      modifiers, surfaces (SurfaceStyle: glass or a grey fill, 8.12.0), button
 │                      styles, AmbientMotionGate, DesignKitTheme, fonts
-├── DesignSupport/     → DesignTokens — icons (IconSource/IconStyle/Icon),
+├── DesignSupport/     → DesignTokens — icons (IconSource/IconStyle/Icon; the Phosphor
+│                      symbol catalog in Resources/Symbols.xcassets and DesignKitSymbols, vNext),
 │                      formatting, haptics, DominantColorExtractor, host hooks
 └── DesignComponents/  → DesignTokens + DesignSupport — by what a component does (1.13.0,
                        docs/gallery-structure.md): Actions, TextInput, Selection, Amounts,
@@ -73,10 +74,11 @@ scripts/               snapshot-tests.sh (CI and local runs of the snapshot test
                        (8.9.0): designkit_lint.py (their design and section-rows lint, run from
                        the pinned version), migrate.py + migrations/ (rewrites and TODOs for a
                        major), sync_agents_block.py (docs/agents.md into an app's CLAUDE.md)
-                       build_symbols.py (8.27.1): an icon set's SVGs → the Gallery's custom symbols
+                       build_symbols.py: Icons/phosphor → DesignSupport's custom symbols and
+                       their table (vNext; --import, --unmapped, --check)
 Icons/                 the icon set's sources: phosphor/ (SVGs by weight, symbols.json = the Apple
-                       name each stands in for, LICENSE); the Gallery's Foundations → Icons shows
-                       them (docs/plans/2026-12-08-icon-set-design.md)
+                       name → its Phosphor icon or null, LICENSE); build_symbols.py writes them
+                       into DesignSupport (docs/design-system.md, "Symbol sets")
 .github/scripts/       ci_changes.py (CI's What to build job: whether a run needs the macOS
                        jobs), changelog.py (CI's Changelog job, release notes),
                        gallery_coverage.py (CI fails a page without code, 8.27.0), gallery_badges.py (CI's
@@ -182,7 +184,8 @@ became `ScheduleRow`, and the app keeps a thin adapter under the old name that m
 The port is pixel-identical: the layout code moves as it is, only its inputs change.
 
 Host hooks (set once in `App.init()`): `DesignKitTheme.accent`, `DesignKitTheme.surface` (8.12.0,
-`.glass` or a grey `.fill`), `DesignKitFonts.registerIfNeeded()`,
+`.glass` or a grey `.fill`), `DesignKitTheme.symbols` (vNext, `.apple` or `.phosphor`; in each
+extension's entry point too), `DesignKitFonts.registerIfNeeded()`,
 `DesignKitLogoLoader.loader`, `DesignKitPhotoLoader.loader` / `.cached` (3.1.0, `RemotePhoto`),
 `DesignKitIconPhotos.save` / `.isPhoto` (8.5.0, `IconPicker`'s Photo tab),
 `DesignKitCurrencyConverter.convert` / `.convertSync`, `DesignKitLogoCatalog` (the icon picker's

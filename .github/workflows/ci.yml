@@ -71,6 +71,13 @@ jobs:
           python3 scripts/test_migrate.py
           python3 .github/scripts/test_release.py
           python3 .github/scripts/test_ci_changes.py
+      # The Phosphor symbols: the table's SVG sources, and the catalog and Swift table
+      # the generator writes into DesignSupport, agree with Icons/phosphor/symbols.json.
+      - name: Phosphor symbol catalog
+        run: |
+          pip install --quiet svgelements==1.9.6
+          python3 scripts/test_build_symbols.py
+          python3 scripts/build_symbols.py --check | tee -a "$GITHUB_STEP_SUMMARY"
       # docs/components.md and .json follow the Gallery's pages and the sources (8.9.0); the
       # release bot writes them on main after each merge, so here they only have to build.
       - name: Build the component reference
@@ -116,6 +123,13 @@ jobs:
           path: Platina
       - name: Compare the badges with the apps' code
         run: python3 DesignKit/.github/scripts/gallery_badges.py check --root DesignKit --tenra Tenra --dalada Dalada --platina Platina
+      # A symbol the apps draw without a row in Icons/phosphor/symbols.json stays Apple's under
+      # DesignKitTheme.symbols = .phosphor: a warning, so the table follows the apps.
+      - name: Symbols without a Phosphor pair
+        run: |
+          pip install --quiet svgelements==1.9.6
+          python3 DesignKit/scripts/build_symbols.py --unmapped DesignKit/Sources DesignKit/Gallery Tenra Dalada Platina > unmapped.txt
+          while read -r name; do echo "::warning title=No Phosphor pair::$name (add it to Icons/phosphor/symbols.json)"; done < unmapped.txt
 
   package:
     name: Package + Gallery
@@ -174,6 +188,15 @@ jobs:
             -derivedDataPath build \
             -quiet \
             CODE_SIGNING_ALLOWED=NO
+
+      # What the Phosphor symbol catalog adds to an app that links DesignSupport, with or without
+      # DesignKitTheme.symbols = .phosphor: DesignSupport's resource bundle and its compiled
+      # Assets.car (an app extension that links DesignKit carries its own copy).
+      - name: Size of DesignSupport's resources
+        working-directory: Gallery
+        run: |
+          find build/Build/Products -name '*DesignSupport.bundle' -prune -exec du -sh {} + | tee -a "$GITHUB_STEP_SUMMARY"
+          find build/Build/Products -path '*DesignSupport.bundle/Assets.car' -exec du -h {} + | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Toolchain
         if: always()

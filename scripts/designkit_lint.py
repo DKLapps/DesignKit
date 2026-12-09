@@ -113,6 +113,17 @@ TOKEN_WARNINGS = {
     # The system's pull to refresh. Use .dsRefreshable, the same closure (DesignKit's mercury);
     # an error from 9.0.0.
     "system-refreshable": re.compile(r'(?<![\w])\.refreshable\s*[({]'),
+    # A symbol handed to the system by name skips the app's symbol set (DesignKitTheme.symbols,
+    # vNext): Image(symbol:), UIImage.symbol, Label(_:symbol:) and the other symbol: labels draw
+    # it. A call that spans lines is not seen here; migrate.py --rules symbols rewrites both.
+    "system-symbol": re.compile(
+        r'(?<![\w.])(?:UI)?Image\(systemName:'
+        r'|(?<![\w.])(?:Label|Button|Menu|Toggle|Tab|ContentUnavailableView)\((?:[^()]|\([^()]*\))*?systemImage:'),
+}
+WARNING_ADVICE = {
+    "system-refreshable": "use .dsRefreshable for pull to refresh (DesignKit's mercury); an error in 9.0.0",
+    "system-symbol": "draw symbols through Image(symbol:) / Label(_:symbol:) so they follow "
+                     "DesignKitTheme.symbols; python3 <DesignKit>/scripts/migrate.py --rules symbols rewrites them",
 }
 
 
@@ -143,15 +154,14 @@ def scan_tokens(root, sources, excludes, rules=None):
 def print_warnings(args):
     """Each warning rule's hits as a GitHub annotation; never a failure."""
     warnings = scan_tokens(args.root, args.source, args.exclude, TOKEN_WARNINGS)
-    count = 0
+    counts = collections.Counter()
     for rel, rules in sorted(warnings.items()):
         for rule, lines in rules.items():
             for number, text in lines:
-                count += 1
+                counts[rule] += 1
                 print(f"::warning file={rel},line={number},title=design-lint {rule}::{text}")
-    if count:
-        print(f"design-lint: {count} warning(s): use .dsRefreshable for pull to refresh "
-              "(DesignKit's mercury); they become errors in DesignKit 9.0.0.")
+    for rule, count in sorted(counts.items()):
+        print(f"design-lint: {count} {rule} warning(s): {WARNING_ADVICE[rule]}.")
 
 
 def check_tokens(args):

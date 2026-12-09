@@ -395,7 +395,7 @@ private struct CardListToolbar<ID: Hashable>: ViewModifier {
                             Button {
                                 switchMode(.selecting)
                             } label: {
-                                Image(systemName: "checkmark.circle")
+                                Image(symbol: "checkmark.circle")
                             }
                             .accessibilityLabel(String(localized: "bulk.select"))
                         }
@@ -405,7 +405,7 @@ private struct CardListToolbar<ID: Hashable>: ViewModifier {
                             Button {
                                 switchMode(.reordering)
                             } label: {
-                                Image(systemName: "arrow.up.arrow.down")
+                                Image(symbol: "arrow.up.arrow.down")
                             }
                             .accessibilityLabel(String(localized: "bulk.reorder"))
                         }
@@ -417,7 +417,7 @@ private struct CardListToolbar<ID: Hashable>: ViewModifier {
                                 HapticManager.light()
                                 onAdd()
                             } label: {
-                                Image(systemName: "plus")
+                                Image(symbol: "plus")
                             }
                             .dsButton()
                             .accessibilityLabel(addLabel ?? String(localized: "bulk.add"))
@@ -451,7 +451,7 @@ private struct CardListToolbar<ID: Hashable>: ViewModifier {
                         Button {
                             switchMode(.browsing)
                         } label: {
-                            Image(systemName: "checkmark")
+                            Image(symbol: "checkmark")
                         }
                         .dsButton()
                         .accessibilityLabel(String(localized: "bulk.done"))

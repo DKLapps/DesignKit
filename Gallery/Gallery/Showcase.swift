@@ -774,6 +774,14 @@ private struct CanvasBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Right to left")
             .accessibilityValue(settings.isRightToLeft ? "On" : "Off")
+            Button {
+                settings.setSymbols(settings.symbols == .phosphor ? .apple : .phosphor)
+            } label: {
+                BarChip(systemImage: "square.on.circle", text: settings.symbols == .phosphor ? "Phosphor" : nil)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Icons")
+            .accessibilityValue(settings.symbols == .phosphor ? "Phosphor" : "Apple")
             if offersWidths {
                 Menu {
                     Picker("Width", selection: Binding(get: { settings.canvasWidth }, set: { settings.canvasWidth = $0 })) {

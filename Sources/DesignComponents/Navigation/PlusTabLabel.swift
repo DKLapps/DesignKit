@@ -19,7 +19,7 @@ public struct PlusTabLabel: View {
     public var body: some View {
         Label(
             isExpanded ? String(localized: "tab.close") : String(localized: "tab.add"),
-            systemImage: isExpanded ? "xmark" : "plus"
+            symbol: isExpanded ? "xmark" : "plus"
         )
     }
 }

@@ -37,6 +37,15 @@ enum GalleryTheme: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The app's icons (vNext): Apple's symbols until the app sets `DesignKitTheme.symbols =
+    /// .phosphor`; the custom preset keeps the canvas's choice.
+    var symbols: SymbolSet? {
+        switch self {
+        case .tenra, .dalada, .platina: return .apple
+        case .custom: return nil
+        }
+    }
+
     /// The app's surfaces: Tenra keeps Liquid Glass, Dalada and Platina draw grey cards.
     var surface: SurfaceStyle? {
         switch self {
@@ -114,6 +123,8 @@ final class GallerySettings {
     private(set) var surface: SurfaceStyle = .glass
     /// The custom preset's accent (8.21.0).
     private(set) var customAccent: Color = .orange
+    /// The icons every symbol draws with (vNext): the preset's, or the canvas's choice.
+    private(set) var symbols: SymbolSet = .apple
     /// Grows each time the accent or the surfaces change. `DesignKitTheme.accent` is a static
     /// read, so the views that show it and keep no state worth keeping take this as their `.id`
     /// (`.galleryRefreshes()`) and draw again; the page around them stays open.
@@ -127,15 +138,23 @@ final class GallerySettings {
     var canvasWidth: CanvasWidth = .full
 
     /// Whether the canvas shows anything but the defaults: its bar says so.
-    var changesCanvas: Bool { textSize != nil || isRightToLeft || canvasWidth != .full }
+    var changesCanvas: Bool {
+        textSize != nil || isRightToLeft || canvasWidth != .full || symbols != presetSymbols
+    }
+
+    /// The preset's icons, or the canvas's choice under the custom preset.
+    private var presetSymbols: SymbolSet { theme.symbols ?? symbols }
 
     /// An app's preset: its accent and surfaces together. The custom one keeps its own.
     func select(_ newTheme: GalleryTheme) {
         let newSurface = newTheme.surface ?? surface
+        let newSymbols = newTheme.symbols ?? symbols
         // Set the statics BEFORE the state change, so the views drawn again read them.
         DesignKitTheme.accent = newTheme.accent ?? customAccent
         DesignKitTheme.surface = newSurface
+        DesignKitTheme.symbols = newSymbols
         surface = newSurface
+        symbols = newSymbols
         theme = newTheme
         renderKey += 1
     }
@@ -157,11 +176,21 @@ final class GallerySettings {
         renderKey += 1
     }
 
-    /// The canvas as it opens: the device's text size, left to right, full width.
+    /// Every symbol in Apple's or Phosphor's icons (vNext), whatever the preset says: a canvas
+    /// choice, like the text size, that the next preset puts back.
+    func setSymbols(_ newSymbols: SymbolSet) {
+        DesignKitTheme.symbols = newSymbols
+        symbols = newSymbols
+        renderKey += 1
+    }
+
+    /// The canvas as it opens: the device's text size, left to right, full width, the preset's
+    /// icons.
     func resetCanvas() {
         textSize = nil
         isRightToLeft = false
         canvasWidth = .full
+        if symbols != presetSymbols { setSymbols(presetSymbols) }
     }
 }
 

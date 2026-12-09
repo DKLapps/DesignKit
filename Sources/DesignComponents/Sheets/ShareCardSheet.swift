@@ -93,7 +93,7 @@ public struct ShareCardSheet<Model, Card: View>: View {
                         message: Text(verbatim: message(model)),
                         preview: SharePreview(Text(verbatim: previewTitle), image: Image(uiImage: image))
                     ) {
-                        Label(String(localized: "share.send", defaultValue: "Share"), systemImage: "square.and.arrow.up")
+                        Label(String(localized: "share.send", defaultValue: "Share"), symbol: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                     }
                     .dsButton()
@@ -105,7 +105,7 @@ public struct ShareCardSheet<Model, Card: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "common.close", defaultValue: "Close"), systemImage: "xmark") { dismiss() }
+                    Button(String(localized: "common.close", defaultValue: "Close"), symbol: "xmark") { dismiss() }
                 }
             }
             .task {

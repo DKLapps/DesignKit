@@ -43,7 +43,7 @@ public extension View {
     /// draw data appear without it. No motion under Reduce Motion or `.designKitMotion(false)`.
     ///
     /// ```swift
-    /// Image(systemName: "checkmark.seal.fill").drawOnAppear()
+    /// Image(symbol: "checkmark.seal.fill").drawOnAppear()
     /// HeroSymbol(systemImage: "map")             // draws its symbol on by default
     /// ```
     func drawOnAppear(delay: Double = 0, isEnabled: Bool = true) -> some View {
@@ -53,7 +53,7 @@ public extension View {
     /// Plays `cue` on the SF Symbols inside each time `trigger` changes.
     ///
     /// ```swift
-    /// Image(systemName: "bell.fill").symbolCue(.wiggle, trigger: unreadCount)
+    /// Image(symbol: "bell.fill").symbolCue(.wiggle, trigger: unreadCount)
     /// ```
     func symbolCue<Trigger: Equatable>(_ cue: SymbolCue, trigger: Trigger) -> some View {
         modifier(SymbolCueModifier(cue: cue, trigger: trigger))
@@ -68,8 +68,8 @@ public extension View {
     /// Loops `pulse` on the SF Symbols inside while `isActive`.
     ///
     /// ```swift
-    /// Image(systemName: "mic.fill").symbolPulse(.breathe, isActive: isRecording)
-    /// Image(systemName: "arrow.triangle.2.circlepath").symbolPulse(.working, isActive: isSyncing)
+    /// Image(symbol: "mic.fill").symbolPulse(.breathe, isActive: isRecording)
+    /// Image(symbol: "arrow.triangle.2.circlepath").symbolPulse(.working, isActive: isSyncing)
     /// ```
     func symbolPulse(_ pulse: SymbolPulse, isActive: Bool = true) -> some View {
         modifier(SymbolPulseModifier(pulse: pulse, isActive: isActive))

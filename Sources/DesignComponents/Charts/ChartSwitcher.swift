@@ -184,7 +184,7 @@ public struct ChartSwitcher<Point: ChartPoint>: View {
         Picker("", selection: styleSelection) {
             ForEach(ChartStyle.allCases) { s in
                 // A system segmented picker's item: iOS draws its symbol (7.0.0, outside the Icon rule).
-                Label(s.label, systemImage: s.systemImage)
+                Label(s.label, symbol: s.systemImage)
                     .labelStyle(.iconOnly)
                     .tag(s)
             }
@@ -252,7 +252,7 @@ struct ChartOptionsMenu: View {
                 if isOn { options.insert(option) } else { options.remove(option) }
             }
         )) {
-            Label(title, systemImage: systemImage)
+            Label(title, symbol: systemImage)
         }
     }
 }
