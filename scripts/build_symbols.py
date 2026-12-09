@@ -32,6 +32,11 @@ from svgelements import Arc, Close, CubicBezier, Line, Move, Path, QuadraticBezi
 
 ROOT = FilePath(__file__).resolve().parent.parent
 SOURCES = ROOT / "Icons" / "phosphor"
+STYLES = ("thin", "light", "regular", "bold", "fill")
+# The symbol names in Swift literals, as the apps write them (systemName:, systemImage:, Icon(,
+# .sfSymbol(, symbol:, icon:).
+LITERAL = re.compile(r'(?:systemName:|systemImage:|Icon\(|\.sfSymbol\(|symbol:|systemImage =|icon:)\s*'
+                     r'"([a-z0-9]+(?:\.[a-z0-9]+)*)"')
 CATALOG = ROOT / "Gallery" / "Gallery" / "Assets.xcassets" / "Phosphor"
 
 WEIGHTS = ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"]
@@ -156,6 +161,8 @@ def build() -> dict[str, str]:
     table = json.loads((SOURCES / "symbols.json").read_text(encoding="utf-8"))
     files = {"Contents.json": json.dumps({"info": {"author": "xcode", "version": 1}}, indent=2) + "\n"}
     for apple_name, phosphor_name in table.items():
+        if phosphor_name is None:
+            continue
         outline = {style: read_path(SOURCES / style / f"{phosphor_name}.svg")
                    for style in ("thin", "light", "regular", "bold")}
         fill = read_path(SOURCES / "fill" / f"{phosphor_name}.svg")
@@ -165,10 +172,59 @@ def build() -> dict[str, str]:
     return files
 
 
-def main() -> int:
+def read_table() -> dict[str, str | None]:
+    return json.loads((SOURCES / "symbols.json").read_text(encoding="utf-8"))
+
+
+def import_sources(package: FilePath) -> int:
+    """Copies the five styles of every icon in the table from an unpacked
+    @phosphor-icons/core package (its assets/<style>/<name>-<style>.svg) and removes the icons
+    the table no longer names."""
+    names = sorted({name for name in read_table().values() if name})
+    for style in STYLES:
+        folder = SOURCES / style
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            suffix = "" if style == "regular" else f"-{style}"
+            source = package / "assets" / style / f"{name}{suffix}.svg"
+            if not source.is_file():
+                raise SystemExit(f"{source}: not in the package")
+            shutil.copyfile(source, folder / f"{name}.svg")
+        for stale in folder.glob("*.svg"):
+            if stale.stem not in names:
+                stale.unlink()
+    print(f"imported {len(names)} icons in {len(STYLES)} styles")
+    return 0
+
+
+def unmapped(folders: list[str]) -> list[str]:
+    """The symbol names in the Swift literals of these folders without a key in the table."""
+    keys = set(read_table())
+    found: set[str] = set()
+    for folder in folders:
+        for swift in FilePath(folder).rglob("*.swift"):
+            for match in LITERAL.finditer(swift.read_text(encoding="utf-8", errors="ignore")):
+                name = match.group(1)
+                base = name[:-5] if name.endswith(".fill") else name
+                if base not in keys:
+                    found.add(name)
+    return sorted(found)
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail when the symbol sets are out of date")
-    args = parser.parse_args()
+    parser.add_argument("--import", dest="package", metavar="PACKAGE",
+                        help="copy the table's icons from an unpacked @phosphor-icons/core package")
+    parser.add_argument("--unmapped", nargs="+", metavar="FOLDER",
+                        help="list the symbol names in these folders' Swift code that the table lacks")
+    args = parser.parse_args(argv)
+    if args.package:
+        return import_sources(FilePath(args.package))
+    if args.unmapped:
+        for name in unmapped(args.unmapped):
+            print(name)
+        return 0
     files = build()
     if args.check:
         on_disk = {str(p.relative_to(CATALOG)): p.read_text(encoding="utf-8")

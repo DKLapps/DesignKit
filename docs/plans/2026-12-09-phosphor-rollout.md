@@ -58,7 +58,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
 
 ---
 
-### Задача 1: таблица соответствия на все символы проектов
+### Task 1: таблица соответствия на все символы проектов
 
 Сейчас в `symbols.json` 20 пар пробы. Нужны пары на 536 имён (611 с `.fill`), которые встречаются
 в коде DesignKit, Gallery, Tenra, Dalada и Platina.
@@ -100,7 +100,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
   `::warning`.
 - [ ] **Шаг 7:** коммит «Icons: a Phosphor pair for every symbol the apps draw».
 
-### Задача 2: каталог в пакете и API выбора набора
+### Task 2: каталог в пакете и API выбора набора
 
 **Файлы:**
 - Изменить: `scripts/build_symbols.py` (куда и что пишет), `Package.swift`,
@@ -142,7 +142,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
   собирается, `DesignKitSymbolsTests` зелёные в логе CI.
 - [ ] **Шаг 5:** коммит «DesignSupport: the Phosphor symbol catalog and DesignKitTheme.symbols».
 
-### Задача 3: символ по имени Apple в API SwiftUI и UIKit
+### Task 3: символ по имени Apple в API SwiftUI и UIKit
 
 **Файлы:**
 - Создать: `Sources/DesignSupport/Image+Symbol.swift`, `Sources/DesignSupport/SymbolLabels.swift`
@@ -168,7 +168,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
 - [ ] **Шаг 4:** пуш; CI собирает пакет и Gallery на Xcode 26 и 27, тест зелёный.
 - [ ] **Шаг 5:** коммит «DesignSupport: Image(symbol:), UIImage.symbol and the symbol: labels».
 
-### Задача 4: компоненты DesignKit через новый API, линт и перепись для приложений
+### Task 4: компоненты DesignKit через новый API, линт и перепись для приложений
 
 **Файлы:**
 - Изменить: каждое место в `Sources/`, где имя уходит в систему: `Icon.swift`
@@ -205,7 +205,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
   приложения собираются.
 - [ ] **Шаг 6:** коммит «Components draw symbols through DesignKitSymbols; lint and rewrite for the apps».
 
-### Задача 5: Gallery — переключатель набора, страница Icons, снапшоты
+### Task 5: Gallery — переключатель набора, страница Icons, снапшоты
 
 **Файлы:**
 - Изменить: `Gallery/Gallery/GallerySettings.swift`, `Gallery/Gallery/Showcase.swift`,
@@ -236,7 +236,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
   вкладка будет контуром).
 - [ ] **Шаг 4:** коммит «Gallery: the symbol set on the canvas and every pair on Foundations → Icons».
 
-### Задача 6: документы и выпуск DesignKit
+### Task 6: документы и выпуск DesignKit
 
 **Файлы:**
 - Изменить: `docs/design-system.md` (Icon: наборы символов, правило «символ по имени Apple через
@@ -256,7 +256,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
 - [ ] **Шаг 3:** владельцу: Foundations → Icons → «Every symbol», список пар, которые надо
   поменять; правки — патч-версией.
 
-### Задачи 7–9: приложения (по сессии, в репозитории приложения)
+### Tasks 7–9: приложения (по сессии, в репозитории приложения)
 
 Порядок: Platina → Dalada → Tenra. Начинать, когда workflow **DesignKit update** приложения
 поднял версию до выпуска задачи 6 (или запустить его вручную).
@@ -278,7 +278,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
 Tenra включает набор только после задачи 10: иначе иконки категорий, которые человек выбрал в
 пикере (2 221 символ, хранятся в CoreData), останутся символами Apple среди Phosphor.
 
-### Задача 10: пикер иконок на Phosphor
+### Task 10: пикер иконок на Phosphor
 
 `IconCatalog` (DesignSupport) предлагает 2 221 символ Apple. Решение владельца (2026-12-09): при
 `.phosphor` пикер показывает только символы с парой Phosphor, по одному на иконку Phosphor
@@ -286,7 +286,7 @@ Tenra включает набор только после задачи 10: ин�
 символом Apple. Задача `2026-12-09-phosphor-picker`; её шаги пишутся после выпуска задачи 6, по
 размеру каталога, который даст задача 2.
 
-### Задача 11: мажорная версия
+### Task 11: мажорная версия
 
 В 9.0.0 (вместе с [migration-9.0.md](../migration-9.0.md)): `DesignKitTheme.symbols` по
 умолчанию `.phosphor`, `system-symbol` — ошибка линта, правило `symbols` входит в
