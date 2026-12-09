@@ -37,7 +37,9 @@ let package = Package(
         // expression evaluator, the calculator model. Moved here from Tenra with the code.
         .testTarget(
             name: "DesignSupportTests",
-            dependencies: ["DesignSupport"]
+            dependencies: ["DesignSupport"],
+            // Full templates of a few Phosphor icons (scripts/build_symbols.py).
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "DesignComponentsTests",

@@ -84,6 +84,40 @@ struct DesignKitSymbolsTests {
         #expect(views.count == 8)
     }
 
+    /// A shipped set draws five weights of an outline and one of a fill (build_symbols.py);
+    /// iOS takes the nearest for the rest. Full templates of the same icons, all 27 variants,
+    /// must draw the same at every weight and scale.
+    @Test func reducedSetsDrawLikeFullTemplates() throws {
+        let fixtures = try #require(Fixtures.bundle, "DesignKit_DesignSupportTests.bundle not found: \(Fixtures.searched)")
+        let weights: [(String, Font.Weight)] = [
+            ("ultraLight", .ultraLight), ("thin", .thin), ("light", .light), ("regular", .regular),
+            ("medium", .medium), ("semibold", .semibold), ("bold", .bold), ("heavy", .heavy), ("black", .black),
+        ]
+        let scales: [(String, Image.Scale)] = [("small", .small), ("medium", .medium), ("large", .large)]
+        func png(_ image: Image, _ weight: Font.Weight, _ scale: Image.Scale) -> Data? {
+            ImageRenderer(content: image.font(.system(size: 22, weight: weight)).imageScale(scale))
+                .uiImage?.pngData()
+        }
+        var differ: [String] = []
+        var compared = 0
+        for icon in ["export", "gear-six", "heart"] {
+            for suffix in ["", ".fill"] {
+                for (weightName, weight) in weights {
+                    for (scaleName, scale) in scales {
+                        let shipped = png(Image("ph.\(icon)\(suffix)", bundle: DesignKitSymbols.bundle), weight, scale)
+                        let full = png(Image("full.\(icon)\(suffix)", bundle: fixtures), weight, scale)
+                        compared += 1
+                        if shipped == nil || full == nil || shipped != full {
+                            differ.append("\(icon)\(suffix) \(weightName) \(scaleName)")
+                        }
+                    }
+                }
+            }
+        }
+        #expect(compared == 162)
+        #expect(differ.isEmpty, "\(differ.count) of \(compared) differ: \(differ)")
+    }
+
     @Test func uiImageFollowsTheSet() {
         let saved = DesignKitTheme.symbols
         defer { DesignKitTheme.symbols = saved }
@@ -100,4 +134,23 @@ struct DesignKitSymbolsTests {
         #expect(apple != nil)
         #expect(apple?.pngData() == UIImage(systemName: "heart")?.pngData())
     }
+}
+
+/// DesignSupportTests' resource bundle (Fixtures.xcassets), found by name: `Bundle.module` would
+/// be ambiguous here, DesignSupport's own being visible through `@testable import`.
+private enum Fixtures {
+    private final class Marker {}
+    static let name = "DesignKit_DesignSupportTests.bundle"
+
+    static var places: [URL] {
+        let here = Bundle(for: Marker.self)
+        let roots = [here.resourceURL, here.bundleURL, here.bundleURL.deletingLastPathComponent(),
+                     Bundle.main.resourceURL, Bundle.main.bundleURL]
+        return roots.compactMap { $0?.appendingPathComponent(name) }
+    }
+
+    static let bundle: Bundle? = places.lazy.compactMap { Bundle(url: $0) }.first
+        ?? (Bundle.allBundles + Bundle.allFrameworks).first { $0.bundleURL.lastPathComponent == name }
+
+    static var searched: String { places.map(\.path).joined(separator: ", ") }
 }

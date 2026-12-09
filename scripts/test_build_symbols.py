@@ -8,6 +8,7 @@ import functools
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -81,6 +82,54 @@ class CatalogTests(unittest.TestCase):
         # The names that stay Apple's, for DesignKitSymbols.names (the Gallery's list).
         self.assertIn("    static let withoutPair: [String] = [\n", swift)
         self.assertIn('        "wifi",\n', swift)
+
+
+def variants(svg):
+    """The variants a template draws, and those it gives margins."""
+    drawn = re.findall(r'<g id="([A-Za-z]+-[SML])"', svg)
+    margins = re.findall(r'<line id="left-margin-([A-Za-z]+-[SML])"', svg)
+    return sorted(drawn), sorted(margins)
+
+
+class VariantTests(unittest.TestCase):
+    """The shipped sets draw only what differs; iOS takes the nearest variant for the rest. The
+    test bundle's full templates of a few icons let DesignKitSymbolsTests check that it draws
+    the same."""
+
+    def test_outline_draws_five_weights(self):
+        drawn, margins = variants(catalog()["ph.heart.symbolset/ph.heart.svg"])
+        expected = sorted(f"{weight}-{size}" for size in "SML"
+                          for weight in ("Thin", "Light", "Regular", "Medium", "Semibold"))
+        self.assertEqual(drawn, expected)
+        self.assertEqual(margins, expected)
+
+    def test_fill_draws_regular_only(self):
+        drawn, margins = variants(catalog()["ph.heart.fill.symbolset/ph.heart.fill.svg"])
+        self.assertEqual(drawn, ["Regular-L", "Regular-M", "Regular-S"])
+        self.assertEqual(margins, ["Regular-L", "Regular-M", "Regular-S"])
+
+    def test_kept_variants_match_the_full_template(self):
+        shipped = catalog()["ph.heart.symbolset/ph.heart.svg"]
+        full = build_symbols.fixtures()["full.heart.symbolset/full.heart.svg"]
+        for cell in re.findall(r'(<g id="[A-Za-z]+-[SML]".*?</g>)', shipped, re.S):
+            self.assertIn(cell, full)
+
+    def test_fixtures_are_full_templates(self):
+        files = build_symbols.fixtures()
+        sets = sorted(name.split("/")[0] for name in files if name.endswith(".svg"))
+        self.assertEqual(sets, sorted(f"full.{icon}{suffix}.symbolset"
+                                      for icon in build_symbols.FIXTURE_ICONS
+                                      for suffix in ("", ".fill")))
+        for name, text in files.items():
+            if name.endswith(".svg"):
+                drawn, margins = variants(text)
+                self.assertEqual(len(drawn), 27, name)
+                self.assertEqual(len(margins), 27, name)
+
+    def test_check_covers_the_fixtures(self):
+        status, _ = run("--check")
+        self.assertEqual(status, 0)
+        self.assertTrue((build_symbols.FIXTURES / "full.heart.symbolset" / "full.heart.svg").is_file())
 
 
 class UnmappedTests(unittest.TestCase):
