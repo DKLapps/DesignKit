@@ -278,15 +278,20 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
 - [ ] **Шаг 6:** PR в DesignKit: пресет приложения в Gallery — `.phosphor`.
 
 Tenra включает набор только после задачи 10: иначе иконки категорий, которые человек выбрал в
-пикере (2 221 символ, хранятся в CoreData), останутся символами Apple среди Phosphor.
+пикере (551 символ, хранятся в CoreData), останутся символами Apple среди Phosphor.
 
 ### Task 10: пикер иконок на Phosphor
 
-`IconCatalog` (DesignSupport) предлагает 2 221 символ Apple. Решение владельца (2026-12-09): при
+`IconCatalog` (DesignSupport) предлагает 551 символ Apple. Решение владельца (2026-12-09): при
 `.phosphor` пикер показывает только символы с парой Phosphor, по одному на иконку Phosphor
 (меньше форм, один стиль); таблица растёт на имена каталога. Сохранённое имя без пары рисуется
-символом Apple. Задача `2026-12-09-phosphor-picker`; её шаги пишутся после выпуска задачи 6, по
-размеру каталога, который даст задача 2.
+символом Apple. Задача `2026-12-09-phosphor-picker`.
+
+- [x] Пары для 190 имён каталога без строки в таблице (149 пар, 41 `null`), +107 иконок.
+- [x] `IconCatalog.offeredGroups(in:)`, `.offeredFrequentlyUsed(in:)`, `search(_:groupTitles:in:)`;
+  `IconPicker` берёт набор приложения и пропускает пустые группы.
+- [x] Тесты `IconCatalogTests`: `phosphorOffersOneSymbolPerIcon`, `phosphorSearchStaysInTheSet`,
+  `leftOutNameStillDraws`, `appleOffersTheWholeCatalog`.
 
 ### Task 11: мажорная версия
 

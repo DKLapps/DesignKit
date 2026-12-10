@@ -1010,7 +1010,7 @@ catalog, 8.30.0); a target without it draws Apple's symbols under `.phosphor`.
   for Regular, bold from Semibold up) but Medium, the fill once, as Regular. iOS draws a weight
   the template leaves out as Regular, which is Phosphor's regular for Medium and the same fill
   for every weight; `DesignKitSymbolsTests.reducedSetsDrawLikeFullTemplates` checks this against
-  full templates of a few icons in the tests' resources. Compiled, the catalog is about 21 MB
+  full templates of a few icons in the tests' resources. Compiled, the catalog is about 27 MB
   (`Assets.car` in `DesignKit_DesignKitPhosphor.bundle`, CI's Package + Gallery job prints it),
   only in the targets that link `DesignKitPhosphor`. Nothing imports it: `DesignKitSymbols` finds
   the bundle by name (`isCatalogLinked`), and without it every name resolves to `.system`. A symbol scales with the font and
@@ -1040,6 +1040,13 @@ localized group titles, and Apple's English keywords. A new group title is a new
 ([localization-keys.md](localization-keys.md)) that each app translates. Pinned by
 `Tests/DesignSupportTests/IconCatalogTests.swift` (every symbol renders, concepts point into the catalog,
 multilingual queries).
+Under `DesignKitTheme.symbols = .phosphor` *(vNext)* the picker offers only the symbols with a
+Phosphor pair, one per Phosphor icon (the owner's choice, 2026-12-09): `IconCatalog.offeredGroups(in:)`
+and `.offeredFrequentlyUsed(in:)` keep the first symbol of each icon in catalog order (`simcard.fill`, not
+`esim.fill`), about 350 of the 551, and `search(_:groupTitles:in:)` returns only those. Each takes
+the app's set by default; `groups` and `frequentlyUsed` stay the whole catalog. A name picked before,
+which the set leaves out, still draws as Apple's symbol. Every catalog name has a row in
+`Icons/phosphor/symbols.json`, `null` where Phosphor has no such shape.
 
 **IconStyle presets:**
 

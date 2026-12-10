@@ -485,7 +485,10 @@ private struct IconPickerPage: View {
             summary: "A sheet to pick an SF Symbol (grouped, searchable in 11 languages) or a brand logo from the app's catalog.",
             since: "1.10.0",
             apps: [.tenra],
-            notes: ["The logos tab shows when the app sets DesignKitLogoCatalog and allowsLogos is on."],
+            notes: [
+                "The logos tab shows when the app sets DesignKitLogoCatalog and allowsLogos is on.",
+                "Under Phosphor icons (the canvas's icon switch, DesignKitTheme.symbols) it offers only the symbols with a Phosphor pair, one per Phosphor icon; a symbol picked before still draws, as Apple's.",
+            ],
             code: pickerCode,
             cases: pickerCases
         ) {
