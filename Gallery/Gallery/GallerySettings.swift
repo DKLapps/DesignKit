@@ -37,13 +37,13 @@ enum GalleryTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The app's icons (8.29.0): Platina draws Phosphor (its PR 21, `DesignKitTheme.symbols =
-    /// .phosphor` with `DesignKitPhosphor` linked); Tenra and Dalada keep Apple's symbols until
-    /// they set it too. The custom preset keeps the canvas's choice.
+    /// The app's icons (8.29.0): Platina (its PR 21) and Tenra (its #183) draw Phosphor
+    /// (`DesignKitTheme.symbols = .phosphor` with `DesignKitPhosphor` linked); Dalada keeps
+    /// Apple's symbols until it sets it too. The custom preset keeps the canvas's choice.
     var symbols: SymbolSet? {
         switch self {
-        case .platina: return .phosphor
-        case .tenra, .dalada: return .apple
+        case .platina, .tenra: return .phosphor
+        case .dalada: return .apple
         case .custom: return nil
         }
     }
