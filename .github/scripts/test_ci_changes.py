@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ci_changes  # noqa: E402
 
-REPO = {"full_name": "dkicekeeper/DesignKit"}
+REPO = {"full_name": "DKLapps/DesignKit"}
 
 
 def pull_request(ref, repo=REPO):

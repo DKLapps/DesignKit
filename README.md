@@ -58,7 +58,7 @@ Highlights of `DesignComponents`: `FinanceCard`, `InsightsStatCard`, `HeroSectio
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/dkicekeeper/DesignKit", exact: "8.12.0")
+.package(url: "https://github.com/DKLapps/DesignKit", exact: "8.12.0")
 // during development, point at a local checkout instead:
 .package(path: "../DesignKit")
 ```
