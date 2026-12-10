@@ -359,7 +359,7 @@ jobs:
         run: |
           MANIFEST=Dalada/ios/Packages/DaladaKit/Package.swift
           # Любая форма зависимости (revision:/from:/exact:/branch:) заменяется локальным путём.
-          sed -i '' -E 's#\.package\(url: "https://github.com/DKLapps/DesignKit"[^)]*\)#.package(path: "'"$GITHUB_WORKSPACE"'/DesignKit")#' "$MANIFEST"
+          sed -i '' -E 's#\.package\(url: "https://github.com/(dkicekeeper|DKLapps)/DesignKit"[^)]*\)#.package(path: "'"$GITHUB_WORKSPACE"'/DesignKit")#' "$MANIFEST"
           grep -n 'DesignKit' "$MANIFEST"
           grep -q "path: \"$GITHUB_WORKSPACE/DesignKit\"" "$MANIFEST"
 
@@ -411,7 +411,7 @@ jobs:
           import re, sys
           path = "Platina/ios/project.yml"
           text = open(path).read()
-          new, count = re.subn(r"(\n  DesignKit:\n)\s+url: https://github.com/DKLapps/DesignKit\n\s+\w+: [^\n]+\n",
+          new, count = re.subn(r"(\n  DesignKit:\n)\s+url: https://github.com/(?:dkicekeeper|DKLapps)/DesignKit\n\s+\w+: [^\n]+\n",
                                lambda m: m.group(1) + f"    path: {sys.argv[1]}\n", text)
           if count != 1:
               sys.exit("Platina's ios/project.yml has no DesignKit package of the form url + version")
