@@ -38,10 +38,11 @@ enum GalleryTheme: String, CaseIterable, Identifiable {
     }
 
     /// The app's icons (8.29.0): Apple's symbols until the app sets `DesignKitTheme.symbols =
-    /// .phosphor`; the custom preset keeps the canvas's choice.
+    /// .phosphor` (Platina since its #21, 2026-12-10); the custom preset keeps the canvas's choice.
     var symbols: SymbolSet? {
         switch self {
-        case .tenra, .dalada, .platina: return .apple
+        case .platina: return .phosphor
+        case .tenra, .dalada: return .apple
         case .custom: return nil
         }
     }

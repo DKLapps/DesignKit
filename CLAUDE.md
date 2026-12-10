@@ -125,7 +125,8 @@ since 2026-11-25 (on the Xcode 27 image; its CI lints at the pinned version, and
 it as "Designed for iPad"; its content keeps to `.readableWidth()`, 8.13.0); accent
 Plasma (light `#D6006F`, dark `#FF4FA0`; the owner's choice of 2026-11-25, `#3573BA` before) through
 `DesignKitTheme.accent`; since 8.12.0 (its #1) grey surfaces
-(`DesignKitTheme.surface = .fill`). All of its interface is DesignKit's: forms and lists
+(`DesignKitTheme.surface = .fill`); since 8.30.0 (its #21) Phosphor icons
+(`DesignKitTheme.symbols = .phosphor`, `DesignKitPhosphor` in the app and its widgets). All of its interface is DesignKit's: forms and lists
 (`FormSection`, `UniversalRow`, `CardList`, `ItemRow`, `ChecklistRow`), its assistant Plati
 (`ParticleCreature`, `CreatureTabLabel`, `MessageBubble(markdown:)`, `ConversationDivider`,
 `MessageComposer`, `TypingIndicator`, `SuggestionChips`), progress and trophies (`ProgressRing`,

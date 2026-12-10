@@ -258,7 +258,8 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
 
 ### Tasks 7–9: приложения (по сессии, в репозитории приложения)
 
-Порядок: Platina → Dalada → Tenra. Начинать после задачи `2026-12-09-phosphor-size` (каталог —
+Порядок: Platina → Dalada → Tenra. Platina — сделано (её PR #21, 2026-12-10, DesignKit 8.30.0;
+владелец проверил на телефоне); галочки ниже — для Dalada и Tenra. Начинать после задачи `2026-12-09-phosphor-size` (каталог —
 отдельный продукт `DesignKitPhosphor`) и когда workflow **DesignKit update** приложения
 поднял версию до выпуска задачи 6 (или запустить его вручную).
 
