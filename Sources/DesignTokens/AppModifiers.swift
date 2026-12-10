@@ -90,6 +90,8 @@ private struct CardSurface: ViewModifier {
         content
             // The content lies on the card: its knockouts take the card's colour (8.20.0).
             .environment(\.isOnCard, true)
+            // A card inside a card says so, for the knockouts on it (vNext).
+            .environment(\.isOnNestedCard, isNested)
             // A card inside a frosted one is drawn as usual (8.28.0).
             .environment(\.isCardFrosted, false)
             .contentShape(Rectangle())
@@ -107,9 +109,8 @@ private struct CardSurface: ViewModifier {
                         Color.clear.glassEffect(.regular, in: .rect(cornerRadius: radius))
                     case .fill where isNested:
                         // A card inside a grey card (vNext): the grey would merge with its
-                        // parent's, so it takes the container's translucent fill, a step darker
-                        // than the card under it in light, a step lighter in dark.
-                        Color.clear.background(AppColors.Background.container, in: .rect(cornerRadius: radius))
+                        // parent's, so it is a step darker in light, a step lighter in dark.
+                        Color.clear.background(NestedCard.fill, in: .rect(cornerRadius: radius))
                     case .fill:
                         Color.clear.background(AppColors.Background.card, in: .rect(cornerRadius: radius))
                     }

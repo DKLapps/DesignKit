@@ -92,6 +92,17 @@ extension EnvironmentValues {
     /// over a blur of what lies behind it (`CardFrost`), whatever the app's `SurfaceStyle`. The
     /// card clears it for its own content, so a card inside it is drawn as usual.
     @Entry package var isCardFrosted = false
+    /// Set by `cardStyle()` on its content when the card lies inside another one (vNext): under
+    /// `.fill` that card is `NestedCard.fill`, and the knockouts on it take that grey.
+    @Entry package var isOnNestedCard = false
+}
+
+/// A card inside a grey card (vNext, `SurfaceStyle.fill`): the card's grey would merge with its
+/// parent's, so it is opaque `systemGray5`, a step darker than the card in light (`#E5E5EA` on
+/// `#F2F2F7`) and a step lighter in dark (`#2C2C2E` on `#1C1C1E`). Opaque, so a knockout on it
+/// (`surfaceBackground`) can take the same colour.
+package enum NestedCard {
+    package static let fill = Color(.systemGray5)
 }
 
 /// A frosted card (8.28.0, `.heroFoot()`): the hero's last card, across the foot of a picture
@@ -115,7 +126,8 @@ package extension View {
 public extension EnvironmentValues {
     /// The opaque colour of the surface a view lies on (8.20.0): the page's
     /// (`AppColors.Background.page`), or, inside a `cardStyle()` card under `SurfaceStyle.fill`,
-    /// the card's grey (`AppColors.Background.card`, raised in a dark sheet as the card is).
+    /// the card's grey (`AppColors.Background.card`, raised in a dark sheet as the card is; a
+    /// card inside a card, `NestedCard.fill`, vNext).
     /// On a glass card it stays the page's colour, which the glass lets through.
     ///
     /// For a ring or a disc that cuts a shape out of whatever lies under it: the ring between
@@ -127,7 +139,8 @@ public extension EnvironmentValues {
     /// on the page; an app's own sheet presented from inside a card draws its knockouts on the
     /// sheet's page in the card's grey.
     var surfaceBackground: Color {
-        isOnCard && surfaceStyle == .fill ? AppColors.Background.card : AppColors.Background.page
+        guard isOnCard, surfaceStyle == .fill else { return AppColors.Background.page }
+        return isOnNestedCard ? NestedCard.fill : AppColors.Background.card
     }
 }
 

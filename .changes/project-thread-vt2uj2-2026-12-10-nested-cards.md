@@ -5,7 +5,7 @@ A card inside a grey card no longer merges with it, and the toolbar's "More" but
 
 ### Changed
 
-- Under `SurfaceStyle.fill`, a `cardStyle()` card that lies inside another card (a `StatsStrip`, a card in a `FormSection`) draws `AppColors.Background.container`, a step darker than its parent in light mode and a step lighter in dark, instead of the same grey. Glass cards are unchanged.
+- Under `SurfaceStyle.fill`, a `cardStyle()` card that lies inside another card (a `StatsStrip`, a card in a `FormSection`) draws an opaque `systemGray5`, a step darker than its parent in light mode and a step lighter in dark, instead of the same grey; `.surfaceBackground` on it is that grey, so knockouts match (a `MonthCalendar` or a chart's selection banner inside a card). Glass cards are unchanged.
 
 ### Fixed
 
