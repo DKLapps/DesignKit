@@ -328,7 +328,7 @@ release by release (the audits, the owner's reviews, the majors): [CHANGELOG.md]
 ## Стандарт ведения проекта
 
 Один порядок во всех проектах владельца. Правила целиком, с причинами и способами проверки, — в
-[гайдлайнах](https://github.com/dkicekeeper/Warehouse/tree/main/standard/guides) репозитория Warehouse (их же показывает сайт Warehouse, раздел «Гайдлайны»);
+[гайдлайнах](https://github.com/DKLapps/Warehouse/tree/main/standard/guides) репозитория Warehouse (их же показывает сайт Warehouse, раздел «Гайдлайны»);
 номер в скобках, например (DOC-2), — номер правила там. Документы проверяет CI (workflow
 `standard.yml`); локально: `python3 -I <Warehouse>/standard/lint.py --root .`
 
