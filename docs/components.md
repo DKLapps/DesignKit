@@ -360,6 +360,7 @@ init(selection: Binding<IconSource?>, allowsLogos: Bool = true)
 ```
 
 - The logos tab shows when the app sets DesignKitLogoCatalog and allowsLogos is on.
+- Under Phosphor icons (the canvas's icon switch, DesignKitTheme.symbols) it offers only the symbols with a Phosphor pair, one per Phosphor icon; a symbol picked before still draws, as Apple's.
 
 ### SnapCardPicker
 

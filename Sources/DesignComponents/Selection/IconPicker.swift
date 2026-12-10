@@ -119,7 +119,7 @@ public struct IconPicker: View {
 // MARK: - Symbols
 
 /// Every catalog symbol by group, "Frequently Used" first, with the catalog's search. Under
-/// Phosphor (`DesignKitTheme.symbols`, vNext) only the symbols with a Phosphor pair, one per icon.
+/// Phosphor (`DesignKitTheme.symbols`, 8.32.0) only the symbols with a Phosphor pair, one per icon.
 private struct IconPickerSymbolsTab: View {
     @Binding var selection: IconSource?
     @Environment(\.dismiss) private var dismiss

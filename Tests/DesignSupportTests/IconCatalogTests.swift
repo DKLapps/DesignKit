@@ -70,7 +70,7 @@ struct IconCatalogTests {
         #expect(IconCatalog.search("zzqxw").isEmpty)
     }
 
-    // MARK: - Phosphor (vNext)
+    // MARK: - Phosphor (8.32.0)
 
     private static func phosphorIcon(_ symbol: String) -> String? {
         guard case .custom(let name) = DesignKitSymbols.resolve(symbol, in: .phosphor) else { return nil }

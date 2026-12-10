@@ -1040,7 +1040,7 @@ localized group titles, and Apple's English keywords. A new group title is a new
 ([localization-keys.md](localization-keys.md)) that each app translates. Pinned by
 `Tests/DesignSupportTests/IconCatalogTests.swift` (every symbol renders, concepts point into the catalog,
 multilingual queries).
-Under `DesignKitTheme.symbols = .phosphor` *(vNext)* the picker offers only the symbols with a
+Under `DesignKitTheme.symbols = .phosphor` *(8.32.0)* the picker offers only the symbols with a
 Phosphor pair, one per Phosphor icon (the owner's choice, 2026-12-09): `IconCatalog.offeredGroups(in:)`
 and `.offeredFrequentlyUsed(in:)` keep the first symbol of each icon in catalog order (`simcard.fill`, not
 `esim.fill`), about 350 of the 551, and `search(_:groupTitles:in:)` returns only those. Each takes

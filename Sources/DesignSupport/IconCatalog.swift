@@ -14,7 +14,7 @@
 //   3. Apple's English keywords and the symbol names themselves.
 //  Pure and `nonisolated`; the index is built once, on first search.
 //
-//  Under `SymbolSet.phosphor` (vNext) the catalog offers only the symbols with a Phosphor pair,
+//  Under `SymbolSet.phosphor` (8.32.0) the catalog offers only the symbols with a Phosphor pair,
 //  one per Phosphor icon: the first in catalog order keeps it ("simcard.fill" and "esim.fill"
 //  draw one SIM card, so only "simcard.fill" is offered). A stored name the set leaves out still draws,
 //  as Apple's symbol (DesignKitSymbols.resolve).
