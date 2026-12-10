@@ -70,7 +70,9 @@ jobs:
     name: Archive and upload Gallery
     needs: preflight
     if: needs.preflight.outputs.ready == 'true'
-    runs-on: macos-26
+    # TestFlight builds are made with Xcode 27, the iOS 27 SDK (the owner's rule REL-7, as in
+    # Platina and Tenra): GitHub's Xcode 27 image; the macos-26 image carries Xcode 26 only.
+    runs-on: xcode-27
     timeout-minutes: 60
     # Uploads go one at a time, in order. Only this job holds the lock: What to Test may wait
     # up to 45 min for a build that never appears (Apple rejected it), and must not block the
@@ -88,7 +90,7 @@ jobs:
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: "27"
 
       - name: Version and build number
         id: version

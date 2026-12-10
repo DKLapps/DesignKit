@@ -32,7 +32,8 @@ reference PNGs in light, dark and large text; CI's `Snapshot tests` job fails on
 difference. An intentional change is re-recorded by a manual CI run with `record_snapshots`
 (`missing` / `failed` / `all`): [docs/snapshots.md](docs/snapshots.md).
 
-**TestFlight**: `.github/workflows/testflight.yml` archives the Gallery and uploads it (version =
+**TestFlight**: `.github/workflows/testflight.yml` archives the Gallery with Xcode 27 (iOS 27 SDK,
+on GitHub's `xcode-27` image, as Platina and Tenra) and uploads it (version =
 `VERSION`, build = run number). A release's build is started by the release bot on the release's
 tag; any other push to `main` that touches `Sources/`, `Gallery/` or `Package.swift` builds too,
 except a merge that carries a release note (its version is not set until the bot runs).
@@ -280,7 +281,8 @@ rather than importing an app type.
 - iOS 26+, Swift 5 language mode (`swiftLanguageModes: [.v5]`), no default MainActor isolation.
 - Must compile with **Xcode 26 and Xcode 27**: iOS 27 SDK APIs go behind
   `#if compiler(>=6.4)` **and** `#available(iOS 27, *)`. CI's `Package on Xcode 27` job builds
-  the package with Xcode 27 once the runner image has it; until then it passes with a warning.
+  the package and the Gallery with Xcode 27 on GitHub's Xcode 27 image (`runs-on: xcode-27`),
+  the other jobs with Xcode 26; the Gallery's TestFlight build is made with Xcode 27 (REL-7).
 - Tokens that nonisolated app code reads are `nonisolated`.
 
 ## Open Work
