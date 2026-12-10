@@ -17,6 +17,19 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 8.31.0 - 2026-12-10
+
+A card inside a grey card no longer merges with it, and the toolbar's "More" button draws its three dots again under Phosphor.
+[#145](https://github.com/dkicekeeper/DesignKit/pull/145)
+
+### Changed
+
+- Under `SurfaceStyle.fill`, a `cardStyle()` card that lies inside another card (a `StatsStrip`, a card in a `FormSection`) draws an opaque `systemGray5`, a step darker than its parent in light mode and a step lighter in dark, instead of the same grey; `.surfaceBackground` on it is that grey, so knockouts match (a `MonthCalendar` or a chart's selection banner inside a card). Glass cards are unchanged.
+
+### Fixed
+
+- `ellipsis` keeps Apple's symbol under `.phosphor`: Phosphor's `dots-three` drew a few points wide as a `Menu` label in a toolbar. `ellipsis.circle` keeps its Phosphor pair.
+
 ## 8.30.0 - 2026-12-09
 
 The Phosphor catalog moves out of DesignSupport into a product of its own, `DesignKitPhosphor`, so only the targets that turn Phosphor on carry its 21 MB. An app and each of its extensions that keep Apple's symbols are about 21 MB smaller again.

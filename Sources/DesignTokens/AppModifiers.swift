@@ -83,14 +83,14 @@ private struct CardSurface: ViewModifier {
     let radius: CGFloat
     @Environment(\.surfaceStyle) private var surface
     @Environment(\.isCardFrosted) private var isFrosted
-    /// Whether this card lies inside another one (vNext): under `.fill` it is then a step darker.
+    /// Whether this card lies inside another one (8.31.0): under `.fill` it is then a step darker.
     @Environment(\.isOnCard) private var isNested
 
     func body(content: Content) -> some View {
         content
             // The content lies on the card: its knockouts take the card's colour (8.20.0).
             .environment(\.isOnCard, true)
-            // A card inside a card says so, for the knockouts on it (vNext).
+            // A card inside a card says so, for the knockouts on it (8.31.0).
             .environment(\.isOnNestedCard, isNested)
             // A card inside a frosted one is drawn as usual (8.28.0).
             .environment(\.isCardFrosted, false)
@@ -108,7 +108,7 @@ private struct CardSurface: ViewModifier {
                     case .glass:
                         Color.clear.glassEffect(.regular, in: .rect(cornerRadius: radius))
                     case .fill where isNested:
-                        // A card inside a grey card (vNext): the grey would merge with its
+                        // A card inside a grey card (8.31.0): the grey would merge with its
                         // parent's, so it is a step darker in light, a step lighter in dark.
                         Color.clear.background(NestedCard.fill, in: .rect(cornerRadius: radius))
                     case .fill:

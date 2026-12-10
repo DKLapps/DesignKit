@@ -92,12 +92,12 @@ extension EnvironmentValues {
     /// over a blur of what lies behind it (`CardFrost`), whatever the app's `SurfaceStyle`. The
     /// card clears it for its own content, so a card inside it is drawn as usual.
     @Entry package var isCardFrosted = false
-    /// Set by `cardStyle()` on its content when the card lies inside another one (vNext): under
+    /// Set by `cardStyle()` on its content when the card lies inside another one (8.31.0): under
     /// `.fill` that card is `NestedCard.fill`, and the knockouts on it take that grey.
     @Entry package var isOnNestedCard = false
 }
 
-/// A card inside a grey card (vNext, `SurfaceStyle.fill`): the card's grey would merge with its
+/// A card inside a grey card (8.31.0, `SurfaceStyle.fill`): the card's grey would merge with its
 /// parent's, so it is opaque `systemGray5`, a step darker than the card in light (`#E5E5EA` on
 /// `#F2F2F7`) and a step lighter in dark (`#2C2C2E` on `#1C1C1E`). Opaque, so a knockout on it
 /// (`surfaceBackground`) can take the same colour.
@@ -127,7 +127,7 @@ public extension EnvironmentValues {
     /// The opaque colour of the surface a view lies on (8.20.0): the page's
     /// (`AppColors.Background.page`), or, inside a `cardStyle()` card under `SurfaceStyle.fill`,
     /// the card's grey (`AppColors.Background.card`, raised in a dark sheet as the card is; a
-    /// card inside a card, `NestedCard.fill`, vNext).
+    /// card inside a card, `NestedCard.fill`, 8.31.0).
     /// On a glass card it stays the page's colour, which the glass lets through.
     ///
     /// For a ring or a disc that cuts a shape out of whatever lies under it: the ring between
