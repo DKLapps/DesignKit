@@ -1926,7 +1926,7 @@ func infoTip(_ message: String, title: String? = nil) -> some View
 
 Three dots rising in a wave in a bubble: a reply is on its way, an assistant is thinking.
 
-Since 2.2.0 · Apps: Platina
+Since 2.2.0 · Apps: Platina, Tenra
 
 - `TypingIndicator` in `Sources/DesignComponents/Feedback/TypingIndicator.swift`
   Three dots in a wave, in a bubble.
