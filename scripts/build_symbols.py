@@ -224,12 +224,26 @@ def fixtures() -> dict[str, str]:
     return files
 
 
+# Apple names that Apple draws solid and that have no `.fill` of their own: their pair is
+# Phosphor's fill, not its outline, so a fork and knife stands among car.fill and cart.fill as
+# Apple draws it. Every `figure.` name is solid too.
+SOLID = frozenset({
+    "fork.knife", "airplane", "airplane.arrival", "airplane.departure", "sparkles",
+    "music.note", "music.note.list", "wand.and.stars",
+})
+
+
+def is_solid(apple_name: str) -> bool:
+    return apple_name in SOLID or apple_name.startswith("figure.")
+
+
 def table_entries() -> dict[str, str]:
-    """Every Apple name with a pair, and its `.fill`, → the set's name."""
+    """Every Apple name with a pair, and its `.fill`, → the set's name (a solid name → the
+    fill)."""
     entries: dict[str, str] = {}
     for apple_name, phosphor_name in read_table().items():
         if phosphor_name:
-            entries[apple_name] = f"ph.{phosphor_name}"
+            entries[apple_name] = f"ph.{phosphor_name}" + (".fill" if is_solid(apple_name) else "")
             entries[f"{apple_name}.fill"] = f"ph.{phosphor_name}.fill"
     return dict(sorted(entries.items()))
 

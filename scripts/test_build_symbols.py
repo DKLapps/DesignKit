@@ -74,9 +74,13 @@ class CatalogTests(unittest.TestCase):
                 self.assertNotIn(apple, entries)
                 self.assertNotIn(f"{apple}.fill", entries)
             else:
-                self.assertEqual(entries[apple], f"ph.{phosphor}")
+                outline = f"ph.{phosphor}" + (".fill" if build_symbols.is_solid(apple) else "")
+                self.assertEqual(entries[apple], outline)
                 self.assertEqual(entries[f"{apple}.fill"], f"ph.{phosphor}.fill")
         swift = build_symbols.swift_table()
+        self.assertIn('"fork.knife": "ph.fork-knife.fill",', swift)
+        self.assertIn('"figure.walk": "ph.person-simple-walk.fill",', swift)
+        self.assertIn('"gearshape": "ph.gear-six",', swift)
         self.assertIn('"gearshape.fill": "ph.gear-six.fill",', swift)
         self.assertIn("extension DesignKitSymbols", swift)
         # The names that stay Apple's, for DesignKitSymbols.names (the Gallery's list).
