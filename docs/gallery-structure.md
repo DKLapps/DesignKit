@@ -127,7 +127,13 @@ Gallery — сколько в нём компонентов; оно считае
 внизу), дашборд (`StatsStrip`, `BalanceCard` в карусели, `CashFlowCard`, `ProgressRingTileGrid`),
 переписка (`MessageBubble`, `ConversationDivider`, `TypingIndicator`, `SuggestionChips`,
 `MessageComposer`), шторка редактирования (`EditSheetContainer` над `FormSection`,
-`InlineStatusText`) и онбординг (`OnboardingPager`). Страниц компонентов в нём нет, поэтому
+`InlineStatusText`), онбординг (`OnboardingPager`), поиск (`.dsSearchSuggestions`, `ItemRow` в
+`FormSection`, `EmptyState`), профиль (`Avatar`, `StatsStrip`, `StreakCard`, `AchievementMedal`,
+`PersonRow`), активность (`ActivityTimeline`, `CommentRow` с `ReactionButton`, `ReviewCard`,
+`LoadMoreFooter`, `MessageComposer`), статья (`PhotoCarousel`, `MetaLine`, `AvatarGroup`,
+`ArticleBody`, `ExpandableText`), офлайн и ошибка (`StatusBanner`, `SkeletonReveal`,
+`EmptyState(style: .error)`, `.dsRefreshable`) и прогресс (`ProgressRing`, `LinearProgressBar`,
+`CalendarHeatmap`, `StreakCard`, `AchievementMedal` с `.holographic`). Страниц компонентов в нём нет, поэтому
 справка (docs/components.md) и бейджи его не читают; каждый экран держит `.readableWidth()`.
 Новый паттерн — экран в `PatternsScreen.swift` и строка в его списке, только из публичных
 компонентов DesignKit.

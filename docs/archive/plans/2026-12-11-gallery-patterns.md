@@ -1,5 +1,5 @@
 ---
-status: draft
+status: done
 kind: design
 created: 2026-12-11
 updated: 2026-12-11
