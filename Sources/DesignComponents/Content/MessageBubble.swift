@@ -221,6 +221,7 @@ public struct MessageBubble: View {
 private struct MessageMarkdown: View {
     let blocks: [ArticleBody.Block]
     let isOutgoing: Bool
+    @Environment(\.inlineTokens) private var tokens
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
@@ -228,6 +229,12 @@ private struct MessageMarkdown: View {
                 view(of: block)
             }
         }
+        .inlineTokenRendering(tokens != nil)
+    }
+
+    /// Markdown inside a line; the links the environment resolves as tokens (vNext).
+    private func inlineMarkdown(_ text: String) -> Text {
+        DesignComponents.inlineMarkdown(text, tokens: tokens)
     }
 
     @ViewBuilder

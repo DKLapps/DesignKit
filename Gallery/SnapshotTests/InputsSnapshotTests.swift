@@ -86,6 +86,37 @@ extension ComponentSnapshots {
             )
         }
 
+        /// vNext: a reply with inline tokens (capsules for categories, a value, changes, an
+        /// action) on the line's baseline, in a bubble and in an article.
+        @Test func inlineTokens() async {
+            let reply = """
+            In November [spending](t:value) was [12%](t:down) lower than October.
+
+            A third went to [Groceries](t:groceries), then [Utilities](t:utilities). [Cafés](t:cafes) grew the most: [31%](t:up). Ahead: [3 payments](t:payments). An [ordinary link](https://example.com) stays a link.
+            """
+            let resolve: (URL) -> InlineToken? = { url in
+                switch url.absoluteString {
+                case "t:value": .value("243,700 ₸")
+                case "t:down": .trend("12%", direction: .down, color: AppColors.Status.positive)
+                case "t:up": .trend("31%", direction: .up, color: AppColors.Status.negative)
+                case "t:groceries": .chip("Groceries", symbol: "cart", tint: .green)
+                case "t:utilities": .chip("Utilities", symbol: "house", tint: .orange)
+                case "t:cafes": .chip("Cafés", symbol: "cup.and.saucer", tint: .pink)
+                case "t:payments": .link("3 payments")
+                default: nil
+                }
+            }
+            await assertComponentSnapshot(
+                VStack(spacing: AppSpacing.md) {
+                    MessageBubble(markdown: reply)
+                    ArticleBody(ArticleBody.Block.parse(markdown: reply))
+                }
+                .inlineTokens(resolve)
+                .frame(width: 360),
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
         /// 8.27.0: an assistant's steps while it works (the last one running), opened with a
         /// failed step and the skipped one after it, and folded under its title.
         @Test func actionLog() async {
