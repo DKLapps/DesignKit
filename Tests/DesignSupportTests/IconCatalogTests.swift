@@ -51,23 +51,23 @@ struct IconCatalogTests {
         ("кав'ярня", "cup.and.saucer.fill")    // apostrophes do not matter
     ])
     func searchFindsAcrossLanguages(query: String, symbol: String) {
-        #expect(IconCatalog.search(query).contains(symbol), "\(query) → \(IconCatalog.search(query).prefix(8))")
+        #expect(IconCatalog.search(query, in: .apple).contains(symbol), "\(query) → \(IconCatalog.search(query, in: .apple).prefix(8))")
     }
 
     @Test func exactConceptMatchesComeFirst() {
-        let results = IconCatalog.search("кофе")
+        let results = IconCatalog.search("кофе", in: .apple)
         #expect(results.first.map { ["cup.and.saucer.fill", "mug.fill", "cup.and.heat.waves.fill"].contains($0) } == true)
     }
 
     @Test func groupTitleFindsTheWholeGroup() {
         let titles = IconCatalog.groups.map { $0.titleKey == "iconPicker.group.pets" ? "Питомцы" : "—" }
         let pets = IconCatalog.groups.first { $0.titleKey == "iconPicker.group.pets" }!.symbols
-        #expect(Set(pets).isSubset(of: Set(IconCatalog.search("питом", groupTitles: titles))))
+        #expect(Set(pets).isSubset(of: Set(IconCatalog.search("питом", groupTitles: titles, in: .apple))))
     }
 
     @Test func emptyAndUnknownQueries() {
-        #expect(IconCatalog.search("   ").isEmpty)
-        #expect(IconCatalog.search("zzqxw").isEmpty)
+        #expect(IconCatalog.search("   ", in: .apple).isEmpty)
+        #expect(IconCatalog.search("zzqxw", in: .apple).isEmpty)
     }
 
     // MARK: - Phosphor (8.32.0)
@@ -80,7 +80,7 @@ struct IconCatalogTests {
     @Test func appleOffersTheWholeCatalog() {
         #expect(IconCatalog.offeredGroups(in: .apple).map(\.symbols) == IconCatalog.groups.map(\.symbols))
         #expect(IconCatalog.offeredFrequentlyUsed(in: .apple) == IconCatalog.frequentlyUsed)
-        #expect(IconCatalog.search("кофе", in: .apple) == IconCatalog.search("кофе"))
+        #expect(Set(["cup.and.saucer.fill", "mug.fill", "cup.and.heat.waves.fill"]).isSubset(of: Set(IconCatalog.search("кофе", in: .apple))))
     }
 
     @Test func phosphorOffersOneSymbolPerIcon() {
