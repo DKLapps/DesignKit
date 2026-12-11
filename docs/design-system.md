@@ -2446,11 +2446,11 @@ richer, when a view above sets `.inlineTokens { url in … }` and the closure re
 it: `.chip(_:symbol:image:tint:)` (a capsule on `pale(tint)`, the icon in `tint`, the name in
 `readable(tint)`, semibold; a tap opens the link), `.value(_:color:)` (bold, tabular digits),
 `.trend(_:direction:color:)` (an arrow and the figure on a pale capsule; the colour says whether
-the change is good) `.link(_:)` (an action in `Text.action` with a chevron; the link's own words without a title) and
+the change is good; a word joiner keeps the arrow with its figure), `.link(_:)` (an action in `Text.action` with a chevron; the link's own words without a title) and
 `.plain` (the link's words as plain text, for a link that names nothing the app can show). A link the closure
 returns nil for stays an ordinary link; a line without tokens is drawn as before. The pieces stay
-text: they wrap with the line, sit on its baseline in its size, scale with Dynamic Type and can be
-selected; a capsule's fill is drawn behind its run by a `TextRenderer` and never moves the text or
+text: they wrap with the line, sit on its baseline in its size, scale with Dynamic Type; a bubble
+with tokens is not selectable (selectable text is drawn past a `TextRenderer`). A capsule's fill is drawn behind its run by a `TextRenderer` and never moves the text or
 changes the line's height (narrow no-break spaces make its room and keep it on one line). A tap
 goes to the environment's `openURL`. Snapshot: `InputsSnapshotTests.inlineTokens`.
 

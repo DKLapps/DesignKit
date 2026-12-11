@@ -32,7 +32,7 @@ import DesignSupport
 /// ```
 ///
 /// The bubble grows to about 80% of the width and leaves the rest empty on the far side; the text
-/// is selectable. Retry's title: key `common.retry` (default "Retry").
+/// is selectable, except a reply with inline tokens (vNext, `.inlineTokens`). Retry's title: key `common.retry` (default "Retry").
 ///
 /// A new message enters with `.transition(.messageBubble(role))`, the history the chat opens
 /// with does not:
@@ -130,6 +130,7 @@ public struct MessageBubble: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
+    @Environment(\.inlineTokens) private var inlineTokens
 
     private var isOutgoing: Bool { role == .outgoing }
 
@@ -143,7 +144,9 @@ public struct MessageBubble: View {
                     // A link in the person's own message is white on the accent, underlined.
                     .tint(isOutgoing ? AppColors.Text.onAccent : AppColors.accent)
                     .multilineTextAlignment(.leading)
-                    .textSelection(.enabled)
+                    // Selectable text is drawn past a `TextRenderer`, so a reply with inline
+                    // tokens (their capsules) is not selectable.
+                    .selectableText(inlineTokens == nil)
                     .padding(.horizontal, AppSpacing.md)
                     .padding(.vertical, AppSpacing.sm)
                     .background(
@@ -364,5 +367,16 @@ public struct MessageBubbleSkeleton: View {
         }
         .shimmer()
         .skeletonLoadingLabel()
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func selectableText(_ selectable: Bool) -> some View {
+        if selectable {
+            textSelection(.enabled)
+        } else {
+            self
+        }
     }
 }

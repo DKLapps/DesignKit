@@ -146,6 +146,8 @@ extension InlineToken {
             return Text.joined([
                 Text(verbatim: capsuleRoom),
                 Text(Image(symbol: direction.systemImage)).fontWeight(.bold).foregroundStyle(ink),
+                // A word joiner: the arrow never stays on a line without its figure.
+                Text(verbatim: "\u{2060}"),
                 accessible(Text(label).fontWeight(.semibold).monospacedDigit()).foregroundStyle(ink),
                 Text(verbatim: capsuleRoom),
             ].map { $0.customAttribute(fill) })
