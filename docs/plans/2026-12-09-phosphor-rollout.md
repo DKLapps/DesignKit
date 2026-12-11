@@ -2,7 +2,7 @@
 status: approved
 kind: plan
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 approved: 2026-12-09
 tasks: [2026-12-09-phosphor-designkit, 2026-12-09-phosphor-size, 2026-12-09-phosphor-picker]
 ---
@@ -257,6 +257,11 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
   поменять; правки — патч-версией.
 
 ### Tasks 7–9: приложения (по сессии, в репозитории приложения)
+
+Состояние (2026-12-10): Platina сделана (её PR 21, `DesignKitPhosphor` в приложении и виджетах,
+пресет Gallery — `.phosphor`); Tenra сделана (её #183, DesignKit 8.32.0, приложение и виджеты;
+контрол Пункта управления оставлен на символе Apple; пресет Gallery — `.phosphor`); Dalada — её
+#91 зелёный, ждёт мержа владельцем.
 
 Порядок: Platina → Dalada → Tenra. Начинать после задачи `2026-12-09-phosphor-size` (каталог —
 отдельный продукт `DesignKitPhosphor`) и когда workflow **DesignKit update** приложения
