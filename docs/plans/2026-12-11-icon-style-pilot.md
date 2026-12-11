@@ -43,6 +43,26 @@ whole set.
   Phosphor's at the page's weight, scale and text, in labels and on row tiles. The package and
   the apps do not see the pilot.
 
+## Animation
+
+The owner asked on 2026-12-11 that the set be ready for animation (docs/motion.md §4: every
+DesignKit symbol effect, by meaning).
+
+- Effects on the whole symbol (Bounce, Wiggle, Breathe, Pulse, Scale, Appear and Disappear,
+  Replace) play on a custom symbol as on Apple's: the pilot's static templates take them already,
+  as Phosphor's do.
+- Draw On and Draw Off (SF Symbols 7, `.drawOnAppear`) need draw data: each path's direction and
+  guide points, set in a template of SF Symbols 7's format. Phosphor's icons are outlines and have
+  none. Ours are centre lines in drawing order, which is that data, so the script can write it.
+  Before the whole set: the template's draw annotations are to be checked (SF Symbols 7 exports a
+  sample) and shown on a few pilot icons in the Gallery.
+- Effects by layer, variable colour (`.symbolPulse(.working)`) and hierarchical colour need
+  layers. The fill roles give them: the body one layer, the details (lines, cuts) another, and an
+  icon that fills in steps (a signal, a volume) a layer per step. The script writes each role
+  into its own layer of the template.
+- Magic Replace between an outline and its fill (`.symbolMagicReplace()`): the names are
+  `dk.<name>` and `dk.<name>.fill`, as Apple's pairs; to be checked in the Gallery with the layers.
+
 ## What a whole set would take
 
 Phosphor covers 478 distinct icons in `Icons/phosphor/symbols.json`. With this pipeline a
@@ -55,4 +75,6 @@ is session time and the owner's review of each batch, not a paid API.
 
 - 2026-12-11, first build: the style is liked as it is; the line is to be a little thinner at
   large sizes, and a filled set is wanted. Both done in the second build.
-- Open: go on to a whole set, to the 80 names Phosphor lacks only, or stop at the pilot.
+- Next (2026-12-11): the owner looks at the second build; if it is liked, the whole set is drawn
+  and replaces Phosphor, with animation planned in (above). Nothing of the whole set starts
+  before that answer.
