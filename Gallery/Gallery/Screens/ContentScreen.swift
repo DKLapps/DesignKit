@@ -162,6 +162,7 @@ private struct ActionLogPage: View {
             name: "ActionLog",
             summary: "The actions an assistant took for one answer, in order: the steps come in while it works, then fold into one line that opens them again.",
             since: "8.27.0",
+            apps: [.tenra],
             canvas: .fill,
             notes: [
                 "A step keeps its id while its status changes (.running → .done or .failed), so it changes in place; a new step rises in under the last.",
