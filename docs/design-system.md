@@ -1650,7 +1650,12 @@ OnboardingPager(pages: Intro.allCases, selection: $page,
 ```
 
 `OnboardingPage` takes an optional accessory under the text (a card, a sign-in button) and
-scrolls at large Dynamic Type. A data-collection flow inside a `NavigationStack` (Tenra) keeps
+scrolls at large Dynamic Type. A page whose picture is the app's own (a mascot) gives it in
+place of the symbol, `OnboardingPage(title:message:) { size in … }` (vNext), sized by the side
+the page passes. The content sits in the middle of the page's height in a readable column, and
+the pager's buttons keep to the same column; a page at least `AppLayout.readableWidth` wide and
+three quarters of it tall (an iPad, a Mac window) draws a 200 pt hero, an `h1` title and an
+`h4` message (vNext); a phone keeps 140 pt, `h3` and `body`. A data-collection flow inside a `NavigationStack` (Tenra) keeps
 `OnboardingPageContainer` + `OnboardingStepIndicator` (`symbols:` since 0.7.0).
 
 #### `StatusIndicatorBadge`
