@@ -10,7 +10,7 @@ Checked against the three apps' `main` on 2026-11-24 (Tenra at DesignKit 8.11.0,
 Platina at 8.14.0).
 
 Both apps took their part of the list in October 2026: Tenra on 2026-10-17
-([Tenra#79](https://github.com/dkicekeeper/Tenra/pull/79)), Dalada the same day (its `main`,
+([Tenra#79](https://github.com/DKLapps/Tenra/pull/79)), Dalada the same day (its `main`,
 0919342, TestFlight build 140). What is left is what neither app has a place for yet.
 
 ## Skeleton to content without `.skeletonReveal`
@@ -53,8 +53,8 @@ dropped it since), `.textReveal`, `.staggeredEntrance`, `.hapticCue`, `ScrambleT
 
 Benchmark round 4 (docs/benchmark.md, against Meta's Astryx) added these. Where they went by
 2026-11-25, and what is still a proposal. Dalada decided its part in
-[Dalada#80](https://github.com/dkicekeeper/Dalada/pull/80) and Tenra its part in
-[Tenra#164](https://github.com/dkicekeeper/Tenra/pull/164) (taken, or declined with the reason):
+[Dalada#80](https://github.com/DKLapps/Dalada/pull/80) and Tenra its part in
+[Tenra#164](https://github.com/DKLapps/Tenra/pull/164) (taken, or declined with the reason):
 
 | Component | Tenra | Dalada | Platina |
 |---|---|---|---|

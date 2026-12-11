@@ -119,10 +119,10 @@ class VersionTests(unittest.TestCase):
         head = "# Changelog\n\nPreamble.\n\n## 8.14.0 - 2026-11-24\n\nOld.\n"
         self.assertEqual(release.release_date("2026-11-23", head), "2026-11-24")
         self.assertEqual(release.release_date("2026-11-25", head), "2026-11-25")
-        section = release.render_section("8.15.0", "2026-11-24", release.parse_fragment(NOTE), [109, 110], "dkicekeeper/DesignKit")
+        section = release.render_section("8.15.0", "2026-11-24", release.parse_fragment(NOTE), [109, 110], "DKLapps/DesignKit")
         self.assertTrue(section.startswith(
             "## 8.15.0 - 2026-11-24\n\nA share card names its app.\n"
-            "[#109](https://github.com/dkicekeeper/DesignKit/pull/109), [#110](https://github.com/dkicekeeper/DesignKit/pull/110)\n\n### Added\n"))
+            "[#109](https://github.com/DKLapps/DesignKit/pull/109), [#110](https://github.com/DKLapps/DesignKit/pull/110)\n\n### Added\n"))
         self.assertTrue(section.endswith("- A snapshot.\n"))
         self.assertNotIn("[#", release.render_section("8.15.0", "2026-11-24", release.parse_fragment(NOTE), [], "o/r"))
         out = release.insert_section(head, section)

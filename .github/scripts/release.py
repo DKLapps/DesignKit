@@ -571,7 +571,7 @@ def _regenerate(tree):
 
 def run_cli(root, dispatch=True, *, gh=None, regenerate=None, repo=None, today=None,
             remote="origin", branch="main"):
-    repo = repo or os.environ.get("GITHUB_REPOSITORY", "dkicekeeper/DesignKit")
+    repo = repo or os.environ.get("GITHUB_REPOSITORY", "DKLapps/DesignKit")
     gh = gh or _gh(root)
     today = today or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     try:

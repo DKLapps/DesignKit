@@ -5,7 +5,7 @@ kind: library
 platforms: [ios]
 standard: 1
 links:
-  site: https://github.com/dkicekeeper/DesignKit
+  site: https://github.com/DKLapps/DesignKit
   testflight: true
 ---
 # DesignKit
