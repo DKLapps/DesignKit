@@ -1,10 +1,10 @@
 ---
-status: approved
+status: in-progress
 kind: plan
 created: 2026-12-09
-updated: 2026-12-10
+updated: 2026-12-11
 approved: 2026-12-09
-tasks: [2026-12-09-phosphor-designkit, 2026-12-09-phosphor-size, 2026-12-09-phosphor-picker]
+tasks: [2026-12-09-phosphor-designkit, 2026-12-09-phosphor-size, 2026-12-09-phosphor-picker, 2026-12-11-phosphor-default, 2026-12-11-phosphor-leftovers]
 ---
 # Phosphor в DesignKit и в приложениях: план работ
 
@@ -258,10 +258,10 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
 
 ### Tasks 7–9: приложения (по сессии, в репозитории приложения)
 
-Состояние (2026-12-10): Platina сделана (её PR 21, `DesignKitPhosphor` в приложении и виджетах,
-пресет Gallery — `.phosphor`); Tenra сделана (её #183, DesignKit 8.32.0, приложение и виджеты;
-контрол Пункта управления оставлен на символе Apple; пресет Gallery — `.phosphor`); Dalada — её
-#91 зелёный, ждёт мержа владельцем.
+Состояние (2026-12-11): все три приложения на Phosphor, пресеты Gallery — `.phosphor`.
+Platina — её PR 21 (приложение и виджеты); Tenra — её #183 (DesignKit 8.32.0, приложение и
+виджеты, контрол Пункта управления на символе Apple); Dalada — её #91 (DesignKit 8.32.0,
+приложение и Live Activity).
 
 Порядок: Platina → Dalada → Tenra. Начинать после задачи `2026-12-09-phosphor-size` (каталог —
 отдельный продукт `DesignKitPhosphor`) и когда workflow **DesignKit update** приложения
@@ -304,3 +304,4 @@ Tenra включает набор только после задачи 10: ин�
 умолчанию `.phosphor`, `system-symbol` — ошибка линта, правило `symbols` входит в
 `migrations/9.0.0.json`. Только когда все три приложения включили набор. Сайты на shadcn/ui
 берут тот же набор (`@phosphor-icons/react`) отдельными задачами в своих репозиториях.
+Задача `2026-12-11-phosphor-default`; мелочи финального ревью 8.29.0 — `2026-12-11-phosphor-leftovers`.
