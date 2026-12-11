@@ -2588,7 +2588,7 @@ init(date: Date)
 
 The actions an assistant took for one answer, in order: the steps come in while it works, then fold into one line that opens them again.
 
-Since 8.27.0 · Apps: none yet
+Since 8.27.0 · Apps: Tenra
 
 - `ActionLog` in `Sources/DesignComponents/Content/ActionLog.swift`; skeleton `ActionLogSkeleton`
   The steps of a piece of work, in order, each running, done, failed or skipped.
