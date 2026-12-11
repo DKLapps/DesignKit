@@ -106,14 +106,20 @@ extension ComponentSnapshots {
                 default: nil
                 }
             }
+            // One component per snapshot: both together at large text outgrow the screen.
             await assertComponentSnapshot(
-                VStack(spacing: AppSpacing.md) {
-                    MessageBubble(markdown: reply)
-                    ArticleBody(ArticleBody.Block.parse(markdown: reply))
-                }
-                .inlineTokens(resolve)
-                .frame(width: 360),
+                MessageBubble(markdown: reply)
+                    .inlineTokens(resolve)
+                    .frame(width: 360),
+                named: "bubble",
                 appearances: [.light, .dark, .largeText]
+            )
+            await assertComponentSnapshot(
+                ArticleBody(ArticleBody.Block.parse(markdown: reply))
+                    .inlineTokens(resolve)
+                    .frame(width: 360),
+                named: "article",
+                appearances: [.light, .dark]
             )
         }
 
