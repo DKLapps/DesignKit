@@ -7,7 +7,7 @@ created: 2026-12-11
 updated: 2026-12-11
 plan: plans/2026-12-11-icon-style-pilot.md
 branch: claude/project-thread-4cow77
-needs-owner: "look at Icons, Own style (pilot) in the Gallery's TestFlight build and choose: a whole set, the names Phosphor lacks, or stop"
+needs-owner: "look at the filled set and the thinner large scale in the Gallery's TestFlight build; if liked, the whole set replaces Phosphor"
 ---
 # A pilot of DesignKit's own icon style
 
@@ -15,8 +15,8 @@ Why: DesignKit draws its symbols in Phosphor, a set other products use too. The 
 see whether DesignKit can have icons of its own before deciding on a whole set.
 
 Done when:
-- 24 icons in the pilot style are symbols in the Gallery, in nine weights, beside Apple's and
-  Phosphor's on the Icons page;
+- 24 icons in the pilot style are symbols in the Gallery, in nine weights, with a filled set
+  and a thinner line at the large scale, beside Apple's and Phosphor's on the Icons page;
 - the sources pass `icon_tool.py audit` with no finding;
 - the owner has chosen what comes next (the plan's open questions), written in the plan.
 
