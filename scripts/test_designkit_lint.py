@@ -78,25 +78,33 @@ class TokensTests(unittest.TestCase):
                          "raw-animation", "raw-color", "swipe-actions", "system-form"):
                 self.assertIn(f"design-lint {rule}", text, rule)
 
-    def test_refreshable_is_a_warning(self):
+    def test_refreshable_is_an_error(self):
         code = "List { row }\n    .refreshable { await load() }\n"
         with AppFolder({"Screen.swift": code}) as root:
             status, text = run(root, "tokens")
-            self.assertEqual(status, 0)
-            self.assertIn("::warning", text)
+            self.assertEqual(status, 1)
+            self.assertIn("::error", text)
             self.assertIn("design-lint system-refreshable", text)
         with AppFolder({"Screen.swift": "List { row }\n    .dsRefreshable { await load() }\n"}) as root:
             status, text = run(root, "tokens")
             self.assertEqual(status, 0)
             self.assertNotIn("system-refreshable", text)
 
-    def test_system_symbol_is_a_warning(self):
+    def test_system_symbol_is_an_error(self):
         code = ('Image(systemName: "x")\nLabel("T", systemImage: "x")\n'
-                'Button(title, systemImage: "plus") { add() }\nlet image = UIImage(systemName: name)\n')
+                'Button(title, systemImage: "plus") { add() }\nlet image = UIImage(systemName: name)\n'
+                'SwiftUI.Image(systemName: "x")\nPicker("Sort", systemImage: "arrow.up.arrow.down", selection: $s) { }\n'
+                'ControlGroup("Edit", systemImage: "pencil") { }\nMenuBarExtra("App", systemImage: "star") { }\n')
         with AppFolder({"Screen.swift": code}) as root:
             status, text = run(root, "tokens")
-            self.assertEqual(status, 0)
-            self.assertEqual(text.count("design-lint system-symbol"), 4)
+            self.assertEqual(status, 1)
+            self.assertEqual(text.count("title=design-lint system-symbol"), 8)
+
+    def test_a_baseline_keeps_old_symbols(self):
+        code = 'Image(systemName: "x")\n'
+        with AppFolder({"Screen.swift": code},
+                       baseline={"App/Screen.swift": {"system-symbol": 1}}) as root:
+            self.assertEqual(run(root, "tokens")[0], 0)
 
     def test_symbol_api_and_component_parameters_pass(self):
         code = ('Image(symbol: "x")\nLabel("T", symbol: "x")\nUIImage.symbol(name)\n'
@@ -110,7 +118,8 @@ class TokensTests(unittest.TestCase):
     def test_sources_draw_no_system_symbol(self):
         # DesignKit's own components draw every symbol through DesignKitSymbols.
         repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        hits = designkit_lint.scan_tokens(repo, ["Sources"], [], designkit_lint.TOKEN_WARNINGS)
+        rules = {"system-symbol": designkit_lint.TOKEN_RULES["system-symbol"]}
+        hits = designkit_lint.scan_tokens(repo, ["Sources"], [], rules)
         found = [f"{rel}:{number}" for rel, rules in hits.items()
                  for number, _ in rules.get("system-symbol", [])]
         self.assertEqual(found, [])

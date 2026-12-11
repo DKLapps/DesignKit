@@ -1,8 +1,8 @@
 ---
-status: approved
+status: done
 kind: design
 created: 2026-12-08
-updated: 2026-12-09
+updated: 2026-12-11
 approved: 2026-12-09
 tasks: [2026-12-08-icon-probe, 2026-12-09-phosphor-designkit, 2026-12-09-phosphor-picker]
 ---
@@ -92,7 +92,7 @@ tasks: [2026-12-08-icon-probe, 2026-12-09-phosphor-designkit, 2026-12-09-phospho
 ## Решения за владельцем
 
 1. Набор: **Phosphor** (владелец, 2026-12-09, после пробы на телефоне;
-   [decisions/2026-12-09-phosphor-icons.md](../decisions/2026-12-09-phosphor-icons.md)). План
+   [decisions/2026-12-09-phosphor-icons.md](../../decisions/2026-12-09-phosphor-icons.md)). План
    работ: [2026-12-09-phosphor-rollout.md](2026-12-09-phosphor-rollout.md).
 2. Пикер Tenra: **только иконки с парой Phosphor**, меньше форм, но в одном стиле (владелец,
    2026-12-09; задача 2026-12-09-phosphor-picker).

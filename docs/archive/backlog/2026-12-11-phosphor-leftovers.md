@@ -1,11 +1,12 @@
 ---
-status: ready
+status: done
 type: chore
 priority: 3
 size: m
 created: 2026-12-11
 updated: 2026-12-11
-plan: plans/2026-12-09-phosphor-rollout.md
+branch: claude/project-thread-xxu51g
+plan: archive/plans/2026-12-09-phosphor-rollout.md
 ---
 # Phosphor leftovers from the 8.29.0 review
 
@@ -13,7 +14,7 @@ Why: the final review of 8.29.0 deferred a few small things. All of them were st
 `main` on 2026-12-11, after 8.30.0 to 8.32.0, as a probe through the lint and
 `migrate.py --rules symbols` showed. None of them breaks an app today: no app uses the forms
 below. But 9.0.0 makes `system-symbol` an error and runs the `symbols` rewrites by default
-(docs/backlog/2026-12-11-phosphor-default.md), so the gaps would then stop or break a build.
+(docs/archive/backlog/2026-12-11-phosphor-default.md), so the gaps would then stop or break a build.
 
 Done when:
 - `designkit_lint.py`'s `system-symbol` rule sees `systemImage:` in `Picker`, `ControlGroup` and
@@ -31,7 +32,7 @@ Done when:
 - regenerating the catalog (`build_symbols.py`) no longer adds about 8 MB to the git history each
   time, or docs/design-system.md ("Symbol sets") says how to keep a regeneration rare and whole.
 
-Notes: found in the final review of 8.29.0 (plan docs/plans/2026-12-09-phosphor-rollout.md). The
+Notes: found in the final review of 8.29.0 (plan docs/archive/plans/2026-12-09-phosphor-rollout.md). The
 lint's pattern is in `scripts/designkit_lint.py` (`system-symbol`), the rewrites in
 `scripts/migrations/symbols.json`, the overloads in `Sources/DesignSupport/SymbolLabels.swift` and
 `Image+Symbol.swift`.

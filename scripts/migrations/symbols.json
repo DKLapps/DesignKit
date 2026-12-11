@@ -2,19 +2,60 @@
   "guide": "docs/design-system.md",
   "rewrite": [
     {
-      "pattern": "(?<![\\w.])UIImage\\(systemName:\\s*",
+      "pattern": "(?<![\\w.])UIImage\\(systemName:\\s*(?!(?:[^()]|\\([^()]*\\))*compatibleWith:)",
       "replace": "UIImage.symbol(",
       "note": "UIImage(systemName:) → UIImage.symbol(_:)"
     },
     {
-      "pattern": "(?<![\\w])Image\\(systemName:",
+      "pattern": "(?<![\\w])Image\\(systemName:(?!(?:[^()]|\\([^()]*\\))*variableValue:)",
       "replace": "Image(symbol:",
       "note": "Image(systemName:) → Image(symbol:)"
     },
     {
-      "pattern": "(?<![\\w.])(Label|Button|Menu|Toggle|Tab|ContentUnavailableView)\\(((?:[^()]|\\([^()]*\\))*?),(\\s*)systemImage:",
+      "pattern": "(?<![\\w.])(Label|Button|ContentUnavailableView)\\(((?:[^()]|\\([^()]*\\))*?),(\\s*)systemImage:",
       "replace": "\\1(\\2,\\3symbol:",
-      "note": "systemImage: → symbol: (Label, Button, Menu, Toggle, Tab, ContentUnavailableView)"
+      "note": "systemImage: → symbol: (Label, Button, ContentUnavailableView)"
+    },
+    {
+      "pattern": "(?<![\\w.])Tab\\(((?:[^()]|\\([^()]*\\))*?),(\\s*)systemImage:(?!(?:[^()]|\\([^()]*\\))*\\brole:)",
+      "replace": "Tab(\\1,\\2symbol:",
+      "note": "systemImage: → symbol: (Tab without role:)"
+    },
+    {
+      "pattern": "(?<![\\w.])Toggle\\(((?:[^()]|\\([^()]*\\))*?),(\\s*)systemImage:(?!(?:[^()]|\\([^()]*\\))*\\bsources:)",
+      "replace": "Toggle(\\1,\\2symbol:",
+      "note": "systemImage: → symbol: (Toggle without sources:)"
+    },
+    {
+      "pattern": "(?<![\\w.])Menu\\(((?:[^()]|\\([^()]*\\))*?),(\\s*)systemImage:(?!(?:[^()]|\\([^()]*\\))*\\bprimaryAction:)(?!(?:[^()]|\\([^()]*\\))*\\)\\s*\\{(?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*\\}\\s*primaryAction:)",
+      "replace": "Menu(\\1,\\2symbol:",
+      "note": "systemImage: → symbol: (Menu without primaryAction:)"
+    }
+  ],
+  "todo": [
+    {
+      "pattern": "(?<![\\w.])Image\\(systemName:[^\\n]*variableValue:",
+      "note": "Image(symbol:) has no variableValue: draw the level another way (a ProgressRing, a gauge), or keep Apple's symbol with // design-lint:ignore <reason>."
+    },
+    {
+      "pattern": "(?<![\\w.])UIImage\\(systemName:[^\\n]*compatibleWith:",
+      "note": "UIImage.symbol(_:withConfiguration:) in place of compatibleWith: (UIImage.SymbolConfiguration.unspecified.withTraitCollection(traits))."
+    },
+    {
+      "pattern": "(?<![\\w.])Tab\\([^\\n]*systemImage:[^\\n]*\\brole:",
+      "note": "Tab with a role has no symbol: form: Tab(value:role:) { content } label: { Label(title, symbol: name) }."
+    },
+    {
+      "pattern": "(?<![\\w.])Toggle\\([^\\n]*systemImage:[^\\n]*\\bsources:",
+      "note": "Toggle with sources: has no symbol: form: Toggle(sources:isOn:) { Label(title, symbol: name) }."
+    },
+    {
+      "pattern": "(?<![\\w.])Menu\\([^\\n]*systemImage:",
+      "note": "Menu with primaryAction: has no symbol: form: Menu { content } label: { Label(title, symbol: name) } primaryAction: { … }."
+    },
+    {
+      "pattern": "(?<![\\w.])(?:SwiftUI\\.)?(?:Picker|ControlGroup|MenuBarExtra)\\([^\\n]*systemImage:",
+      "note": "systemImage: has no symbol: form here: use the label closure with Label(title, symbol: name)."
     }
   ]
 }

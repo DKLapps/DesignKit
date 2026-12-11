@@ -19,6 +19,13 @@ import DesignKitPhosphor
 @Suite("DesignKit symbols", .serialized)
 struct DesignKitSymbolsTests {
 
+    /// 9.0.0: an app draws Phosphor unless it sets `.apple` (the tests that change the set put
+    /// it back).
+    @Test func phosphorIsTheDefault() {
+        #expect(DesignKitTheme.symbols == .phosphor)
+        #expect(DesignKitSymbols.resolve("heart") == .custom("ph.heart"))
+    }
+
     @Test func appleKeepsTheName() {
         #expect(DesignKitSymbols.resolve("heart.fill", in: .apple) == .system("heart.fill"))
         #expect(DesignKitSymbols.resolve("gearshape", in: .apple) == .system("gearshape"))

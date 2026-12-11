@@ -105,7 +105,7 @@ DesignKit — дизайн-система поверх SwiftUI, а не заме
 
 | | Крупные системы | DesignKit |
 |---|---|---|
-| Цвета | Роли: поверхность / контейнер / текст / акцент / статусы (M3: ~30 ролей) | `AppColors`: фоны (`bgBase`, `bgCard`, `bgMuted`), текст (3 уровня), акцент (настраивается, `DesignKitTheme.accent`), статусы (`success`, `warning`, `destructive`), финансовые (`income`, `expense`, `transfer`, `planned`), палитра категорий |
+| Цвета | Роли: поверхность / контейнер / текст / акцент / статусы (M3: ~30 ролей) | `AppColors` по ролям (8.21.0): `Background` (`page`, `card`, `sheet`, `floating`, `container`, `containerStrong`), `Text` (3 уровня, `action`, на тёмном), акцент (`DesignKitTheme.accent`, `accentFill`), `Status` (`positive`, `negative`, `warning`, `info` и их `…Text`), `Border`, `Data` (цвета данных и серий), `Palette`; финансовые цвета — у приложения |
 | Типографика | 10–15 стилей, Dynamic Type | `AppTypography`: 10 стилей (h1–h4, body, bodySmall, caption…), Inter, Dynamic Type |
 | Отступы | 4/8-pt сетка | `AppSpacing`, 4-pt сетка |
 | Скругления | 4–6 ступеней | `AppRadius` |

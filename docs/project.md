@@ -14,5 +14,7 @@ The SwiftUI design system shared by Tenra, Dalada and Platina: tokens, component
 that shows every component, and the tooling the apps run (lint, migrations, the agent block). One
 package, no app logic. Its consumers and how each depends on it: [CLAUDE.md](../CLAUDE.md).
 
-Now: releases are numbered at merge by the release bot; the apps follow by their DesignKit update
+Now: 9.0.0, Phosphor as the default icon set and the old colour names removed
+([migration-9.0.md](migration-9.0.md)); next, six more screens in the Gallery's Patterns.
+Releases are numbered at merge by the release bot; the apps follow by their DesignKit update
 workflows. Open work: [backlog/](backlog/).

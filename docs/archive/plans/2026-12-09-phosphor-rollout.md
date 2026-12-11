@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 kind: plan
 created: 2026-12-09
 updated: 2026-12-11
@@ -28,7 +28,7 @@ Phosphor; `scripts/build_symbols.py` пишет из неё каталог со�
 3.0), Python 3 + svgelements 1.9.6, swift-testing, снапшот-тесты Gallery.
 
 **Дизайн:** [2026-12-08-icon-set-design.md](2026-12-08-icon-set-design.md), решение
-[decisions/2026-12-09-phosphor-icons.md](../decisions/2026-12-09-phosphor-icons.md).
+[decisions/2026-12-09-phosphor-icons.md](../../decisions/2026-12-09-phosphor-icons.md).
 
 ## Общие ограничения
 
@@ -267,20 +267,20 @@ Platina — её PR 21 (приложение и виджеты); Tenra — её 
 отдельный продукт `DesignKitPhosphor`) и когда workflow **DesignKit update** приложения
 поднял версию до выпуска задачи 6 (или запустить его вручную).
 
-- [ ] **Шаг 1:** задача в `docs/backlog/` приложения, ветка `claude/…`.
-- [ ] **Шаг 2:** `python3 <DesignKit>/scripts/migrate.py --rules symbols --source <папки Swift> --apply`;
+- [x] **Шаг 1:** задача в `docs/backlog/` приложения, ветка `claude/…`.
+- [x] **Шаг 2:** `python3 <DesignKit>/scripts/migrate.py --rules symbols --source <папки Swift> --apply`;
   остаток по `designkit_lint.py tokens` (`system-symbol`) руками; `systemImageName:` App
   Shortcuts не трогать.
-- [ ] **Шаг 3:** продукт `DesignKitPhosphor` в цели приложения и в каждом расширении, где
+- [x] **Шаг 3:** продукт `DesignKitPhosphor` в цели приложения и в каждом расширении, где
   включается набор; `DesignKitTheme.symbols = .phosphor` рядом с `accent` в `App.init()` и в точке
   входа расширения виджетов (Live Activity там же): Platina `PlatinaApp`, `PlatinaWidgets`;
   Dalada `AppEnvironment`, `DaladaWidgets`; Tenra `DesignKitBridge.configure()`, `TenraWidgets`.
-- [ ] **Шаг 4:** документ DesignKit приложения (Platina `docs/domains/design.md`, Dalada
+- [x] **Шаг 4:** документ DesignKit приложения (Platina `docs/domains/design.md`, Dalada
   `CLAUDE.md` «Компоненты интерфейса», Tenra `docs/design-system.md`); заметки к выпуску
   приложения на всех его языках, если изменение уходит пользователям.
-- [ ] **Шаг 5:** пуш, CI приложения зелёный, PR, мерж; сборка в TestFlight; владелец смотрит на
+- [x] **Шаг 5:** пуш, CI приложения зелёный, PR, мерж; сборка в TestFlight; владелец смотрит на
   телефоне.
-- [ ] **Шаг 6:** PR в DesignKit: пресет приложения в Gallery — `.phosphor`.
+- [x] **Шаг 6:** PR в DesignKit: пресет приложения в Gallery — `.phosphor`.
 
 Tenra включает набор только после задачи 10: иначе иконки категорий, которые человек выбрал в
 пикере (551 символ, хранятся в CoreData), останутся символами Apple среди Phosphor.
@@ -300,8 +300,9 @@ Tenra включает набор только после задачи 10: ин�
 
 ### Task 11: мажорная версия
 
-В 9.0.0 (вместе с [migration-9.0.md](../migration-9.0.md)): `DesignKitTheme.symbols` по
+В 9.0.0 (вместе с [migration-9.0.md](../../migration-9.0.md)): `DesignKitTheme.symbols` по
 умолчанию `.phosphor`, `system-symbol` — ошибка линта, правило `symbols` входит в
 `migrations/9.0.0.json`. Только когда все три приложения включили набор. Сайты на shadcn/ui
 берут тот же набор (`@phosphor-icons/react`) отдельными задачами в своих репозиториях.
 Задача `2026-12-11-phosphor-default`; мелочи финального ревью 8.29.0 — `2026-12-11-phosphor-leftovers`.
+Сделано в 9.0.0 (ветка `claude/project-thread-xxu51g`): обе задачи закрыты, план завершён.

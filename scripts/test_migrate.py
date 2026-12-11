@@ -135,6 +135,40 @@ list.refreshable { await load() }
         self.assertIn('systemImageName: "plus"', text)
         self.assertNotIn("systemName:", text)
 
+    def test_symbols_rules_leave_calls_without_a_symbol_form(self):
+        code = """Tab("Search", systemImage: "magnifyingglass", value: .search, role: .search) { S() }
+Toggle("Bold", systemImage: "bold", sources: rows, isOn: \\.isBold)
+Menu("Add", systemImage: "plus") { items } primaryAction: { add() }
+Menu("Add", systemImage: "plus", content: { items }, primaryAction: { add() })
+Image(systemName: "wifi", variableValue: strength)
+let i = UIImage(systemName: "star", compatibleWith: traits)
+Picker("Sort", systemImage: "arrow.up.arrow.down", selection: $sort) { options }
+ControlGroup("Edit", systemImage: "pencil") { buttons }
+Toggle("Wi-Fi", systemImage: "wifi", isOn: $on)
+"""
+        with open(self.path, "w") as f:
+            f.write(code)
+        status, _ = run(self.dir.name, "--rules", "symbols", "--apply")
+        self.assertEqual(status, 0)
+        text = self.text()
+        for kept in ('Tab("Search", systemImage: "magnifyingglass"', 'Toggle("Bold", systemImage: "bold"',
+                     'Menu("Add", systemImage: "plus") { items } primaryAction:',
+                     'Menu("Add", systemImage: "plus", content:',
+                     'Image(systemName: "wifi", variableValue: strength)',
+                     'UIImage(systemName: "star", compatibleWith: traits)',
+                     'Picker("Sort", systemImage:', 'ControlGroup("Edit", systemImage:'):
+            self.assertIn(kept, text)
+        self.assertIn('Toggle("Wi-Fi", symbol: "wifi", isOn: $on)', text)
+        self.assertEqual(text.count("// TODO(DesignKit symbols):"), 8)
+
+    def test_9_runs_the_symbols_rules(self):
+        with open(self.path, "w") as f:
+            f.write(SYMBOLS)
+        status, _ = run(self.dir.name, "--from", "8.33.0", "--to", "9.0.0", "--apply")
+        self.assertEqual(status, 0)
+        self.assertIn("Image(symbol: name)", self.text())
+        self.assertNotIn("systemName:", self.text())
+
     def test_symbols_rules_need_no_versions(self):
         status, out = run(self.dir.name, "--rules", "symbols")
         self.assertEqual(status, 0)

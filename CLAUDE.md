@@ -192,7 +192,7 @@ became `ScheduleRow`, and the app keeps a thin adapter under the old name that m
 The port is pixel-identical: the layout code moves as it is, only its inputs change.
 
 Host hooks (set once in `App.init()`): `DesignKitTheme.accent`, `DesignKitTheme.surface` (8.12.0,
-`.glass` or a grey `.fill`), `DesignKitTheme.symbols` (8.29.0, `.apple` or `.phosphor`; in each
+`.glass` or a grey `.fill`), `DesignKitTheme.symbols` (8.29.0, `.phosphor` by default since 9.0.0 or `.apple`; in each
 extension's entry point too, each such target linking the `DesignKitPhosphor` product), `DesignKitFonts.registerIfNeeded()`,
 `DesignKitLogoLoader.loader`, `DesignKitPhotoLoader.loader` / `.cached` (3.1.0, `RemotePhoto`),
 `DesignKitIconPhotos.save` / `.isPhoto` (8.5.0, `IconPicker`'s Photo tab),
@@ -317,7 +317,7 @@ release by release (the audits, the owner's reviews, the majors): [CHANGELOG.md]
 | Moving an app to 6.0 (`OptionCardPicker`'s `style:` and `OptionCard` removed) | [docs/migration-6.0.md](docs/migration-6.0.md) |
 | Moving an app to 7.0 (the twelve rows → `UniversalRow(accessory:)`, the icon rule) | [docs/migration-7.0.md](docs/migration-7.0.md) |
 | Moving an app to 8.0 (glass sections and their dividers, `CardList`, `.compact` and `style:` removed) | [docs/migration-8.0.md](docs/migration-8.0.md) |
-| Moving an app to 9.0 (the colour names deprecated in 8.21.0: roles, `AppColors.Data`, finance colours in the app) | [docs/migration-9.0.md](docs/migration-9.0.md) |
+| Moving an app to 9.0 (Phosphor by default, the lint's symbol and refresh errors, the colour names deprecated in 8.21.0: roles, `AppColors.Data`, finance colours in the app; `ManagementMode`) | [docs/migration-9.0.md](docs/migration-9.0.md) |
 | The project's passport, the index of these documents, open tasks | [docs/project.md](docs/project.md), [docs/README.md](docs/README.md), `docs/backlog/` |
 | What exists vs Apple HIG / Material / Fluent / Carbon / Polaris / Atlassian / Astryx, next candidates | [docs/benchmark.md](docs/benchmark.md) |
 | Components no app uses yet and where they could go (for the app sessions) | [docs/adoption.md](docs/adoption.md) |

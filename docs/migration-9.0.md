@@ -1,12 +1,48 @@
 # Moving to DesignKit 9.0
 
-9.0.0 removes the colour names deprecated in 8.21.0, when no app uses them any more. Until then
-they compile with a warning that names the replacement. Run the rewrites first:
+9.0.0 makes Phosphor the default icon set, removes the colour names deprecated in 8.21.0 and
+`ManagementMode` (deprecated in 8.0.0), and turns two lint warnings into errors: the system's
+`.refreshable` and a symbol handed to the system by name. Run the rewrites first:
 
     python3 <DesignKit>/scripts/migrate.py --from <your version> --to 9.0.0 --source <App>          # what would change
     python3 <DesignKit>/scripts/migrate.py --from <your version> --to 9.0.0 --source <App> --apply  # change it
 
-then build, and follow the `// TODO(DesignKit 9.0)` notes it leaves where a person decides.
+then build, and follow the `// TODO(DesignKit 9.0)` notes it leaves where a person decides. The
+9.0.0 rewrites include the `symbols` rules (`migrate.py --rules symbols`, 8.29.0).
+
+## Phosphor by default
+
+`DesignKitTheme.symbols` is `.phosphor` unless the app says otherwise: every symbol DesignKit
+draws by Apple's name (its components, `Icon`, `Image(symbol:)`, `Label(_:symbol:)`,
+`UIImage.symbol`) is Phosphor's pair for it, or Apple's symbol where Phosphor has none. Names
+stay Apple's in code and data.
+
+- **An app that already sets `.phosphor`** (Tenra, Dalada, Platina) sees no change. The line can
+  stay or go.
+- **A target that does not link the `DesignKitPhosphor` product** draws Apple's symbols, as
+  before: Phosphor needs the catalog. A debug build logs it once. Link the product in the app and
+  in each extension that shows symbols (widgets, a Live Activity), or keep Apple's on purpose:
+
+```swift
+init() {
+    DesignKitTheme.symbols = .apple   // and in each extension's entry point
+}
+```
+
+- **The lint** (`designkit_lint.py tokens`) fails on `Image(systemName:)`, `UIImage(systemName:)`
+  and `systemImage:` in `Label`, `Button`, `Menu`, `Toggle`, `Tab`, `ContentUnavailableView`,
+  `Picker`, `ControlGroup` and `MenuBarExtra` (a warning since 8.29.0), and on `.refreshable`
+  (a warning since 8.21.0). The rewrites move the calls that have a `symbol:` form; the rest get
+  a TODO with the label-closure form to use (`Tab` with a `role:`, `Menu` with a `primaryAction:`,
+  `Toggle` with `sources:`, `Picker`, `ControlGroup`, `Image(systemName:variableValue:)`,
+  `UIImage(systemName:compatibleWith:)`). A symbol that must stay Apple's (Siri's
+  `systemImageName:`, a Control Center control) takes `// design-lint:ignore <reason>`, or the
+  baseline keeps it (`--update-baseline`).
+
+## ManagementMode
+
+`ManagementMode` (a `List` in edit mode) is gone: `CardList` with `CardListMode` and
+`.cardListToolbar` (docs/migration-8.0.md).
 
 ## Colours by role
 

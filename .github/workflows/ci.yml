@@ -130,6 +130,22 @@ jobs:
           pip install --quiet svgelements==1.9.6
           python3 DesignKit/scripts/build_symbols.py --unmapped DesignKit/Sources DesignKit/Gallery Tenra Dalada Platina > unmapped.txt
           while read -r name; do echo "::warning title=No Phosphor pair::$name (add it to Icons/phosphor/symbols.json)"; done < unmapped.txt
+      # The lint's 9.0.0 errors (a symbol handed to the system by name, .refreshable) in the
+      # apps' code: a warning here, so a release that the apps' lint would stop at shows first.
+      - name: The lint's symbol and refresh rules in the apps
+        run: |
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, "DesignKit/scripts")
+          import designkit_lint as lint
+          rules = {r: lint.TOKEN_RULES[r] for r in ("system-symbol", "system-refreshable")}
+          for app in ("Tenra", "Dalada", "Platina"):
+              hits = lint.scan_tokens(app, ["."], list(lint.DEFAULT_EXCLUDES), rules)
+              for rel, found in sorted(hits.items()):
+                  for rule, lines in found.items():
+                      for number, text in lines:
+                          print(f"::warning file={app}/{rel},line={number},title={app}: design-lint {rule}::{text}")
+          PY
 
   package:
     name: Package + Gallery

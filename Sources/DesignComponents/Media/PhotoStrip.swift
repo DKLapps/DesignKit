@@ -94,6 +94,15 @@ public struct PhotoStrip<Item: Identifiable, Photo: View>: View {
                 Icon("xmark.circle.fill", size: PhotoStripMetrics.removeGlyph, scalesWithText: false)
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(AppColors.Text.primaryOnDark, Color.black.opacity(0.55))
+                    // Phosphor's x-circle has one layer (a white disc with the cross cut out):
+                    // the dark disc under it keeps the cross readable over a light photo.
+                    .background {
+                        if case .custom = DesignKitSymbols.resolve("xmark.circle.fill") {
+                            Circle()
+                                .fill(Color.black.opacity(0.55))
+                                .padding(PhotoStripMetrics.removeGlyph * 0.2)
+                        }
+                    }
             }
             .buttonStyle(.borderless)
             .padding(AppSpacing.xxs)

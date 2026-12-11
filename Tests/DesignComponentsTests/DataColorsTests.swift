@@ -2,7 +2,7 @@
 //  DataColorsTests.swift
 //  DesignKit
 //
-//  Pins the colours of named things (`AppColors.Data`, `CategoryColors` before 8.21.0): the
+//  Pins the colours of named things (`AppColors.Data`): the
 //  palette slot must not change between launches (it did while it was based on
 //  `String.hashValue`, which is seeded per process), the hash palette is frozen, and the chart
 //  series keeps the values that passed the categorical checks (8.27.0, docs/charts.md).
@@ -23,17 +23,6 @@ struct DataColorsTests {
         #expect(AppColors.Data.paletteIndex(for: "Транспорт") == 6)
         #expect(AppColors.Data.paletteIndex(for: "Netflix") == 5)
         #expect(AppColors.Data.paletteIndex(for: "") == 9)
-    }
-
-    /// 8.21.0: the new name gives every name the colour it had, or every category re-colours.
-    @available(*, deprecated)
-    @Test("AppColors.Data gives every name the slot CategoryColors gave it")
-    func sameAsCategoryColors() {
-        let names = (0..<200).map { "name\($0)" } + ["Food", "Транспорт", "🍕", ""]
-        for name in names {
-            #expect(AppColors.Data.paletteIndex(for: name) == CategoryColors.paletteIndex(for: name), "\(name)")
-        }
-        #expect(AppColors.Data.pickerPalette == CategoryColors.pickerPalette)
     }
 
     @Test("The hash palette keeps its 14 colours: growing it would re-colour every hashed category")

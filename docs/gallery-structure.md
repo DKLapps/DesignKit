@@ -87,7 +87,7 @@ Removed / Fixed / Migration / Gallery and tooling (текст через `Articl
 Основы (7): **Colors**, **Typography**, **Spacing & Radius**, **Icon Sizes**, **Icons** (набор
 Phosphor собственными символами рядом с символами Apple: веса и масштабы, текст, строки, таб-бар,
 меню, анимации; все пары таблицы с поиском, «Every symbol», и имена, что остаются Apple; 8.29.0,
-docs/plans/2026-12-09-phosphor-rollout.md), **Surfaces**
+docs/archive/plans/2026-12-09-phosphor-rollout.md), **Surfaces**
 (`SurfaceStyle`: стекло или серая заливка, 8.12.0; `cardStyle`, `formCardStyle`,
 `filterChipStyle`), **Motion** (пружины по назначению,
 длительности, анимации SF Symbols, переходы `.popIn` / `.riseIn`, проявление текста, появление при

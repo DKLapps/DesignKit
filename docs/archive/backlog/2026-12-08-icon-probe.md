@@ -6,7 +6,7 @@ size: m
 created: 2026-12-08
 updated: 2026-12-09
 branch: claude/icon-probe
-plan: plans/2026-12-08-icon-set-design.md
+plan: archive/plans/2026-12-08-icon-set-design.md
 pr: 139
 ---
 # Icon set probe: 20 Phosphor icons as custom symbols
@@ -28,4 +28,4 @@ Notes: done. The owner looked at Gallery 8.27.0 (166) on a phone and chose Phosp
 (2026-12-09, [decisions/2026-12-09-phosphor-icons.md](../../decisions/2026-12-09-phosphor-icons.md)).
 The page stays in the Gallery as Foundations → Icons, with the sources in `Icons/phosphor` and
 `scripts/build_symbols.py`; the comparison page's Apple sheets stay on the `claude/icon-probe`
-branch. Next: [plans/2026-12-09-phosphor-rollout.md](../../plans/2026-12-09-phosphor-rollout.md).
+branch. Next: [plans/2026-12-09-phosphor-rollout.md](../plans/2026-12-09-phosphor-rollout.md).
