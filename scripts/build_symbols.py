@@ -140,9 +140,11 @@ def template(name: str, styles: dict[str, Path], weights: list[str] = WEIGHTS) -
                 continue
             variant = f"{weight}-{size}"
             column = FIRST_COLUMN + COLUMN_STEP * index
-            key = (id(styles[weight]), scale)
+            # A weight's drawing, or one per scale ({"S": …, "M": …, "L": …}).
+            drawing = styles[weight][size] if isinstance(styles[weight], dict) else styles[weight]
+            key = (id(drawing), scale)
             if key not in drawn:
-                drawn[key] = glyph(styles[weight], scale)
+                drawn[key] = glyph(drawing, scale)
             d, left, right = drawn[key]
             bearing = BEARING * scale
             top, bottom = baseline - 95.0 * scale, baseline + 24.0 * scale
