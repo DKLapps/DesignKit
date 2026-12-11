@@ -223,7 +223,7 @@ struct IconsScreen: View {
             .font(font)
     }
 
-    private func styled(_ image: Image) -> some View {
+    private func styled(_ image: some View) -> some View {
         image
             .font(textSize.font)
             .fontWeight(weight)
