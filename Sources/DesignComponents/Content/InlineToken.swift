@@ -41,7 +41,8 @@ public struct InlineToken {
         case link
     }
 
-    let title: String
+    /// Nil for an action that keeps the link's own words.
+    let title: String?
     let symbol: String?
     let image: Image?
     let kind: Kind
@@ -80,8 +81,9 @@ public struct InlineToken {
                     accessibilityLabel: accessibilityLabel)
     }
 
-    /// An action inside the text, such as "3 payments": the link's colour and a chevron.
-    public static func link(_ title: String, accessibilityLabel: String? = nil) -> InlineToken {
+    /// An action inside the text, such as "3 payments": the link's colour and a chevron. Without
+    /// a title it keeps the link's own words.
+    public static func link(_ title: String? = nil, accessibilityLabel: String? = nil) -> InlineToken {
         InlineToken(title: title, symbol: nil, image: nil, kind: .link, accessibilityLabel: accessibilityLabel)
     }
 }
@@ -108,9 +110,10 @@ public extension View {
 private let capsuleRoom = "\u{202F}"
 
 extension InlineToken {
-    /// The token as text; `id` tells its capsule from the next one on the same line.
-    func text(url: URL, id: Int) -> Text {
-        let title = self.title.replacingOccurrences(of: " ", with: "\u{00A0}")
+    /// The token as text; `id` tells its capsule from the next one on the same line, `words` are
+    /// the link's own (the title of an action that has none).
+    func text(url: URL, id: Int, words: String) -> Text {
+        let title = (self.title ?? words).replacingOccurrences(of: " ", with: "\u{00A0}")
         var label = AttributedString(title)
         switch kind {
         case .chip(let tint):
@@ -170,7 +173,7 @@ func inlineTokenText(_ attributed: AttributedString, tokens: (URL) -> InlineToke
     for (link, range) in attributed.runs[\.link] {
         if let link, let token = tokens(link) {
             id += 1
-            pieces.append(token.text(url: link, id: id))
+            pieces.append(token.text(url: link, id: id, words: String(attributed[range].characters)))
             found = true
         } else {
             pieces.append(Text(AttributedString(attributed[range])))
