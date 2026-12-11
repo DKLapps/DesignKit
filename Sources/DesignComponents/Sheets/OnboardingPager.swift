@@ -89,7 +89,7 @@ public struct OnboardingPager<Page: Hashable, Content: View, Actions: View>: Vie
 
             actions(selection)
                 .screenPadding()
-                // vNext: the buttons keep to the pages' column on an iPad or a Mac.
+                // 9.1.0: the buttons keep to the pages' column on an iPad or a Mac.
                 .readableWidth()
                 .padding(.vertical, AppSpacing.lg)
         }
@@ -105,7 +105,7 @@ public struct OnboardingPager<Page: Hashable, Content: View, Actions: View>: Vie
 /// ```
 ///
 /// A page whose picture is the app's own (a mascot, an illustration) gives it in place of the
-/// symbol (vNext); `size` is the hero's side on this page, larger on a wide one:
+/// symbol (9.1.0); `size` is the hero's side on this page, larger on a wide one:
 ///
 /// ```swift
 /// OnboardingPage(title: assistantTitle, message: assistantText) { size in
@@ -114,7 +114,7 @@ public struct OnboardingPager<Page: Hashable, Content: View, Actions: View>: Vie
 /// ```
 ///
 /// The content sits in the middle of the page's height and keeps to a readable column; on a
-/// wide page (an iPad, a Mac) the hero, the title and the text are larger (vNext). Scrolls
+/// wide page (an iPad, a Mac) the hero, the title and the text are larger (9.1.0). Scrolls
 /// when the text is long (large Dynamic Type).
 public struct OnboardingPage<Accessory: View>: View {
     let hero: (CGFloat) -> AnyView
@@ -137,7 +137,7 @@ public struct OnboardingPage<Accessory: View>: View {
         self.accessory = accessory
     }
 
-    /// A page with the app's own picture in place of the hero symbol (vNext).
+    /// A page with the app's own picture in place of the hero symbol (9.1.0).
     /// - Parameter hero: the picture for a side of the given size (140 pt, 200 pt on a wide
     ///   page); it may draw larger when it has no disc of its own.
     public init<Hero: View>(
@@ -176,7 +176,7 @@ public struct OnboardingPage<Accessory: View>: View {
             .padding(.vertical, AppSpacing.xl)
             .screenPadding()
             .readableWidth()
-            // vNext: in the middle of the page's height while it fits, scrolling once it does not.
+            // 9.1.0: in the middle of the page's height while it fits, scrolling once it does not.
             .frame(minHeight: viewport.height)
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -189,7 +189,7 @@ public extension OnboardingPage where Accessory == EmptyView {
         self.init(systemImage: systemImage, title: title, message: message) { EmptyView() }
     }
 
-    /// A page with the app's own picture in place of the hero symbol (vNext).
+    /// A page with the app's own picture in place of the hero symbol (9.1.0).
     init<Hero: View>(title: String, message: String, @ViewBuilder hero: @escaping (CGFloat) -> Hero) {
         self.init(title: title, message: message, hero: hero) { EmptyView() }
     }

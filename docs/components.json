@@ -5104,7 +5104,7 @@
   {
     "name": "OnboardingPage",
     "section": "Sheets & Flows",
-    "summary": "One onboarding page: a hero symbol, a title, a message and an accessory.",
+    "summary": "One onboarding page: a hero symbol or the app's own picture, a title, a message and an accessory.",
     "since": "0.7.0",
     "apps": [
       "Dalada",
@@ -5122,7 +5122,9 @@
         "doc": "One onboarding page: `HeroSymbol`, title, text and optional content under them.",
         "initialisers": [
           "init(systemImage: String, title: String, message: String, @ViewBuilder accessory: @escaping () -> Accessory)",
-          "init(systemImage: String, title: String, message: String)"
+          "init(title: String, message: String, @ViewBuilder hero: @escaping (CGFloat) -> Hero, @ViewBuilder accessory: @escaping () -> Accessory)",
+          "init(systemImage: String, title: String, message: String)",
+          "init(title: String, message: String, @ViewBuilder hero: @escaping (CGFloat) -> Hero)"
         ],
         "skeleton": null
       }

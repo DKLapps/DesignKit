@@ -2953,7 +2953,7 @@ init(pages: [Page], selection: Binding<Page>, skipTitle: String = String(localiz
 
 ### OnboardingPage
 
-One onboarding page: a hero symbol, a title, a message and an accessory.
+One onboarding page: a hero symbol or the app's own picture, a title, a message and an accessory.
 
 Since 0.7.0 · Apps: Dalada, Platina
 
@@ -2962,7 +2962,9 @@ Since 0.7.0 · Apps: Dalada, Platina
 
 ```swift
 init(systemImage: String, title: String, message: String, @ViewBuilder accessory: @escaping () -> Accessory)
+init(title: String, message: String, @ViewBuilder hero: @escaping (CGFloat) -> Hero, @ViewBuilder accessory: @escaping () -> Accessory)
 init(systemImage: String, title: String, message: String)
+init(title: String, message: String, @ViewBuilder hero: @escaping (CGFloat) -> Hero)
 ```
 
 ### OnboardingPageContainer
