@@ -995,7 +995,7 @@ catalog, 8.30.0); a target without it draws Apple's symbols under `.phosphor`.
   set), any other name `.system(name)`, so nothing draws blank. A name Apple draws solid and
   has no `.fill` of (`fork.knife`, `airplane` and its arrival and departure, `sparkles`,
   `music.note`, `music.note.list`, `wand.and.stars`, every `figure.`) takes the filled set,
-  so it stands among `car.fill` and `cart.fill` as in Apple's *(vNext)*; the list is `SOLID` in
+  so it stands among `car.fill` and `cart.fill` as in Apple's *(8.33.0)*; the list is `SOLID` in
   `scripts/build_symbols.py`. `ellipsis` keeps Apple's
   symbol *(8.31.0)*: Phosphor's `dots-three` drew a few points wide as the label of a `Menu` in a
   toolbar (Platina's game screen); `ellipsis.circle` keeps its Phosphor pair.

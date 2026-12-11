@@ -17,6 +17,19 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 8.33.0 - 2026-12-11
+
+Under Phosphor, the Apple symbols that Apple draws solid and has no `.fill` of draw filled.
+[#150](https://github.com/DKLapps/DesignKit/pull/150)
+
+### Changed
+
+- Under `DesignKitTheme.symbols = .phosphor`, `fork.knife`, `airplane`, `airplane.arrival`, `airplane.departure`, `sparkles`, `music.note`, `music.note.list`, `wand.and.stars` and every `figure.` name draw Phosphor's fill in place of its outline, as Apple draws them solid. A category icon such as a fork and knife or a plane now stands filled among `car.fill` and `cart.fill`.
+
+### Gallery and tooling
+
+- `scripts/build_symbols.py`: `SOLID`, the Apple names whose pair is the fill.
+
 ## 8.32.0 - 2026-12-10
 
 The icon picker speaks Phosphor: under `DesignKitTheme.symbols = .phosphor` it offers only the symbols with a Phosphor pair, one per Phosphor icon, with the same groups and search in eleven languages. Under Apple's symbols nothing changes.

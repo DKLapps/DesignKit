@@ -30,7 +30,7 @@ struct DesignKitSymbolsTests {
         #expect(DesignKitSymbols.resolve("gearshape", in: .phosphor) == .custom("ph.gear-six"))
     }
 
-    /// Apple draws these solid and has no `.fill` of them: Phosphor's fill stands in (vNext).
+    /// Apple draws these solid and has no `.fill` of them: Phosphor's fill stands in (8.33.0).
     @Test func solidAppleNamesTakeTheFill() {
         #expect(DesignKitSymbols.resolve("fork.knife", in: .phosphor) == .custom("ph.fork-knife.fill"))
         #expect(DesignKitSymbols.resolve("airplane", in: .phosphor) == .custom("ph.airplane.fill"))
