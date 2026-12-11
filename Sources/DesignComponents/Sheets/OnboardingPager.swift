@@ -89,6 +89,8 @@ public struct OnboardingPager<Page: Hashable, Content: View, Actions: View>: Vie
 
             actions(selection)
                 .screenPadding()
+                // vNext: the buttons keep to the pages' column on an iPad or a Mac.
+                .readableWidth()
                 .padding(.vertical, AppSpacing.lg)
         }
     }
@@ -102,12 +104,26 @@ public struct OnboardingPager<Page: Hashable, Content: View, Actions: View>: Vie
 /// }
 /// ```
 ///
-/// Scrolls when the text is long (large Dynamic Type).
+/// A page whose picture is the app's own (a mascot, an illustration) gives it in place of the
+/// symbol (vNext); `size` is the hero's side on this page, larger on a wide one:
+///
+/// ```swift
+/// OnboardingPage(title: assistantTitle, message: assistantText) { size in
+///     ParticleCreature(mood: .happy, style: .hero).frame(width: size, height: size)
+/// }
+/// ```
+///
+/// The content sits in the middle of the page's height and keeps to a readable column; on a
+/// wide page (an iPad, a Mac) the hero, the title and the text are larger (vNext). Scrolls
+/// when the text is long (large Dynamic Type).
 public struct OnboardingPage<Accessory: View>: View {
-    let systemImage: String
+    let hero: (CGFloat) -> AnyView
     let title: String
     let message: String
     let accessory: () -> Accessory
+
+    /// The page's visible size, to centre the content in it and pick the wide layout.
+    @State private var viewport: CGSize = .zero
 
     public init(
         systemImage: String,
@@ -115,41 +131,78 @@ public struct OnboardingPage<Accessory: View>: View {
         message: String,
         @ViewBuilder accessory: @escaping () -> Accessory
     ) {
-        self.systemImage = systemImage
+        self.hero = { size in AnyView(HeroSymbol(systemImage: systemImage, size: size)) }
         self.title = title
         self.message = message
         self.accessory = accessory
     }
 
+    /// A page with the app's own picture in place of the hero symbol (vNext).
+    /// - Parameter hero: the picture for a side of the given size (140 pt, 200 pt on a wide
+    ///   page); it may draw larger when it has no disc of its own.
+    public init<Hero: View>(
+        title: String,
+        message: String,
+        @ViewBuilder hero: @escaping (CGFloat) -> Hero,
+        @ViewBuilder accessory: @escaping () -> Accessory
+    ) {
+        self.hero = { size in AnyView(hero(size)) }
+        self.title = title
+        self.message = message
+        self.accessory = accessory
+    }
+
+    private var isWide: Bool { OnboardingPageMetrics.isWide(viewport) }
+
     public var body: some View {
         ScrollView {
-            VStack(spacing: AppSpacing.lg) {
-                HeroSymbol(systemImage: systemImage)
-                    // 2.3.0: in an OnboardingPager the symbol lags behind the page as it swipes.
+            VStack(spacing: isWide ? AppSpacing.xl : AppSpacing.lg) {
+                hero(isWide ? OnboardingPageMetrics.wideHeroSize : OnboardingPageMetrics.heroSize)
+                    // 2.3.0: in an OnboardingPager the hero lags behind the page as it swipes.
                     .modifier(OnboardingParallaxModifier())
-                    .padding(.top, AppSpacing.xl)
-                VStack(spacing: AppSpacing.sm) {
+                VStack(spacing: isWide ? AppSpacing.md : AppSpacing.sm) {
                     Text(verbatim: title)
-                        .font(AppTypography.h3)
+                        .font(isWide ? AppTypography.h1 : AppTypography.h3)
                         .foregroundStyle(AppColors.Text.primary)
                         .multilineTextAlignment(.center)
                         .accessibilityAddTraits(.isHeader)
                     Text(verbatim: message)
-                        .font(AppTypography.body)
+                        .font(isWide ? AppTypography.h4.weight(.regular) : AppTypography.body)
                         .foregroundStyle(AppColors.Text.secondary)
                         .multilineTextAlignment(.center)
                 }
                 accessory()
             }
+            .padding(.vertical, AppSpacing.xl)
             .screenPadding()
-            .padding(.bottom, AppSpacing.xxl)
+            .readableWidth()
+            // vNext: in the middle of the page's height while it fits, scrolling once it does not.
+            .frame(minHeight: viewport.height)
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
     }
 }
 
 public extension OnboardingPage where Accessory == EmptyView {
     init(systemImage: String, title: String, message: String) {
         self.init(systemImage: systemImage, title: title, message: message) { EmptyView() }
+    }
+
+    /// A page with the app's own picture in place of the hero symbol (vNext).
+    init<Hero: View>(title: String, message: String, @ViewBuilder hero: @escaping (CGFloat) -> Hero) {
+        self.init(title: title, message: message, hero: hero) { EmptyView() }
+    }
+}
+
+enum OnboardingPageMetrics {
+    /// The hero's side on a phone (`HeroSymbol`'s default) and on a wide page.
+    static let heroSize: CGFloat = 140
+    static let wideHeroSize: CGFloat = 200
+    /// A page this wide and this tall (an iPad, a Mac window) takes the larger layout; a phone
+    /// on its side is wide but short and keeps the phone's.
+    static func isWide(_ size: CGSize) -> Bool {
+        size.width >= AppLayout.readableWidth && size.height >= AppLayout.readableWidth * 0.75
     }
 }
 

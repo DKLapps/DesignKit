@@ -204,51 +204,94 @@ private struct OnboardingPagerPage: View {
 
 private struct OnboardingPagePage: View {
     @State private var showsAccessory = true
+    @State private var ownHero = false
+
+    private static let title = "Places"
+    private static let message = "Lakes, rivers and camps with reviews from people who were there."
 
     var body: some View {
         ComponentPage(
             name: "OnboardingPage",
-            summary: "One onboarding page: a hero symbol, a title, a message and an accessory.",
+            summary: "One onboarding page: a hero symbol or the app's own picture, a title, a message and an accessory.",
             since: "0.7.0",
             apps: [.dalada, .platina],
             canvas: .tall(minHeight: 420),
             code: pageCode,
             cases: pageCases
         ) {
-            if showsAccessory {
-                OnboardingPage(systemImage: "mappin.and.ellipse", title: "Places",
-                               message: "Lakes, rivers and camps with reviews from people who were there.") {
-                    FlowLayout {
-                        ForEach(["Lake", "River", "Camp"], id: \.self) { Badge($0) }
-                    }
-                }
-            } else {
-                OnboardingPage(systemImage: "mappin.and.ellipse", title: "Places",
-                               message: "Lakes, rivers and camps with reviews from people who were there.")
-            }
+            page
         } controls: {
+            ToggleControl("Own hero", isOn: $ownHero)
             ToggleControl("Accessory", isOn: $showsAccessory)
         }
     }
 
-    /// The page as the control sets it, with its accessory in a trailing closure.
+    @ViewBuilder private var page: some View {
+        switch (ownHero, showsAccessory) {
+        case (false, true):
+            OnboardingPage(systemImage: "mappin.and.ellipse", title: Self.title, message: Self.message) {
+                chips
+            }
+        case (false, false):
+            OnboardingPage(systemImage: "mappin.and.ellipse", title: Self.title, message: Self.message)
+        case (true, true):
+            OnboardingPage(title: Self.title, message: Self.message) { size in
+                creature(size)
+            } accessory: {
+                chips
+            }
+        case (true, false):
+            OnboardingPage(title: Self.title, message: Self.message) { size in
+                creature(size)
+            }
+        }
+    }
+
+    private var chips: some View {
+        FlowLayout {
+            ForEach(["Lake", "River", "Camp"], id: \.self) { Badge($0) }
+        }
+    }
+
+    private func creature(_ size: CGFloat) -> some View {
+        ParticleCreature(mood: .happy, style: .hero)
+            .frame(width: size, height: size)
+    }
+
+    /// The page as the controls set it: the hero in a trailing closure when it is the app's
+    /// own, then the accessory.
     private var pageCode: String {
         let badges = "ForEach([\"Lake\", \"River\", \"Camp\"], id: \\.self) { Badge($0) }"
         let chips = "FlowLayout {\n" + SwiftCode.indent(badges) + "\n}"
-        return SwiftCode.call("OnboardingPage", [
-            .text("systemImage", "mappin.and.ellipse"),
-            .text("title", "Places"),
-            .text("message", "Lakes, rivers and camps with reviews from people who were there."),
-        ], trailing: showsAccessory ? chips : nil)
+        var arguments: [SwiftCode.Argument?] = [
+            .text("title", Self.title),
+            .text("message", Self.message),
+        ]
+        guard ownHero else {
+            arguments.insert(.text("systemImage", "mappin.and.ellipse"), at: 0)
+            return SwiftCode.call("OnboardingPage", arguments, trailing: showsAccessory ? chips : nil)
+        }
+        let creature = "ParticleCreature(mood: .happy, style: .hero)\n    .frame(width: size, height: size)"
+        var code = SwiftCode.call("OnboardingPage", arguments)
+        code += " { size in\n" + SwiftCode.indent(creature) + "\n}"
+        if showsAccessory { code += " accessory:" + SwiftCode.closure(chips) }
+        return code
     }
 
-    /// A page with chips under its text, and one with the text alone.
+    /// A page with chips under its text, one with the text alone, and one with the app's own
+    /// picture.
     private var pageCases: [SpecimenCase] {
         [
             SpecimenCase("With chips") {
+                ownHero = false
                 showsAccessory = true
             },
             SpecimenCase("Text only") {
+                ownHero = false
+                showsAccessory = false
+            },
+            SpecimenCase("Own hero") {
+                ownHero = true
                 showsAccessory = false
             },
         ]
