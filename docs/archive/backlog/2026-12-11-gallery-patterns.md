@@ -7,6 +7,7 @@ created: 2026-12-11
 updated: 2026-12-11
 branch: claude/project-thread-xxu51g
 plan: archive/plans/2026-12-11-gallery-patterns.md
+pr: 153
 ---
 # Six more screens in the Gallery's Patterns
 
