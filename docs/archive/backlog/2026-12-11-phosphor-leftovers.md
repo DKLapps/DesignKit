@@ -6,6 +6,7 @@ size: m
 created: 2026-12-11
 updated: 2026-12-11
 branch: claude/project-thread-xxu51g
+pr: 152
 plan: archive/plans/2026-12-09-phosphor-rollout.md
 ---
 # Phosphor leftovers from the 8.29.0 review
