@@ -97,32 +97,9 @@ public extension AppColors {
         public nonisolated static let baseAlt = Color(.systemGroupedBackground)
         /// A card or a list's section on `baseAlt` (7.1.0), as the rows of a grouped `List`:
         /// white in light, a step lighter than `baseAlt` in dark, in a sheet too (iOS raises
-        /// both there; the fixed `elevation1` would be the sheet's own colour).
+        /// both there; the fixed `sheet` would be the sheet's own colour).
         public nonisolated static let baseAltCard = Color(.secondarySystemGroupedBackground)
 
-        /// The screen.
-        @available(*, deprecated, renamed: "page", message: "Use AppColors.Background.page.")
-        public nonisolated static let base = Color(.systemBackground)
-        /// Sheets, modal screens, cards on `base`.
-        @available(*, deprecated, renamed: "sheet", message: "Use AppColors.Background.sheet.")
-        public nonisolated static let elevation1 = AppColors.dynamic(light: .white, dark: UIColor(white: 28 / 255, alpha: 1))
-        /// Cards on `elevation1`.
-        @available(*, deprecated, message: "Use AppColors.Background.sheet or AppColors.Background.floating.")
-        public nonisolated static let elevation2 = AppColors.dynamic(light: .white, dark: UIColor(white: 44 / 255, alpha: 1))
-        /// Elements above everything else (popovers, floating panels).
-        @available(*, deprecated, renamed: "floating", message: "Use AppColors.Background.floating.")
-        public nonisolated static let elevation3 = AppColors.dynamic(light: .white, dark: UIColor(white: 58 / 255, alpha: 1))
-        /// An opaque container with minimal contrast on `base`: fields, grouped blocks,
-        /// inactive chips.
-        @available(*, deprecated, message: "Use AppColors.Background.card for an opaque grey surface, AppColors.Background.container inside a card.")
-        public nonisolated static let neutral1 = Color(.secondarySystemBackground)
-        /// An opaque container with more contrast: progress tracks, sunken controls, secondary
-        /// buttons.
-        @available(*, deprecated, message: "Use AppColors.Background.containerStrong (SurfaceStyle.containerStrong where a Color is needed).")
-        public nonisolated static let neutral2 = Color(.systemGray5)
-        /// A translucent container that works on any surface, glass included.
-        @available(*, deprecated, message: "Use AppColors.Background.container.")
-        public nonisolated static let fill = Color(.tertiarySystemFill)
         /// A translucent container on dark photos and headers. The same in both themes.
         public nonisolated static let fillOnDark = Color.white.opacity(0.15)
         /// A translucent container on light photos and headers. The same in both themes.

@@ -19,5 +19,5 @@ by: owner
 проекты»). Только у Phosphor у каждой формы есть и толщины, и заливка: это прямая замена
 начертаний и `.fill` у символов Apple.
 
-Как: [plans/2026-12-08-icon-set-design.md](../plans/2026-12-08-icon-set-design.md) (дизайн) и
-[plans/2026-12-09-phosphor-rollout.md](../plans/2026-12-09-phosphor-rollout.md) (план работ).
+Как: [plans/2026-12-08-icon-set-design.md](../archive/plans/2026-12-08-icon-set-design.md) (дизайн) и
+[plans/2026-12-09-phosphor-rollout.md](../archive/plans/2026-12-09-phosphor-rollout.md) (план работ).

@@ -50,14 +50,6 @@ public extension SurfaceStyle {
         case .fill: return ContainerColors.strongOnFill
         }
     }
-
-    /// `AppColors.Background.neutral1` as it reads on this surface.
-    @available(*, deprecated, renamed: "container", message: "Use SurfaceStyle.container.")
-    var neutral1: Color { container }
-
-    /// `AppColors.Background.neutral2` as it reads on this surface.
-    @available(*, deprecated, renamed: "containerStrong", message: "Use SurfaceStyle.containerStrong.")
-    var neutral2: Color { containerStrong }
 }
 
 /// One instance of each container colour, so a preset's plate compares equal to it (`Icon`).
@@ -203,37 +195,4 @@ public struct SurfaceContainer: ShapeStyle {
         case .strong: return environment.surfaceStyle.containerStrong
         }
     }
-}
-
-/// A neutral grey that keeps reading on the surface it lies on (8.12.0). Deprecated (8.21.0):
-/// `AppColors.Background.container` / `.containerStrong` (`SurfaceContainer`).
-public struct SurfaceNeutral: ShapeStyle {
-    /// Which neutral: `neutral1` (fields, plates, chips) or `neutral2` (tracks, skeletons).
-    public enum Level: Hashable, Sendable {
-        case neutral1
-        case neutral2
-    }
-
-    public let level: Level
-
-    @available(*, deprecated, message: "Use AppColors.Background.container or .containerStrong.")
-    public init(_ level: Level) {
-        self.level = level
-    }
-
-    public func resolve(in environment: EnvironmentValues) -> Color {
-        switch level {
-        case .neutral1: return environment.surfaceStyle.container
-        case .neutral2: return environment.surfaceStyle.containerStrong
-        }
-    }
-}
-
-public extension ShapeStyle where Self == SurfaceNeutral {
-    /// A container that reads on a grey card too.
-    @available(*, deprecated, message: "Use AppColors.Background.container.")
-    static var surfaceNeutral1: SurfaceNeutral { SurfaceNeutral(.neutral1) }
-    /// A stronger container that reads on a grey card too.
-    @available(*, deprecated, message: "Use AppColors.Background.containerStrong.")
-    static var surfaceNeutral2: SurfaceNeutral { SurfaceNeutral(.neutral2) }
 }

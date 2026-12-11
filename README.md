@@ -36,7 +36,7 @@ Three layered targets (each depends on the ones above it):
 
 ```
 Sources/
-├── DesignTokens/      AppColors, CategoryColors, AppSpacing, AppRadius, AppIconSize,
+├── DesignTokens/      AppColors, AppSpacing, AppRadius, AppIconSize,
 │                      AppTypography (+ bundled Inter), AppAnimation, AppMotion, AppModifiers,
 │                      SurfaceStyle (glass or a grey fill), DSButtonStyle (.dsButton),
 │                      AmbientMotionGate, DesignKitTheme, DesignKitFonts

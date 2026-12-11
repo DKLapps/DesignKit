@@ -54,7 +54,7 @@ public enum DesignKitSymbols {
     private static let warnMissingCatalog: Void = {
         #if DEBUG
         Logger(subsystem: "DesignKit", category: "symbols").warning(
-            "DesignKitTheme.symbols is .phosphor, but this target does not link the DesignKitPhosphor product: symbols stay Apple's."
+            "DesignKitTheme.symbols is .phosphor (the default since 9.0.0), but this target does not link the DesignKitPhosphor product: symbols stay Apple's. Link it, or set DesignKitTheme.symbols = .apple."
         )
         #endif
     }()

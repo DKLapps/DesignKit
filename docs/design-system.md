@@ -40,7 +40,7 @@
 
 | Module | Contents |
 |---|---|
-| `DesignTokens` | `AppColors` (grouped `Text` / `Background` / `Status` / `Border` since 1.6.0, roles since 8.21.0, `pale(_:)`, `readable(_:)`, `Data` and `Palette` 3.7.0; the flat 1.x names and `CategoryColors` deprecated in 8.21.0), `AppSpacing`, `AppRadius`, `AppIconSize`, `AppLayout` (a large screen's column and card grid, 8.13.0; its side column, 8.15.0), `AppTypography`, `AppAnimation` (+ `AppMotion`: springs by purpose, `MotionBudget`, `designKitMotion`, 2.2.0), `AppModifiers` (`cardStyle`, `formCardStyle`, `filterChipStyle`, paddings, `readableWidth` 8.13.0, `chartAppear`, `staggeredEntrance`, `softScrollEdges` 5.4.0, inline field styles), `SurfaceStyle` with `.surfaceStyle(_:)` (8.12.0, glass or a grey fill), `Background.container` / `.containerStrong` (8.21.0) and `.surfaceBackground` (8.20.0), `DSButtonStyle` (`.dsButton`, 2.0.0; `.bounce`), `AmbientMotionGate`, `DesignKitTheme` (`accent`, `surface`, `symbols`), `SymbolSet` (8.29.0), `DesignKitFonts` (Inter) |
+| `DesignTokens` | `AppColors` (grouped `Text` / `Background` / `Status` / `Border` since 1.6.0, roles since 8.21.0, `pale(_:)`, `readable(_:)`, `Data` and `Palette` 3.7.0), `AppSpacing`, `AppRadius`, `AppIconSize`, `AppLayout` (a large screen's column and card grid, 8.13.0; its side column, 8.15.0), `AppTypography`, `AppAnimation` (+ `AppMotion`: springs by purpose, `MotionBudget`, `designKitMotion`, 2.2.0), `AppModifiers` (`cardStyle`, `formCardStyle`, `filterChipStyle`, paddings, `readableWidth` 8.13.0, `chartAppear`, `staggeredEntrance`, `softScrollEdges` 5.4.0, inline field styles), `SurfaceStyle` with `.surfaceStyle(_:)` (8.12.0, glass or a grey fill), `Background.container` / `.containerStrong` (8.21.0) and `.surfaceBackground` (8.20.0), `DSButtonStyle` (`.dsButton`, 2.0.0; `.bounce`), `AmbientMotionGate`, `DesignKitTheme` (`accent`, `surface`, `symbols`), `SymbolSet` (8.29.0), `DesignKitFonts` (Inter) |
 | `DesignSupport` | `IconSource`, `IconStyle`/`IconTint`, `Icon` (a brand logo is `Icon(source: .brandService(name))`; `BrandLogoView` was removed in 2.0.0), `Formatting`, `AmountFormatter`, `AmountDisplayConfiguration`, `AmountInputFormatting`, `ExpressionEvaluator`, `CurrencyInfo`, `RecentSearches` and `SearchMatch` (search suggestions, 3.5.0), `Formatting.relativeTime` / `elapsedTime` / `clockTime` / `dayTitle` (8.9.0), `AccessibilityAnnouncer` and `.voiceOverAnnouncement` (8.9.0), `HapticManager`, `HapticCue` (haptics by meaning, 2.3.0), `DominantColorExtractor`, the Phosphor symbol catalog with `DesignKitSymbols`, `Image(symbol:)`, `UIImage.symbol(_:)` and the `symbol:` labels (8.29.0, "Symbol sets" in §3), host hooks (`DesignKitLogoLoader`, `DesignKitPhotoLoader` (3.1.0), `DesignKitCurrencyConverter`), `amountsHidden` (1.7.0), `matchedTransitionSourceIfPresent`, `swipeActionsContainerIfAvailable` |
 | `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included) |
 
@@ -185,7 +185,7 @@ The same section and card on both, from the snapshot references (`FoundationsSna
 
 **`AppColors.Border`** — `normal` (`.separator`), `opaque` (`.opaqueSeparator`), `selected` (accent), `darkModeOnly` (clear in light, white 10% in dark: a hairline around logos, avatars and images that would melt into black), `onDark` (white 10%), `onLight` (black 5%).
 
-**Deprecated names** *(8.21.0, removed in 9.0.0; [migration-9.0.md](migration-9.0.md), `scripts/migrations/9.0.0.json`)*: the flat names of 1.x (`bgBase`, `bgCard`, `bgMuted`, `textPrimary`, `textSecondary`, `textTertiary`, `staticWhite`, `destructive`, `success`, `warning`, `planned`), the levels (`Background.base`, `elevation1` to `elevation3`, `neutral1`, `neutral2`, `fill`, `SurfaceStyle.neutral1` / `.neutral2`, `AppColors.Background.container` / `AppColors.Background.containerStrong`) and `CategoryColors`. They keep their values and compile with a warning naming the replacement.
+**Removed names** *(9.0.0; [migration-9.0.md](migration-9.0.md), `scripts/migrations/9.0.0.json`)*: the flat names of 1.x (`bgBase`, `textSecondary`, `success`, …), the levels (`Background.base`, `elevation1` to `elevation3`, `neutral1`, `neutral2`, `fill`, `SurfaceNeutral`) and `CategoryColors`. `migrate.py --to 9.0.0` moves an app's code to the roles above.
 
 **Accent.** `AppColors.accent` is `DesignKitTheme.accent` (default `.indigo`): tints, outlines, tracks, selection. A per-app brand value, set in `App.init()`. The host app's asset-catalog `AccentColor` must be the SAME colour: it drives system chrome (active tab tint, default buttons, search cursor), and an empty AccentColor silently falls back to system blue (Tenra shipped that until 2026-08-26). Tenra: system indigo (light 0x5856D6 / dark 0x5E5CE6); Dalada: light 0x2E8B57 / dark 0x3CB371; Platina: Plasma, light 0xD6006F / dark 0xFF4FA0 (8.21.0). As text it is `Text.action`; under white text `accentFill`.
 
@@ -983,11 +983,13 @@ shelf's symbol is set in type, as before 7.0.0; its logos stay `Icon`s.
 
 #### Symbol sets *(8.29.0)*
 
-An app draws its symbols in Apple's SF Symbols (the default) or in Phosphor, which DesignKit
-carries as custom symbols: `DesignKitTheme.symbols = .phosphor`, set once next to the accent in
-`App.init()`, and in the entry point of each extension (widgets, a Live Activity), as they are
-processes of their own. Each of those targets also links the `DesignKitPhosphor` product (the
-catalog, 8.30.0); a target without it draws Apple's symbols under `.phosphor`.
+An app draws its symbols in Phosphor, which DesignKit carries as custom symbols
+(`DesignKitTheme.symbols`, `.phosphor` by default since 9.0.0), or in Apple's SF Symbols
+(`DesignKitTheme.symbols = .apple`, set once next to the accent in `App.init()` and in the entry
+point of each extension). Phosphor draws only in a target that links the `DesignKitPhosphor`
+product (the catalog, 8.30.0): the app and each extension that shows symbols (widgets, a Live
+Activity), as they are processes of their own. A target without it draws Apple's symbols, and a
+debug build logs that once.
 
 - **Names stay Apple's** in code and data (CoreData, CSV, `IconSource.sfSymbol`).
   `DesignKitSymbols.resolve(_:in:)` decides what draws a name: under `.phosphor` a name with a
@@ -1003,8 +1005,10 @@ catalog, 8.30.0); a target without it draws Apple's symbols under `.phosphor`.
   `Image(symbol:)`, `UIImage.symbol(_:withConfiguration:)` and `symbol:` in place of
   `systemImage:` on `Label`, `Button`, `Menu`, `Toggle`, `Tab` and `ContentUnavailableView`.
   `Image(symbol:in:)` draws one set whatever the app's is (the Gallery's side by side).
-  `Image(systemName:)` and `systemImage:` stay Apple's: the lint warns about them
-  (`system-symbol`) and `migrate.py --rules symbols` rewrites them. Siri and App Shortcuts
+  `Image(systemName:)` and `systemImage:` stay Apple's: the lint fails on them
+  (`system-symbol`, 9.0.0) and `migrate.py --rules symbols` rewrites them. A `Tab` with a
+  `role:`, a `Menu` with a `primaryAction:`, a `Toggle` with `sources:`, a `Picker` and a
+  `ControlGroup` take `Label(_:symbol:)` in their label closure. Siri and App Shortcuts
   (`systemImageName:`) keep Apple's symbols.
 - **The catalog**: `Sources/DesignKitPhosphor/Resources/Symbols.xcassets`, the
   `DesignKitPhosphor` product, written with
@@ -1028,6 +1032,10 @@ catalog, 8.30.0); a target without it draws Apple's symbols under `.phosphor`.
   `python3 scripts/build_symbols.py --import <unpacked @phosphor-icons/core>` and
   `python3 scripts/build_symbols.py` (`pip install svgelements==1.9.6`). CI checks the generated
   files and warns about names in the three apps' code without a row (`--unmapped`).
+- **Regenerating the catalog** rewrites every `.svg` it changes, and a whole regeneration adds
+  about 8 MB to the git history. Collect new names and fixes in `symbols.json` and regenerate
+  once per release, in one commit, rather than once per name; `build_symbols.py --check` (CI)
+  says whether the catalog follows the table.
 - **Directional symbols** (`chevron.forward`, `arrow.uturn.backward`) do not mirror right to
   left in Phosphor: a set serves `.right` and `.forward` names alike.
 
@@ -1312,7 +1320,7 @@ into the page, so the beads seem to appear out of the island.
   elapsed:)`, `.refreshing(elapsed:)`, `.finishing(elapsed:)`) from `.automatic`, `.island` or
   `.topEdge`: the Gallery and the snapshots. The shape is `RefreshDropletGeometry`, the timing
   `RefreshPhaseClock` (both unit tested).
-- The apps' lint warns on `.refreshable` (`system-refreshable`, an error from 9.0.0).
+- The apps' lint fails on `.refreshable` (`system-refreshable`, 9.0.0).
 
 #### `LoadMoreFooter` / `.onReachEnd` *(4.1.0)*
 The end of a list that loads in pages. `LoadMoreFooter(state:rows:onLoad:placeholder:)` goes

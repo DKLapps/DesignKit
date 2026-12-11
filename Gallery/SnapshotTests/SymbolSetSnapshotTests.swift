@@ -39,7 +39,8 @@ extension ComponentSnapshots {
                 }
                 .padding(AppSpacing.lg)
                 .cardStyle(),
-                appearances: SnapshotAppearance.allCases
+                appearances: SnapshotAppearance.allCases,
+                symbols: .phosphor
             )
         }
 

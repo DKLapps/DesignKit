@@ -5,7 +5,7 @@ priority: 2
 size: m
 created: 2026-12-09
 updated: 2026-12-09
-plan: plans/2026-12-09-phosphor-rollout.md
+plan: archive/plans/2026-12-09-phosphor-rollout.md
 branch: claude/project-thread-0odyw5
 pr: 144
 ---

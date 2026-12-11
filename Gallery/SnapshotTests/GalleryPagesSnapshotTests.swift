@@ -104,6 +104,10 @@ private func assertPageSnapshot<V: View>(
         Issue.record("No window scene: snapshot tests must run hosted in the Gallery app")
         return
     }
+    // In Apple's symbols, as the references were recorded (assertComponentSnapshot's symbols:).
+    let savedSymbols = DesignKitTheme.symbols
+    DesignKitTheme.symbols = .apple
+    defer { DesignKitTheme.symbols = savedSymbols }
     let window = UIWindow(windowScene: scene)
     window.windowLevel = .alert + 1
     window.frame = CGRect(x: 0, y: 0, width: 440, height: 956)

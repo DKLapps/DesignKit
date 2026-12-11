@@ -55,12 +55,16 @@ struct ComponentSnapshots {}
 /// - Parameter named: Tells several snapshots of one test apart (`<test>.<named>-<appearance>.png`).
 ///   Give each Liquid Glass card its own snapshot: glass reflects a card next to it, and whether
 ///   that reflection shows varies from run to run (docs/snapshots.md).
+/// - Parameter symbols: The symbol set the view draws with. Apple's by default: the references
+///   were recorded in SF Symbols, and 9.0.0's default (`.phosphor`) would redraw every icon;
+///   `SymbolSetSnapshotTests` and `PhosphorSnapshotTests` show Phosphor.
 @MainActor
 func assertComponentSnapshot<V: View>(
     _ view: V,
     named: String? = nil,
     width: CGFloat = 360,
     appearances: [SnapshotAppearance] = lightAndDark,
+    symbols: SymbolSet = .apple,
     fileID: StaticString = #fileID,
     file: StaticString = #filePath,
     testName: String = #function,
@@ -69,6 +73,9 @@ func assertComponentSnapshot<V: View>(
 ) async {
     // Tolerates anti-aliasing noise; a moved edge, a new colour or other text fails.
     let strategy: Snapshotting<UIImage, UIImage> = .image(precision: 0.995, perceptualPrecision: 0.98)
+    let savedSymbols = DesignKitTheme.symbols
+    DesignKitTheme.symbols = symbols
+    defer { DesignKitTheme.symbols = savedSymbols }
     for appearance in appearances {
         let name = named.map { "\($0).\(appearance.rawValue)" } ?? appearance.rawValue
         let label = "\(testName).\(name)"

@@ -105,26 +105,24 @@ TOKEN_RULES = {
     "swipe-actions": re.compile(r'\.swipeActions\s*[({]'),
     # The system Form (design-system.md §8): a form is FormSection glass cards.
     "system-form": re.compile(r'(?:^|[^\w.])Form\s*\{'),
+    # The system's pull to refresh (9.0.0; a warning since 8.21.0). Use .dsRefreshable, the
+    # same closure (DesignKit's mercury).
+    "system-refreshable": re.compile(r'(?<![\w])\.refreshable\s*[({]'),
+    # A symbol handed to the system by name skips the app's symbol set (9.0.0; a warning since
+    # 8.29.0): Image(symbol:), UIImage.symbol, Label(_:symbol:) and the other symbol: labels draw
+    # it; a Picker, ControlGroup or MenuBarExtra takes its label closure with Label(_:symbol:).
+    # A call that spans lines is not seen here; migrate.py --rules symbols rewrites both.
+    "system-symbol": re.compile(
+        r'(?<![\w.])(?:SwiftUI\.|UIKit\.)?(?:UI)?Image\(systemName:'
+        r'|(?<![\w.])(?:SwiftUI\.)?(?:Label|Button|Menu|Toggle|Tab|ContentUnavailableView|Picker'
+        r'|ControlGroup|MenuBarExtra)\((?:[^()]|\([^()]*\))*?systemImage:'),
 }
 
 # Warnings (8.21.0): reported on every run, never counted in the failures or the baseline, so a
-# DesignKit update does not stop at them; each becomes an error in a major.
-TOKEN_WARNINGS = {
-    # The system's pull to refresh. Use .dsRefreshable, the same closure (DesignKit's mercury);
-    # an error from 9.0.0.
-    "system-refreshable": re.compile(r'(?<![\w])\.refreshable\s*[({]'),
-    # A symbol handed to the system by name skips the app's symbol set (DesignKitTheme.symbols,
-    # 8.29.0): Image(symbol:), UIImage.symbol, Label(_:symbol:) and the other symbol: labels draw
-    # it. A call that spans lines is not seen here; migrate.py --rules symbols rewrites both.
-    "system-symbol": re.compile(
-        r'(?<![\w.])(?:UI)?Image\(systemName:'
-        r'|(?<![\w.])(?:Label|Button|Menu|Toggle|Tab|ContentUnavailableView)\((?:[^()]|\([^()]*\))*?systemImage:'),
-}
-WARNING_ADVICE = {
-    "system-refreshable": "use .dsRefreshable for pull to refresh (DesignKit's mercury); an error in 9.0.0",
-    "system-symbol": "draw symbols through Image(symbol:) / Label(_:symbol:) so they follow "
-                     "DesignKitTheme.symbols; python3 <DesignKit>/scripts/migrate.py --rules symbols rewrites them",
-}
+# DesignKit update does not stop at them; each becomes an error in the next major. None since
+# 9.0.0, which made system-refreshable and system-symbol errors.
+TOKEN_WARNINGS = {}
+WARNING_ADVICE = {}
 
 
 def scan_tokens(root, sources, excludes, rules=None):
@@ -223,7 +221,9 @@ def check_tokens(args):
     if failures:
         print(f"\n{failures} new raw design value(s). Use DesignKit tokens (AppColors, AppTypography, "
               "AppSpacing, AppRadius, AppAnimation) and components (CardList's long press and toolbar, "
-              "FormSection), or mark a justified exception with `// design-lint:ignore <reason>`.")
+              "FormSection, .dsRefreshable), symbols through Image(symbol:) / Label(_:symbol:) (migrate.py "
+              "--rules symbols rewrites them), or mark a justified exception with "
+              "`// design-lint:ignore <reason>`.")
         return 1
     return 0
 

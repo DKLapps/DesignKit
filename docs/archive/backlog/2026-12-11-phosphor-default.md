@@ -1,11 +1,13 @@
 ---
-status: ready
+status: done
 type: feature
 priority: 2
 size: l
 created: 2026-12-11
 updated: 2026-12-11
-plan: plans/2026-12-09-phosphor-rollout.md
+branch: claude/project-thread-xxu51g
+pr: 152
+plan: archive/plans/2026-12-09-phosphor-rollout.md
 ---
 # Phosphor by default in DesignKit 9.0.0
 
@@ -27,7 +29,7 @@ Done when:
 - CI is green on the package, Gallery, snapshots, Dalada, Tenra and Platina.
 
 Notes: the major starts only when the owner says so; it ships with the colour removals already
-planned for 9.0.0 (docs/migration-9.0.md). Do docs/backlog/2026-12-11-phosphor-leftovers.md
+planned for 9.0.0 (docs/migration-9.0.md). Do docs/archive/backlog/2026-12-11-phosphor-leftovers.md
 first, or at least its migrate.py and lint gaps, because 9.0.0 turns the rule into an error. The
 websites on shadcn/ui take the same set (`@phosphor-icons/react`) in their own repositories, by
 separate tasks.

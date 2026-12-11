@@ -78,7 +78,7 @@ All of them have a specimen in the Gallery.
   segmented pickers, text fields) render as on a device. A test bundle without a host app
   cannot do that.
 - `assertComponentSnapshot(_:width:appearances:)` (`SnapshotSupport.swift`) wraps the view:
-  360 pt wide, `AppSpacing.lg` around it, `AppColors.bgBase` behind, animations off, US
+  360 pt wide, `AppSpacing.lg` around it, `AppColors.Background.page` behind, animations off, US
   English locale. It waits 1.5 s for `onAppear` and layout, measures the view again and
   resizes the window if it grew (a view that measures itself, like `ExpandableText` adding its
   More button, would otherwise be cut off at the top and bottom; the log lists those as

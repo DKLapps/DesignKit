@@ -33,7 +33,7 @@ Under Phosphor, the Apple symbols that Apple draws solid and has no `.fill` of d
 ## 8.32.0 - 2026-12-10
 
 The icon picker speaks Phosphor: under `DesignKitTheme.symbols = .phosphor` it offers only the symbols with a Phosphor pair, one per Phosphor icon, with the same groups and search in eleven languages. Under Apple's symbols nothing changes.
-[#144](https://github.com/dkicekeeper/DesignKit/pull/144)
+[#144](https://github.com/DKLapps/DesignKit/pull/144)
 
 ### Added
 
@@ -60,7 +60,7 @@ IconCatalog.offeredGroups(), IconCatalog.offeredFrequentlyUsed()
 ## 8.31.0 - 2026-12-10
 
 A card inside a grey card no longer merges with it, and the toolbar's "More" button draws its three dots again under Phosphor.
-[#145](https://github.com/dkicekeeper/DesignKit/pull/145)
+[#145](https://github.com/DKLapps/DesignKit/pull/145)
 
 ### Changed
 
@@ -73,7 +73,7 @@ A card inside a grey card no longer merges with it, and the toolbar's "More" but
 ## 8.30.0 - 2026-12-09
 
 The Phosphor catalog moves out of DesignSupport into a product of its own, `DesignKitPhosphor`, so only the targets that turn Phosphor on carry its 21 MB. An app and each of its extensions that keep Apple's symbols are about 21 MB smaller again.
-[#143](https://github.com/dkicekeeper/DesignKit/pull/143)
+[#143](https://github.com/DKLapps/DesignKit/pull/143)
 
 ### Added
 
@@ -108,7 +108,7 @@ In an Xcode project: the target's General tab, Frameworks, Libraries, and Embedd
 ## 8.29.0 - 2026-12-09
 
 DesignKit carries the Phosphor icon set as custom symbols, and an app turns every symbol it draws to Phosphor with one line. Names stay Apple's in code and data; the default stays Apple's symbols, so nothing changes until an app opts in.
-[#141](https://github.com/dkicekeeper/DesignKit/pull/141)
+[#141](https://github.com/DKLapps/DesignKit/pull/141)
 
 ### Added
 
@@ -146,7 +146,7 @@ It rewrites `Image(systemName:)` to `Image(symbol:)`, `UIImage(systemName:)` to 
 ## 8.28.0 - 2026-12-09
 
 A card can end a picture hero across its foot: the picture fades into the page behind it, and the card is frosted.
-[#140](https://github.com/dkicekeeper/DesignKit/pull/140)
+[#140](https://github.com/DKLapps/DesignKit/pull/140)
 
 ### Added
 
@@ -169,7 +169,7 @@ A card can end a picture hero across its foot: the picture fades into the page b
 ## 8.27.1 - 2026-12-09
 
 The Gallery gets an Icons page in Foundations: the Phosphor set, the candidate to replace SF Symbols in the apps, next to Apple's symbols.
-[#139](https://github.com/dkicekeeper/DesignKit/pull/139)
+[#139](https://github.com/DKLapps/DesignKit/pull/139)
 
 ### Gallery and tooling
 
@@ -186,7 +186,7 @@ A chart's colours by the job they do, and a way out for what leaves the screen.
 The Gallery shows the code and the cases of every component, not only of the 40 the apps use most, and the parts of its composite cards and rows.
 
 Three small pieces from the benchmark: a banner that stays over an open sheet, chips that stop at a number of rows with "+N", and a status dot on an avatar.
-[#137](https://github.com/dkicekeeper/DesignKit/pull/137)
+[#137](https://github.com/DKLapps/DesignKit/pull/137)
 
 ### Added
 
@@ -241,7 +241,7 @@ Three small pieces from the benchmark: a banner that stays over an open sheet, c
 ## 8.26.0 - 2026-12-08
 
 Rows and cards give a large text more room: their padding above and below grows with the person's text size, up to half as much again at the accessibility sizes.
-[#136](https://github.com/dkicekeeper/DesignKit/pull/136)
+[#136](https://github.com/DKLapps/DesignKit/pull/136)
 
 ### Added
 
@@ -265,7 +265,7 @@ Rows and cards give a large text more room: their padding above and below grows 
 ## 8.25.0 - 2026-12-08
 
 A part of a screen that opens and closes: a title or a summary line with a chevron, and what opens under it, unclipped, for closed loans, a trip's participants or a form's "Advanced" group.
-[#134](https://github.com/dkicekeeper/DesignKit/pull/134)
+[#134](https://github.com/DKLapps/DesignKit/pull/134)
 
 ### Added
 
@@ -292,7 +292,7 @@ ExpandableSection("Closed", count: closedLoans.count, isExpanded: $isClosedSecti
 ## 8.24.0 - 2026-12-08
 
 Counters and facts that keep their size: a `StatsStrip` moves to two columns where it used to shrink a number, and a `MetaLine` moves a fact to the next line where it used to break it mid-word. A `StatsStrip` can also carry what its counters sum up, such as a progress bar, in the same card. A picture hero fades into the page, and a chart on a card keeps to the card's padding.
-[#135](https://github.com/dkicekeeper/DesignKit/pull/135)
+[#135](https://github.com/DKLapps/DesignKit/pull/135)
 
 ### Added
 
@@ -315,7 +315,7 @@ Counters and facts that keep their size: a `StatsStrip` moves to two columns whe
 ## 8.23.0 - 2026-12-03
 
 Less work per frame where an app scrolls and waits: a picture hero moves its layers without blurring them again or updating the page, long lists build and reveal less, and what runs for hours (a session's bar, a running clock, pull to refresh at rest) stops redrawing. The look at rest is the same; the changes below are in motion and timing.
-[#133](https://github.com/dkicekeeper/DesignKit/pull/133)
+[#133](https://github.com/DKLapps/DesignKit/pull/133)
 
 ### Changed
 
@@ -344,7 +344,7 @@ Less work per frame where an app scrolls and waits: a picture hero moves its lay
 ## 8.22.3 - 2026-11-26
 
 The Gallery helps choose a component for a screen: its page shows the code of what the controls set, ready data from life in one tap and the component's parameters, and its canvas switches the app, the text size, the direction and the width. The Gallery runs on an iPad and a Mac. Nothing changes in an app.
-[#129](https://github.com/dkicekeeper/DesignKit/pull/129)
+[#129](https://github.com/DKLapps/DesignKit/pull/129)
 
 ### Gallery and tooling
 
@@ -357,7 +357,7 @@ The Gallery helps choose a component for a screen: its page shows the code of wh
 ## 8.22.2 - 2026-11-26
 
 A fix for 8.22.0's off-screen gate: a skeleton's shimmer or a border beam scrolled out of sight no longer starts and stops without end, which hung the screen it was on.
-[#132](https://github.com/dkicekeeper/DesignKit/pull/132)
+[#132](https://github.com/DKLapps/DesignKit/pull/132)
 
 ### Fixed
 
@@ -373,7 +373,7 @@ A fix for 8.22.0's off-screen gate: a skeleton's shimmer or a border beam scroll
 ## 8.22.1 - 2026-11-26
 
 The Gallery's `.dsRefreshable · RefreshIndicator` page names Dalada and Platina, whose lists pull to refresh with it. Nothing changes in an app.
-[#128](https://github.com/dkicekeeper/DesignKit/pull/128)
+[#128](https://github.com/DKLapps/DesignKit/pull/128)
 
 ### Gallery and tooling
 
@@ -382,7 +382,7 @@ The Gallery's `.dsRefreshable · RefreshIndicator` page names Dalada and Platina
 ## 8.22.0 - 2026-11-26
 
 The creature shows what it is busy with: four new moods for the steps of an assistant's work, each a shape of the swarm with the eyes on the work. It reads clearly on a white page, its thinking rings carry comets, its listening rides two waves, its avatar reads when small, and it and every other ambient loop stop while scrolled out of sight.
-[#126](https://github.com/dkicekeeper/DesignKit/pull/126)
+[#126](https://github.com/DKLapps/DesignKit/pull/126)
 
 ### Added
 
@@ -419,7 +419,7 @@ case .searching, .calculating, .connecting, .writing: // the busy moods
 ## 8.21.1 - 2026-11-26
 
 The Gallery's `PersonRow` page names Platina, which shows its friends with it. Nothing changes in an app.
-[#125](https://github.com/dkicekeeper/DesignKit/pull/125)
+[#125](https://github.com/DKLapps/DesignKit/pull/125)
 
 ### Gallery and tooling
 
@@ -432,7 +432,7 @@ The Gallery finds a component by typing, previews each app as it is set up, and 
 Pull to refresh with mercury: `.dsRefreshable` replaces the system's `.refreshable` in every app, with black liquid that runs out of the Dynamic Island and turns the accent.
 
 Colours by role: every colour has one name, named for where it goes. The flat names of 1.x and the finance colours are deprecated, accent text reads at 4.5:1, and the colours of named things become `AppColors.Data`.
-[#123](https://github.com/dkicekeeper/DesignKit/pull/123)
+[#123](https://github.com/DKLapps/DesignKit/pull/123)
 
 ### Added
 
@@ -498,7 +498,7 @@ AmountComparisonBar(expenseAmount: spent, incomeAmount: earned, currency: "KZT",
 ## 8.20.2 - 2026-11-25
 
 The release bot pushes a release's tag again when GitHub refuses it at first. Nothing changes in an app.
-[#120](https://github.com/dkicekeeper/DesignKit/pull/120)
+[#120](https://github.com/DKLapps/DesignKit/pull/120)
 
 ### Gallery and tooling
 
@@ -507,7 +507,7 @@ The release bot pushes a release's tag again when GitHub refuses it at first. No
 ## 8.20.1 - 2026-11-25
 
 The Gallery and docs/adoption.md follow Tenra's decisions on 8.9.0's components. No API changes.
-[#119](https://github.com/dkicekeeper/DesignKit/pull/119)
+[#119](https://github.com/DKLapps/DesignKit/pull/119)
 
 ### Gallery and tooling
 
@@ -517,7 +517,7 @@ The Gallery and docs/adoption.md follow Tenra's decisions on 8.9.0's components.
 ## 8.20.0 - 2026-11-25
 
 Rings and discs that cut a shape out of a card take the card's colour, so grey cards show no white rings.
-[#121](https://github.com/dkicekeeper/DesignKit/pull/121)
+[#121](https://github.com/DKLapps/DesignKit/pull/121)
 
 ### Added
 
@@ -534,7 +534,7 @@ Rings and discs that cut a shape out of a card take the card's colour, so grey c
 ## 8.19.0 - 2026-11-25
 
 A counter of a `StatsStrip` can explain itself: `info:` puts an `InfoTip` after its caption. Platina's trophy screen explains a trophy's share of players this way, and Platina is the first app to use `InfoTip`.
-[#117](https://github.com/dkicekeeper/DesignKit/pull/117)
+[#117](https://github.com/DKLapps/DesignKit/pull/117)
 
 ### Added
 
@@ -550,7 +550,7 @@ A counter of a `StatsStrip` can explain itself: `info:` puts an `InfoTip` after 
 ## 8.18.1 - 2026-11-25
 
 The Gallery's badges follow Dalada's adoption of 8.9.0's components (Dalada#80). No API changes.
-[#118](https://github.com/dkicekeeper/DesignKit/pull/118)
+[#118](https://github.com/DKLapps/DesignKit/pull/118)
 
 ### Gallery and tooling
 
@@ -561,7 +561,7 @@ The Gallery's badges follow Dalada's adoption of 8.9.0's components (Dalada#80).
 ## 8.18.0 - 2026-11-25
 
 A moment of success over the whole app, without a card: the screen dims and blurs, a hero springs in at the centre with a title and a line under it, confetti for a celebration, the buttons at the bottom. For Tenra's assistant: Ten appears over the app when a goal is reached, a debt is settled or an accessory is earned. And `ProgressOverlay` takes a hero in its spinner's place (Ten at work over a backup's restore).
-[#105](https://github.com/dkicekeeper/DesignKit/pull/105)
+[#105](https://github.com/DKLapps/DesignKit/pull/105)
 
 ### Added
 
@@ -603,7 +603,7 @@ The Gallery shows whole screens made of DesignKit's components. Nothing changes 
 
 Tooling after the first release given at merge: the bot's own fixes, Platina built in CI, and a
 form to ask for a component. Nothing changes in an app.
-[#116](https://github.com/dkicekeeper/DesignKit/pull/116)
+[#116](https://github.com/DKLapps/DesignKit/pull/116)
 
 ### Gallery and tooling
 
@@ -619,7 +619,7 @@ form to ask for a component. Nothing changes in an app.
 ## 8.17.3 - 2026-11-25
 
 A picture hero's figure no longer jumps when a screen is pulled to refresh. Found by the owner on Platina's game screen.
-[#115](https://github.com/dkicekeeper/DesignKit/pull/115)
+[#115](https://github.com/DKLapps/DesignKit/pull/115)
 
 ### Fixed
 
@@ -628,7 +628,7 @@ A picture hero's figure no longer jumps when a screen is pulled to refresh. Foun
 ## 8.17.2 - 2026-11-25
 
 Release numbers are given at merge: a PR declares its release in a note in `.changes/` and writes `vNext` where its version goes, and a bot on `main` numbers, writes and tags it. Parallel PRs no longer collide on numbers or conflict over `VERSION`, CHANGELOG.md and docs/components.md. This release is the bot's first.
-[#114](https://github.com/dkicekeeper/DesignKit/pull/114)
+[#114](https://github.com/DKLapps/DesignKit/pull/114)
 
 ### Migration
 
@@ -646,7 +646,7 @@ Release numbers are given at merge: a PR declares its release in a note in `.cha
 ## 8.17.1 - 2026-11-24
 
 The Gallery and the docs brought up to date with the three apps: Platina's badges on the pages it uses, usage notes that still gave advice from before 8.0.0, and the plans in one place. No API changes.
-[#111](https://github.com/dkicekeeper/DesignKit/pull/111)
+[#111](https://github.com/DKLapps/DesignKit/pull/111)
 
 ### Fixed
 
@@ -668,7 +668,7 @@ Nothing to change. The agents block (docs/agents.md, which an app's CLAUDE.md ta
 ## 8.17.0 - 2026-11-24
 
 A picture hero in two layers: a cut-out figure standing in front of its backdrop, as a game's page on a PlayStation stands its hero before its world. On a phone the figure shows whole under the bars, where the same art drawn into one wide cover and cropped to the phone's width showed a shoulder; scrolled, the figure rises in front of the backdrop. For Platina's game screen (the owner's review of its mockup with three games).
-[#112](https://github.com/dkicekeeper/DesignKit/pull/112)
+[#112](https://github.com/DKLapps/DesignKit/pull/112)
 
 ### Added
 
@@ -698,7 +698,7 @@ An app that switches over `RemotePhotoLoading` adds the `.hidden` case.
 ## 8.16.0 - 2026-11-24
 
 A shared picture says which app it is from: the app's icon before its name in the brand line, and the name in Inter. For Tenra's year in review, whose picture goes to Stories and chats.
-[#110](https://github.com/dkicekeeper/DesignKit/pull/110)
+[#110](https://github.com/DKLapps/DesignKit/pull/110)
 
 ### Added
 
@@ -726,7 +726,7 @@ ShareCardFrame(
 ## 8.15.0 - 2026-11-24
 
 A main column with a side column beside it on a large screen, and a `CardList` in a grid: on an iPad a game's trophies with its guide, walkthrough and sessions beside them, the games a person goes for side by side; on a phone the screen as it is. For Platina's game screen on the iPad, the Mac and an unfolded iPhone Duo (the owner's review of its mockup). And the picture hero after the owner's look at it on a device: it stretches when pulled down, lags behind the content when scrolled, and waits for its picture without a shimmer.
-[#109](https://github.com/dkicekeeper/DesignKit/pull/109)
+[#109](https://github.com/DKLapps/DesignKit/pull/109)
 
 ### Added
 
@@ -774,7 +774,7 @@ The games or trips a person keeps, side by side on a large screen: `CardList(ite
 ## 8.14.0 - 2026-11-24
 
 A hero on a picture, as a film's page in Apple's TV app: a game's art or a trip's photo edge to edge from the screen's top, sharp where nothing is over it, flowing into its own colours, blurred and darkened, under the hero's text and buttons in white. For Platina's game screen: the game's art with its title logo, the progress and the session button over it.
-[#108](https://github.com/dkicekeeper/DesignKit/pull/108)
+[#108](https://github.com/DKLapps/DesignKit/pull/108)
 
 ### Added
 
@@ -816,7 +816,7 @@ ScrollView {
 ## 8.13.0 - 2026-11-24
 
 A screen on an iPad or in a Mac window: its content keeps to a centred column instead of running across the screen, and cards that stand on their own go side by side. For Platina on the iPad and the Mac; on a phone nothing changes.
-[#107](https://github.com/dkicekeeper/DesignKit/pull/107)
+[#107](https://github.com/DKLapps/DesignKit/pull/107)
 
 ### Added
 
@@ -856,7 +856,7 @@ A list and what it opens side by side is the system's `NavigationSplitView`; eac
 ## 8.12.0 - 2026-11-23
 
 Surfaces can be a grey fill instead of Liquid Glass: an app on the white page that wants less glass (Platina) sets `DesignKitTheme.surface = .fill` once, and its cards, sections, chips, tiles and icon plates become an opaque grey. Tenra and Dalada keep the glass, the default; nothing changes for them.
-[#104](https://github.com/dkicekeeper/DesignKit/pull/104)
+[#104](https://github.com/DKLapps/DesignKit/pull/104)
 
 ### Added
 
@@ -890,7 +890,7 @@ Under `.fill`, an app's own neutral shape inside a card fills with `.surfaceNeut
 ## 8.11.0 - 2026-11-13
 
 `NoticeCard` takes a second action, for what the person can do about a message without opening anything ("Pause" on a charge that comes tomorrow). For Tenra's assistant: Ten's messages get a one-tap button.
-[#103](https://github.com/dkicekeeper/DesignKit/pull/103)
+[#103](https://github.com/DKLapps/DesignKit/pull/103)
 
 ### Added
 
@@ -908,7 +908,7 @@ Nothing to change in code.
 ## 8.10.0 - 2026-11-11
 
 The three contrast pairs 8.9.0 left to the owner, decided: white text on the accent reads at 4.5:1 in both apps and both themes, and income has a text colour. Benchmark round 4, follow-up (docs/benchmark.md).
-[#102](https://github.com/dkicekeeper/DesignKit/pull/102)
+[#102](https://github.com/DKLapps/DesignKit/pull/102)
 
 ### Added
 
@@ -944,7 +944,7 @@ Circle().fill(AppColors.accentFill).overlay { Icon("checkmark").foregroundStyle(
 ## 8.9.0 - 2026-11-11
 
 Benchmark round 4, against Meta's Astryx (docs/benchmark.md): status text that reads at WCAG AA, outcomes spoken to VoiceOver, an explanation for a number, times that stay current, a long list with search and "Create", an assistant's answers in Markdown, and tooling the apps run from the version they pin: one lint, a component reference, migrations for a major.
-[#100](https://github.com/dkicekeeper/DesignKit/pull/100)
+[#100](https://github.com/DKLapps/DesignKit/pull/100)
 
 ### Added
 
@@ -1179,7 +1179,7 @@ Nothing to change.
 ## 8.3.1 - 2026-10-30
 
 The Gallery after Tenra took 8.3.0, no change in an app.
-[#93](https://github.com/dkicekeeper/DesignKit/pull/93)
+[#93](https://github.com/DKLapps/DesignKit/pull/93)
 
 ### Gallery and tooling
 
@@ -1188,7 +1188,7 @@ The Gallery after Tenra took 8.3.0, no change in an app.
 ## 8.3.0 - 2026-10-29
 
 The trend charts after the owner's audit of `LineChart` and `BarChart` (UX, speed, look, motion). A chart opens on the current period, selected and in the middle of the window instead of against the screen's right edge; the banner above it always shows the selected period, names the series and gives the change from the period before; a period that is not over reads as such instead of as a drop. Then everything on the owner's list of what charts could add: forecasts, a year ago, average and limit lines, records, a picked stretch of periods, a selection that follows the scroll, stacked bars, a glow in dark mode, an entrance on new periods, and `CalendarHeatmap`. The person can turn the extras on and off in a menu by the zoom, kept for every chart of the app (`.chartDisplayOptions`), and `MiniBars` gives a feed card a row of bars. Under it, one frame for both charts that reads the data once, and fixes for a clipped peak, the axis labels and VoiceOver.
-[#91](https://github.com/dkicekeeper/DesignKit/pull/91)
+[#91](https://github.com/DKLapps/DesignKit/pull/91)
 
 ### Added
 
@@ -1272,7 +1272,7 @@ The keys `chart.partial`, `chart.style`, `chart.zoomIn`, `chart.zoomOut`, `chart
 ## 8.2.0 - 2026-10-29
 
 A card for something a person holds and what it is worth, made for Tenra's assets (a home, a car): the value, its change since it was bought and the values over time.
-[#92](https://github.com/dkicekeeper/DesignKit/pull/92)
+[#92](https://github.com/DKLapps/DesignKit/pull/92)
 
 ### Added
 
@@ -1289,7 +1289,7 @@ A card for something a person holds and what it is worth, made for Tenra's asset
 ## 8.1.0 - 2026-10-21
 
 The rows made for a `List`, `ItemRow` and `ChecklistRow`, are rows of a glass section now: they pad themselves and start the divider under their text, so a section of them no longer depends on each app padding them by hand. Found in Tenra, where backups, Ten's memory and subcategories had their text on the dividers (Tenra#88), and in Dalada, where the checklist items' dividers ran under the circles.
-[#90](https://github.com/dkicekeeper/DesignKit/pull/90)
+[#90](https://github.com/DKLapps/DesignKit/pull/90)
 
 ### Added
 
@@ -1335,7 +1335,7 @@ An app's own inset constant for a linked `ItemRow` with a `.symbol` (Dalada's `I
 ## 8.0.1 - 2026-10-21
 
 Gallery and tooling after 8.0.0 and both apps' move to it, no change in an app.
-[#89](https://github.com/dkicekeeper/DesignKit/pull/89)
+[#89](https://github.com/DKLapps/DesignKit/pull/89)
 
 ### Gallery and tooling
 
@@ -1345,7 +1345,7 @@ Gallery and tooling after 8.0.0 and both apps' move to it, no change in an app.
 ## 8.0.0 - 2026-10-21
 
 A major release from the owner's review of the apps' screens: one look everywhere, as in Tenra's Finances and Insights. Every section is a Liquid Glass card on the page, with one divider, one row height and one title style, and the things a person keeps are a `CardList` with one set of actions. The probe on a device (builds 96 and 97: menus in a one-row glass section, dragging cards and rows to reorder, a list of 200) passed. `FormSection`'s `style:` and `SectionHeader`'s `.compact` are removed, both apps moving in the same step ([docs/migration-8.0.md](docs/migration-8.0.md)).
-[#88](https://github.com/dkicekeeper/DesignKit/pull/88)
+[#88](https://github.com/DKLapps/DesignKit/pull/88)
 
 ### Added
 
@@ -1410,7 +1410,7 @@ FormSection(header: "Notifications") { … }
 
 The owner's review of 7.0.0 in Tenra: `PackedCircleIcons` draws its symbols as before the icon
 rule, and `CurrencyList` looks like every grouped list, white cards on the grey background.
-[#87](https://github.com/dkicekeeper/DesignKit/pull/87)
+[#87](https://github.com/DKLapps/DesignKit/pull/87)
 
 ### Added
 
@@ -1446,7 +1446,7 @@ settings list, `UniversalRow(_:icon:accessory:)`, in place of the twelve rows th
 thing (removed at once, as both apps move in the same step), and one rule for every icon, a glyph
 under 44 pt and a tile on its plate from 44 pt. The last deprecated names go too.
 [docs/migration-7.0.md](docs/migration-7.0.md).
-[#86](https://github.com/dkicekeeper/DesignKit/pull/86)
+[#86](https://github.com/DKLapps/DesignKit/pull/86)
 
 ### Added
 
@@ -1536,7 +1536,7 @@ UniversalRow("Next payment", icon: "calendar", config: .info, accessory: .info("
 The owner's review of Tenra's background settings on a device: `SliderRow` pads itself in a
 `FormSection` card, as the other form rows do (the intensity slider touched the card's edges),
 and the weighted `AuroraBackground` shows its colours bright and clean instead of pale and grey.
-[#85](https://github.com/dkicekeeper/DesignKit/pull/85)
+[#85](https://github.com/DKLapps/DesignKit/pull/85)
 
 ### Added
 
@@ -1592,7 +1592,7 @@ SliderRow("Radius", value: $radius, in: 100...2_000, step: 100, valueText: text,
 
 `OptionCardPicker` is a carousel of large previews and nothing else (the owner's review of
 Tenra's background screen). [docs/migration-6.0.md](docs/migration-6.0.md).
-[#84](https://github.com/dkicekeeper/DesignKit/pull/84)
+[#84](https://github.com/DKLapps/DesignKit/pull/84)
 
 ### Added
 
@@ -1643,7 +1643,7 @@ OptionCardPicker(modes, selection: $mode, title: { $0.name }) { preview($0) } se
 ## 5.5.1 - 2026-10-20
 
 Tenra's background screen after a look on a device: the carousel's chosen card loses its check.
-[#83](https://github.com/dkicekeeper/DesignKit/pull/83)
+[#83](https://github.com/DKLapps/DesignKit/pull/83)
 
 ### Changed
 
@@ -1659,7 +1659,7 @@ Tenra's background screen after a look on a device: the carousel's chosen card l
 
 What Dalada asked for once it took its part of docs/adoption.md: a tooltip that can point at a
 button in a corner and wraps a long message, and photos in a group of avatars.
-[#82](https://github.com/dkicekeeper/DesignKit/pull/82)
+[#82](https://github.com/DKLapps/DesignKit/pull/82)
 
 ### Added
 
@@ -1710,7 +1710,7 @@ AvatarGroup(participants, size: 32) { person in
 ## 5.4.0 - 2026-10-17
 
 The soft scroll edge under the navigation bar and the tab bar, kept in an app built with Xcode 27.
-[#81](https://github.com/dkicekeeper/DesignKit/pull/81)
+[#81](https://github.com/DKLapps/DesignKit/pull/81)
 
 ### Added
 
@@ -1752,7 +1752,7 @@ NavigationStack {
 Ten answers in light and works in light: a ring round the sphere and waves from its rim while it
 talks, light that fills it as a long task goes, eyes that follow the phone's tilt, haptics with its
 gestures, and a still picture of it for widgets and notifications.
-[#79](https://github.com/dkicekeeper/DesignKit/pull/79)
+[#79](https://github.com/DKLapps/DesignKit/pull/79)
 
 ### Added
 
@@ -1804,7 +1804,7 @@ ParticleCreature(mood: importer.isRunning ? .working(progress: importer.progress
 The owner's review of the Gallery: messages that move, one calendar for a period, a filled tab icon
 for Ten, options in a carousel under a preview, a `SelectionIndicator` in every choice list, and
 Gallery badges that follow the apps' code.
-[#78](https://github.com/dkicekeeper/DesignKit/pull/78)
+[#78](https://github.com/DKLapps/DesignKit/pull/78)
 
 ### Added
 
@@ -1899,7 +1899,7 @@ OptionCardPicker(HomeBackground.allCases, selection: $background, style: .carous
 
 `StreamingText` draws every character of its text in every script, punctuation included, with a
 gap only where the text has a space.
-[#77](https://github.com/dkicekeeper/DesignKit/pull/77)
+[#77](https://github.com/DKLapps/DesignKit/pull/77)
 
 ### Fixed
 
@@ -1930,7 +1930,7 @@ gap only where the text has a space.
 
 The bars DesignKit draws over scrolling content name their scroll edge style, so building an app
 with Xcode 27 keeps the soft edge it has now.
-[#76](https://github.com/dkicekeeper/DesignKit/pull/76)
+[#76](https://github.com/DKLapps/DesignKit/pull/76)
 
 ### Changed
 
@@ -1962,7 +1962,7 @@ List { … }
 4.14.0's ports from Tenra folded into the components they repeated, the duplicates removed at
 once (the owner's choice over deprecating them), and `EdgeBackdrop` removed: a bar over a chat
 takes the system's hard scroll edge effect.
-[#75](https://github.com/dkicekeeper/DesignKit/pull/75)
+[#75](https://github.com/DKLapps/DesignKit/pull/75)
 
 ### Added
 
@@ -2035,7 +2035,7 @@ thread
 ## 4.15.0 - 2026-10-15
 
 `PackedCircleIcons` is larger and the shelf's app icons stand whole, after the owner's review on
-a device. [#74](https://github.com/dkicekeeper/DesignKit/pull/74)
+a device. [#74](https://github.com/DKLapps/DesignKit/pull/74)
 
 ### Changed
 
@@ -2076,7 +2076,7 @@ design-system audit): a money entry sheet, a card of rows, a notice, the voice s
 carousel of options to try on, and `NavigationPickerRow` for a `List`; and a bar's backing over
 scrolling content (`EdgeBackdrop`). Pixel-identical ports; the
 models stay in Tenra as thin adapters.
-[#72](https://github.com/dkicekeeper/DesignKit/pull/72)
+[#72](https://github.com/DKLapps/DesignKit/pull/72)
 
 ### Added
 
@@ -2130,7 +2130,7 @@ NavigationPickerRow(icon: "waveform", title: title, selection: $language, option
 ## 4.13.0 - 2026-10-15
 
 `EmptyState` takes any picture in place of its icon, for a mascot in an app's empty lists.
-[#73](https://github.com/dkicekeeper/DesignKit/pull/73)
+[#73](https://github.com/DKLapps/DesignKit/pull/73)
 
 ### Added
 
@@ -2146,7 +2146,7 @@ NavigationPickerRow(icon: "waveform", title: title, selection: $language, option
 ## 4.12.0 - 2026-10-15
 
 `ParticleCreature` wears accessories of light: the last step of the assistant as a character.
-[#69](https://github.com/dkicekeeper/DesignKit/pull/69)
+[#69](https://github.com/DKLapps/DesignKit/pull/69)
 
 ### Added
 
@@ -2164,7 +2164,7 @@ NavigationPickerRow(icon: "waveform", title: title, selection: $language, option
 ## 4.11.0 - 2026-10-15
 
 `ParticleCreature` thinks pictures and lives on its own: the next step of the assistant as a
-character. [#68](https://github.com/dkicekeeper/DesignKit/pull/68)
+character. [#68](https://github.com/DKLapps/DesignKit/pull/68)
 
 ### Added
 
@@ -2193,7 +2193,7 @@ character. [#68](https://github.com/dkicekeeper/DesignKit/pull/68)
 
 `ParticleCreature` speaks and gestures, the first step of the assistant as a character: words of
 light that fly out of its mouth and move the way it feels, and one-shot gestures, among them a
-hand of particles that waves or points. [#67](https://github.com/dkicekeeper/DesignKit/pull/67)
+hand of particles that waves or points. [#67](https://github.com/DKLapps/DesignKit/pull/67)
 
 ### Added
 
@@ -2227,7 +2227,7 @@ hand of particles that waves or points. [#67](https://github.com/dkicekeeper/Des
 
 `ParticleCreature` gets a core: a soft ball of its colours at the centre of the swarm, so the
 creature without its glass has a body on a white page.
-[#66](https://github.com/dkicekeeper/DesignKit/pull/66)
+[#66](https://github.com/DKLapps/DesignKit/pull/66)
 
 ### Changed
 
@@ -2246,7 +2246,7 @@ creature without its glass has a body on a white page.
 ## 4.9.0 - 2026-10-14
 
 The message field reads over a busy screen: focused, `MessageComposer` fills almost opaque behind
-the text. [#65](https://github.com/dkicekeeper/DesignKit/pull/65)
+the text. [#65](https://github.com/DKLapps/DesignKit/pull/65)
 
 ### Changed
 
@@ -2259,7 +2259,7 @@ the text. [#65](https://github.com/dkicekeeper/DesignKit/pull/65)
 
 The assistant moves into the tab bar and its field takes attachments and voice: a still glyph of
 `ParticleCreature` for a tab item, and an attach slot and a microphone in `MessageComposer`.
-[#63](https://github.com/dkicekeeper/DesignKit/pull/63)
+[#63](https://github.com/DKLapps/DesignKit/pull/63)
 
 ### Added
 
@@ -2305,7 +2305,7 @@ MessageComposer(text: $draft, placeholder: placeholder, isSending: isWorking,
 
 From two references the owner shared: `PackedCircleIcons(style: .orbit)` becomes a carousel of
 coins that a swipe spins, and `ParticleCreature` loses its glass, a sphere made of light.
-[#64](https://github.com/dkicekeeper/DesignKit/pull/64)
+[#64](https://github.com/DKLapps/DesignKit/pull/64)
 
 ### Changed
 
@@ -2336,7 +2336,7 @@ coins that a swipe spins, and `ParticleCreature` loses its glass, a sphere made 
 
 `ParticleCreature` on a light page: the glass stays dark and what lies around it is drawn in
 deeper colours, so the creature reads on white as it does on black.
-[#62](https://github.com/dkicekeeper/DesignKit/pull/62)
+[#62](https://github.com/DKLapps/DesignKit/pull/62)
 
 ### Changed
 
@@ -2401,7 +2401,7 @@ ready-made prompts. Tenra's AI assistant is the first user.
 The hero on colour and the shelf after a look on a device: the gradient starts at the screen's
 top edge and is pale with black text in light mode, a long amount stays inside the arc, and the
 shelf's tiles are one size in every card.
-[#61](https://github.com/dkicekeeper/DesignKit/pull/61)
+[#61](https://github.com/DKLapps/DesignKit/pull/61)
 
 ### Changed
 
@@ -2444,7 +2444,7 @@ shelf's tiles are one size in every card.
 
 The top of a detail screen on colour: `.heroBackground(color)` behind any hero, with its pieces in
 white, the colour reaching the top of the screen. `ScoreGaugeCard` shows an amount.
-[#59](https://github.com/dkicekeeper/DesignKit/pull/59)
+[#59](https://github.com/DKLapps/DesignKit/pull/59)
 
 ### Added
 
@@ -2510,7 +2510,7 @@ ScrollView {
 
 `PackedCircleIcons(style: .shelf)`: the items as app icons standing in a row in a pocket, every
 one readable, with a light running across them. It replaces 3.3.0's fan of playing cards.
-[#58](https://github.com/dkicekeeper/DesignKit/pull/58)
+[#58](https://github.com/DKLapps/DesignKit/pull/58)
 
 ### Added
 
@@ -2545,7 +2545,7 @@ one readable, with a light running across them. It replaces 3.3.0's fan of playi
 ## 4.3.0 - 2026-10-13
 
 `ScoreGaugeCard` shows a rate as well as a score, and a change in the score's own units.
-[#57](https://github.com/dkicekeeper/DesignKit/pull/57)
+[#57](https://github.com/DKLapps/DesignKit/pull/57)
 
 ### Added
 
@@ -2577,7 +2577,7 @@ ScoreGaugeCard(value: rate, unit: "%", maxScore: max(rate * 1.15, 40), zoneTicks
 
 A hero score at the top of a screen: a half gauge wider than the screen that runs out past both
 edges, with a knob on the value, on a gradient of its colour.
-[#56](https://github.com/dkicekeeper/DesignKit/pull/56)
+[#56](https://github.com/DKLapps/DesignKit/pull/56)
 
 ### Added
 
@@ -2629,7 +2629,7 @@ ScrollView {
 ## 4.1.0 - 2026-10-13
 
 Benchmark round 3: three things the major design systems have and the apps built by hand.
-[#54](https://github.com/dkicekeeper/DesignKit/pull/54)
+[#54](https://github.com/DKLapps/DesignKit/pull/54)
 
 ### Added
 
@@ -2669,8 +2669,8 @@ FormTextField(text: $bio, placeholder: "About you", style: .multiline(min: 3, ma
 ## 4.0.0 - 2026-10-12
 
 A major release that removes the last deprecated name; nothing else changes and no component
-looks different. [#53](https://github.com/dkicekeeper/DesignKit/pull/53),
-[migration guide](https://github.com/dkicekeeper/DesignKit/blob/main/docs/migration-4.0.md)
+looks different. [#53](https://github.com/DKLapps/DesignKit/pull/53),
+[migration guide](https://github.com/DKLapps/DesignKit/blob/main/docs/migration-4.0.md)
 
 ### Removed
 
@@ -2689,7 +2689,7 @@ grep -rn "style: .list" --include=*.swift . | grep SectionHeader
 ## 3.7.0 - 2026-10-12
 
 Deep hues for what an app draws over a map or a photo.
-[#52](https://github.com/dkicekeeper/DesignKit/pull/52)
+[#52](https://github.com/DKLapps/DesignKit/pull/52)
 
 ### Added
 
@@ -2717,7 +2717,7 @@ let fill = AppColors.Palette.green.uiColor
 ## 3.6.0 - 2026-10-12
 
 Audit round 5: three things the apps still drew by hand.
-[#51](https://github.com/dkicekeeper/DesignKit/pull/51)
+[#51](https://github.com/DKLapps/DesignKit/pull/51)
 
 ### Added
 
@@ -2761,7 +2761,7 @@ ItemRow(trip.title, detail: trip.note,
 
 ## 3.5.1 - 2026-10-12
 
-A patch release. [#50](https://github.com/dkicekeeper/DesignKit/pull/50)
+A patch release. [#50](https://github.com/DKLapps/DesignKit/pull/50)
 
 ### Fixed
 
@@ -2776,8 +2776,8 @@ A patch release. [#50](https://github.com/dkicekeeper/DesignKit/pull/50)
 ## 3.5.0 - 2026-10-12
 
 Search with suggestions, in the system's own suggestion list; the search itself stays the
-system's. [#49](https://github.com/dkicekeeper/DesignKit/pull/49),
-[#48](https://github.com/dkicekeeper/DesignKit/pull/48)
+system's. [#49](https://github.com/DKLapps/DesignKit/pull/49),
+[#48](https://github.com/DKLapps/DesignKit/pull/48)
 
 ### Added
 
@@ -2815,7 +2815,7 @@ List { … }
 ## 3.4.0 - 2026-10-10
 
 Amounts in proportional figures, and the hero glow in shades of one colour, as Tenra's owner
-asked. [#46](https://github.com/dkicekeeper/DesignKit/pull/46)
+asked. [#46](https://github.com/DKLapps/DesignKit/pull/46)
 
 ### Added
 
@@ -2841,7 +2841,7 @@ asked. [#46](https://github.com/dkicekeeper/DesignKit/pull/46)
 ## 3.3.0 - 2026-10-09
 
 `PackedCircleIcons`: a softer gloss, and two new styles, a fan of cards and an orbit.
-[#47](https://github.com/dkicekeeper/DesignKit/pull/47)
+[#47](https://github.com/DKLapps/DesignKit/pull/47)
 
 ### Added
 
@@ -2865,7 +2865,7 @@ asked. [#46](https://github.com/dkicekeeper/DesignKit/pull/46)
 ## 3.2.0 - 2026-10-09
 
 `SectionHeader` shows symbols in every style, and `.list` is folded into `.compact`.
-[#45](https://github.com/dkicekeeper/DesignKit/pull/45)
+[#45](https://github.com/DKLapps/DesignKit/pull/45)
 
 ### Added
 
@@ -2897,7 +2897,7 @@ asked. [#46](https://github.com/dkicekeeper/DesignKit/pull/46)
 ## 3.1.0 - 2026-10-09
 
 Photos load with a skeleton, and Dalada's last form helpers.
-[#44](https://github.com/dkicekeeper/DesignKit/pull/44)
+[#44](https://github.com/DKLapps/DesignKit/pull/44)
 
 ### Added
 
@@ -2934,8 +2934,8 @@ DesignKitPhotoLoader.cached = { key in PhotoCache.shared.cachedImage(for: key) }
 ## 3.0.0 - 2026-10-08
 
 A major release: every name 2.x deprecated is removed, a card's glass is drawn behind its
-content, and form rows for Dalada. [#43](https://github.com/dkicekeeper/DesignKit/pull/43),
-[migration guide](https://github.com/dkicekeeper/DesignKit/blob/main/docs/migration-3.0.md)
+content, and form rows for Dalada. [#43](https://github.com/DKLapps/DesignKit/pull/43),
+[migration guide](https://github.com/DKLapps/DesignKit/blob/main/docs/migration-3.0.md)
 
 ### Added
 
@@ -2997,7 +2997,7 @@ has the full table. Neither app used a removed name when 3.0.0 shipped, so the m
 ## 2.9.0 - 2026-10-08
 
 The last generic views Tenra drew itself, glossy `PackedCircleIcons`, and solid gauge markers.
-[#42](https://github.com/dkicekeeper/DesignKit/pull/42)
+[#42](https://github.com/DKLapps/DesignKit/pull/42)
 
 ### Added
 
@@ -3042,7 +3042,7 @@ The last generic views Tenra drew itself, glossy `PackedCircleIcons`, and solid 
 ## 2.8.0 - 2026-10-08
 
 Photos, share pictures, a live session bar, downloads and articles from Dalada.
-[#41](https://github.com/dkicekeeper/DesignKit/pull/41)
+[#41](https://github.com/DKLapps/DesignKit/pull/41)
 
 ### Added
 
@@ -3078,7 +3078,7 @@ Photos, share pictures, a live session bar, downloads and articles from Dalada.
 ## 2.7.0 - 2026-10-08
 
 Cards that use the effects of 2.3.0 and 2.6.0, off by default.
-[#40](https://github.com/dkicekeeper/DesignKit/pull/40)
+[#40](https://github.com/DKLapps/DesignKit/pull/40)
 
 ### Added
 
@@ -3091,7 +3091,7 @@ Cards that use the effects of 2.3.0 and 2.6.0, off by default.
 ## 2.6.0 - 2026-10-08
 
 Four effects for surfaces and moments; nothing changes in an app until it uses one.
-[#39](https://github.com/dkicekeeper/DesignKit/pull/39)
+[#39](https://github.com/DKLapps/DesignKit/pull/39)
 
 ### Added
 
@@ -3108,7 +3108,7 @@ Four effects for surfaces and moments; nothing changes in an app until it uses o
 ## 2.5.0 - 2026-10-08
 
 Still light for backgrounds, drawn without blur: a moving background makes every glass card on
-the screen redraw each frame. [#38](https://github.com/dkicekeeper/DesignKit/pull/38)
+the screen redraw each frame. [#38](https://github.com/DKLapps/DesignKit/pull/38)
 
 ### Added
 
@@ -3143,7 +3143,7 @@ AuroraBackground(categories.map { AuroraBackground.Spot(color: $0.color, weight:
 
 ## 2.4.0 - 2026-10-07
 
-The voice made visible. [#37](https://github.com/dkicekeeper/DesignKit/pull/37)
+The voice made visible. [#37](https://github.com/DKLapps/DesignKit/pull/37)
 
 ### Added
 
@@ -3180,7 +3180,7 @@ The voice made visible. [#37](https://github.com/dkicekeeper/DesignKit/pull/37)
 
 ## 2.3.1 - 2026-10-07
 
-A patch release. [#36](https://github.com/dkicekeeper/DesignKit/pull/36)
+A patch release. [#36](https://github.com/DKLapps/DesignKit/pull/36)
 
 ### Fixed
 
@@ -3191,7 +3191,7 @@ A patch release. [#36](https://github.com/dkicekeeper/DesignKit/pull/36)
 ## 2.3.0 - 2026-10-07
 
 Motion round 2: data that moves, moments of completion, haptics paired with motion, depth, and
-one Metal effect. [#35](https://github.com/dkicekeeper/DesignKit/pull/35)
+one Metal effect. [#35](https://github.com/DKLapps/DesignKit/pull/35)
 
 ### Added
 
@@ -3227,8 +3227,8 @@ one Metal effect. [#35](https://github.com/dkicekeeper/DesignKit/pull/35)
 ## 2.2.0 - 2026-10-07
 
 Motion and effects, rich but light; the rules are in
-[docs/motion.md](https://github.com/dkicekeeper/DesignKit/blob/main/docs/motion.md).
-[#34](https://github.com/dkicekeeper/DesignKit/pull/34)
+[docs/motion.md](https://github.com/DKLapps/DesignKit/blob/main/docs/motion.md).
+[#34](https://github.com/DKLapps/DesignKit/pull/34)
 
 ### Added
 
@@ -3259,7 +3259,7 @@ Motion and effects, rich but light; the rules are in
 ## 2.1.0 - 2026-10-07
 
 `AmountRow` merges the four amount rows, and limit rows line up.
-[#33](https://github.com/dkicekeeper/DesignKit/pull/33)
+[#33](https://github.com/DKLapps/DesignKit/pull/33)
 
 ### Added
 
@@ -3305,8 +3305,8 @@ AmountRow(name, subtitle: s, leading: .icon(icon), value: .amount(a, color: c, c
 ## 2.0.0 - 2026-10-07
 
 A major release: one component per thing, names without `View`, and the fixes from the owner's
-review. [#32](https://github.com/dkicekeeper/DesignKit/pull/32),
-[migration guide](https://github.com/dkicekeeper/DesignKit/blob/main/docs/migration-2.0.md)
+review. [#32](https://github.com/DKLapps/DesignKit/pull/32),
+[migration guide](https://github.com/DKLapps/DesignKit/blob/main/docs/migration-2.0.md)
 
 ### Added
 
@@ -3385,7 +3385,7 @@ SectionHeader(day, style: .card)
 ## 1.15.0 - 2026-10-07
 
 An action at the end of a section header, `SliderRow`, and the components on the semantic
-colours. [#31](https://github.com/dkicekeeper/DesignKit/pull/31)
+colours. [#31](https://github.com/DKLapps/DesignKit/pull/31)
 
 ### Added
 
@@ -3414,7 +3414,7 @@ SectionHeaderView("Trips") {   // SectionHeader since 2.0
 ## 1.14.0 - 2026-10-07
 
 The "≈" line under `CurrencyAmountInput` is in the account's currency, and the latest input wins.
-[#30](https://github.com/dkicekeeper/DesignKit/pull/30)
+[#30](https://github.com/DKLapps/DesignKit/pull/30)
 
 ### Added
 
@@ -3442,7 +3442,7 @@ CurrencyAmountInput(amount: $amount, currency: $currency, baseCurrency: "KZT",
 ## 1.13.0 - 2026-10-07
 
 Gallery v2, icon sizes named like spacing, and sources by what they do.
-[#29](https://github.com/dkicekeeper/DesignKit/pull/29)
+[#29](https://github.com/DKLapps/DesignKit/pull/29)
 
 ### Added
 
@@ -3468,7 +3468,7 @@ Gallery v2, icon sizes named like spacing, and sources by what they do.
 ### Gallery and tooling
 
 - Gallery v2: six foundations and 17 component sections, by what a component does
-  ([docs/gallery-structure.md](https://github.com/dkicekeeper/DesignKit/blob/main/docs/gallery-structure.md)).
+  ([docs/gallery-structure.md](https://github.com/DKLapps/DesignKit/blob/main/docs/gallery-structure.md)).
   Every component has a page with a header, a light and dark canvas, controls for its parameters,
   a state switch (Loading is its skeleton) and usage notes.
 - `Sources/DesignComponents/` folders follow the sections. Module and type names are unchanged.
@@ -3476,8 +3476,8 @@ Gallery v2, icon sizes named like spacing, and sources by what they do.
 ## 1.12.0 - 2026-10-07
 
 `MessageComposer`, and the community and progress components from Dalada.
-[#27](https://github.com/dkicekeeper/DesignKit/pull/27),
-[#28](https://github.com/dkicekeeper/DesignKit/pull/28)
+[#27](https://github.com/DKLapps/DesignKit/pull/27),
+[#28](https://github.com/DKLapps/DesignKit/pull/28)
 
 ### Added
 
@@ -3521,7 +3521,7 @@ List { … }
 
 ## 1.11.0 - 2026-10-06
 
-Thirty colours in the category colour picker. [#26](https://github.com/dkicekeeper/DesignKit/pull/26)
+Thirty colours in the category colour picker. [#26](https://github.com/DKLapps/DesignKit/pull/26)
 
 ### Added
 
@@ -3537,7 +3537,7 @@ Thirty colours in the category colour picker. [#26](https://github.com/dkicekeep
 ## 1.10.0 - 2026-10-06
 
 A skeleton for every component, and the last components from Tenra. There is no 1.9.0.
-[#25](https://github.com/dkicekeeper/DesignKit/pull/25)
+[#25](https://github.com/DKLapps/DesignKit/pull/25)
 
 ### Added
 
@@ -3571,7 +3571,7 @@ A skeleton for every component, and the last components from Tenra. There is no 
 ## 1.8.0 - 2026-10-06
 
 Tabular amount digits, pale tinted containers, and hidden amounts in chart legends.
-[#24](https://github.com/dkicekeeper/DesignKit/pull/24)
+[#24](https://github.com/DKLapps/DesignKit/pull/24)
 
 ### Added
 
@@ -3597,7 +3597,7 @@ Tabular amount digits, pale tinted containers, and hidden amounts in chart legen
 ## 1.7.0 - 2026-10-06
 
 Hidden amounts, an amount's sign and unit, `StatusBanner`, `SkeletonText`, `appButton` and
-`fadeTruncation`. [#23](https://github.com/dkicekeeper/DesignKit/pull/23)
+`fadeTruncation`. [#23](https://github.com/DKLapps/DesignKit/pull/23)
 
 ### Added
 
@@ -3626,12 +3626,12 @@ RootView()
 
 - A snapshot that differs from its reference is drawn once more in a new window before it fails:
   Liquid Glass sometimes drops a tall card's bottom shading for a whole render.
-  [#22](https://github.com/dkicekeeper/DesignKit/pull/22)
+  [#22](https://github.com/DKLapps/DesignKit/pull/22)
 
 ## 1.6.0 - 2026-10-06
 
 Semantic colours v2: colour tokens grouped by what they colour. Nothing changes on screen.
-[#21](https://github.com/dkicekeeper/DesignKit/pull/21)
+[#21](https://github.com/DKLapps/DesignKit/pull/21)
 
 ### Added
 
@@ -3655,7 +3655,7 @@ Semantic colours v2: colour tokens grouped by what they colour. Nothing changes 
 
 ## 1.5.1 - 2026-10-06
 
-A patch release. [#20](https://github.com/dkicekeeper/DesignKit/pull/20)
+A patch release. [#20](https://github.com/DKLapps/DesignKit/pull/20)
 
 ### Fixed
 
@@ -3666,7 +3666,7 @@ A patch release. [#20](https://github.com/dkicekeeper/DesignKit/pull/20)
 ## 1.5.0 - 2026-10-06
 
 Eight more Tenra components with context-neutral APIs.
-[#19](https://github.com/dkicekeeper/DesignKit/pull/19)
+[#19](https://github.com/DKLapps/DesignKit/pull/19)
 
 ### Added
 
@@ -3687,15 +3687,15 @@ Eight more Tenra components with context-neutral APIs.
 ### Gallery and tooling
 
 - One glass card per snapshot: Liquid Glass reflects a neighbouring card, differently from run to
-  run. [#18](https://github.com/dkicekeeper/DesignKit/pull/18)
+  run. [#18](https://github.com/DKLapps/DesignKit/pull/18)
 
 ## 1.4.0 - 2026-10-05
 
-One padding rule for rows. [#17](https://github.com/dkicekeeper/DesignKit/pull/17)
+One padding rule for rows. [#17](https://github.com/DKLapps/DesignKit/pull/17)
 
 ### Changed
 
-- The rule ([docs/design-system.md](https://github.com/dkicekeeper/DesignKit/blob/main/docs/design-system.md)
+- The rule ([docs/design-system.md](https://github.com/DKLapps/DesignKit/blob/main/docs/design-system.md)
   §10): a card pads itself; a row pads only vertically, from its `RowConfiguration` preset; a row
   in a `FormSection` takes `.standard` (12 × 16); a primitive does not pad. Outer spacing is the
   screen's.
@@ -3710,7 +3710,7 @@ One padding rule for rows. [#17](https://github.com/dkicekeeper/DesignKit/pull/1
 ## 1.3.0 - 2026-10-05
 
 Side-by-side layouts stack at accessibility text sizes, as the HIG asks.
-[#16](https://github.com/dkicekeeper/DesignKit/pull/16)
+[#16](https://github.com/DKLapps/DesignKit/pull/16)
 
 ### Changed
 
@@ -3723,12 +3723,12 @@ Side-by-side layouts stack at accessibility text sizes, as the HIG asks.
 ### Gallery and tooling
 
 - One page per component, with chips and a swipe to switch.
-  [#15](https://github.com/dkicekeeper/DesignKit/pull/15)
+  [#15](https://github.com/DKLapps/DesignKit/pull/15)
 
 ## 1.2.0 - 2026-10-05
 
 Eight Tenra components with context-neutral APIs; each layout moved as it was.
-[#14](https://github.com/dkicekeeper/DesignKit/pull/14)
+[#14](https://github.com/DKLapps/DesignKit/pull/14)
 
 ### Added
 
@@ -3746,7 +3746,7 @@ Eight Tenra components with context-neutral APIs; each layout moved as it was.
 ## 1.1.0 - 2026-10-05
 
 Six Tenra components with context-neutral APIs: every component that can be generic lives in
-DesignKit, even if one app uses it. [#13](https://github.com/dkicekeeper/DesignKit/pull/13)
+DesignKit, even if one app uses it. [#13](https://github.com/DKLapps/DesignKit/pull/13)
 
 ### Added
 
@@ -3768,12 +3768,12 @@ DesignKit, even if one app uses it. [#13](https://github.com/dkicekeeper/DesignK
 ### Gallery and tooling
 
 - Snapshot tests round 2, a Gallery specimen for every component, English strings in the Gallery,
-  and a CI job that builds the package on Xcode 27. [#12](https://github.com/dkicekeeper/DesignKit/pull/12)
+  and a CI job that builds the package on Xcode 27. [#12](https://github.com/DKLapps/DesignKit/pull/12)
 
 ## 1.0.0 - 2026-10-03
 
 The first major release: the API Tenra retired is removed.
-[#11](https://github.com/dkicekeeper/DesignKit/pull/11)
+[#11](https://github.com/DKLapps/DesignKit/pull/11)
 
 ### Removed
 
@@ -3792,12 +3792,12 @@ The first major release: the API Tenra retired is removed.
 ### Gallery and tooling
 
 - Snapshot tests: components in light, dark and large text against reference PNGs; CI fails on a
-  visual difference. [#10](https://github.com/dkicekeeper/DesignKit/pull/10)
+  visual difference. [#10](https://github.com/DKLapps/DesignKit/pull/10)
 
 ## 0.7.0 - 2026-10-02
 
 A calendar, an onboarding pager, a shared permission primer, a timeline and tags.
-[#9](https://github.com/dkicekeeper/DesignKit/pull/9)
+[#9](https://github.com/DKLapps/DesignKit/pull/9)
 
 ### Added
 
@@ -3821,8 +3821,8 @@ A calendar, an onboarding pager, a shared permission primer, a timeline and tags
 ## 0.6.0 - 2026-10-01
 
 Gaps found against Apple HIG, Material 3, Fluent 2, Carbon, Polaris and Atlassian
-([docs/benchmark.md](https://github.com/dkicekeeper/DesignKit/blob/main/docs/benchmark.md)).
-[#8](https://github.com/dkicekeeper/DesignKit/pull/8)
+([docs/benchmark.md](https://github.com/DKLapps/DesignKit/blob/main/docs/benchmark.md)).
+[#8](https://github.com/DKLapps/DesignKit/pull/8)
 
 ### Added
 
@@ -3838,7 +3838,7 @@ Gaps found against Apple HIG, Material 3, Fluent 2, Carbon, Polaris and Atlassia
 ## 0.5.0 - 2026-10-01
 
 Trend charts over a generic `ChartPoint` model: Tenra's insight charts with the finance model
-taken out. [#7](https://github.com/dkicekeeper/DesignKit/pull/7)
+taken out. [#7](https://github.com/DKLapps/DesignKit/pull/7)
 
 ### Added
 
@@ -3863,7 +3863,7 @@ LineChart(dataPoints: totals,
 
 ## 0.4.0 - 2026-10-01
 
-Display components each app drew itself. [#6](https://github.com/dkicekeeper/DesignKit/pull/6)
+Display components each app drew itself. [#6](https://github.com/DKLapps/DesignKit/pull/6)
 
 ### Added
 
@@ -3884,13 +3884,13 @@ Display components each app drew itself. [#6](https://github.com/dkicekeeper/Des
 ### Gallery and tooling
 
 - The Gallery ships to TestFlight as "DesignKit Gallery".
-  [#4](https://github.com/dkicekeeper/DesignKit/pull/4),
-  [#5](https://github.com/dkicekeeper/DesignKit/pull/5)
+  [#4](https://github.com/DKLapps/DesignKit/pull/4),
+  [#5](https://github.com/DKLapps/DesignKit/pull/5)
 
 ## 0.3.0 - 2026-10-01
 
 What Tenra needed to drop its own copy of the design system and consume DesignKit.
-[#3](https://github.com/dkicekeeper/DesignKit/pull/3)
+[#3](https://github.com/DKLapps/DesignKit/pull/3)
 
 ### Added
 
@@ -3906,8 +3906,8 @@ What Tenra needed to drop its own copy of the design system and consume DesignKi
 
 ## 0.2.0 - 2026-09-30
 
-The first release shared by Tenra and Dalada. [#1](https://github.com/dkicekeeper/DesignKit/pull/1),
-[#2](https://github.com/dkicekeeper/DesignKit/pull/2)
+The first release shared by Tenra and Dalada. [#1](https://github.com/DKLapps/DesignKit/pull/1),
+[#2](https://github.com/DKLapps/DesignKit/pull/2)
 
 ### Added
 

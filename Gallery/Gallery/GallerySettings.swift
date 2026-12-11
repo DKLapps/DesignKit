@@ -125,7 +125,8 @@ final class GallerySettings {
     /// The custom preset's accent (8.21.0).
     private(set) var customAccent: Color = .orange
     /// The icons every symbol draws with (8.29.0): the preset's, or the canvas's choice.
-    private(set) var symbols: SymbolSet = .apple
+    /// Phosphor, as Tenra's preset and DesignKit's default (9.0.0).
+    private(set) var symbols: SymbolSet = .phosphor
     /// Grows each time the accent or the surfaces change. `DesignKitTheme.accent` is a static
     /// read, so the views that show it and keep no state worth keeping take this as their `.id`
     /// (`.galleryRefreshes()`) and draw again; the page around them stays open.

@@ -345,7 +345,7 @@ struct IconsScreen: View {
         return ShowcaseSection(title: "Every symbol",
                                subtitle: "\(total) names the apps draw: \(total - apple) with a Phosphor pair, \(apple) stay Apple's") {
             HStack(spacing: AppSpacing.sm) {
-                Image(systemName: "magnifyingglass")
+                Image(symbol: "magnifyingglass")
                     .foregroundStyle(AppColors.Text.secondary)
                 TextField("Apple or Phosphor name", text: $query)
                     .textInputAutocapitalization(.never)
@@ -443,7 +443,7 @@ private struct PhosphorTabBar: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { dismiss() } label: {
-                        Label { Text("Close") } icon: { Image(systemName: "xmark") }
+                        Label { Text("Close") } icon: { Image(symbol: "xmark") }
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {

@@ -1,5 +1,8 @@
 {
   "guide": "docs/migration-9.0.md",
+  "include": [
+    "symbols"
+  ],
   "rewrite": [
     {
       "pattern": "AppColors\\.textPrimary\\b",

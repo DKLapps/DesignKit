@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phosphor icons → custom SF symbols in DesignKitPhosphor (docs/plans/2026-12-09-phosphor-rollout.md).
+"""Phosphor icons → custom SF symbols in DesignKitPhosphor (docs/archive/plans/2026-12-09-phosphor-rollout.md).
 
 Icons/phosphor/symbols.json maps an Apple symbol's base name to a Phosphor icon (or null: the
 Apple symbol stays). Each Phosphor icon there becomes two symbol image sets in

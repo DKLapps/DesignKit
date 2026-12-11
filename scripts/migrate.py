@@ -18,7 +18,7 @@ Run it from the app's root, dry first:
 Every major after --from up to --to runs, in order. A rules file that is not a version runs on
 its own with --rules and no versions (8.29.0): `--rules symbols` moves the calls that hand a
 symbol to the system by name onto Image(symbol:) / Label(_:symbol:), which follow
-DesignKitTheme.symbols. It prints each file it changes with its
+DesignKitTheme.symbols; 9.0.0 includes it ("include" in its rules file). It prints each file it changes with its
 rewrites and TODOs, then the totals. A TODO already above a line is not added twice, so it can
 run again. Build, read the TODOs, follow docs/migration-X.0.md for them, and remove them.
 """
@@ -53,9 +53,15 @@ def majors(start, end):
 def load(path):
     with open(path, encoding="utf-8") as f:
         rules = json.load(f)
-    major = os.path.basename(path)[:-5].split(".")[0] + ".0"
+    name = os.path.basename(path)[:-5]
+    major = name.split(".")[0] + ".0" if name[0].isdigit() else name
     rewrites = [(re.compile(r["pattern"]), r["replace"], r.get("note", "")) for r in rules.get("rewrite", [])]
     todos = [(re.compile(t["pattern"]), t["note"]) for t in rules.get("todo", [])]
+    # "include": other rules files that run as part of this one (9.0.0 takes `symbols`).
+    for included in rules.get("include", []):
+        _, more_rewrites, more_todos = load(os.path.join(RULES, f"{included}.json"))
+        rewrites += more_rewrites
+        todos += more_todos
     return major, rewrites, todos
 
 
