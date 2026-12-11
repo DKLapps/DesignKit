@@ -992,7 +992,11 @@ catalog, 8.30.0); a target without it draws Apple's symbols under `.phosphor`.
 - **Names stay Apple's** in code and data (CoreData, CSV, `IconSource.sfSymbol`).
   `DesignKitSymbols.resolve(_:in:)` decides what draws a name: under `.phosphor` a name with a
   pair in `Icons/phosphor/symbols.json` is `.custom("ph.<phosphor>")` (its `.fill` the filled
-  set), any other name `.system(name)`, so nothing draws blank. `ellipsis` keeps Apple's
+  set), any other name `.system(name)`, so nothing draws blank. A name Apple draws solid and
+  has no `.fill` of (`fork.knife`, `airplane` and its arrival and departure, `sparkles`,
+  `music.note`, `music.note.list`, `wand.and.stars`, every `figure.`) takes the filled set,
+  so it stands among `car.fill` and `cart.fill` as in Apple's *(vNext)*; the list is `SOLID` in
+  `scripts/build_symbols.py`. `ellipsis` keeps Apple's
   symbol *(8.31.0)*: Phosphor's `dots-three` drew a few points wide as the label of a `Menu` in a
   toolbar (Platina's game screen); `ellipsis.circle` keeps its Phosphor pair.
 - **Draw a symbol through DesignKit**: `Icon`, every component, and for an app's own symbols
