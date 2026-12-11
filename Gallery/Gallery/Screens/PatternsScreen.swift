@@ -658,12 +658,12 @@ struct ProfilePattern: View {
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
                     SectionHeader("Achievements")
                     HStack(alignment: .top, spacing: AppSpacing.lg) {
-                        AchievementMedal(title: "First summit", systemImage: "mountain.2.fill", color: .orange,
-                                         isEarned: true, medalSize: 72)
-                        AchievementMedal(title: "Ten lakes", systemImage: "drop.fill", color: .teal,
-                                         isEarned: true, medalSize: 72)
-                        AchievementMedal(title: "Night camp", systemImage: "moon.stars.fill", color: .indigo,
-                                         isEarned: false, medalSize: 72, progressText: "2 of 5")
+                        AchievementTile(title: "First summit", systemImage: "mountain.2.fill", color: .orange,
+                                        isEarned: true, medalSize: 72)
+                        AchievementTile(title: "Ten lakes", systemImage: "drop.fill", color: .teal,
+                                        isEarned: true, medalSize: 72)
+                        AchievementTile(title: "Night camp", systemImage: "moon.stars.fill", color: .indigo,
+                                        isEarned: false, medalSize: 72, progressText: "2 of 5")
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -934,9 +934,10 @@ private struct ProgressPattern: View {
                 }
                 StreakCard(systemImage: "flame.fill", isActive: true, title: "5 days in a row",
                            subtitle: "Play today to keep it", value: "5", valueCaption: "days")
-                AchievementMedal(label: "Next", title: "Night owl", progressText: "7 of 10 after midnight",
-                                 fraction: 0.7, systemImage: "moon.stars.fill", color: .indigo)
-                    .holographic()
+                AchievementProgressRow(label: "Up next:", title: "Night owl", progressText: "7 of 10 after midnight",
+                                       fraction: 0.7, systemImage: "moon.stars.fill", color: .indigo)
+                    .padding(AppSpacing.lg)
+                    .cardStyle()
             }
             .screenPadding()
             .padding(.vertical, AppSpacing.md)
