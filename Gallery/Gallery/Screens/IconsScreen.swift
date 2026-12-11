@@ -54,8 +54,11 @@ enum PilotIcons {
         "gamecontroller",
     ]
 
-    static func image(_ name: String) -> Image {
-        Image("dk.\(name)")
+    /// The icons with no filled set: like Apple's, they draw their outline when filled.
+    static let unfilled: Set<String> = ["magnifyingglass", "plus", "xmark", "checkmark"]
+
+    static func image(_ name: String, fill: Bool = false) -> Image {
+        Image(fill && !unfilled.contains(name) ? "dk.\(name).fill" : "dk.\(name)")
     }
 }
 
@@ -178,7 +181,7 @@ struct IconsScreen: View {
                             ForEach(IconSamples.sets, id: \.self) { set in
                                 styled(Image(symbol: name, in: set).symbolVariant(fill ? .fill : .none))
                             }
-                            styled(PilotIcons.image(name))
+                            styled(PilotIcons.image(name, fill: fill))
                         }
                     }
                     .padding(.vertical, AppSpacing.sm)
@@ -198,7 +201,7 @@ struct IconsScreen: View {
                 pilotLabel("Trip to the lake", icon: "tent", font: AppTypography.h1)
                 HStack(spacing: AppSpacing.lg) {
                     ForEach(["house", "magnifyingglass", "plus", "bell", "person.2"], id: \.self) { name in
-                        PilotIcons.image(name)
+                        PilotIcons.image(name, fill: fill)
                             .font(.system(size: AppIconSize.md, weight: .medium))
                             .foregroundStyle(AppColors.accent)
                             .frame(width: AppIconSize.Tile.sm, height: AppIconSize.Tile.sm)
@@ -211,7 +214,7 @@ struct IconsScreen: View {
             .padding(AppSpacing.lg)
             .cardStyle()
 
-            Text("A pilot, in the Gallery only: 24 icons drawn once as centre lines on Phosphor's grid, round caps and joins, a stroke of 18 units at Regular. Each of the nine weights is its own stroke of the same lines, from 6 units at Ultralight to 32 at Black, so every weight differs as Apple's do. No filled set yet: Fill shows the outline.")
+            Text("A pilot, in the Gallery only: 24 icons drawn once as centre lines on Phosphor's grid, round caps and joins, a stroke of 18 units at Regular. Each of the nine weights is its own stroke of the same lines, from 6 units at Ultralight to 32 at Black, so every weight differs as Apple's do; the large scale draws a thinner line. Fill shows the filled set, made from the same lines.")
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.Text.secondary)
                 .fixedSize(horizontal: false, vertical: true)

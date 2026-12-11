@@ -23,15 +23,22 @@ whole set.
   regular is 16), outer corners of 24 to 28 units, small details as round dots.
 - Nine true weights: each weight is its own stroke of the same centre lines, Ultralight 6 to
   Black 32 units, where Phosphor has four line weights.
-- No filled set in the pilot.
+- A thinner line at larger scales: the large scale strokes 82% of the width, the medium 94%
+  (the owner's ask of 2026-12-11, after the first TestFlight build).
+- A filled set from the same lines (the owner's ask of 2026-12-11): each path of a source has a
+  role (`data-fill`: body, line, cut, cutline, hole, skip), and the script fills the bodies and
+  cuts the details out of them, in the nine weights too. `plus`, `xmark`, `checkmark` and
+  `magnifyingglass` have none, as Apple's have none.
 
 ## How it is built
 
-- Sources: `Icons/pilot/source/<Apple name>.svg`, centre lines at `stroke-width="18"`; the
-  skill's `icon_tool.py audit --use-size 24` passes on them with no finding.
+- Sources: `Icons/pilot/source/<Apple name>.svg`, centre lines at `stroke-width="18"`, each
+  path with its fill role; the skill's `icon_tool.py audit --use-size 24` passes on them with no
+  finding.
 - `scripts/build_pilot_icons.py` strokes each source at the nine widths (skia-pathops), unites
   the outlines and writes `dk.<Apple name>` symbol sets into the Gallery's
-  `Assets.xcassets/Pilot` with `build_symbols.template`. About 70 KB a symbol in the catalog.
+  `Assets.xcassets/Pilot` with `build_symbols.template` (a drawing per scale), and
+  `dk.<Apple name>.fill` from the fill roles. About 65 KB a symbol set in the catalog.
 - The Gallery's Foundations, Icons, "Own style (pilot)": the 24 icons beside Apple's and
   Phosphor's at the page's weight, scale and text, in labels and on row tiles. The package and
   the apps do not see the pilot.
@@ -39,14 +46,13 @@ whole set.
 ## What a whole set would take
 
 Phosphor covers 478 distinct icons in `Icons/phosphor/symbols.json`. With this pipeline a
-whole set is one centre-line drawing per icon plus a filled drawing per icon, about 950
-drawings, drawn and reviewed in batches of 30 to 50 over several sessions, then a
+whole set is one centre-line drawing per icon with its fill roles, about 480 drawings
+(the filled set comes from them), drawn and reviewed in batches of 30 to 50 over several sessions, then a
 `DesignKitTheme.symbols` case and the build of `build_symbols.py` from these sources. The cost
 is session time and the owner's review of each batch, not a paid API.
 
-## Open questions for the owner
+## The owner's review
 
-- Keep the look as is, or give it a trait of its own (an opening in closed outlines, a corner
-  cut, dots for details everywhere)?
-- Stroke at Regular: 18 units, or Phosphor's 16?
-- Go on to a whole set, to the 80 names Phosphor lacks only, or stop at the pilot?
+- 2026-12-11, first build: the style is liked as it is; the line is to be a little thinner at
+  large sizes, and a filled set is wanted. Both done in the second build.
+- Open: go on to a whole set, to the 80 names Phosphor lacks only, or stop at the pilot.
