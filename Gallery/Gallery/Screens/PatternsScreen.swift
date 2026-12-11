@@ -39,6 +39,24 @@ struct PatternsScreen: View {
                     UniversalRow("Conversation", icon: "bubble.left.and.bubble.right",
                                  hint: "MessageBubble, ConversationDivider, TypingIndicator, SuggestionChips, MessageComposer",
                                  accessory: .navigation { ConversationPattern() })
+                    UniversalRow("Search", icon: "magnifyingglass",
+                                 hint: ".dsSearchSuggestions, ItemRows in a FormSection, EmptyState",
+                                 accessory: .navigation { SearchPattern() })
+                    UniversalRow("Profile", icon: "person.crop.circle",
+                                 hint: "Avatar, StatsStrip, StreakCard, AchievementMedals, PersonRows",
+                                 accessory: .navigation { ProfilePattern() })
+                    UniversalRow("Activity", icon: "list.bullet.below.rectangle",
+                                 hint: "ActivityTimeline, CommentRows with ReactionButton, ReviewCards, LoadMoreFooter, MessageComposer",
+                                 accessory: .navigation { ActivityPattern() })
+                    UniversalRow("Article", icon: "doc.richtext",
+                                 hint: "PhotoCarousel, MetaLine, AvatarGroup, ArticleBody, ExpandableText, DSButton",
+                                 accessory: .navigation { ArticlePattern() })
+                    UniversalRow("Offline and error", icon: "wifi.slash",
+                                 hint: "StatusBanner, SkeletonReveal over CardListSkeleton, EmptyState(style: .error), .dsRefreshable",
+                                 accessory: .navigation { OfflinePattern() })
+                    UniversalRow("Progress", icon: "chart.bar",
+                                 hint: "ProgressRing, LinearProgressBars, CalendarHeatmap, StreakCard, AchievementMedal with .holographic",
+                                 accessory: .navigation { ProgressPattern() })
                 }
                 FormSection(header: "Sheets and flows") {
                     UniversalRow("Edit sheet", icon: "square.and.pencil",
@@ -549,3 +567,383 @@ private struct EditSheetPattern: View {
 }
 
 #Preview { NavigationStack { PatternsScreen() } }
+
+// MARK: - Search
+
+/// Search: the system field with DesignKit's suggestions under it (recent searches and
+/// suggestions), the results as `ItemRow`s in a `FormSection`, `EmptyState` when nothing matches.
+private struct SearchPattern: View {
+    private struct Place: Identifiable {
+        let id: String
+        let title: String
+        let kind: String
+        let symbol: String
+        let distance: String
+    }
+
+    private static let places = [
+        Place(id: "bal", title: "Big Almaty Lake", kind: "Lake", symbol: "drop.fill", distance: "28 km"),
+        Place(id: "kap", title: "Kapchagay", kind: "Reservoir", symbol: "water.waves", distance: "70 km"),
+        Place(id: "med", title: "Medeu", kind: "Trail", symbol: "figure.hiking", distance: "15 km"),
+        Place(id: "cha", title: "Charyn Canyon", kind: "Canyon", symbol: "mountain.2.fill", distance: "200 km"),
+        Place(id: "kol", title: "Kolsai Lakes", kind: "Lake", symbol: "drop.fill", distance: "280 km"),
+    ]
+
+    @State private var query = ""
+    @State private var recent = RecentSearches(["Kapchagay", "canyon"])
+
+    private var suggestions: [SearchSuggestion] {
+        Self.places.map { SearchSuggestion($0.title, subtitle: $0.kind, icon: .sfSymbol($0.symbol), id: $0.id) }
+    }
+
+    private var results: [Place] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return Self.places }
+        return Self.places.filter { SearchMatch.matches(trimmed, $0.title, $0.kind) }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: AppSpacing.xl) {
+                if results.isEmpty {
+                    EmptyState(icon: "magnifyingglass", title: "Nothing found",
+                               description: "Try another name, or a kind of place: a lake, a trail.")
+                } else {
+                    FormSection(header: query.isEmpty ? "Nearby" : "Results") {
+                        ForEach(results) { place in
+                            ItemRow(place.title, detail: place.distance,
+                                    meta: [MetaLine([.text(place.kind)])],
+                                    leading: .symbol(place.symbol))
+                        }
+                    }
+                }
+            }
+            .screenPadding()
+            .padding(.vertical, AppSpacing.md)
+            .readableWidth()
+        }
+        .navigationTitle("Search")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Places and kinds")
+        .dsSearchSuggestions(text: $query, recent: $recent, suggestions: suggestions)
+        .animation(AppAnimation.contentSpring, value: results.isEmpty)
+    }
+}
+
+// MARK: - Profile
+
+/// A person's profile: who they are, their counters, their streak, their medals and their
+/// friends (Platina's and Dalada's profiles).
+struct ProfilePattern: View {
+    private static let friends = [("Timur Abenov", "@timur"), ("Dana Serik", "@dana"), ("Marat Ospan", "@marat")]
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: AppSpacing.lg) {
+                VStack(spacing: AppSpacing.sm) {
+                    Avatar(name: "Aida Nurlanovna", size: AppIconSize.Tile.xxl)
+                    Text("Aida Nurlanovna")
+                        .font(AppTypography.h3)
+                    Text("@aida · Almaty")
+                        .font(AppTypography.bodySmall)
+                        .foregroundStyle(AppColors.Text.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                StatsStrip(items: [
+                    .init(value: "42", title: "trips"),
+                    .init(value: "318 km", title: "walked"),
+                    .init(value: "12", title: "friends"),
+                ])
+                StreakCard(systemImage: "flame.fill", isActive: true, title: "3 weeks in a row",
+                           subtitle: "A trip every week since November", value: "21", valueCaption: "days")
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    SectionHeader("Achievements")
+                    HStack(alignment: .top, spacing: AppSpacing.lg) {
+                        AchievementTile(title: "First summit", systemImage: "mountain.2.fill", color: .orange,
+                                        isEarned: true, medalSize: 72)
+                        AchievementTile(title: "Ten lakes", systemImage: "drop.fill", color: .teal,
+                                        isEarned: true, medalSize: 72)
+                        AchievementTile(title: "Night camp", systemImage: "moon.stars.fill", color: .indigo,
+                                        isEarned: false, medalSize: 72, progressText: "2 of 5")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                FormSection(header: "Friends") {
+                    ForEach(Self.friends, id: \.1) { friend in
+                        PersonRow(name: friend.0, subtitle: friend.1) { DisclosureChevron() }
+                    }
+                }
+            }
+            .screenPadding()
+            .padding(.vertical, AppSpacing.md)
+            .readableWidth()
+        }
+        .navigationTitle("Profile")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Activity
+
+/// What happened, and what people said about it: a day as an `ActivityTimeline`, comments with
+/// reactions, reviews that load page by page, and a field to reply (Dalada's trips).
+private struct ActivityPattern: View {
+    private struct Event: Identifiable {
+        let id: Int
+        let title: String
+        let detail: String
+        let symbol: String
+    }
+
+    private static let events = [
+        Event(id: 0, title: "Left Almaty", detail: "06:10", symbol: "car.fill"),
+        Event(id: 1, title: "Check-in: Big Almaty Lake", detail: "08:45 · clear, 12 °C", symbol: "mappin"),
+        Event(id: 2, title: "Caught a pike, 2.1 kg", detail: "10:20 · released", symbol: "fish.fill"),
+    ]
+
+    @State private var likes = 12
+    @State private var liked = true
+    @State private var reviews = 1
+    @State private var loadState: LoadMoreState = .more
+    @State private var reply = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: AppSpacing.lg) {
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    SectionHeader("Today")
+                    ActivityTimeline(Self.events) { event in
+                        TimelineMarker(systemImage: event.symbol)
+                    } content: { event in
+                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                            Text(event.title).font(AppTypography.bodyEmphasis)
+                            Text(event.detail)
+                                .font(AppTypography.caption)
+                                .foregroundStyle(AppColors.Text.secondary)
+                        }
+                    }
+                    .padding(AppSpacing.lg)
+                    .cardStyle()
+                }
+                FormSection(header: "Comments") {
+                    CommentRow(author: "Timur", date: .now.addingTimeInterval(-3_600),
+                               text: AttributedString("Thin ice near the north shore, fine in the bay.")) {
+                        EmptyView()
+                    } actions: {
+                        ReactionButton(systemImage: "hand.thumbsup", selectedSystemImage: "hand.thumbsup.fill",
+                                       count: likes, isSelected: liked, accessibilityLabel: "Like") {
+                            liked.toggle()
+                            likes += liked ? 1 : -1
+                        }
+                        Button("Reply") {}.buttonStyle(.borderless)
+                    }
+                    .padding(.vertical, AppSpacing.md)
+                    CommentRow(author: "Dana", date: .now.addingTimeInterval(-600),
+                               text: AttributedString("We are going on Saturday, who is in?")) {
+                        EmptyView()
+                    } actions: {
+                        Button("Reply") {}.buttonStyle(.borderless)
+                    }
+                    .padding(.vertical, AppSpacing.md)
+                }
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    SectionHeader("Reviews")
+                    ForEach(0..<reviews, id: \.self) { index in
+                        ReviewCard(author: index.isMultiple(of: 2) ? "Marat" : "Aru", rating: index.isMultiple(of: 2) ? 5 : 4,
+                                   date: .now.addingTimeInterval(-86_400 * Double(index + 1)),
+                                   text: "Quiet spot, clean water, a good road until the last two kilometres.")
+                    }
+                    LoadMoreFooter(state: loadState, rows: 1, onLoad: { await loadMore() }) {
+                        ReviewCardSkeleton()
+                    }
+                }
+            }
+            .screenPadding()
+            .padding(.vertical, AppSpacing.md)
+            .readableWidth()
+        }
+        .scrollEdgeEffectStyle(.soft, for: .bottom)
+        .safeAreaBar(edge: .bottom) {
+            MessageComposer(text: $reply, placeholder: "Write a comment") { reply = "" }
+                .screenPadding()
+                .padding(.bottom, AppSpacing.sm)
+                .readableWidth()
+        }
+        .navigationTitle("Trip to the lake")
+        .navigationBarTitleDisplayMode(.inline)
+        .animation(AppAnimation.contentSpring, value: reviews)
+    }
+
+    private func loadMore() async {
+        loadState = .loading
+        try? await Task.sleep(for: .seconds(1))
+        reviews += 1
+        loadState = reviews >= 3 ? .end : .more
+    }
+}
+
+// MARK: - Article
+
+/// A guide to read: its photos, title and facts, who went, the text in blocks, a long note that
+/// opens, and a way to pass it on (Dalada's and Platina's guides).
+private struct ArticlePattern: View {
+    private static let blocks: [ArticleBody.Block] = [
+        .paragraph("Ice on the lake holds from late December to early March. Check it before every trip: it is thinner near the inflows and over the springs."),
+        .heading("What to take", level: 2),
+        .bullets(["Ice picks around the neck", "A rope of 15 metres", "A spud bar to test the ice ahead"]),
+        .heading("On the ice", level: 2),
+        .steps(["Walk in single file, five metres apart.", "Test the ice ahead of you every few steps.", "Turn back at dark or wet ice."]),
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                PhotoCarousel(Array(GalleryPhoto.samples.prefix(4))) { GalleryPhotoView(photo: $0) }
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    Text("Safe on the ice")
+                        .font(AppTypography.h2)
+                    MetaLine([.label("Big Almaty Lake", systemImage: "mappin"), .text("6 min read")])
+                    HStack(spacing: AppSpacing.sm) {
+                        AvatarGroup(names: ["Ayan", "Dana", "Marat", "Aru", "Timur"], maxVisible: 3, size: 32)
+                        Text("Five went in January")
+                            .font(AppTypography.bodySmall)
+                            .foregroundStyle(AppColors.Text.secondary)
+                    }
+                }
+                ArticleBody(Self.blocks)
+                ExpandableText("The lake is a protected area: the rangers at the gate ask for a fee, fires are allowed only at the marked spots, and the road closes after a heavy snowfall until it is cleared. Call the park office before you go in February.",
+                               lineLimit: 2)
+                DSButton("Share the guide", systemImage: "square.and.arrow.up", fullWidth: true) {}
+            }
+            .screenPadding()
+            .padding(.vertical, AppSpacing.md)
+            .readableWidth()
+        }
+        .navigationTitle("Guide")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Offline
+
+/// Offline: a banner over what was saved, pull to refresh, and the part that needs the network
+/// as a skeleton that gives way, or an error with Try again.
+private struct OfflinePattern: View {
+    enum Connection: String, CaseIterable, Identifiable {
+        case offline = "Offline"
+        case loading = "Loading"
+        case failed = "Failed"
+        case online = "Online"
+
+        var id: String { rawValue }
+    }
+
+    private static let saved = [("Big Almaty Lake", "drop.fill"), ("Medeu trail", "figure.hiking"), ("Kolsai Lakes", "drop.fill")]
+
+    @State private var connection: Connection = .offline
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: AppSpacing.lg) {
+                if connection == .offline {
+                    StatusBanner("You are offline. Saved places still open.", status: .warning,
+                                 systemImage: "wifi.slash")
+                }
+                FormSection(header: "Saved") {
+                    ForEach(Self.saved, id: \.0) { place in
+                        ItemRow(place.0, meta: [MetaLine([.text("Saved for offline")])], leading: .symbol(place.1))
+                    }
+                }
+                if connection == .failed {
+                    EmptyState(title: "Nearby did not load", description: "Check the connection and try again.",
+                               actionTitle: "Try again", action: { connection = .loading }, style: .error)
+                } else if connection != .offline {
+                    SkeletonReveal(isLoading: connection == .loading) {
+                        FormSection(header: "Nearby") {
+                            ItemRow("Kapchagay", detail: "70 km", meta: [MetaLine([.text("Reservoir")])], leading: .symbol("water.waves"))
+                            ItemRow("Charyn Canyon", detail: "200 km", meta: [MetaLine([.text("Canyon")])], leading: .symbol("mountain.2.fill"))
+                        }
+                    } skeleton: {
+                        CardListSkeleton(layout: .section, count: 2)
+                    }
+                }
+            }
+            .screenPadding()
+            .padding(.vertical, AppSpacing.md)
+            .readableWidth()
+        }
+        .dsRefreshable {
+            try? await Task.sleep(for: .seconds(1))
+        }
+        .navigationTitle("Places")
+        // The Gallery's own control: the states the screen goes through.
+        .safeAreaBar(edge: .bottom) {
+            Picker("Connection", selection: $connection) {
+                ForEach(Connection.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .screenPadding()
+            .padding(.bottom, AppSpacing.sm)
+        }
+        .animation(AppAnimation.contentSpring, value: connection)
+    }
+}
+
+// MARK: - Progress
+
+/// Progress towards a goal: the whole in a ring, the days in a heatmap, the parts in bars, the
+/// streak, and the medals on the way (Platina's trophies, Dalada's checklists).
+private struct ProgressPattern: View {
+    private static let parts: [(String, Double)] = [("Bronze", 0.9), ("Silver", 0.6), ("Gold", 0.35), ("Platinum", 0)]
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: AppSpacing.lg) {
+                HStack(spacing: AppSpacing.lg) {
+                    ProgressRing(progress: 0.68, size: 96, lineWidth: 8, showsTrack: true)
+                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                        Text("68%")
+                            .font(AppTypography.h2)
+                        Text("34 of 50 trophies")
+                            .font(AppTypography.bodySmall)
+                            .foregroundStyle(AppColors.Text.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(AppSpacing.lg)
+                .cardStyle()
+                FormSection(header: "By grade") {
+                    ForEach(Self.parts, id: \.0) { part in
+                        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                            HStack {
+                                Text(part.0).font(AppTypography.body)
+                                Spacer()
+                                Text(part.1.formatted(.percent.precision(.fractionLength(0))))
+                                    .font(AppTypography.bodySmall)
+                                    .foregroundStyle(AppColors.Text.secondary)
+                            }
+                            LinearProgressBar(value: part.1, animatesOnAppear: false)
+                        }
+                        .padding(.vertical, AppSpacing.md)
+                    }
+                }
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    SectionHeader("Days played")
+                    CalendarHeatmap(values: GallerySamples.spendingByDay(days: 112), weeks: 16)
+                        .padding(AppSpacing.lg)
+                        .cardStyle()
+                }
+                StreakCard(systemImage: "flame.fill", isActive: true, title: "5 days in a row",
+                           subtitle: "Play today to keep it", value: "5", valueCaption: "days")
+                AchievementProgressRow(label: "Up next:", title: "Night owl", progressText: "7 of 10 after midnight",
+                                       fraction: 0.7, systemImage: "moon.stars.fill", color: .indigo)
+                    .padding(AppSpacing.lg)
+                    .cardStyle()
+            }
+            .screenPadding()
+            .padding(.vertical, AppSpacing.md)
+            .readableWidth()
+        }
+        .navigationTitle("Progress")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

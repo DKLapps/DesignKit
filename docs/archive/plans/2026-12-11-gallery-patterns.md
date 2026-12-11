@@ -1,8 +1,9 @@
 ---
-status: draft
+status: done
 kind: design
 created: 2026-12-11
 updated: 2026-12-11
+approved: 2026-12-11
 tasks: [2026-12-11-gallery-patterns]
 ---
 # Six more screens in the Gallery's Patterns

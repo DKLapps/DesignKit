@@ -1,11 +1,13 @@
 ---
-status: ready
+status: done
 type: feature
 priority: 2
 size: m
 created: 2026-12-11
 updated: 2026-12-11
-plan: plans/2026-12-11-gallery-patterns.md
+branch: claude/project-thread-xxu51g
+plan: archive/plans/2026-12-11-gallery-patterns.md
+pr: 153
 ---
 # Six more screens in the Gallery's Patterns
 
@@ -21,4 +23,4 @@ Done when:
 - a page snapshot of one of them in `GalleryPagesSnapshotTests`, recorded by CI;
 - CI is green.
 
-Notes: the plan is plans/2026-12-11-gallery-patterns.md. Proposed to the owner on 2026-12-11.
+Notes: the plan is archive/plans/2026-12-11-gallery-patterns.md. Proposed to the owner on 2026-12-11.

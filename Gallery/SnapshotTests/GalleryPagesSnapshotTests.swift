@@ -51,6 +51,12 @@ extension ComponentSnapshots {
         @Test func snapCardPickerCenteredPage() async {
             await assertPageSnapshot(NavigationStack { CenteredPickerSection() }, page: "Centered")
         }
+
+        /// Patterns → Profile: a whole screen of components (the Avatar, StatsStrip, StreakCard,
+        /// medals and friends), in the readable column.
+        @Test func profilePattern() async {
+            await assertPageSnapshot(NavigationStack { ProfilePattern() })
+        }
     }
 }
 

@@ -15,6 +15,6 @@ that shows every component, and the tooling the apps run (lint, migrations, the 
 package, no app logic. Its consumers and how each depends on it: [CLAUDE.md](../CLAUDE.md).
 
 Now: 9.0.0, Phosphor as the default icon set and the old colour names removed
-([migration-9.0.md](migration-9.0.md)); next, six more screens in the Gallery's Patterns.
+([migration-9.0.md](migration-9.0.md)); the Gallery's Patterns show thirteen whole screens.
 Releases are numbered at merge by the release bot; the apps follow by their DesignKit update
 workflows. Open work: [backlog/](backlog/).
