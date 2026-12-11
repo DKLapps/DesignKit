@@ -80,9 +80,12 @@ scripts/               snapshot-tests.sh (CI and local runs of the snapshot test
                        major), sync_agents_block.py (docs/agents.md into an app's CLAUDE.md)
                        build_symbols.py: Icons/phosphor → DesignKitPhosphor's custom symbols and
                        their table (8.29.0; --import, --unmapped, --check)
+                       build_pilot_icons.py: Icons/pilot → the Gallery's own-style pilot
+                       symbols (docs/plans/2026-12-11-icon-style-pilot.md)
 Icons/                 the icon set's sources: phosphor/ (SVGs by weight, symbols.json = the Apple
                        name → its Phosphor icon or null, LICENSE); build_symbols.py writes them
-                       into DesignKitPhosphor (docs/design-system.md, "Symbol sets")
+                       into DesignKitPhosphor (docs/design-system.md, "Symbol sets");
+                       pilot/source/ (DesignKit's own line icons as centre lines, a pilot)
 .github/scripts/       ci_changes.py (CI's What to build job: whether a run needs the macOS
                        jobs), changelog.py (CI's Changelog job, release notes),
                        gallery_coverage.py (CI fails a page without code, 8.27.0), gallery_badges.py (CI's

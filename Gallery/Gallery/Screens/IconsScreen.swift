@@ -7,6 +7,8 @@
 //  Apple symbols it stands in for: side by side in every weight and scale, in text, in rows, in a
 //  real tab bar, a menu, a toolbar and the symbol effects, and every pair of the table with the
 //  names that stay Apple's. The canvas's Icons switch turns the components to Phosphor.
+//  "Own style (pilot)" sets DesignKit's own line icons beside both (Icons/pilot,
+//  scripts/build_pilot_icons.py, docs/plans/2026-12-11-icon-style-pilot.md).
 //
 
 import SwiftUI
@@ -42,6 +44,21 @@ enum IconSamples {
     }
 }
 
+/// The icon style pilot: DesignKit's own line icons, custom symbols in the Gallery's
+/// Assets.xcassets/Pilot (scripts/build_pilot_icons.py), named `dk.<Apple name>`.
+enum PilotIcons {
+    static let names = [
+        "house", "magnifyingglass", "plus", "xmark", "checkmark", "trash", "pencil", "bell",
+        "gearshape", "square.and.arrow.up", "heart", "star", "sparkles", "person.2", "calendar",
+        "chart.pie", "creditcard", "fork.knife", "car", "fish", "tent", "map", "trophy",
+        "gamecontroller",
+    ]
+
+    static func image(_ name: String) -> Image {
+        Image("dk.\(name)")
+    }
+}
+
 struct IconsScreen: View {
     @State private var weight: Font.Weight = .regular
     @State private var scale: Image.Scale = .medium
@@ -70,6 +87,7 @@ struct IconsScreen: View {
     var body: some View {
         ShowcasePage(title: "Icons") {
             sideBySide
+            ownStyle
             inText
             inRows
             system
@@ -131,6 +149,87 @@ struct IconsScreen: View {
                     .frame(minWidth: AppIconSize.xxl)
             }
         }
+    }
+
+    // MARK: Own style (pilot)
+
+    private var ownStyle: some View {
+        ShowcaseSection(title: "Own style (pilot)",
+                        subtitle: "DesignKit's own line icons beside Apple and Phosphor, at the weight, scale and text set above") {
+            HStack(spacing: AppSpacing.md) {
+                Spacer(minLength: 0)
+                ForEach(["Apple", "Phosphor", "Own"], id: \.self) { title in
+                    Text(verbatim: title)
+                        .font(AppTypography.caption2.weight(.semibold))
+                        .foregroundStyle(AppColors.Text.tertiary)
+                        .frame(minWidth: AppIconSize.xxl)
+                }
+            }
+            .padding(.horizontal, AppSpacing.lg)
+
+            VStack(spacing: 0) {
+                ForEach(PilotIcons.names, id: \.self) { name in
+                    HStack(spacing: AppSpacing.md) {
+                        Text(verbatim: name)
+                            .font(AppTypography.caption.monospaced())
+                            .foregroundStyle(AppColors.Text.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        HStack(spacing: AppSpacing.md) {
+                            ForEach(IconSamples.sets, id: \.self) { set in
+                                styled(Image(symbol: name, in: set).symbolVariant(fill ? .fill : .none))
+                            }
+                            styled(PilotIcons.image(name))
+                        }
+                    }
+                    .padding(.vertical, AppSpacing.sm)
+                    if name != PilotIcons.names.last { Divider() }
+                }
+            }
+            .padding(.horizontal, AppSpacing.lg)
+            .cardStyle()
+
+            VStack(alignment: .leading, spacing: AppSpacing.md) {
+                Text("Own")
+                    .font(AppTypography.caption.weight(.semibold))
+                    .foregroundStyle(AppColors.Text.secondary)
+                pilotLabel("Coffee and lunch", icon: "fork.knife", font: AppTypography.body)
+                pilotLabel("Petrol", icon: "car", font: AppTypography.bodyEmphasis)
+                pilotLabel("First platinum", icon: "trophy", font: AppTypography.h3)
+                pilotLabel("Trip to the lake", icon: "tent", font: AppTypography.h1)
+                HStack(spacing: AppSpacing.lg) {
+                    ForEach(["house", "magnifyingglass", "plus", "bell", "person.2"], id: \.self) { name in
+                        PilotIcons.image(name)
+                            .font(.system(size: AppIconSize.md, weight: .medium))
+                            .foregroundStyle(AppColors.accent)
+                            .frame(width: AppIconSize.Tile.sm, height: AppIconSize.Tile.sm)
+                            .background(AppColors.pale(AppColors.accent), in: Circle())
+                    }
+                }
+            }
+            .foregroundStyle(AppColors.Text.primary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(AppSpacing.lg)
+            .cardStyle()
+
+            Text("A pilot, in the Gallery only: 24 icons drawn once as centre lines on Phosphor's grid, round caps and joins, a stroke of 18 units at Regular. Each of the nine weights is its own stroke of the same lines, from 6 units at Ultralight to 32 at Black, so every weight differs as Apple's do. No filled set yet: Fill shows the outline.")
+                .font(AppTypography.caption)
+                .foregroundStyle(AppColors.Text.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func pilotLabel(_ title: String, icon: String, font: Font) -> some View {
+        Label { Text(title) } icon: { PilotIcons.image(icon) }
+            .font(font)
+    }
+
+    private func styled(_ image: Image) -> some View {
+        image
+            .font(textSize.font)
+            .fontWeight(weight)
+            .imageScale(scale)
+            .foregroundStyle(AppColors.Text.primary)
+            .frame(minWidth: AppIconSize.xxl)
     }
 
     // MARK: In text
