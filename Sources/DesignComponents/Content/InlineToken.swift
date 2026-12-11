@@ -39,6 +39,8 @@ public struct InlineToken {
         case trend(direction: TrendBadge.Direction, color: Color)
         /// An action in the text colour of links, with a chevron; a tap opens the link.
         case link
+        /// The link's own words as plain text: a link that names nothing the app can show.
+        case plain
     }
 
     /// Nil for an action that keeps the link's own words.
@@ -86,6 +88,12 @@ public struct InlineToken {
     public static func link(_ title: String? = nil, accessibilityLabel: String? = nil) -> InlineToken {
         InlineToken(title: title, symbol: nil, image: nil, kind: .link, accessibilityLabel: accessibilityLabel)
     }
+}
+
+public extension InlineToken {
+    /// The link's own words as plain text, not a link: for a link that names something the app
+    /// cannot show (a deleted category, a figure that is not there).
+    static let plain = InlineToken(title: nil, symbol: nil, image: nil, kind: .plain, accessibilityLabel: nil)
 }
 
 public extension EnvironmentValues {
@@ -148,6 +156,8 @@ extension InlineToken {
                 Text(verbatim: capsuleRoom),
                 Text(Image(symbol: "chevron.forward")).fontWeight(.semibold).foregroundStyle(AppColors.Text.action),
             ])
+        case .plain:
+            return Text(verbatim: self.title ?? words)
         }
     }
 
