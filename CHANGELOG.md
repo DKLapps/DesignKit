@@ -17,6 +17,16 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.0.1 - 2026-12-11
+
+Six more whole screens in the Gallery's Patterns.
+[#153](https://github.com/DKLapps/DesignKit/pull/153)
+
+### Gallery and tooling
+
+- Patterns: Search (`.dsSearchSuggestions`, `ItemRow`s in a `FormSection`, `EmptyState`), Profile (`Avatar`, `StatsStrip`, `StreakCard`, `AchievementMedal`s, `PersonRow`s), Activity (`ActivityTimeline`, `CommentRow`s with `ReactionButton`, `ReviewCard`s that load page by page, `MessageComposer`), Article (`PhotoCarousel`, `MetaLine`, `AvatarGroup`, `ArticleBody`, `ExpandableText`), Offline and error (`StatusBanner`, `SkeletonReveal`, `EmptyState(style: .error)`, `.dsRefreshable`) and Progress (`ProgressRing`, `LinearProgressBar`s, `CalendarHeatmap`, `StreakCard`, a `.holographic` `AchievementMedal`).
+- A page snapshot of the Profile pattern (`GalleryPagesSnapshotTests.profilePattern`).
+
 ## 9.0.0 - 2026-12-11
 
 A major release: Phosphor is the default icon set, and the names deprecated in 8.0.0 and 8.21.0 are gone. Tenra, Dalada and Platina already draw Phosphor and use none of the removed names, so their code moves without changes; an app that has not moved runs `scripts/migrate.py --from <its version> --to 9.0.0` ([docs/migration-9.0.md](docs/migration-9.0.md)).
