@@ -13,13 +13,18 @@ lines, all nine weights differ, as Apple's do, where Phosphor has four.
 Larger scales draw a thinner line (`SCALE_STROKE`): a symbol at the large scale strokes 82% of
 the width, at the medium 94%, so a big symbol does not read heavier than a small one.
 
-The filled set, `dk.<Apple name>.fill`, follows each path's `data-fill` role:
+The filled set, `dk.<Apple name>.fill`, paints each path's `data-fill` role in the source's
+order, so a later path paints over an earlier one:
 
     body      stroked and filled inside (an open path closes with a straight line)
     line      stroked, as in the outline
-    cut       its stroke cut out of the fill (details: dots, stripes, folds)
-    cutline   cut out where it crosses the fill, stroked where it leaves it
-    hole      its inside cut out of the fill (a door, a window, a gear's centre)
+    cut       its stroke cut out (details inside a body: dots, short lines)
+    split     a cut that crosses the outline: its open ends run on past the edge, so no sliver
+              of the outline is left beside it (a stripe, a fold, a band)
+    hole      its inside cut out; an open hole's ends run on past the edge too, so a door opens
+              through the base instead of leaving a thin line under it
+    cutline   cut out where it crosses the fill, painted where it leaves it (an arrow out of a box)
+    gap       a halo of twice the stroke cut out, before a front figure is painted over a back one
     skip      left out of the fill
 
 A path with `data-only="fill"` (and `display="none"`) is drawn in the filled set alone. An icon
@@ -31,6 +36,11 @@ the package and the apps do not see the pilot.
     pip install svgelements==1.9.6 skia-pathops==0.9.2
     python3 scripts/build_pilot_icons.py            # writes the symbol sets
     python3 scripts/build_pilot_icons.py --check    # fails when they are out of date
+    python3 scripts/build_pilot_icons.py --sheet /tmp/icons.html   # the review sheet (below)
+
+The review sheet sets every symbol set, outline beside fill, at 24 px and enlarged at the small,
+medium and large scales and at Black, on light and dark: the drawing rules (the plan's "Drawing
+rules") are checked on it before a change is pushed.
 """
 from __future__ import annotations
 
@@ -57,7 +67,9 @@ STROKES = {
 }
 # The share of the width each scale strokes: a large symbol draws a thinner line.
 SCALE_STROKE = {"S": 1.0, "M": 0.94, "L": 0.82}
-ROLES = {"body", "line", "cut", "cutline", "hole", "skip"}
+ROLES = {"body", "line", "cut", "split", "hole", "cutline", "gap", "skip"}
+# How far a split or an open hole runs on past its ends, in grid units: past the widest stroke.
+RUN_ON = 40.0
 
 
 def read_source(svg_file: FilePath) -> list[tuple[str, str, bool]]:
@@ -72,6 +84,57 @@ def read_source(svg_file: FilePath) -> list[tuple[str, str, bool]]:
     if not paths:
         raise SystemExit(f"{svg_file}: no <path>")
     return paths
+
+
+def run_on(data: str) -> str:
+    """The path with each open subpath's ends carried on along their tangents by `RUN_ON`."""
+    def xy(point) -> str:
+        return f"{point.x:.3f} {point.y:.3f}"
+
+    def text(segment) -> str:
+        if isinstance(segment, Line):
+            return f"L{xy(segment.end)}"
+        if isinstance(segment, CubicBezier):
+            return f"C{xy(segment.control1)} {xy(segment.control2)} {xy(segment.end)}"
+        if isinstance(segment, QuadraticBezier):
+            return f"Q{xy(segment.control)} {xy(segment.end)}"
+        if isinstance(segment, Arc):
+            return " ".join(text(cubic) for cubic in segment.as_cubic_curves())
+        return "Z"
+
+    def away(point, toward, distance):
+        length = ((point.x - toward.x) ** 2 + (point.y - toward.y) ** 2) ** 0.5
+        if length == 0:
+            return point
+        return type(point)(point.x + (point.x - toward.x) / length * distance,
+                           point.y + (point.y - toward.y) / length * distance)
+
+    def inner(segment, at_start: bool):
+        """The point the tangent at an end comes from."""
+        if isinstance(segment, CubicBezier):
+            return segment.control1 if at_start else segment.control2
+        if isinstance(segment, Arc):
+            cubics = list(segment.as_cubic_curves())
+            return cubics[0].control1 if at_start else cubics[-1].control2
+        if isinstance(segment, QuadraticBezier):
+            return segment.control
+        return segment.end if at_start else segment.start
+
+    parts = []
+    for subpath in Path(data).as_subpaths():
+        segments = [segment for segment in subpath.segments() if not isinstance(segment, Move)]
+        if not segments:
+            continue
+        closed = isinstance(segments[-1], Close)
+        body = " ".join(text(segment) for segment in segments)
+        first, last = segments[0], segments[-1]
+        if closed:
+            parts.append(f"M{xy(first.start)} {body}")
+            continue
+        start = away(first.start, inner(first, True), RUN_ON)
+        end = away(last.end, inner(last, False), RUN_ON)
+        parts.append(f"M{xy(start)} L{xy(first.start)} {body} L{xy(end)}")
+    return " ".join(parts)
 
 
 def centre_lines(data: str, where: FilePath) -> pathops.Path:
@@ -171,16 +234,21 @@ def outline(paths: list[tuple[pathops.Path, str]], width: float) -> Path:
 
 
 def filled(paths: list[tuple[pathops.Path, str]], width: float) -> Path:
-    """The filled set: bodies and lines, then the cuts, holes and cut lines (`data-fill`)."""
-    shape = union([stroked(lines, width) for lines, role in paths if role in ("body", "line")]
-                  + [inside(lines) for lines, role in paths if role == "body"])
+    """The filled set: each path's role (`data-fill`) painted in the source's order."""
+    shape = pathops.Path()
     for lines, role in paths:
-        if role == "cut":
+        if role == "body":
+            shape = union([shape, stroked(lines, width), inside(lines)])
+        elif role == "line":
+            shape = union([shape, stroked(lines, width)])
+        elif role in ("cut", "split"):
             shape = pathops.op(shape, stroked(lines, width), pathops.PathOp.DIFFERENCE)
         elif role == "hole":
             shape = pathops.op(shape, inside(lines), pathops.PathOp.DIFFERENCE)
         elif role == "cutline":
             shape = pathops.op(shape, stroked(lines, width), pathops.PathOp.XOR)
+        elif role == "gap":
+            shape = pathops.op(shape, stroked(lines, width * 2), pathops.PathOp.DIFFERENCE)
     return to_svg_path(shape)
 
 
@@ -193,22 +261,60 @@ def styles(paths: list[tuple[pathops.Path, str]], draw) -> dict[str, dict[str, P
 def build() -> dict[str, str]:
     files = dict(build_symbols.CATALOG_CONTENTS)
     for source in sorted(SOURCES.glob("*.svg")):
-        paths = [(centre_lines(data, source), role, only) for data, role, only in read_source(source)]
+        source_paths = read_source(source)
         name = f"{PREFIX}.{source.stem}"
-        lines = [(path, role) for path, role, only in paths if not only]
+        lines = [(centre_lines(data, source), role) for data, role, only in source_paths if not only]
         files.update(build_symbols.symbol_set(name, build_symbols.template(name, styles(lines, outline))))
-        fill = [(path, role) for path, role, _ in paths if role != "skip"]
+        # In the filled set a split and an open hole run on past their ends (`run_on`).
+        fill = [(centre_lines(run_on(data) if role in ("split", "hole") else data, source), role)
+                for data, role, _ in source_paths if role != "skip"]
         if any(role == "body" for _, role in fill):
             files.update(build_symbols.symbol_set(
                 f"{name}.fill", build_symbols.template(f"{name}.fill", styles(fill, filled))))
     return files
 
 
+def sheet(files: dict[str, str]) -> str:
+    """A light and dark HTML page of every set: outline and fill, 24 px, then S, M, L and Black."""
+    def variants(svg: str) -> dict[str, str]:
+        return dict(re.findall(r'<g id="([^"]+)" transform="matrix\(1 0 0 1 [^)]*\)">\s*<path d="([^"]+)"/>', svg))
+
+    def picture(drawing: str, scale: float, size: int) -> str:
+        box = f"{-60 * scale:g} {-100 * scale:g} {120 * scale:g} {120 * scale:g}"
+        return f'<svg width="{size}" height="{size}" viewBox="{box}"><path d="{drawing}" fill="currentColor"/></svg>'
+
+    rows = []
+    for path in sorted(name for name in files if name.endswith(".svg") and not name.endswith(".fill.svg")):
+        name = path.split("/")[-1][:-4]
+        cells = []
+        for set_path in (path, path.replace(f"{name}.symbolset/{name}.svg", f"{name}.fill.symbolset/{name}.fill.svg")):
+            if set_path not in files:
+                cells.append("<td></td>")
+                continue
+            drawn = variants(files[set_path])
+            cells.append("<td>" + picture(drawn["Regular-M"], 1, 24) + "".join(
+                picture(drawn[variant], scale, 72)
+                for variant, scale in (("Regular-S", 0.783), ("Regular-M", 1), ("Regular-L", 1.29), ("Black-M", 1)))
+                + "</td>")
+        rows.append(f"<tr><th>{name}</th>{''.join(cells)}</tr>")
+    table = "<table><tr><th></th><th>Outline: 24 px, S, M, L, Black</th><th>Fill</th></tr>" + "".join(rows) + "</table>"
+    style = ("body{margin:0;display:flex;font:12px system-ui}section{padding:12px}"
+             "th{text-align:left;font-weight:500}td{padding:4px 16px 4px 0}svg{vertical-align:middle;margin-right:6px}")
+    return (f"<!doctype html><meta charset=utf-8><title>Pilot icons</title><style>{style}</style>"
+            f'<section style="background:#fff;color:#111">{table}</section>'
+            f'<section style="background:#111;color:#eee">{table}</section>')
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail when the symbol sets are out of date")
+    parser.add_argument("--sheet", metavar="HTML", help="write the review sheet to this file")
     args = parser.parse_args(argv)
     files = build()
+    if args.sheet:
+        FilePath(args.sheet).write_text(sheet(files), encoding="utf-8")
+        print(f"wrote the review sheet to {args.sheet}")
+        return 0
     sets = sum(1 for name in files if name.endswith(".svg"))
     if args.check:
         if build_symbols.on_disk(CATALOG) != files:

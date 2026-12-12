@@ -1676,7 +1676,7 @@ private struct InlineTokenPage: View {
             name: "InlineToken",
             summary: "A link inside a line of Markdown drawn as a capsule with an icon and a name in its colour, a value, a change or an action.",
             since: "9.2.0",
-            apps: [],
+            apps: [.tenra],
             canvas: .fill,
             notes: [
                 "Set .inlineTokens { url in … } above ArticleBody or MessageBubble(markdown:); a link it returns nil for stays an ordinary link.",
