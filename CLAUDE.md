@@ -85,7 +85,8 @@ scripts/               snapshot-tests.sh (CI and local runs of the snapshot test
 Icons/                 the icon set's sources: phosphor/ (SVGs by weight, symbols.json = the Apple
                        name → its Phosphor icon or null, LICENSE); build_symbols.py writes them
                        into DesignKitPhosphor (docs/design-system.md, "Symbol sets");
-                       pilot/source/ (DesignKit's own line icons as centre lines, a pilot)
+                       pilot/source/ (DesignKit's own icons as centre lines, with fill and
+                       tint roles, a pilot)
 .github/scripts/       ci_changes.py (CI's What to build job: whether a run needs the macOS
                        jobs), changelog.py (CI's Changelog job, release notes),
                        gallery_coverage.py (CI fails a page without code, 8.27.0), gallery_badges.py (CI's

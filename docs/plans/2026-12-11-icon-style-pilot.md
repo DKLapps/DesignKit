@@ -2,7 +2,7 @@
 status: in-progress
 kind: design
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-12
 approved: 2026-12-11
 tasks: [2026-12-11-icon-style-pilot]
 ---
@@ -19,8 +19,18 @@ whole set.
 
 - Phosphor's 256-unit grid and drawing area, so the symbols size and sit on the text as the
   Phosphor ones do (`scripts/build_symbols.py`'s template and sizing).
-- Line icons drawn once as centre lines, round caps and joins, 18 units at Regular (Phosphor's
-  regular is 16), outer corners of 24 to 28 units, small details as round dots.
+- Drawn once as centre lines, round caps and joins, 18 units at Regular (Phosphor's regular is
+  16), outer corners of 24 to 28 units, small details as round dots.
+- Tint (the owner's choice of 2026-12-12, after "too plain" on the third build and Hugeicons'
+  Bulk and Twotone as references): two layers, a light body (the template's secondary layer)
+  under its details in full ink (the primary layer): the house's walls light under a dark roof
+  and door, the pie light with its slice solid. Each path's `data-tint` role says where it goes:
+  `body` (stroked and filled, light), `faint` (stroked, light), `line` (stroked, ink), `solid`
+  (stroked and filled, ink), `ring` (a line whose inside is cut out of the body), `skip`. The
+  body keeps a gap of 9 units around every detail, so the layers never touch and the symbol still
+  reads in one colour (monochrome), and a piece of body thinner than the stroke is dropped.
+  Hierarchical paints the body lighter, palette in a second colour. `plus`, `xmark` and
+  `checkmark` are one layer of ink.
 - Nine true weights: each weight is its own stroke of the same centre lines, Ultralight 6 to
   Black 32 units, where Phosphor has four line weights.
 - A thinner line at larger scales: the large scale strokes 82% of the width, the medium 94%
@@ -59,13 +69,14 @@ change is pushed.
 - Sources: `Icons/pilot/source/<Apple name>.svg`, centre lines at `stroke-width="18"`, each
   path with its fill role; the skill's `icon_tool.py audit --use-size 24` passes on them with no
   finding.
-- `scripts/build_pilot_icons.py` strokes each source at the nine widths (skia-pathops), unites
-  the outlines and writes `dk.<Apple name>` symbol sets into the Gallery's
-  `Assets.xcassets/Pilot` with `build_symbols.template` (a drawing per scale), and
+- `scripts/build_pilot_icons.py` strokes each source at the nine widths (skia-pathops), paints
+  the tint roles into two layers and writes `dk.<Apple name>` symbol sets into the Gallery's
+  `Assets.xcassets/Pilot` with `build_symbols.template` (a drawing per scale, `layers:` writes
+  the hierarchical, palette and monochrome annotations of template 3.0), and
   `dk.<Apple name>.fill` from the fill roles. About 65 KB a symbol set in the catalog.
 - The Gallery's Foundations, Icons, "Own style (pilot)": the 24 icons beside Apple's and
-  Phosphor's at the page's weight, scale and text, in labels and on row tiles. The package and
-  the apps do not see the pilot.
+  Phosphor's at the page's weight, scale and text, in labels and on row tiles, in hierarchical,
+  palette or monochrome rendering. The package and the apps do not see the pilot.
 
 ## Animation
 
@@ -81,16 +92,15 @@ DesignKit symbol effect, by meaning).
   Before the whole set: the template's draw annotations are to be checked (SF Symbols 7 exports a
   sample) and shown on a few pilot icons in the Gallery.
 - Effects by layer, variable colour (`.symbolPulse(.working)`) and hierarchical colour need
-  layers. The fill roles give them: the body one layer, the details (lines, cuts) another, and an
-  icon that fills in steps (a signal, a volume) a layer per step. The script writes each role
-  into its own layer of the template.
+  layers. The tint roles give them (the fourth build): the body one layer, the details another;
+  an icon that fills in steps (a signal, a volume) would have a layer per step.
 - Magic Replace between an outline and its fill (`.symbolMagicReplace()`): the names are
   `dk.<name>` and `dk.<name>.fill`, as Apple's pairs; to be checked in the Gallery with the layers.
 
 ## What a whole set would take
 
 Phosphor covers 478 distinct icons in `Icons/phosphor/symbols.json`. With this pipeline a
-whole set is one centre-line drawing per icon with its fill roles, about 480 drawings
+whole set is one centre-line drawing per icon with its fill and tint roles, about 480 drawings
 (the filled set comes from them), drawn and reviewed in batches of 30 to 50 over several sessions, then a
 `DesignKitTheme.symbols` case and the build of `build_symbols.py` from these sources. The cost
 is session time and the owner's review of each batch, not a paid API.
@@ -101,6 +111,8 @@ is session time and the owner's review of each batch, not a paid API.
   large sizes, and a filled set is wanted. Both done in the second build.
 - 2026-12-12, second build: the filled set's flaws above; fixed by the drawing rules, the
   painting order and the run-on cuts and holes.
-- Next (2026-12-11): the owner looks at the second build; if it is liked, the whole set is drawn
-  and replaces Phosphor, with animation planned in (above). Nothing of the whole set starts
-  before that answer.
+- 2026-12-12, third build: better, but the icons are too plain. Five directions were mocked
+  (icons/style-directions.png and -2.png in the project files); the owner chose D, Tint.
+- Next: the owner looks at the Tint build; if it is liked, the whole set is drawn and replaces
+  Phosphor, with animation planned in (above). Nothing of the whole set starts before that
+  answer.
