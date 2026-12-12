@@ -2874,7 +2874,7 @@ init(_ blocks: [Block], spacing: CGFloat = AppSpacing.md)
 
 A link inside a line of Markdown drawn as a capsule with an icon and a name in its colour, a value, a change or an action.
 
-Since 9.2.0 · Apps: none yet
+Since 9.2.0 · Apps: Tenra
 
 - `InlineToken` in `Sources/DesignComponents/Content/InlineToken.swift`
   What a link inside a line of Markdown is drawn as.
