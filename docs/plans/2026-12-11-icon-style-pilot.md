@@ -26,9 +26,33 @@ whole set.
 - A thinner line at larger scales: the large scale strokes 82% of the width, the medium 94%
   (the owner's ask of 2026-12-11, after the first TestFlight build).
 - A filled set from the same lines (the owner's ask of 2026-12-11): each path of a source has a
-  role (`data-fill`: body, line, cut, cutline, hole, skip), and the script fills the bodies and
+  role (`data-fill`: body, line, cut, split, hole, cutline, gap, skip), painted in the
+  source's order; the script fills the bodies and
   cuts the details out of them, in the nine weights too. `plus`, `xmark`, `checkmark` and
   `magnifyingglass` have none, as Apple's have none.
+
+## Drawing rules
+
+The owner's review of the second build (2026-12-12) found flaws in the filled set: a sliver of
+the outline left beside a cut (the pencil's band, the house's door, the card's stripe), parts of
+the pie that ran together, a back figure that showed through the front one (`person.2`), an
+arrow whose head broke on the box (`square.and.arrow.up`). Every icon is drawn to these rules,
+and the review sheet (`build_pilot_icons.py --sheet`) shows each one, outline and fill, at 24 px
+and enlarged at the small, medium and large scales and at Black, on light and dark, before a
+change is pushed.
+
+1. A cut that meets the outline goes through it (`split`), and an open hole opens through the
+   edge (a door through the base): no sliver thinner than the stroke is left anywhere.
+2. Separate parts keep a gap of at least the Regular stroke in the outline and in the fill (the
+   pie's slice stands 36 units off).
+3. Details stay apart at every weight up to Black: spacing at least the Black stroke plus 4
+   units (32 + 4: the fork's tines 36 apart, the share arrow's head clear of the box).
+4. A figure behind another is cut by a halo of the front one (`gap`), and the front one is
+   painted after it: the source is in painting order.
+5. A line that leaves a body changes colour where it crosses it (`cutline`: cut inside,
+   painted outside) and is listed before anything painted over it, so nothing toggles twice.
+6. Each icon is checked against Apple's and Phosphor's of the same name on the Gallery's
+   Icons page, in both sets.
 
 ## How it is built
 
@@ -75,6 +99,8 @@ is session time and the owner's review of each batch, not a paid API.
 
 - 2026-12-11, first build: the style is liked as it is; the line is to be a little thinner at
   large sizes, and a filled set is wanted. Both done in the second build.
+- 2026-12-12, second build: the filled set's flaws above; fixed by the drawing rules, the
+  painting order and the run-on cuts and holes.
 - Next (2026-12-11): the owner looks at the second build; if it is liked, the whole set is drawn
   and replaces Phosphor, with animation planned in (above). Nothing of the whole set starts
   before that answer.
