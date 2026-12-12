@@ -1,13 +1,25 @@
 #!/usr/bin/env python3
-"""The icon style pilot (docs/plans/2026-12-11-icon-style-pilot.md): DesignKit's own line icons,
-drawn once as centre lines, become custom symbols in nine true weights for the Gallery, with a
-filled set made from the same lines.
+"""The icon style pilot (docs/plans/2026-12-11-icon-style-pilot.md): DesignKit's own icons,
+drawn once as centre lines, become custom symbols in nine true weights for the Gallery, in two
+layers (Tint: a light body under its details in full ink), with a filled set made from the same
+lines.
 
 Each `Icons/pilot/source/<Apple name>.svg` is a 256-unit drawing of centre lines (Phosphor's
 grid, so the symbols size like Phosphor's), stroked at 18 units with round caps and joins. The
-script strokes every centre line at each weight's width (Ultralight 6 to Black 32), unites the
-outlines and writes a static template, `dk.<Apple name>`, with `build_symbols.template`, so the
-symbols sit on the text like the Phosphor ones. As each weight is its own stroke of the same
+script strokes every centre line at each weight's width (Ultralight 6 to Black 32), paints each
+path's `data-tint` role into its layer and writes a static template, `dk.<Apple name>`, with
+`build_symbols.template`, so the symbols sit on the text like the Phosphor ones:
+
+    body      stroked and filled inside, in the light body (the secondary layer)
+    faint     stroked, in the light body
+    line      stroked, in ink (the primary layer); the default
+    solid     stroked and filled inside, in ink
+    ring      a line whose inside is cut out of the body too (the gear's hub)
+    skip      left out
+
+The body keeps a gap of `GAP` around every detail, so the layers never touch and the symbol
+reads in one colour too, and a piece of it thinner than the stroke is dropped. An icon with no
+`body` is one layer of ink. As each weight is its own stroke of the same
 lines, all nine weights differ, as Apple's do, where Phosphor has four.
 
 Larger scales draw a thinner line (`SCALE_STROKE`): a symbol at the large scale strokes 82% of
@@ -17,7 +29,7 @@ The filled set, `dk.<Apple name>.fill`, paints each path's `data-fill` role in t
 order, so a later path paints over an earlier one:
 
     body      stroked and filled inside (an open path closes with a straight line)
-    line      stroked, as in the outline
+    line      stroked
     cut       its stroke cut out (details inside a body: dots, short lines)
     split     a cut that crosses the outline: its open ends run on past the edge, so no sliver
               of the outline is left beside it (a stripe, a fold, a band)
@@ -27,7 +39,8 @@ order, so a later path paints over an earlier one:
     gap       a halo of twice the stroke cut out, before a front figure is painted over a back one
     skip      left out of the fill
 
-A path with `data-only="fill"` (and `display="none"`) is drawn in the filled set alone. An icon
+A path with `data-only="fill"` (and `display="none"`) is drawn in the filled set alone, with
+`data-only="tint"` in the two-layer set alone. An icon
 with no `body` path has no filled set, as Apple's `plus` has none.
 
 The symbols go into the Gallery's asset catalog only (Gallery/Gallery/Assets.xcassets/Pilot):
@@ -38,7 +51,7 @@ the package and the apps do not see the pilot.
     python3 scripts/build_pilot_icons.py --check    # fails when they are out of date
     python3 scripts/build_pilot_icons.py --sheet /tmp/icons.html   # the review sheet (below)
 
-The review sheet sets every symbol set, outline beside fill, at 24 px and enlarged at the small,
+The review sheet sets every symbol set, two layers (the body at 40%) beside fill, at 24 px and enlarged at the small,
 medium and large scales and at Black, on light and dark: the drawing rules (the plan's "Drawing
 rules") are checked on it before a change is pushed.
 """
@@ -68,19 +81,26 @@ STROKES = {
 # The share of the width each scale strokes: a large symbol draws a thinner line.
 SCALE_STROKE = {"S": 1.0, "M": 0.94, "L": 0.82}
 ROLES = {"body", "line", "cut", "split", "hole", "cutline", "gap", "skip"}
+TINT_ROLES = {"body", "faint", "line", "solid", "ring", "skip"}
+# The gap the tinted set keeps between its body and its details, in grid units.
+GAP = 9.0
+# The tinted set's layers, from the bottom up: the light body, then the details in full ink.
+LAYERS = ["secondary", "primary"]
 # How far a split or an open hole runs on past its ends, in grid units: past the widest stroke.
 RUN_ON = 40.0
 
 
-def read_source(svg_file: FilePath) -> list[tuple[str, str, bool]]:
-    """(path data, fill role, filled set only) of each path of a source."""
+def read_source(svg_file: FilePath) -> list[tuple[str, str, list[str], str]]:
+    """(path data, fill role, tint roles, the one set it is drawn in or "") of each path."""
     paths = []
     for attributes in re.findall(r"<path\s([^>]*)/?>", svg_file.read_text(encoding="utf-8")):
         fields = dict(re.findall(r'([\w-]+)="([^"]*)"', attributes))
         role = fields.get("data-fill", "line")
-        if role not in ROLES:
-            raise SystemExit(f"{svg_file}: unknown data-fill {role!r}")
-        paths.append((fields["d"], role, fields.get("data-only") == "fill"))
+        tint = fields.get("data-tint", "line").split()
+        only = fields.get("data-only", "")
+        if role not in ROLES or not set(tint) <= TINT_ROLES or only not in ("", "fill", "tint"):
+            raise SystemExit(f"{svg_file}: unknown data-fill, data-tint or data-only in {attributes}")
+        paths.append((fields["d"], role, tint, only))
     if not paths:
         raise SystemExit(f"{svg_file}: no <path>")
     return paths
@@ -228,11 +248,6 @@ def to_svg_path(path: pathops.Path) -> Path:
     return Path(" ".join(pen.parts))
 
 
-def outline(paths: list[tuple[pathops.Path, str]], width: float) -> Path:
-    """The outline set: every centre line stroked."""
-    return to_svg_path(union([stroked(lines, width) for lines, _ in paths]))
-
-
 def filled(paths: list[tuple[pathops.Path, str]], width: float) -> Path:
     """The filled set: each path's role (`data-fill`) painted in the source's order."""
     shape = pathops.Path()
@@ -252,6 +267,39 @@ def filled(paths: list[tuple[pathops.Path, str]], width: float) -> Path:
     return to_svg_path(shape)
 
 
+def tinted(paths: list[tuple[pathops.Path, list[str]]], width: float) -> list[Path] | Path:
+    """The tinted set: a light body (the secondary layer) under details in full ink (the
+    primary layer). The body keeps a gap of `GAP` around every detail, so the two layers never
+    touch and the symbol still reads in one colour, and a piece of it thinner than the stroke is
+    left out (no slivers)."""
+    body, ink, cut = [], [], []
+    halo = width + 2 * GAP
+    for lines, roles in paths:
+        for role in roles:
+            if role == "body":
+                body += [stroked(lines, width), inside(lines)]
+            elif role == "faint":
+                body.append(stroked(lines, width))
+            elif role in ("line", "ring"):
+                ink.append(stroked(lines, width))
+                cut.append(stroked(lines, halo))
+            elif role == "solid":
+                ink += [stroked(lines, width), inside(lines)]
+                cut += [stroked(lines, halo), inside(lines)]
+            if role == "ring":
+                cut.append(inside(lines))
+    details = to_svg_path(union(ink))
+    if not body:
+        return details
+    light = pathops.op(union(body), union(cut), pathops.PathOp.DIFFERENCE)
+    kept = pathops.Path()
+    for contour in light.contours:
+        left, top, right, bottom = contour.bounds
+        if min(right - left, bottom - top) >= width:
+            kept.addPath(contour)
+    return [to_svg_path(kept), details]
+
+
 def styles(paths: list[tuple[pathops.Path, str]], draw) -> dict[str, dict[str, Path]]:
     """Each weight's drawing at each scale."""
     return {weight: {size: draw(paths, width * share) for size, share in SCALE_STROKE.items()}
@@ -263,25 +311,37 @@ def build() -> dict[str, str]:
     for source in sorted(SOURCES.glob("*.svg")):
         source_paths = read_source(source)
         name = f"{PREFIX}.{source.stem}"
-        lines = [(centre_lines(data, source), role) for data, role, only in source_paths if not only]
-        files.update(build_symbols.symbol_set(name, build_symbols.template(name, styles(lines, outline))))
+        tint = [(centre_lines(data, source), roles) for data, _, roles, only in source_paths
+                if only != "fill" and roles != ["skip"]]
+        layered = any("body" in roles for _, roles in tint)
+        files.update(build_symbols.symbol_set(name, build_symbols.template(
+            name, styles(tint, tinted), layers=LAYERS if layered else None)))
         # In the filled set a split and an open hole run on past their ends (`run_on`).
         fill = [(centre_lines(run_on(data) if role in ("split", "hole") else data, source), role)
-                for data, role, _ in source_paths if role != "skip"]
+                for data, role, _, only in source_paths if role != "skip" and only != "tint"]
         if any(role == "body" for _, role in fill):
             files.update(build_symbols.symbol_set(
                 f"{name}.fill", build_symbols.template(f"{name}.fill", styles(fill, filled))))
     return files
 
 
-def sheet(files: dict[str, str]) -> str:
-    """A light and dark HTML page of every set: outline and fill, 24 px, then S, M, L and Black."""
-    def variants(svg: str) -> dict[str, str]:
-        return dict(re.findall(r'<g id="([^"]+)" transform="matrix\(1 0 0 1 [^)]*\)">\s*<path d="([^"]+)"/>', svg))
+# How the review sheet paints the secondary layer: as iOS's hierarchical mode does, near enough.
+SECONDARY = ' opacity="0.4"'
 
-    def picture(drawing: str, scale: float, size: int) -> str:
+
+def sheet(files: dict[str, str]) -> str:
+    """A light and dark HTML page of every set: tinted and fill, 24 px, then S, M, L and Black."""
+    def variants(svg: str) -> dict[str, list[tuple[str, str]]]:
+        """Each variant's paths: (hierarchy level or "", path data)."""
+        groups = re.findall(r'<g id="([^"]+)" transform="matrix\(1 0 0 1 [^)]*\)">\n(.*?)  </g>', svg, re.S)
+        return {variant: re.findall(r'<path (?:class="[^"]*:(\w+)" )?d="([^"]+)"/>', body)
+                for variant, body in groups}
+
+    def picture(drawing: list[tuple[str, str]], scale: float, size: int) -> str:
         box = f"{-60 * scale:g} {-100 * scale:g} {120 * scale:g} {120 * scale:g}"
-        return f'<svg width="{size}" height="{size}" viewBox="{box}"><path d="{drawing}" fill="currentColor"/></svg>'
+        paths = "".join(f'<path d="{d}" fill="currentColor"{SECONDARY if level == "secondary" else ""}/>'
+                        for level, d in drawing)
+        return f'<svg width="{size}" height="{size}" viewBox="{box}">{paths}</svg>'
 
     rows = []
     for path in sorted(name for name in files if name.endswith(".svg") and not name.endswith(".fill.svg")):
@@ -297,7 +357,7 @@ def sheet(files: dict[str, str]) -> str:
                 for variant, scale in (("Regular-S", 0.783), ("Regular-M", 1), ("Regular-L", 1.29), ("Black-M", 1)))
                 + "</td>")
         rows.append(f"<tr><th>{name}</th>{''.join(cells)}</tr>")
-    table = "<table><tr><th></th><th>Outline: 24 px, S, M, L, Black</th><th>Fill</th></tr>" + "".join(rows) + "</table>"
+    table = "<table><tr><th></th><th>Tinted: 24 px, S, M, L, Black</th><th>Fill</th></tr>" + "".join(rows) + "</table>"
     style = ("body{margin:0;display:flex;font:12px system-ui}section{padding:12px}"
              "th{text-align:left;font-weight:500}td{padding:4px 16px 4px 0}svg{vertical-align:middle;margin-right:6px}")
     return (f"<!doctype html><meta charset=utf-8><title>Pilot icons</title><style>{style}</style>"
