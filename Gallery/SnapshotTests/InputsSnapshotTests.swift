@@ -86,7 +86,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// vNext: a reply with inline tokens (capsules for categories, a value, changes, an
+        /// 9.2.0: a reply with inline tokens (capsules for categories, a value, changes, an
         /// action) on the line's baseline, in a bubble and in an article.
         @Test func inlineTokens() async {
             let reply = """

@@ -2445,7 +2445,7 @@ a header trait), `.paragraph`, `.bullets`, `.steps` (numbers in the accent), `.n
 symbol and bodySmall text in a card). Inline Markdown inside a block (**bold**, *italic*,
 links). The app parses its article format into blocks.
 
-#### `InlineToken` *(vNext)*
+#### `InlineToken` *(9.2.0)*
 A link inside the Markdown text of `ArticleBody` or `MessageBubble(markdown:)` drawn as something
 richer, when a view above sets `.inlineTokens { url in … }` and the closure returns a token for
 it: `.chip(_:symbol:image:tint:)` (a capsule on `pale(tint)`, the icon in `tint`, the name in

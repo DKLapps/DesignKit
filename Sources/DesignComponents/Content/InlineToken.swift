@@ -2,7 +2,7 @@
 //  InlineToken.swift
 //  DesignKit
 //
-//  Rich pieces inside a line of Markdown (vNext): a link in the text of `ArticleBody` or
+//  Rich pieces inside a line of Markdown (9.2.0): a link in the text of `ArticleBody` or
 //  `MessageBubble(markdown:)` drawn as a capsule with an icon and a name in its colour, a value in
 //  bold, a change with an arrow on a pale capsule, or an action link with a chevron. The app
 //  decides what a link stands for (`.inlineTokens { url in … }`); a link it does not know stays
@@ -97,14 +97,14 @@ public extension InlineToken {
 }
 
 public extension EnvironmentValues {
-    /// What the links inside `ArticleBody` and `MessageBubble(markdown:)` text stand for (vNext);
+    /// What the links inside `ArticleBody` and `MessageBubble(markdown:)` text stand for (9.2.0);
     /// nil for an ordinary link.
     @Entry var inlineTokens: ((URL) -> InlineToken?)? = nil
 }
 
 public extension View {
     /// Draws the links inside the Markdown text of `ArticleBody` and `MessageBubble(markdown:)`
-    /// below as the pieces `resolve` returns (vNext): a capsule for a category, an account or a
+    /// below as the pieces `resolve` returns (9.2.0): a capsule for a category, an account or a
     /// shop, a value, a change, an action. A link `resolve` returns nil for stays an ordinary
     /// link. A tap on a capsule or an action goes to the environment's `openURL`.
     func inlineTokens(_ resolve: @escaping (URL) -> InlineToken?) -> some View {

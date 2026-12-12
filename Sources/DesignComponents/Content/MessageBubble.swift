@@ -32,7 +32,7 @@ import DesignSupport
 /// ```
 ///
 /// The bubble grows to about 80% of the width and leaves the rest empty on the far side; the text
-/// is selectable, except a reply with inline tokens (vNext, `.inlineTokens`). Retry's title: key `common.retry` (default "Retry").
+/// is selectable, except a reply with inline tokens (9.2.0, `.inlineTokens`). Retry's title: key `common.retry` (default "Retry").
 ///
 /// A new message enters with `.transition(.messageBubble(role))`, the history the chat opens
 /// with does not:
@@ -235,7 +235,7 @@ private struct MessageMarkdown: View {
         .inlineTokenRendering(tokens != nil)
     }
 
-    /// Markdown inside a line; the links the environment resolves as tokens (vNext).
+    /// Markdown inside a line; the links the environment resolves as tokens (9.2.0).
     private func inlineMarkdown(_ text: String) -> Text {
         DesignComponents.inlineMarkdown(text, tokens: tokens)
     }

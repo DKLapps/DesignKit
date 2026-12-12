@@ -141,7 +141,7 @@ public extension ArticleBody.Block {
 }
 
 /// Markdown inside a line: **bold**, *italic*, links, `code`; the text as it is when it does not
-/// parse. With `tokens` (vNext), the links they resolve are drawn as `InlineToken`s.
+/// parse. With `tokens` (9.2.0), the links they resolve are drawn as `InlineToken`s.
 func inlineMarkdown(_ text: String, tokens: ((URL) -> InlineToken?)? = nil) -> Text {
     let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
     if let attributed = try? AttributedString(markdown: text, options: options) {
@@ -214,7 +214,7 @@ struct ArticleBlockView: View {
     }
 
     /// Markdown inside a line: **bold**, *italic*, links; the links the environment resolves as
-    /// tokens (vNext).
+    /// tokens (9.2.0).
     private func inline(_ text: String) -> Text {
         inlineMarkdown(text, tokens: tokens)
     }

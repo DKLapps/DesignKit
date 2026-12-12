@@ -17,6 +17,20 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.2.0 - 2026-12-12
+
+Rich pieces inside a line of Markdown: links in `ArticleBody` and `MessageBubble(markdown:)` text can be drawn as capsules, values, changes and actions, on the line's baseline.
+[#155](https://github.com/DKLapps/DesignKit/pull/155)
+
+### Added
+
+- `InlineToken` and `.inlineTokens { url in … }`: a link inside the Markdown text of `ArticleBody` or `MessageBubble(markdown:)` drawn as `.chip(_:symbol:image:tint:)` (a capsule with an icon and a name in its colour), `.value(_:color:)`, `.trend(_:direction:color:)`, `.link(_:)` (an action, its own words by default) or `.plain` (the words without the link). The pieces stay text: they wrap with the line, sit on its baseline in its size and never change the line's height. A link the closure does not resolve stays an ordinary link. A bubble whose text has tokens is not selectable (selectable text is drawn past a `TextRenderer`).
+
+### Gallery and tooling
+
+- Content: an `InlineToken` page (in a bubble or an article, links resolved or not).
+- Snapshot test `InputsSnapshotTests.inlineTokens` (a bubble in light, dark and large text, an article in light and dark).
+
 ## 9.1.0 - 2026-12-11
 
 Onboarding pages fit a large screen: centred, in a readable column, larger on an iPad or a Mac, and with the app's own picture where it has one.

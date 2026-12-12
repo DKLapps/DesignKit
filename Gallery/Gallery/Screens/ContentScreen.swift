@@ -1675,7 +1675,7 @@ private struct InlineTokenPage: View {
         ComponentPage(
             name: "InlineToken",
             summary: "A link inside a line of Markdown drawn as a capsule with an icon and a name in its colour, a value, a change or an action.",
-            since: "vNext",
+            since: "9.2.0",
             apps: [],
             canvas: .fill,
             notes: [

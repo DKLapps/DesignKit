@@ -2870,6 +2870,24 @@ init(_ blocks: [Block], spacing: CGFloat = AppSpacing.md)
 
 - The app parses its article format into blocks; inline Markdown inside a block is DesignKit's.
 
+### InlineToken
+
+A link inside a line of Markdown drawn as a capsule with an icon and a name in its colour, a value, a change or an action.
+
+Since 9.2.0 · Apps: none yet
+
+- `InlineToken` in `Sources/DesignComponents/Content/InlineToken.swift`
+  What a link inside a line of Markdown is drawn as.
+
+- Set .inlineTokens { url in … } above ArticleBody or MessageBubble(markdown:); a link it returns nil for stays an ordinary link.
+- Pieces stay text: they wrap with the line, sit on its baseline in its size and scale with Dynamic Type. A capsule's fill is drawn behind the run and never changes the line's height.
+- A tap on a capsule or an action goes to the environment's openURL.
+
+- Do: Mark a thing the first time the text names it; the next time it is plain text.
+- Do: Colour a change by what it means: a rise in spending is the negative colour.
+- Don't: Put more than five or six tokens in one paragraph: the line turns into confetti.
+- Don't: Use a capsule for a word that leads nowhere.
+
 ### MessageBubble
 
 One message in a conversation: the person's own on the right in the accent, the other side's on the left in grey. A message not sent says why, with Retry.
