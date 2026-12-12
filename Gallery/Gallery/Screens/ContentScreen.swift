@@ -34,6 +34,7 @@ struct ContentScreen: View {
         EditSheetContainerPage()
         EditableHeroPage()
         ArticleBodyPage()
+        InlineTokenPage()
         MessageBubblePage()
         ConversationDividerPage()
         ActionLogPage()
@@ -1656,6 +1657,87 @@ private struct ArticleBodyPage: View {
                 state = .content
             },
         ]
+    }
+}
+
+private struct InlineTokenPage: View {
+    @State private var inBubble = true
+    @State private var resolves = true
+
+    /// A reply with a category, an amount, a change and an action as links.
+    private static let reply = """
+    In November [spending](token:value/243700) was [12%](token:trend/down) lower than October.
+
+    A third went to [Groceries](token:category/groceries), then [Utilities](token:category/utilities). [Cafés](token:category/cafes) grew the most: [31%](token:trend/up). Ahead: [3 payments](token:link/payments).
+    """
+
+    var body: some View {
+        ComponentPage(
+            name: "InlineToken",
+            summary: "A link inside a line of Markdown drawn as a capsule with an icon and a name in its colour, a value, a change or an action.",
+            since: "vNext",
+            apps: [],
+            canvas: .fill,
+            notes: [
+                "Set .inlineTokens { url in … } above ArticleBody or MessageBubble(markdown:); a link it returns nil for stays an ordinary link.",
+                "Pieces stay text: they wrap with the line, sit on its baseline in its size and scale with Dynamic Type. A capsule's fill is drawn behind the run and never changes the line's height.",
+                "A tap on a capsule or an action goes to the environment's openURL.",
+            ],
+            dos: [
+                "Mark a thing the first time the text names it; the next time it is plain text.",
+                "Colour a change by what it means: a rise in spending is the negative colour.",
+            ],
+            donts: [
+                "Put more than five or six tokens in one paragraph: the line turns into confetti.",
+                "Use a capsule for a word that leads nowhere.",
+            ],
+            code: tokenCode
+        ) {
+            Group {
+                if inBubble {
+                    MessageBubble(markdown: Self.reply)
+                } else {
+                    ArticleBody(ArticleBody.Block.parse(markdown: Self.reply))
+                }
+            }
+            .inlineTokens { url in resolves ? Self.token(for: url) : nil }
+        } controls: {
+            ToggleControl("In a bubble", isOn: $inBubble)
+            ToggleControl("Links resolve", isOn: $resolves)
+        }
+    }
+
+    /// What a sample link stands for.
+    private static func token(for url: URL) -> InlineToken? {
+        guard url.scheme == "token" else { return nil }
+        let parts = url.absoluteString.dropFirst("token:".count).split(separator: "/").map(String.init)
+        guard parts.count == 2 else { return nil }
+        switch (parts[0], parts[1]) {
+        case ("value", _): return .value("243,700 ₸")
+        case ("trend", "down"): return .trend("12%", direction: .down, color: AppColors.Status.positive)
+        case ("trend", _): return .trend("31%", direction: .up, color: AppColors.Status.negative)
+        case ("category", "groceries"): return .chip("Groceries", symbol: "cart", tint: .green, accessibilityLabel: "Groceries, category")
+        case ("category", "utilities"): return .chip("Utilities", symbol: "house", tint: .orange, accessibilityLabel: "Utilities, category")
+        case ("category", _): return .chip("Cafés", symbol: "cup.and.saucer", tint: .pink, accessibilityLabel: "Cafés, category")
+        case ("link", _): return .link("3 payments")
+        default: return nil
+        }
+    }
+
+    /// The call as the controls set it.
+    private var tokenCode: String {
+        let view = inBubble
+            ? SwiftCode.call("MessageBubble", [.labeled("markdown", "reply")])
+            : SwiftCode.call("ArticleBody", [.positional("ArticleBody.Block.parse(markdown: reply)")])
+        return SwiftCode.modifier(view, "inlineTokens", [], trailing: """
+        url in
+        switch url.host() {
+        case "category": .chip("Groceries", symbol: "cart", tint: .green)
+        case "trend": .trend("12%", direction: .down, color: AppColors.Status.positive)
+        case "amount": .value("243,700 ₸")
+        default: nil
+        }
+        """)
     }
 }
 
