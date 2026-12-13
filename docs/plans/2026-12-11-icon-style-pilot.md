@@ -116,6 +116,10 @@ is session time and the owner's review of each batch, not a paid API.
   (icons/style-directions.png and -2.png in the project files); the owner chose D, Tint.
 - 2026-12-12, fourth build (196, Tint with a gap around dark outlines): crooked; redrawn as
   Bulk is, solid light bodies and dark details with no gap.
+- 2026-12-13, fifth build (197, Bulk): better; the house's, tent's and people's bottom edge was
+  broken (doors through the base, round caps under the shoulders) and the car too plain. Doors
+  now stand on a sill of at least the Regular stroke in both sets, figures are closed shapes on
+  one baseline, the car is drawn from the side (cabin, two windows, wheels).
 - Next: the owner looks at the Tint build; if it is liked, the whole set is drawn and replaces
   Phosphor, with animation planned in (above). Nothing of the whole set starts before that
   answer.
