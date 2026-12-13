@@ -4,7 +4,7 @@ type: research
 priority: 2
 size: m
 created: 2026-12-11
-updated: 2026-12-12
+updated: 2026-12-13
 plan: plans/2026-12-11-icon-style-pilot.md
 branch: claude/project-thread-4cow77
 needs-owner: "look at the Tint style (light body, dark details) in the Gallery's TestFlight build; if liked, the whole set replaces Phosphor"

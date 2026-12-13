@@ -244,7 +244,7 @@ struct IconsScreen: View {
             .padding(AppSpacing.lg)
             .cardStyle()
 
-            Text("A pilot, in the Gallery only: 24 icons drawn once as centre lines on Phosphor's grid, round caps and joins, a stroke of 18 units at Regular. Each symbol has two layers: a light body and its details in full ink, kept apart by a gap, so it also reads in one colour (Monochrome). Hierarchical paints the body lighter, Palette in a second colour. Each of the nine weights is its own stroke of the same lines, from 6 units at Ultralight to 32 at Black; the large scale draws a thinner line. Fill shows the filled set, one solid shape.")
+            Text("A pilot, in the Gallery only: 24 icons drawn once as centre lines on Phosphor's grid, round caps and joins, a stroke of 18 units at Regular. Each symbol has two layers, as Bulk icons do: a solid light body with no outline, and its details in full ink laid over it. Hierarchical paints the body lighter, Palette in a second colour, Monochrome all in one. Each of the nine weights is its own stroke of the same lines, from 6 units at Ultralight to 32 at Black; the large scale draws a thinner line. Fill shows the filled set, one solid shape.")
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.Text.secondary)
                 .fixedSize(horizontal: false, vertical: true)

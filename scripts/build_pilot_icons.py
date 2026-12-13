@@ -7,19 +7,17 @@ lines.
 Each `Icons/pilot/source/<Apple name>.svg` is a 256-unit drawing of centre lines (Phosphor's
 grid, so the symbols size like Phosphor's), stroked at 18 units with round caps and joins. The
 script strokes every centre line at each weight's width (Ultralight 6 to Black 32), paints each
-path's `data-tint` role into its layer and writes a static template, `dk.<Apple name>`, with
+path's `data-tint` role into its layer (as Hugeicons' Bulk style does) and writes a static template, `dk.<Apple name>`, with
 `build_symbols.template`, so the symbols sit on the text like the Phosphor ones:
 
     body      stroked and filled inside, in the light body (the secondary layer)
     faint     stroked, in the light body
     line      stroked, in ink (the primary layer); the default
     solid     stroked and filled inside, in ink
-    ring      a line whose inside is cut out of the body too (the gear's hub)
     skip      left out
 
-The body keeps a gap of `GAP` around every detail, so the layers never touch and the symbol
-reads in one colour too, and a piece of it thinner than the stroke is dropped. An icon with no
-`body` is one layer of ink. As each weight is its own stroke of the same
+The body is a solid shape with no outline of its own, and the details lie straight over it with
+no gap. An icon with only ink is one layer of ink; one with only body, one light layer. As each weight is its own stroke of the same
 lines, all nine weights differ, as Apple's do, where Phosphor has four.
 
 Larger scales draw a thinner line (`SCALE_STROKE`): a symbol at the large scale strokes 82% of
@@ -81,9 +79,7 @@ STROKES = {
 # The share of the width each scale strokes: a large symbol draws a thinner line.
 SCALE_STROKE = {"S": 1.0, "M": 0.94, "L": 0.82}
 ROLES = {"body", "line", "cut", "split", "hole", "cutline", "gap", "skip"}
-TINT_ROLES = {"body", "faint", "line", "solid", "ring", "skip"}
-# The gap the tinted set keeps between its body and its details, in grid units.
-GAP = 9.0
+TINT_ROLES = {"body", "faint", "line", "solid", "skip"}
 # The tinted set's layers, from the bottom up: the light body, then the details in full ink.
 LAYERS = ["secondary", "primary"]
 # How far a split or an open hole runs on past its ends, in grid units: past the widest stroke.
@@ -268,36 +264,25 @@ def filled(paths: list[tuple[pathops.Path, str]], width: float) -> Path:
 
 
 def tinted(paths: list[tuple[pathops.Path, list[str]]], width: float) -> list[Path] | Path:
-    """The tinted set: a light body (the secondary layer) under details in full ink (the
-    primary layer). The body keeps a gap of `GAP` around every detail, so the two layers never
-    touch and the symbol still reads in one colour, and a piece of it thinner than the stroke is
-    left out (no slivers)."""
-    body, ink, cut = [], [], []
-    halo = width + 2 * GAP
+    """The tinted set, as Bulk icons are drawn: a solid light body (the secondary layer) with no
+    outline of its own, and the details in full ink (the primary layer) laid straight over it,
+    with no gap around them."""
+    body, ink = [], []
     for lines, roles in paths:
         for role in roles:
             if role == "body":
                 body += [stroked(lines, width), inside(lines)]
             elif role == "faint":
                 body.append(stroked(lines, width))
-            elif role in ("line", "ring"):
+            elif role == "line":
                 ink.append(stroked(lines, width))
-                cut.append(stroked(lines, halo))
             elif role == "solid":
                 ink += [stroked(lines, width), inside(lines)]
-                cut += [stroked(lines, halo), inside(lines)]
-            if role == "ring":
-                cut.append(inside(lines))
-    details = to_svg_path(union(ink))
     if not body:
-        return details
-    light = pathops.op(union(body), union(cut), pathops.PathOp.DIFFERENCE)
-    kept = pathops.Path()
-    for contour in light.contours:
-        left, top, right, bottom = contour.bounds
-        if min(right - left, bottom - top) >= width:
-            kept.addPath(contour)
-    return [to_svg_path(kept), details]
+        return to_svg_path(union(ink))
+    if not ink:
+        return [to_svg_path(union(body))]
+    return [to_svg_path(union(body)), to_svg_path(union(ink))]
 
 
 def styles(paths: list[tuple[pathops.Path, str]], draw) -> dict[str, dict[str, Path]]:
@@ -313,9 +298,11 @@ def build() -> dict[str, str]:
         name = f"{PREFIX}.{source.stem}"
         tint = [(centre_lines(data, source), roles) for data, _, roles, only in source_paths
                 if only != "fill" and roles != ["skip"]]
-        layered = any("body" in roles for _, roles in tint)
+        light = any(role in ("body", "faint") for _, roles in tint for role in roles)
+        ink = any(role in ("line", "solid") for _, roles in tint for role in roles)
+        layers = (LAYERS if ink else LAYERS[:1]) if light else None
         files.update(build_symbols.symbol_set(name, build_symbols.template(
-            name, styles(tint, tinted), layers=LAYERS if layered else None)))
+            name, styles(tint, tinted), layers=layers)))
         # In the filled set a split and an open hole run on past their ends (`run_on`).
         fill = [(centre_lines(run_on(data) if role in ("split", "hole") else data, source), role)
                 for data, role, _, only in source_paths if role != "skip" and only != "tint"]
