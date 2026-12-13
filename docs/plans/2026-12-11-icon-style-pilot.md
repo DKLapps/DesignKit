@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: approved
 kind: design
 created: 2026-12-11
 updated: 2026-12-13
@@ -120,6 +120,8 @@ is session time and the owner's review of each batch, not a paid API.
   broken (doors through the base, round caps under the shoulders) and the car too plain. Doors
   now stand on a sill of at least the Regular stroke in both sets, figures are closed shapes on
   one baseline, the car is drawn from the side (cabin, two windows, wheels).
-- Next: the owner looks at the Tint build; if it is liked, the whole set is drawn and replaces
+- 2026-12-13, sixth build (198): better, but postponed; Phosphor stays. The pilot stays in
+  the Gallery as it is until the owner returns to it.
+- When resumed: the owner looks at the Tint build; if it is liked, the whole set is drawn and replaces
   Phosphor, with animation planned in (above). Nothing of the whole set starts before that
   answer.
