@@ -1,13 +1,11 @@
 ---
-status: blocked
+status: idea
 type: research
-priority: 2
+priority: 3
 size: m
 created: 2026-12-11
 updated: 2026-12-13
 plan: plans/2026-12-11-icon-style-pilot.md
-branch: claude/project-thread-4cow77
-needs-owner: "look at the Tint style (light body, dark details) in the Gallery's TestFlight build; if liked, the whole set replaces Phosphor"
 ---
 # A pilot of DesignKit's own icon style
 
@@ -20,5 +18,5 @@ Done when:
 - the sources pass `icon_tool.py audit` with no finding;
 - the owner has chosen what comes next (the plan's open questions), written in the plan.
 
-Notes: the pilot style and pipeline are in the plan. The analysis of the icon-design skill
+Notes: postponed by the owner on 2026-12-13 after build 198 ("better, but leave Phosphor for now"); the 24 Bulk-style icons stay in the Gallery as they are, and the work resumes only when the owner asks. the pilot style and pipeline are in the plan. The analysis of the icon-design skill
 (rules and an audit script, the agent draws the paths) is in the plan's first paragraph.
