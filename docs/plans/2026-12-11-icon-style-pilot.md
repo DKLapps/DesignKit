@@ -2,7 +2,7 @@
 status: in-progress
 kind: design
 created: 2026-12-11
-updated: 2026-12-12
+updated: 2026-12-13
 approved: 2026-12-11
 tasks: [2026-12-11-icon-style-pilot]
 ---
@@ -23,13 +23,14 @@ whole set.
   16), outer corners of 24 to 28 units, small details as round dots.
 - Tint (the owner's choice of 2026-12-12, after "too plain" on the third build and Hugeicons'
   Bulk and Twotone as references): two layers, a light body (the template's secondary layer)
-  under its details in full ink (the primary layer): the house's walls light under a dark roof
-  and door, the pie light with its slice solid. Each path's `data-tint` role says where it goes:
-  `body` (stroked and filled, light), `faint` (stroked, light), `line` (stroked, ink), `solid`
-  (stroked and filled, ink), `ring` (a line whose inside is cut out of the body), `skip`. The
-  body keeps a gap of 9 units around every detail, so the layers never touch and the symbol still
-  reads in one colour (monochrome), and a piece of body thinner than the stroke is dropped.
-  Hierarchical paints the body lighter, palette in a second colour. `plus`, `xmark` and
+  under its details in full ink (the primary layer), drawn as Bulk is: the body a solid shape
+  with no outline of its own, the details laid straight over it with no gap (the owner's review
+  of the fourth build, 2026-12-13: a dark outline, a white gap and then the fill read as
+  crooked). The house light under a dark door, the pie light with its slice solid, the calendar
+  under a dark band. Each path's `data-tint` role says where it goes: `body` (stroked and
+  filled, light), `faint` (stroked, light: the lens), `line` (stroked, ink), `solid` (stroked
+  and filled, ink), `skip`. Hierarchical paints the body lighter, palette in a second colour,
+  monochrome all in one. `heart` and `star` are one light layer; `plus`, `xmark` and
   `checkmark` are one layer of ink.
 - Nine true weights: each weight is its own stroke of the same centre lines, Ultralight 6 to
   Black 32 units, where Phosphor has four line weights.
@@ -113,6 +114,8 @@ is session time and the owner's review of each batch, not a paid API.
   painting order and the run-on cuts and holes.
 - 2026-12-12, third build: better, but the icons are too plain. Five directions were mocked
   (icons/style-directions.png and -2.png in the project files); the owner chose D, Tint.
+- 2026-12-12, fourth build (196, Tint with a gap around dark outlines): crooked; redrawn as
+  Bulk is, solid light bodies and dark details with no gap.
 - Next: the owner looks at the Tint build; if it is liked, the whole set is drawn and replaces
   Phosphor, with animation planned in (above). Nothing of the whole set starts before that
   answer.
