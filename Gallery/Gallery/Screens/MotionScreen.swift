@@ -33,6 +33,7 @@ struct MotionScreen: View {
         ChartDrawInPage()
         SkeletonRevealPage()
         ScrollHeroPage()
+        ZoomTransitionPage()
         HapticCuesPage()
         SpringsPage()
         DurationsPage()
@@ -649,6 +650,116 @@ private struct SkeletonRevealPage: View {
 }
 
 /// A hero that stretches on pull and drifts away on scroll (2.3.0).
+/// A cover the zoom page opens: its photo and its title.
+private struct ZoomCover: Identifiable, Hashable {
+    let id: Int
+    let title: String
+}
+
+private struct ZoomTransitionPage: View {
+    @Namespace private var zoom
+    @State private var opened: ZoomCover?
+    @State private var cornerRadius = Double(AppRadius.card)
+
+    private let covers = [
+        ZoomCover(id: 0, title: "Lake trail"), ZoomCover(id: 1, title: "Ridge walk"),
+        ZoomCover(id: 2, title: "Old town"), ZoomCover(id: 3, title: "Pine valley"),
+    ]
+
+    var body: some View {
+        ComponentPage(
+            name: ".zoomSource · .zoomDestination",
+            summary: "A cover opens into its screen: it grows out of its place in the grid into the next screen's hero and shrinks back into it, following the finger on the way back. Tap a cover.",
+            since: "vNext",
+            canvas: .standard,
+            notes: [
+                "iOS's zoom transition with DesignKit's shapes: the source keeps its corners in flight.",
+                "The destination is a pushed screen (navigationDestination), a sheet or a full-screen cover.",
+                "Under Reduce Motion iOS cross-fades instead.",
+            ],
+            dos: [
+                "Zoom from a picture into a screen that starts with the same picture: a cover into .heroBackground(picture:).",
+                "One namespace per screen, the item's id as the zoom's id.",
+            ],
+            donts: [
+                "Don't zoom from a list row of text: the push is the right motion there.",
+                "Don't give two sources the same id on one screen.",
+            ],
+            code: code
+        ) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: AppSpacing.md), GridItem(.flexible())],
+                      spacing: AppSpacing.md) {
+                ForEach(covers) { cover in
+                    Button { opened = cover } label: {
+                        RemotePhoto(key: GalleryPhotos.key(cover.id), url: GalleryPhotos.url(cover.id))
+                            .frame(height: 140)
+                            .overlay(alignment: .bottomLeading) {
+                                Text(cover.title)
+                                    .font(AppTypography.bodySmall.weight(.semibold))
+                                    .foregroundStyle(AppColors.Text.primaryOnDark)
+                                    .padding(AppSpacing.md)
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                            .zoomSource(id: cover.id, in: zoom, cornerRadius: cornerRadius)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .fullScreenCover(item: $opened) { cover in
+                ZoomCoverScreen(cover: cover) { opened = nil }
+                    .zoomDestination(id: cover.id, in: zoom)
+            }
+        } controls: {
+            SliderControl("Corners", value: $cornerRadius, in: 0...32, step: 2)
+        }
+    }
+
+    private var code: String {
+        let source = SwiftCode.modifier(
+            SwiftCode.call("ThumbnailCard", [.labeled("title", "trail.name")]),
+            "zoomSource", [.labeled("id", "trail.id"), .labeled("in", "zoom"),
+                           .number("cornerRadius", cornerRadius, default: Double(AppRadius.card))]
+        )
+        let destination = SwiftCode.modifier(
+            SwiftCode.call("TrailScreen", [.labeled("trail", "trail")]),
+            "zoomDestination", [.labeled("id", "trail.id"), .labeled("in", "zoom")]
+        )
+        return source + "\n\n.navigationDestination(for: Trail.self)" + SwiftCode.closure("trail in\n" + destination)
+    }
+}
+
+/// The screen a cover opens: its photo as the hero, a few lines of text, a close button.
+private struct ZoomCoverScreen: View {
+    let cover: ZoomCover
+    let close: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    Spacer().frame(height: HeroPictureMetrics.clearHeight)
+                    Text(cover.title)
+                        .font(AppTypography.h1)
+                    Text("11 km · 4 h · 620 m up")
+                        .font(AppTypography.bodySmall)
+                        .foregroundStyle(AppColors.Text.secondary)
+                }
+                .padding(AppSpacing.lg)
+                .heroBackground { RemotePhoto(key: GalleryPhotos.key(cover.id), url: GalleryPhotos.url(cover.id)) }
+                Text("Pull down or swipe from the edge: the screen shrinks back into its cover, following the finger.")
+                    .font(AppTypography.body)
+                    .padding(.horizontal, AppSpacing.lg)
+            }
+        }
+        .heroScrollEdge()
+        .ignoresSafeArea(edges: .top)
+        .overlay(alignment: .topTrailing) {
+            DSButton("Close", systemImage: "xmark", appearance: .secondary, iconPlacement: .only, action: close)
+                .padding(AppSpacing.lg)
+        }
+    }
+}
+
 private struct ScrollHeroPage: View {
     @State private var parallax = Double(ScrollHeroMetrics.parallax)
     @State private var fades = true
