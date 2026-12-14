@@ -529,7 +529,7 @@ ScrollView {
 |---|---|---|
 | `.browsing` | the item as the app draws it | the app's (`NavigationLink`, context menu) |
 | `.selecting` | a `SelectionIndicator` before it (the divider moves past it) | picks the item or leaves it |
-| `.reordering` | a handle (`line.3.horizontal`) after it | none: a long press lifts it, moving it over another puts it there (a tick on each step); VoiceOver: "Move up", "Move down" |
+| `.reordering` | a handle (`line.3.horizontal`) after it | none: a long press lifts it, moving it over another puts it there (a tick on each step); on iOS 27 the system's reordering *(vNext)*: its own lift, a gap that follows the finger, scrolling at the edges, one move on the drop; VoiceOver: "Move up", "Move down" |
 
 - `onMove` is `List`'s `(IndexSet, Int)`; `nil` for a list whose order is fixed (a sorted
   list: `cardListToolbar(canReorder: false)`).
@@ -1306,7 +1306,9 @@ into the page, so the beads seem to appear out of the island.
 
 - **Where it comes from**: the island of an iPhone that has one (its frame estimated from the
   window's top safe area: there is no API) when the scroll view starts at the screen's top; the
-  top edge, all accent, otherwise (a notch, landscape, an iPad, a Mac, a sheet, under a header).
+  top edge, all accent, otherwise (a notch, landscape, an iPad, a Mac, a sheet, under a header,
+  and *(vNext)* an iPhone app in a window that does not fill an iPhone's screen: built with the
+  iOS 27 SDK it runs on an iPad in a window of any size, its idiom still `.phone`).
 - **On a coloured hero** (`\.heroTone == .onColor`) the beads cast a soft shadow (black 30%,
   4 pt, 2 pt down), not the thread at the island.
 - **Reduce Motion** and `.designKitMotion(false)`: an 18 pt accent ring that fills with the pull

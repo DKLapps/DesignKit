@@ -551,7 +551,7 @@ experiences», «Communicate your brand identity on iOS», руководств�
 о поиске: недавние запросы в поле при фокусе с удалением по одному и всех, подсказки с выделением
 набранного — это `.dsSearchSuggestions` (3.5.0).
 
-Кандидаты (P1 сначала). Код пока не пишется: владелец выбирает, что брать
+Кандидаты (P1 сначала). Владелец взял P1 (2026-12-14); P2 и P3 ждут его выбора
 ([backlog/2026-12-14-ios27-round.md](backlog/2026-12-14-ios27-round.md)).
 
 #### P1: iOS 27 меняет то, что уже работает
@@ -564,14 +564,18 @@ experiences», «Communicate your brand identity on iOS», руководств�
     TestFlight-сборка Gallery на устройстве, пресет Tenra (стекло), четыре положения настроек;
     итог — запись в gotchas.md и, если нужно, правка `CardSurface`. Затрагивает Tenra (стекло);
     Dalada и Platina — на `.fill`.
-30. **P1. Компоненты в окне любой ширины.** На iOS 27 Tenra и Dalada окажутся на iPad в окне
+30. ~~**P1. Компоненты в окне любой ширины.**~~ Сделано в vNext: `RefreshIndicator` ищет
+    островок, только когда окно занимает весь экран iPhone; снапшоты героя, `SnapCardPicker` и
+    `StatsStrip` в окне 820 pt (`WideWindowSnapshotTests`); остальное уже держит ширину (Platina
+    на iPad); `.readableWidth()` для Tenra и Dalada — в adoption.md. На iOS 27 Tenra и Dalada окажутся на iPad в окне
     шириной от телефонной до полной, без колонки для чтения (`.readableWidth()` есть только у
     Platina). В DesignKit `RefreshIndicator` решает по `userInterfaceIdiom == .phone` — на iOS 27
     это уже не размер. Решение: убрать решения по idiom (размер окна и size class вместо них),
     проверить карусели, `SnapCardPicker`, шторки и героев на ширинах 320–1366 pt (canvas Gallery
     переключает ширину), снапшоты на широкой ширине для героев и каруселей; приложениям —
     предложение `.readableWidth()` на корневых экранах (adoption.md).
-31. **P1. Zoom-переход из карточек и строк.** HIG (сессия о бренде): движение должно идти от
+31. **P1. Zoom-переход из карточек и строк.** Делается в волне 1 «вау»-UI (`.zoomSource`,
+    `.zoomDestination`). HIG (сессия о бренде): движение должно идти от
     того, на что нажали. Zoom-переход есть только в Tenra (15 файлов), у Dalada и Platina — ни
     одного. В DesignKit источник перехода принимают лишь `ProgressRingTile`, `AmountRow` и
     `TransactionRow` (`transitionSourceID:`). Решение: тот же параметр у компонентов, которые
@@ -579,7 +583,8 @@ experiences», «Communicate your brand identity on iOS», руководств�
     `HoldingCard`, `PhotoTile` / `PhotoGrid` (в `PhotoViewer`); раздел в motion.md (zoom для
     объекта, `.crossFade` iOS 27 там, где объекта нет) и паттерн в Gallery. Дёшево и заметно:
     место → экран места в Dalada, игра → экран игры в Platina.
-32. **P1. Перетаскивание в `CardList` на iOS 27.** `CardList(.reordering)` тащит через
+32. ~~**P1. Перетаскивание в `CardList` на iOS 27.**~~ Сделано в vNext (`SystemReorderContainer`;
+    только в режиме `.reordering`: в бетах iOS 27.0 элемент с контекстным меню падал). `CardList(.reordering)` тащит через
     `onDrag` / `onDrop` (8.0.0): без системного подъёма, автопрокрутки у края и тактильного
     отклика. Решение: на iOS 27 — `.reorderContainer(for:)` и `.reorderable()`, на iOS 26 —
     как сейчас (за `#if compiler(>=6.4)` и `#available(iOS 27, *)`, как
