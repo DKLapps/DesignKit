@@ -77,7 +77,7 @@ text, not keys. A new key goes there as well.
 | `checklist.progress %lld %lld` | ChecklistSummaryRow (under the bar; `progressText` replaces it) | `%lld of %lld` |
 | `common.cancel` | DateButtons, DateRangePickerSheet (Cancel) | `Cancel` (DateRangePickerSheet) |
 | `common.changeIcon` | EditableHero (VoiceOver on the icon) | `Change icon` |
-| `common.close` | PhotoViewer (default `closeTitle`), ShareCardSheet (the close button) | `Close` |
+| `common.close` | PhotoViewer (default `closeTitle`), ShareCardSheet (the close button), StoryPlayer (default `closeTitle`, vNext) | `Close` |
 | `common.hide` | NoticeCard (the hide button's VoiceOver name, default `hideLabel`) | `Hide` |
 | `common.locked` | PickerCarousel (a closed option, VoiceOver; default `lockedLabel`) | `Locked` |
 | `common.retry` | PendingItemCard (Retry, 3.6.0), LoadMoreFooter (4.1.0), MessageBubble (a message not sent, 4.6.0) | `Retry` |
