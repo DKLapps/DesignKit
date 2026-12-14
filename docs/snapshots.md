@@ -9,6 +9,9 @@ Tenra's look is the reference for both apps. So a visual change to a shared comp
 decision, not a side effect. With these tests it shows up as changed PNGs in the PR, and nobody
 has to catch it on a device.
 
+The components draw their icons in Phosphor, as the apps do (`DesignKitTheme.symbols`, the
+`symbols:` of `assertComponentSnapshot`); a test that should show SF Symbols passes `.apple`.
+
 ## What is covered
 
 `Gallery/SnapshotTests/`, one file per area. Each test draws a group of variants in the
