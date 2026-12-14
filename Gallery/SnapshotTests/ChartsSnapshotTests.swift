@@ -180,6 +180,23 @@ extension ComponentSnapshots {
             )
         }
 
+        /// The wow plan's hero (vNext): a value over its line with the period picker.
+        @Test func heroValueChart() async {
+            let income = ChartSeries<ChartValuePoint>.keyed("income", name: "Income", coloring: .solid(AppColors.Status.positive))
+
+            await assertComponentSnapshot(
+                HeroValueChart(
+                    dataPoints: ChartSample.months,
+                    series: income,
+                    title: "Income",
+                    valueFormat: .currency("KZT"),
+                    periods: ["3M", "6M", "1Y", "All"],
+                    period: .constant("1Y")
+                ),
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
         @Test func orbChart() async {
             await assertComponentSnapshot(
                 OrbChart(slices: ChartSample.slices, size: 240, animatesOnAppear: false)

@@ -347,6 +347,7 @@ extension ComponentSnapshots {
                 VStack(alignment: .leading, spacing: AppSpacing.lg) {
                     LineChartSkeleton()
                     HeroSparklineSkeleton()
+                    HeroValueChartSkeleton()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading),
                 appearances: [.light, .dark]
