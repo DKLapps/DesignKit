@@ -10,7 +10,8 @@
 //
 //  The pieces stay text: they wrap with the line, sit on its baseline in its size, scale with
 //  Dynamic Type and can be selected. A capsule's fill is drawn behind its run by
-//  `InlineTokenRenderer`, so it never moves the text or changes the line's height.
+//  `InlineTokenRenderer`, so it never moves the text; text with tokens has `AppSpacing.xs` more
+//  room between its lines, so that capsules on neighbouring lines stay apart.
 //
 
 import SwiftUI
@@ -196,6 +197,9 @@ func inlineTokenText(_ attributed: AttributedString, tokens: (URL) -> InlineToke
 
 // MARK: - Renderer
 
+/// The room added between lines of text with tokens: the gap between capsules on neighbouring lines.
+let inlineTokenLineSpacing = AppSpacing.xs
+
 /// Marks a run of a token: the capsule it belongs to (`id`, `fill`) and, for a link, the colour
 /// its glyphs are drawn in (a link otherwise takes the tint).
 struct InlineTokenAttribute: TextAttribute {
@@ -219,8 +223,13 @@ struct InlineTokenRenderer: TextRenderer {
                     capsules.append((token.id, rect, fill))
                 }
             }
+            // A capsule keeps to its own line's height: with the room `inlineTokenRendering`
+            // adds between lines, capsules on neighbouring lines never touch.
+            let slot = line.typographicBounds.rect
             for capsule in capsules {
-                let rect = capsule.rect.insetBy(dx: -1, dy: -1)
+                var rect = capsule.rect.insetBy(dx: -1, dy: 0)
+                rect.origin.y = max(rect.minY, slot.minY)
+                rect.size.height = min(rect.maxY, slot.maxY) - rect.minY
                 context.fill(Capsule().path(in: rect), with: .color(capsule.fill))
             }
             for run in line {
@@ -239,11 +248,13 @@ struct InlineTokenRenderer: TextRenderer {
 }
 
 extension View {
-    /// Draws token capsules when the environment resolves tokens; otherwise nothing changes.
+    /// Draws token capsules when the environment resolves tokens, with room between lines so
+    /// that the capsules of neighbouring lines stay apart; otherwise nothing changes.
     @ViewBuilder
     func inlineTokenRendering(_ active: Bool) -> some View {
         if active {
             textRenderer(InlineTokenRenderer())
+                .lineSpacing(inlineTokenLineSpacing)
         } else {
             self
         }
