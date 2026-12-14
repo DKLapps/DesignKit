@@ -83,6 +83,24 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(TrophyShelfSkeleton(count: 3), named: "skeleton")
         }
 
+        /// The wow plan's hero scene (vNext): a medal in an orbit of five symbols, the skeleton.
+        @Test func heroScene() async {
+            await assertComponentSnapshot(
+                HeroScene(
+                    title: "Every trophy, in one place",
+                    message: "Follow your games and see what is next.",
+                    orbit: ["trophy.fill", "gamecontroller.fill", "star.fill", "flame.fill", "bolt.fill"]
+                ) {
+                    UnlockMedal(systemImage: "trophy.fill", tier: .platinum, size: 150, animatesOnAppear: false)
+                } footer: {
+                    DSButton("Get started", fullWidth: true) {}
+                }
+                .frame(height: 640),
+                appearances: [.light, .dark, .largeText]
+            )
+            await assertComponentSnapshot(HeroSceneSkeleton(), named: "skeleton")
+        }
+
         /// The wow plan's voice mode (vNext): asking, answering, the skeleton.
         @Test func voiceConversation() async {
             await assertComponentSnapshot(

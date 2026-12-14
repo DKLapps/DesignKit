@@ -24,6 +24,7 @@ struct MediaScreen: View {
         AvatarPage()
         AvatarGroupPage()
         HeroSymbolPage()
+        HeroScenePage()
         ParticleCreaturePage()
         VoiceConversationPage()
         CreatureGlyphPage()
@@ -362,7 +363,7 @@ private struct VoiceConversationPage: View {
             .labeled("phase", phaseName),
             .labeled("level", "voice.level"),
             hasWords ? .labeled("words", "voice.words") : nil,
-        ], trailing: SwiftCode.closure("isTalking = false"))
+        ], trailing: "isTalking = false")
     }
 
     /// A question being asked, the app working it out, the answer read aloud.
@@ -874,6 +875,134 @@ private struct AvatarGroupPage: View {
             SpecimenCase("Two people") { count = 2; maxVisible = 4; photos = false; state = .content },
             SpecimenCase("Big group") { count = 8; maxVisible = 3; photos = true; state = .content },
             SpecimenCase("One person") { count = 1; maxVisible = 4; photos = false; state = .content },
+        ]
+    }
+}
+
+private struct HeroScenePage: View {
+    enum SubjectKind: String, CaseIterable, Hashable { case medal, creature, symbol }
+
+    @State private var subjectKind: SubjectKind = .medal
+    @State private var orbitCount = 5
+    @State private var hasMessage = true
+    @State private var hasButton = true
+    @State private var state: SpecimenState = .content
+
+    private static let symbols = ["trophy.fill", "gamecontroller.fill", "star.fill", "flame.fill", "bolt.fill", "crown.fill", "sparkles"]
+
+    var body: some View {
+        ComponentPage(
+            name: "HeroScene",
+            summary: "A hero picture with depth for a first launch or a feature's welcome: an aurora far behind, symbols orbiting the subject, a big title; the layers move apart as the phone tilts or a finger drags.",
+            since: "vNext",
+            canvas: .bleed,
+            notes: [
+                "Tilt the phone or drag across the scene: the aurora moves least and the other way, the orbit more, the subject most.",
+                "The orbit's symbols pass behind the subject and in front of it, smaller and dimmer at the back.",
+                "Under Reduce Motion the scene stands still, the symbols round it on their ring.",
+            ],
+            dos: [
+                "Use it once per screen, at its top: a first launch, a feature's welcome, an empty screen that sells what it does.",
+                "Pick three to seven symbols of what the app is about.",
+            ],
+            donts: [
+                "Don't put it in a list or a card: it needs the screen's width.",
+                "Don't put controls in the subject: the scene moves under the finger.",
+            ],
+            anatomy: [
+                "Aurora: the far layer, in the tint's colours.",
+                "Orbit: symbols on a tilted ring round the subject.",
+                "Subject: the near layer, floating: a medal, the creature, the app's icon.",
+                "Title and message: in front, rising in one after another.",
+                "Footer: the screen's button (optional).",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            Group {
+                if state == .loading {
+                    HeroSceneSkeleton()
+                } else {
+                    HeroScene(
+                        title: title,
+                        message: hasMessage ? message : nil,
+                        orbit: Array(Self.symbols.prefix(orbitCount))
+                    ) {
+                        subject
+                    } footer: {
+                        if hasButton {
+                            DSButton("Get started", fullWidth: true) {}
+                        }
+                    }
+                    .id("\(subjectKind)\(orbitCount)")
+                }
+            }
+            .frame(height: 640)
+            .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
+            .padding(.horizontal, AppSpacing.lg)
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Subject", selection: $subjectKind, options: [("Medal", .medal), ("Creature", .creature), ("Symbol", .symbol)])
+            StepperControl("Symbols in orbit", value: $orbitCount, in: 0...7)
+            ToggleControl("Message", isOn: $hasMessage)
+            ToggleControl("Button", isOn: $hasButton)
+        }
+    }
+
+    private var title: String {
+        switch subjectKind {
+        case .medal: "Every trophy, in one place"
+        case .creature: "Meet Ten"
+        case .symbol: "Plan your next trip"
+        }
+    }
+
+    private var message: String {
+        switch subjectKind {
+        case .medal: "Follow your games and see what is next."
+        case .creature: "Ask about your money in your own words."
+        case .symbol: "Routes, gear and friends, ready offline."
+        }
+    }
+
+    @ViewBuilder private var subject: some View {
+        switch subjectKind {
+        case .medal:
+            UnlockMedal(systemImage: "trophy.fill", tier: .platinum, size: 150, animatesOnAppear: false)
+        case .creature:
+            ParticleCreature(mood: .happy).frame(width: 180, height: 180)
+        case .symbol:
+            HeroSymbol(systemImage: "mountain.2.fill", size: 150)
+        }
+    }
+
+    /// The scene as the controls set it.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("HeroSceneSkeleton")
+        }
+        let subjectCode: String = switch subjectKind {
+        case .medal: "UnlockMedal(systemImage: \"trophy.fill\", tier: .platinum, size: 150, animatesOnAppear: false)"
+        case .creature: "ParticleCreature(mood: .happy).frame(width: 180, height: 180)"
+        case .symbol: "HeroSymbol(systemImage: \"mountain.2.fill\", size: 150)"
+        }
+        var call = SwiftCode.call("HeroScene", [
+            .text("title", title),
+            hasMessage ? .text("message", message) : nil,
+            orbitCount > 0 ? .labeled("orbit", SwiftCode.array(Self.symbols.prefix(orbitCount).map(SwiftCode.string))) : nil,
+        ], trailing: subjectCode)
+        if hasButton {
+            call += " footer: " + SwiftCode.closure("DSButton(\"Get started\", fullWidth: true) { start() }")
+        }
+        return call
+    }
+
+    /// A trophy app's welcome, an assistant's introduction, a trip planner's first screen.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Trophies") { subjectKind = .medal; orbitCount = 5; hasMessage = true; hasButton = true; state = .content },
+            SpecimenCase("Assistant") { subjectKind = .creature; orbitCount = 0; hasMessage = true; hasButton = true; state = .content },
+            SpecimenCase("Trips") { subjectKind = .symbol; orbitCount = 3; hasMessage = true; hasButton = false; state = .content },
         ]
     }
 }

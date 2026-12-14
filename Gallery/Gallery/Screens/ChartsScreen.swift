@@ -762,7 +762,7 @@ private struct ElevationProfilePage: View {
         }
         return SwiftCode.call("ElevationProfile", [
             .positional("route.samples"),
-        ], trailing: SwiftCode.closure("mapDot = $0"))
+        ], trailing: "mapDot = $0")
     }
 
     /// A mountain day, a flat walk by a river, a steep ascent to a pass.
