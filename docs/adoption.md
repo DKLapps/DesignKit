@@ -6,8 +6,8 @@ decision; the app's session decides and does the work in the app. When an app st
 component, CI's `Gallery badges` job asks for the Gallery page's `apps:` to name it
 ([gallery-structure.md](gallery-structure.md)); it reads Tenra, Dalada and, since 8.17.1, Platina.
 
-Checked against the three apps' `main` on 2026-11-24 (Tenra at DesignKit 8.11.0, Dalada at 8.12.0,
-Platina at 8.14.0).
+Checked against the three apps' `main` on 2026-12-14, all three at DesignKit 9.2.0 (the first pass
+was on 2026-11-24; what the second one found is under "December 2026" at the end).
 
 Both apps took their part of the list in October 2026: Tenra on 2026-10-17
 ([Tenra#79](https://github.com/DKLapps/Tenra/pull/79)), Dalada the same day (its `main`,
@@ -15,7 +15,9 @@ Both apps took their part of the list in October 2026: Tenra on 2026-10-17
 
 ## Skeleton to content without `.skeletonReveal`
 
-None known. Tenra's `LinkPaymentsView` and `InsightsView` (its feed's first load) and Dalada's
+Platina: ten screens put a skeleton in place of their content and swap it without the reveal
+(the library, a game and its friends, a trophy's help, the catalog and its search, the profile, a
+friend and the friends, the year in review). Tenra and Dalada: none known. Tenra's `LinkPaymentsView` and `InsightsView` (its feed's first load) and Dalada's
 achievements, the photos of its catch and check-in forms, close friends, comments and community
 (reviews, threads, a thread's page, the review form) reveal since then.
 
@@ -46,7 +48,8 @@ Some are used inside other DesignKit components (`AmountInput` in `EditableHero`
 its own. Unused, without a place proposed yet: `AmountVisibilityToggle` (Tenra hides amounts its
 own way), `AmountDigitDisplay`, `AmountPercentage`, `AnimatedTitleInput` (inside `EditableHero`),
 `.attentionPulse`, `.grain`, `.accentGlow`, `.ripple`, `.dissolve` (Dalada took it in 2.7.0 and has
-dropped it since), `.textReveal`, `.staggeredEntrance`, `.hapticCue`, `ScrambleText`.
+dropped it since), `.textReveal`, `.staggeredEntrance`, `.hapticCue`, `ScrambleText`, `ChipFlow`
+(8.27.0) and `.formCardStyle()` (benchmark.md, round 5, item 37: to deprecate).
 `.scrollReveal` is Tenra's since this list was first written.
 
 ## 8.9.0: proposals for the new components
@@ -116,3 +119,20 @@ while Ten thinks, the step's mood beside its words: `.searching` while it looks 
 transactions (a search, a category's history), `.calculating` for sums, a forecast, a budget's
 check, `.connecting` while a tool changes the person's data (and Platina's Plati while it syncs
 the trophies), `.writing` once the reply is being written (Plati too), `.thinking` for the rest.
+
+## December 2026: the second pass
+
+The three apps' `main` on 2026-12-14, all at 9.2.0, against the Gallery's 213 pages: 33 pages are
+in all three apps, 48 in two, 109 in one, 23 in none. Each app's design lint (the version it pins)
+is clean; Dalada's baseline keeps 38 values, in its share pictures and its trip's Live Activity
+(benchmark.md, round 5, item 34). The proposals below are for the app sessions, as before.
+
+| Proposal | Tenra | Dalada | Platina |
+|---|---|---|---|
+| `.skeletonReveal` where a skeleton gives way | has it | has it | its ten screens above |
+| Zoom transition from what was tapped (`.matchedTransitionSource` and `.navigationTransition(.zoom)`) | has it on 15 screens | none yet: a place's card to its screen, a photo to `PhotoViewer`, a person to the profile | none yet: a game to its screen, a trophy to its screen (the components' part is benchmark.md, round 5, item 31) |
+| `.readableWidth()` on the root screens | proposed: an iPhone app on iOS 27 runs in an iPad window of any width (round 5, item 30) | the same | has it |
+| Motion Tenra has and the others do not: `.cascadeIn` for a list's first appearance, `.scrollReveal`, `.contentReveal`, `.blurSlideHero` and `.scrollHero` for a hero, `LiveAmountText` for a number that changes | has it | proposed: the trip's stats, a profile's totals, a catch's numbers | proposed: a game's progress and trophy counts after a sync, its hero |
+| `MomentOverlay` / `.sparkleBurst` for a moment worth marking | has it (a goal reached) | uses `.completionMoment` and `.celebration` | proposed: a platinum trophy earned, a game completed (it has `.completionMoment` already) |
+| `ProfileHeader` | | its own `ProfileHeader` (avatar, name, a line) | its own `ProfileHeader` (avatar, name, level and its bar): both are round 5's item 35 |
+
