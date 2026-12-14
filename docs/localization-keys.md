@@ -211,6 +211,8 @@ text, not keys. A new key goes there as well.
 | `timeFilter.customPeriod` | DateRangePickerSheet (default `title`) | `Custom period` |
 | `timeFilter.from` | DateRangePickerSheet (default `fromTitle`) | `From` |
 | `timeFilter.to` | DateRangePickerSheet (default `toTitle`) | `To` |
+| `trophyShelf.locked` | TrophyShelf (VoiceOver's word for a medal not earned yet, default `lockedLabel`, vNext) | `Locked` |
+| `trophyShelf.new` | TrophyShelf (the mark on a new medal, default `newLabel`, vNext) | `New` |
 | `typing.indicator` | TypingIndicator (VoiceOver; `accessibilityLabel` replaces it) | `Typing` |
 
 Regenerate the table after changing components:

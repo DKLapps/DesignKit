@@ -69,6 +69,20 @@ extension ComponentSnapshots {
     @MainActor
     @Suite("Media")
     struct Media {
+        /// The wow plan's shelf (vNext): earned medals, a new one, locked silhouettes.
+        @Test func trophyShelf() async {
+            await assertComponentSnapshot(
+                TrophyShelf([
+                    .init(id: "p", title: "Astro Bot", detail: "12 Dec", systemImage: "trophy.fill", tier: .platinum, isEarned: true, isNew: true),
+                    .init(id: "g", title: "Speedrunner", detail: "9 Dec", systemImage: "bolt.fill", tier: .gold, isEarned: true),
+                    .init(id: "b", title: "First steps", detail: "28 Nov", systemImage: "flag.fill", tier: .bronze, isEarned: true),
+                    .init(id: "s", title: "Explorer", detail: "7 of 10 worlds", systemImage: "map.fill", tier: .silver, isEarned: false),
+                ], summary: "3 of 4 earned"),
+                appearances: [.light, .dark, .largeText]
+            )
+            await assertComponentSnapshot(TrophyShelfSkeleton(count: 3), named: "skeleton")
+        }
+
         /// The wow plan's unlock (9.5.0): the four tiers, landed.
         @Test func unlockMedal() async {
             await assertComponentSnapshot(

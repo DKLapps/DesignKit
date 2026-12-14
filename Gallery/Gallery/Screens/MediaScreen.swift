@@ -28,6 +28,7 @@ struct MediaScreen: View {
         CreatureGlyphPage()
         PackedCircleIconsPage()
         UnlockMedalPage()
+        TrophyShelfPage()
         AchievementMedalPage()
         AchievementTilePage()
         AchievementProgressRowPage()
@@ -1027,6 +1028,109 @@ private struct UnlockMedalPage: View {
             SpecimenCase("Platinum trophy") { tier = .platinum; symbol = "trophy.fill"; state = .content; replays += 1 },
             SpecimenCase("Summit") { tier = .gold; symbol = "mountain.2.fill"; state = .content; replays += 1 },
             SpecimenCase("First goal") { tier = .bronze; symbol = "flag.fill"; state = .content; replays += 1 },
+        ]
+    }
+}
+
+/// A game's trophies for the TrophyShelf page.
+enum TrophySamples {
+    static let items: [TrophyShelf.Item] = [
+        .init(id: "plat", title: "Astro Bot", detail: "12 Dec", systemImage: "trophy.fill", tier: .platinum, isEarned: true, isNew: true),
+        .init(id: "g1", title: "Speedrunner", detail: "9 Dec", systemImage: "bolt.fill", tier: .gold, isEarned: true),
+        .init(id: "s1", title: "Collector", detail: "2 Dec", systemImage: "star.fill", tier: .silver, isEarned: true),
+        .init(id: "b1", title: "First steps", detail: "28 Nov", systemImage: "flag.fill", tier: .bronze, isEarned: true),
+        .init(id: "s2", title: "Explorer", detail: "7 of 10 worlds", systemImage: "map.fill", tier: .silver, isEarned: false),
+        .init(id: "g2", title: "No damage", detail: "Not started", systemImage: "shield.fill", tier: .gold, isEarned: false),
+    ]
+}
+
+private struct TrophyShelfPage: View {
+    @State private var columns = 3
+    @State private var showsSummary = true
+    @State private var showsLocked = true
+    @State private var opened: TrophyShelf.Item?
+    @State private var replays = 0
+    @State private var state: SpecimenState = .content
+
+    private var items: [TrophyShelf.Item] {
+        showsLocked ? TrophySamples.items : TrophySamples.items.filter(\.isEarned)
+    }
+
+    var body: some View {
+        ComponentPage(
+            name: "TrophyShelf",
+            summary: "A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.",
+            since: "vNext",
+            canvas: .fill,
+            notes: [
+                "The medals are UnlockMedals drawn still (isLive: false), so a shelf of fifty costs no more than its pictures.",
+                "The earned ones swing in one after another as the shelf appears; under Reduce Motion nothing swings.",
+                "VoiceOver reads each medal as its title, then Locked or New and its detail.",
+            ],
+            dos: [
+                "Open a medal large on a tap: an UnlockMedal in a MomentOverlay, the same tier.",
+                "Show what is left: a locked medal's detail says how far along it is.",
+            ],
+            donts: [
+                "Don't mix collections on one shelf: one game's trophies, one season's summits.",
+                "Don't mark everything New: only what was earned since the person last looked.",
+            ],
+            anatomy: [
+                "Summary: how many are earned, a bar of the share.",
+                "Medal: the metal of its tier, or a grey disc with a lock.",
+                "New: a filled badge on the medal's corner.",
+                "Title and detail: under the medal, two lines each.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                TrophyShelfSkeleton(count: items.count, columns: columns, showsSummary: showsSummary)
+            } else {
+                TrophyShelf(items, columns: columns,
+                            summary: showsSummary ? "\(items.filter(\.isEarned).count) of \(items.count) earned" : nil) { item in
+                    if item.isEarned { opened = item }
+                }
+                .id(replays)
+            }
+        } controls: {
+            StateControl(state: $state)
+            StepperControl("Columns", value: $columns, in: 2...4)
+            ToggleControl("Summary", isOn: $showsSummary)
+            ToggleControl("Locked medals", isOn: $showsLocked)
+            ActionControl("Replay", systemImage: "arrow.counterclockwise") { replays += 1 }
+        }
+        .onChange(of: opened) { _, item in
+            guard let item else { return }
+            MomentPresenter.shared.present(onDismissed: { opened = nil }) {
+                MomentOverlay(title: item.title, message: item.detail, celebrates: item.isNew, dismissTitle: "Close") {
+                    UnlockMedal(systemImage: item.systemImage, tier: item.tier, animatesOnAppear: false)
+                }
+            }
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("TrophyShelfSkeleton", [
+                .number("count", Double(items.count), default: 6),
+                .number("columns", Double(columns), default: 3),
+                .flag("showsSummary", showsSummary, default: true),
+            ])
+        }
+        return SwiftCode.call("TrophyShelf", [
+            .positional("trophies"),
+            .number("columns", Double(columns), default: 3),
+            showsSummary ? .text("summary", "4 of 6 earned") : nil,
+        ], trailing: "trophy in open(trophy)")
+    }
+
+    /// A game's trophies, a season's summits without the locked ones, a narrow shelf.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Game trophies") { columns = 3; showsSummary = true; showsLocked = true; state = .content; replays += 1 },
+            SpecimenCase("Earned only") { columns = 4; showsSummary = false; showsLocked = false; state = .content; replays += 1 },
+            SpecimenCase("Two columns") { columns = 2; showsSummary = true; showsLocked = true; state = .content; replays += 1 },
         ]
     }
 }
