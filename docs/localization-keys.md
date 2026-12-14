@@ -82,6 +82,7 @@ text, not keys. A new key goes there as well.
 | `common.locked` | PickerCarousel (a closed option, VoiceOver; default `lockedLabel`) | `Locked` |
 | `common.retry` | PendingItemCard (Retry, 3.6.0), LoadMoreFooter (4.1.0), MessageBubble (a message not sent, 4.6.0) | `Retry` |
 | `common.select` | DateButtons | — |
+| `common.stop` | VoiceConversation (the stop orb's VoiceOver label, default `stopLabel`, vNext) | `Stop` |
 | `composer.cancelQuote` | MessageComposer (VoiceOver on the quote's ×) | `Remove quote` |
 | `composer.send` | MessageComposer (VoiceOver on the send button) | `Send` |
 | `composer.voice` | MessageComposer (VoiceOver on the microphone, 4.8.0) | `Dictate` |
@@ -214,6 +215,9 @@ text, not keys. A new key goes there as well.
 | `trophyShelf.locked` | TrophyShelf (VoiceOver's word for a medal not earned yet, default `lockedLabel`, 9.6.0) | `Locked` |
 | `trophyShelf.new` | TrophyShelf (the mark on a new medal, default `newLabel`, 9.6.0) | `New` |
 | `typing.indicator` | TypingIndicator (VoiceOver; `accessibilityLabel` replaces it) | `Typing` |
+| `voiceConversation.listening` | VoiceConversation (the phase's name while the person speaks, vNext) | `Listening` |
+| `voiceConversation.speaking` | VoiceConversation (the phase's name while the assistant answers, vNext) | `Speaking` |
+| `voiceConversation.thinking` | VoiceConversation (the phase's name while it works out what was said, vNext) | `Thinking` |
 
 Regenerate the table after changing components:
 

@@ -42,7 +42,7 @@
 |---|---|
 | `DesignTokens` | `AppColors` (grouped `Text` / `Background` / `Status` / `Border` since 1.6.0, roles since 8.21.0, `pale(_:)`, `readable(_:)`, `Data` and `Palette` 3.7.0), `AppSpacing`, `AppRadius`, `AppIconSize`, `AppLayout` (a large screen's column and card grid, 8.13.0; its side column, 8.15.0), `AppTypography`, `AppAnimation` (+ `AppMotion`: springs by purpose, `MotionBudget`, `designKitMotion`, 2.2.0), `AppModifiers` (`cardStyle`, `formCardStyle`, `filterChipStyle`, paddings, `readableWidth` 8.13.0, `chartAppear`, `staggeredEntrance`, `softScrollEdges` 5.4.0, inline field styles), `SurfaceStyle` with `.surfaceStyle(_:)` (8.12.0, glass or a grey fill), `Background.container` / `.containerStrong` (8.21.0) and `.surfaceBackground` (8.20.0), `DSButtonStyle` (`.dsButton`, 2.0.0; `.bounce`), `AmbientMotionGate`, `DesignKitTheme` (`accent`, `surface`, `symbols`), `SymbolSet` (8.29.0), `DesignKitFonts` (Inter) |
 | `DesignSupport` | `IconSource`, `IconStyle`/`IconTint`, `Icon` (a brand logo is `Icon(source: .brandService(name))`; `BrandLogoView` was removed in 2.0.0), `Formatting`, `AmountFormatter`, `AmountDisplayConfiguration`, `AmountInputFormatting`, `ExpressionEvaluator`, `CurrencyInfo`, `RecentSearches` and `SearchMatch` (search suggestions, 3.5.0), `Formatting.relativeTime` / `elapsedTime` / `clockTime` / `dayTitle` (8.9.0), `AccessibilityAnnouncer` and `.voiceOverAnnouncement` (8.9.0), `HapticManager`, `HapticCue` (haptics by meaning, 2.3.0), `DominantColorExtractor`, the Phosphor symbol catalog with `DesignKitSymbols`, `Image(symbol:)`, `UIImage.symbol(_:)` and the `symbol:` labels (8.29.0, "Symbol sets" in §3), host hooks (`DesignKitLogoLoader`, `DesignKitPhotoLoader` (3.1.0), `DesignKitCurrencyConverter`), `amountsHidden` (1.7.0), `matchedTransitionSourceIfPresent`, `swipeActionsContainerIfAvailable` |
-| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included); since 9.5.0 the wow plan's pieces: `HeroValueChart` (a hero value under the finger) and `UnlockMedal` (the hero of an unlock); since 9.6.0 `StoryPlayer` with its slides (a recap as stories), `TrophyShelf` (a collection of medals), `CardStack` (accounts as a stack of cards); since vNext `ElevationProfile` (a route's height) |
+| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included); since 9.5.0 the wow plan's pieces: `HeroValueChart` (a hero value under the finger) and `UnlockMedal` (the hero of an unlock); since 9.6.0 `StoryPlayer` with its slides (a recap as stories), `TrophyShelf` (a collection of medals), `CardStack` (accounts as a stack of cards); since vNext `ElevationProfile` (a route's height), `VoiceConversation` (talking to the assistant) |
 
 **Names (2.0.0).** A component is named for what it is, without `View` or `App`: `SectionHeader`,
 `EmptyState`, `Avatar`, `Badge`, `Icon`, `DSButton`. The names before 2.0 were deprecated
@@ -2870,6 +2870,17 @@ one after another and gathering into the outline in 0.9 s, then the outline and 
 old one comes off in 0.6 s, its dots scattering outward. A hat goes with the sphere when the swarm
 pours into the chart. The compact style wears hats only, a little smaller, without dots; the app
 decides what it wears and when (Tenra: holidays, a crown on a day it celebrates, a wardrobe).
+
+#### `VoiceConversation` *(vNext)*
+A spoken conversation with the assistant over the whole screen, made of the creature's pieces:
+`ParticleCreature` in the middle (`.listening` with the level, `.thinking`, `.answering` by the
+`phase`) swells with the voice; `EdgeGlow` lights the screen's edges and a soft `AuroraBackground`
+fills it, both in the mood's colours (`ParticleCreature.glowColors(_:)`); the words being said
+(the person's, then the reply; the phase's name while there are none) sit under it; the app's own
+buttons (`accessory:`) and `VoiceOrbButton` close the foot. Each new phase plays
+`HapticCue.tick`. The microphone, recognition and speech stay in the app. Keys
+`voiceConversation.listening` / `.thinking` / `.speaking`, `common.stop`.
+`VoiceConversationSkeleton`.
 
 #### `CreatureGlyph` and `CreatureTabLabel` *(4.8.0)*
 `CreatureGlyph()` is the creature as a still, one-colour `Shape`: a filled core with two capsule

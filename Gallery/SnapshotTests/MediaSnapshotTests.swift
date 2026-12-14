@@ -83,6 +83,21 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(TrophyShelfSkeleton(count: 3), named: "skeleton")
         }
 
+        /// The wow plan's voice mode (vNext): asking, answering, the skeleton.
+        @Test func voiceConversation() async {
+            await assertComponentSnapshot(
+                VoiceConversation(phase: .listening, level: 0.6, words: "How much did I spend on coffee this month?") {}
+                    .frame(height: 640),
+                named: "listening"
+            )
+            await assertComponentSnapshot(
+                VoiceConversation(phase: .speaking, level: 0.3, words: "A third less than in November.") {}
+                    .frame(height: 640),
+                named: "speaking"
+            )
+            await assertComponentSnapshot(VoiceConversationSkeleton().frame(height: 640), named: "skeleton")
+        }
+
         /// The wow plan's unlock (9.5.0): the four tiers, landed.
         @Test func unlockMedal() async {
             await assertComponentSnapshot(

@@ -25,6 +25,7 @@ struct MediaScreen: View {
         AvatarGroupPage()
         HeroSymbolPage()
         ParticleCreaturePage()
+        VoiceConversationPage()
         CreatureGlyphPage()
         PackedCircleIconsPage()
         UnlockMedalPage()
@@ -282,6 +283,137 @@ private struct AvatarPage: View {
                 name = "Marat Abenov"; size = 40; hasPhoto = false; status = 1; state = .content
             },
         ]
+    }
+}
+
+private struct VoiceConversationPage: View {
+    @State private var phase: VoiceConversation<EmptyView>.Phase = .listening
+    @State private var level = 0.5
+    @State private var hasWords = true
+    @State private var isFull = false
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "VoiceConversation",
+            summary: "A spoken conversation with the assistant over the whole screen: the creature listens with its whole body, the edges glow in its mood's colours, the words appear under it.",
+            since: "vNext",
+            canvas: .bleed,
+            notes: [
+                "Listening: the creature swells and ripples with the person's voice, the glow widens with it. Thinking: it thinks, the glow breathes. Speaking: it talks, the glow follows its voice.",
+                "Each new phase plays a soft tick. Under Reduce Motion nothing moves, the words still change.",
+                "The microphone, recognition and speech stay in the app: it passes the phase, the level and the words.",
+            ],
+            dos: [
+                "Show it full screen when the person taps the microphone, and close it from onStop.",
+                "Pass the words as they are recognised, then the reply as it is spoken.",
+            ],
+            donts: [
+                "Don't use it for a dictation into a field: VoiceOrbButton and VoiceWave are for that.",
+            ],
+            anatomy: [
+                "Glow: the screen's edges in the mood's colours, over a soft aurora.",
+                "Creature: in the middle, its mood by the phase.",
+                "Words: the person's, then the reply; the phase's name while there are none.",
+                "Accessory: the app's own buttons over the orb (optional).",
+                "Stop orb: at the foot, swelling with the voice.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            Group {
+                if state == .loading {
+                    VoiceConversationSkeleton()
+                } else {
+                    VoiceConversation(phase: phase, level: level, words: words) { isFull = true }
+                }
+            }
+            .frame(height: 620)
+            .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
+            .padding(.horizontal, AppSpacing.lg)
+            .fullScreenCover(isPresented: $isFull) {
+                GalleryVoiceDemo { isFull = false }
+            }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Phase", selection: $phase, options: [("Listening", .listening), ("Thinking", .thinking), ("Speaking", .speaking)])
+            SliderControl("Level", value: $level, in: 0...1, step: 0.05)
+            ToggleControl("Words", isOn: $hasWords)
+            ActionControl("Play a conversation", systemImage: "waveform") { isFull = true }
+        }
+    }
+
+    private var words: String {
+        guard hasWords else { return "" }
+        return phase == .speaking ? GalleryVoiceDemo.reply : GalleryVoiceDemo.question
+    }
+
+    /// The conversation as the controls set it; `voice` is the app's recogniser.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("VoiceConversationSkeleton")
+        }
+        let phaseName: String = switch phase {
+        case .listening: ".listening"
+        case .thinking: ".thinking"
+        case .speaking: ".speaking"
+        }
+        return SwiftCode.call("VoiceConversation", [
+            .labeled("phase", phaseName),
+            .labeled("level", "voice.level"),
+            hasWords ? .labeled("words", "voice.words") : nil,
+        ], trailing: SwiftCode.closure("isTalking = false"))
+    }
+
+    /// A question being asked, the app working it out, the answer read aloud.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Asking") { phase = .listening; level = 0.6; hasWords = true; state = .content },
+            SpecimenCase("Working it out") { phase = .thinking; hasWords = false; state = .content },
+            SpecimenCase("Answering") { phase = .speaking; level = 0.4; hasWords = true; state = .content },
+        ]
+    }
+}
+
+/// A conversation that plays itself: the question word by word with a voice, a pause to think,
+/// then the reply.
+private struct GalleryVoiceDemo: View {
+    static let question = "How much did I spend on coffee this month?"
+    static let reply = "12 400 ₸ on coffee in December, a third less than in November."
+
+    let onStop: () -> Void
+    @State private var phase: VoiceConversation<EmptyView>.Phase = .listening
+    @State private var words = ""
+    @State private var level = 0.0
+
+    var body: some View {
+        VoiceConversation(phase: phase, level: level, words: words, onStop: onStop)
+            .task { await play() }
+    }
+
+    private func play() async {
+        while !Task.isCancelled {
+            phase = .listening
+            words = ""
+            for word in Self.question.split(separator: " ") {
+                words += (words.isEmpty ? "" : " ") + word
+                level = Double.random(in: 0.35...0.9)
+                try? await Task.sleep(for: .milliseconds(320))
+            }
+            level = 0.1
+            try? await Task.sleep(for: .milliseconds(500))
+            phase = .thinking
+            words = ""
+            try? await Task.sleep(for: .seconds(1.6))
+            phase = .speaking
+            for word in Self.reply.split(separator: " ") {
+                words += (words.isEmpty ? "" : " ") + word
+                level = Double.random(in: 0.25...0.7)
+                try? await Task.sleep(for: .milliseconds(280))
+            }
+            level = 0
+            try? await Task.sleep(for: .seconds(2.5))
+        }
     }
 }
 
