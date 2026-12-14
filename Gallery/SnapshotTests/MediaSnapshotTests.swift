@@ -69,6 +69,24 @@ extension ComponentSnapshots {
     @MainActor
     @Suite("Media")
     struct Media {
+        /// The wow plan's unlock (vNext): the four tiers, landed.
+        @Test func unlockMedal() async {
+            await assertComponentSnapshot(
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        UnlockMedal(systemImage: "trophy.fill", tier: .bronze, size: 90, animatesOnAppear: false)
+                        UnlockMedal(systemImage: "trophy.fill", tier: .silver, size: 90, animatesOnAppear: false)
+                    }
+                    HStack(spacing: 0) {
+                        UnlockMedal(systemImage: "trophy.fill", tier: .gold, size: 90, animatesOnAppear: false)
+                        UnlockMedal(systemImage: "trophy.fill", tier: .platinum, size: 90, animatesOnAppear: false)
+                    }
+                }
+                .frame(maxWidth: .infinity),
+                appearances: [.light, .dark]
+            )
+        }
+
         @Test func photoTiles() async {
             await assertComponentSnapshot(
                 HStack(spacing: AppSpacing.md) {

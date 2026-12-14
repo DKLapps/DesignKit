@@ -348,6 +348,7 @@ extension ComponentSnapshots {
                     LineChartSkeleton()
                     HeroSparklineSkeleton()
                     HeroValueChartSkeleton()
+                    UnlockMedalSkeleton(size: 90)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading),
                 appearances: [.light, .dark]
