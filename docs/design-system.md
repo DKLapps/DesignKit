@@ -2455,8 +2455,10 @@ the change is good; a word joiner keeps the arrow with its figure), `.link(_:)` 
 `.plain` (the link's words as plain text, for a link that names nothing the app can show). A link the closure
 returns nil for stays an ordinary link; a line without tokens is drawn as before. The pieces stay
 text: they wrap with the line, sit on its baseline in its size, scale with Dynamic Type; a bubble
-with tokens is not selectable (selectable text is drawn past a `TextRenderer`). A capsule's fill is drawn behind its run by a `TextRenderer` and never moves the text or
-changes the line's height (narrow no-break spaces make its room and keep it on one line). A tap
+with tokens is not selectable (selectable text is drawn past a `TextRenderer`). A capsule's fill is drawn behind its run by a `TextRenderer` and never moves the text
+(narrow no-break spaces make its room and keep it on one line); it keeps to its own line's
+height, and text under `.inlineTokens` has `AppSpacing.xs` more line spacing, so capsules on
+neighbouring lines stay apart at every text size. A tap
 goes to the environment's `openURL`. Snapshot: `InputsSnapshotTests.inlineTokens`.
 
 ### Money Rows & Pickers *(2.9.0)*
