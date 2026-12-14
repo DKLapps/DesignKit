@@ -754,7 +754,7 @@ private struct ZoomCoverScreen: View {
         .heroScrollEdge()
         .ignoresSafeArea(edges: .top)
         .overlay(alignment: .topTrailing) {
-            DSButton("Close", systemImage: "xmark", appearance: .secondary, iconPlacement: .only, action: close)
+            DSButton("Close", systemImage: "xmark", iconPlacement: .only, appearance: .secondary, action: close)
                 .padding(AppSpacing.lg)
         }
     }
