@@ -1926,7 +1926,7 @@ func infoTip(_ message: String, title: String? = nil) -> some View
 
 Three dots rising in a wave in a bubble: a reply is on its way, an assistant is thinking.
 
-Since 2.2.0 · Apps: Platina
+Since 2.2.0 · Apps: Platina, Tenra
 
 - `TypingIndicator` in `Sources/DesignComponents/Feedback/TypingIndicator.swift`
   Three dots in a wave, in a bubble.
@@ -2870,6 +2870,24 @@ init(_ blocks: [Block], spacing: CGFloat = AppSpacing.md)
 
 - The app parses its article format into blocks; inline Markdown inside a block is DesignKit's.
 
+### InlineToken
+
+A link inside a line of Markdown drawn as a capsule with an icon and a name in its colour, a value, a change or an action.
+
+Since 9.2.0 · Apps: Tenra
+
+- `InlineToken` in `Sources/DesignComponents/Content/InlineToken.swift`
+  What a link inside a line of Markdown is drawn as.
+
+- Set .inlineTokens { url in … } above ArticleBody or MessageBubble(markdown:); a link it returns nil for stays an ordinary link.
+- Pieces stay text: they wrap with the line, sit on its baseline in its size and scale with Dynamic Type. A capsule's fill is drawn behind the run and never changes the line's height.
+- A tap on a capsule or an action goes to the environment's openURL.
+
+- Do: Mark a thing the first time the text names it; the next time it is plain text.
+- Do: Colour a change by what it means: a rise in spending is the negative colour.
+- Don't: Put more than five or six tokens in one paragraph: the line turns into confetti.
+- Don't: Use a capsule for a word that leads nowhere.
+
 ### MessageBubble
 
 One message in a conversation: the person's own on the right in the accent, the other side's on the left in grey. A message not sent says why, with Retry.
@@ -2953,7 +2971,7 @@ init(pages: [Page], selection: Binding<Page>, skipTitle: String = String(localiz
 
 ### OnboardingPage
 
-One onboarding page: a hero symbol, a title, a message and an accessory.
+One onboarding page: a hero symbol or the app's own picture, a title, a message and an accessory.
 
 Since 0.7.0 · Apps: Dalada, Platina
 
@@ -2962,7 +2980,9 @@ Since 0.7.0 · Apps: Dalada, Platina
 
 ```swift
 init(systemImage: String, title: String, message: String, @ViewBuilder accessory: @escaping () -> Accessory)
+init(title: String, message: String, @ViewBuilder hero: @escaping (CGFloat) -> Hero, @ViewBuilder accessory: @escaping () -> Accessory)
 init(systemImage: String, title: String, message: String)
+init(title: String, message: String, @ViewBuilder hero: @escaping (CGFloat) -> Hero)
 ```
 
 ### OnboardingPageContainer

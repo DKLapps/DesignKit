@@ -1652,7 +1652,12 @@ OnboardingPager(pages: Intro.allCases, selection: $page,
 ```
 
 `OnboardingPage` takes an optional accessory under the text (a card, a sign-in button) and
-scrolls at large Dynamic Type. A data-collection flow inside a `NavigationStack` (Tenra) keeps
+scrolls at large Dynamic Type. A page whose picture is the app's own (a mascot) gives it in
+place of the symbol, `OnboardingPage(title:message:) { size in … }` (9.1.0), sized by the side
+the page passes. The content sits in the middle of the page's height in a readable column, and
+the pager's buttons keep to the same column; a page at least `AppLayout.readableWidth` wide and
+three quarters of it tall (an iPad, a Mac window) draws a 200 pt hero, an `h1` title and an
+`h4` message (9.1.0); a phone keeps 140 pt, `h3` and `body`. A data-collection flow inside a `NavigationStack` (Tenra) keeps
 `OnboardingPageContainer` + `OnboardingStepIndicator` (`symbols:` since 0.7.0).
 
 #### `StatusIndicatorBadge`
@@ -2441,6 +2446,22 @@ An article's blocks, `AppSpacing.md` apart: `.heading(_, level:)` (title3 semibo
 a header trait), `.paragraph`, `.bullets`, `.steps` (numbers in the accent), `.note` (an info
 symbol and bodySmall text in a card). Inline Markdown inside a block (**bold**, *italic*,
 links). The app parses its article format into blocks.
+
+#### `InlineToken` *(9.2.0)*
+A link inside the Markdown text of `ArticleBody` or `MessageBubble(markdown:)` drawn as something
+richer, when a view above sets `.inlineTokens { url in … }` and the closure returns a token for
+it: `.chip(_:symbol:image:tint:)` (a capsule on `pale(tint)`, the icon in `tint`, the name in
+`readable(tint)`, semibold; a tap opens the link), `.value(_:color:)` (bold, tabular digits),
+`.trend(_:direction:color:)` (an arrow and the figure on a pale capsule; the colour says whether
+the change is good; a word joiner keeps the arrow with its figure), `.link(_:)` (an action in `Text.action` with a chevron; the link's own words without a title) and
+`.plain` (the link's words as plain text, for a link that names nothing the app can show). A link the closure
+returns nil for stays an ordinary link; a line without tokens is drawn as before. The pieces stay
+text: they wrap with the line, sit on its baseline in its size, scale with Dynamic Type; a bubble
+with tokens is not selectable (selectable text is drawn past a `TextRenderer`). A capsule's fill is drawn behind its run by a `TextRenderer` and never moves the text
+(narrow no-break spaces make its room and keep it on one line); it keeps to its own line's
+height, and text under `.inlineTokens` has `AppSpacing.xs` more line spacing, so capsules on
+neighbouring lines stay apart at every text size. A tap
+goes to the environment's `openURL`. Snapshot: `InputsSnapshotTests.inlineTokens`.
 
 ### Money Rows & Pickers *(2.9.0)*
 
