@@ -17,6 +17,19 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.2.1 - 2026-12-14
+
+Inline tokens on neighbouring lines no longer touch.
+[#164](https://github.com/DKLapps/DesignKit/pull/164)
+
+### Changed
+
+- Text with `InlineToken`s (`ArticleBody` and `MessageBubble(markdown:)` under `.inlineTokens`) has `AppSpacing.xs` more room between its lines.
+
+### Fixed
+
+- `InlineToken` capsules on neighbouring lines overlapped: a capsule now keeps to its own line's height, and the added line spacing leaves a gap between them, at every text size.
+
 ## 9.2.0 - 2026-12-12
 
 Rich pieces inside a line of Markdown: links in `ArticleBody` and `MessageBubble(markdown:)` text can be drawn as capsules, values, changes and actions, on the line's baseline.
