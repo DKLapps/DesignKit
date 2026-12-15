@@ -173,8 +173,8 @@ public struct RefreshIndicator: View {
 // MARK: - The window
 
 /// Where a view sits in its window: the window's own top safe area (the status bar, without a
-/// navigation bar), the view's top-left corner in the window, the window's width, its idiom and
-/// orientation.
+/// navigation bar), the view's top-left corner in the window, the window's width, whether it is
+/// an iPhone's whole screen and its orientation.
 struct WindowMetrics: Equatable {
     var safeAreaTop: CGFloat = 0
     var width: CGFloat = 0
@@ -219,6 +219,14 @@ struct WindowMetricsReader: UIViewRepresentable {
             report()
         }
 
+        /// Whether the window covers its whole screen (either orientation).
+        private func fillsScreen(_ window: UIWindow) -> Bool {
+            guard let screen = window.windowScene?.screen.bounds.size else { return false }
+            let size = window.bounds.size
+            return (abs(size.width - screen.width) <= 1 && abs(size.height - screen.height) <= 1)
+                || (abs(size.width - screen.height) <= 1 && abs(size.height - screen.width) <= 1)
+        }
+
         private func report() {
             guard let window else { return }
             let frame = convert(bounds, to: window)
@@ -227,7 +235,10 @@ struct WindowMetricsReader: UIViewRepresentable {
                 width: window.bounds.width,
                 minX: frame.minX,
                 minY: frame.minY,
-                isPhone: traitCollection.userInterfaceIdiom == .phone,
+                // An island only on an iPhone's own screen: built with the iOS 27 SDK, an
+                // iPhone app also runs in a window of any size on an iPad and in iPhone
+                // Mirroring, where the idiom stays `.phone` (9.3.0).
+                isPhone: traitCollection.userInterfaceIdiom == .phone && fillsScreen(window),
                 isPortrait: window.bounds.height >= window.bounds.width
             )
             guard metrics != last else { return }

@@ -1,9 +1,10 @@
-# DesignKit и крупные дизайн-системы: сравнение (октябрь–ноябрь 2026)
+# DesignKit и крупные дизайн-системы: сравнение (октябрь–декабрь 2026)
 
 С чем сравнивали: **Apple HIG** (iOS 26), **Material Design 3** (Google), **Fluent 2** (Microsoft,
 версия для iOS), **Carbon** (IBM), **Polaris** (Shopify), **Atlassian Design System**. Первые три —
 мобильные, последние три — в основном веб, но набор компонентов у всех похож, и пробелы видны
-сразу. В ноябре 2026 — ещё **Astryx** (Meta): раунд 4 в конце файла.
+сразу. В ноябре 2026 — ещё **Astryx** (Meta): раунд 4; в декабре 2026 — **iOS 27 SDK и HIG**
+после WWDC26: раунд 5 в конце файла.
 
 ## Принцип: что DesignKit делает сам, а что берёт у iOS
 
@@ -511,3 +512,120 @@ JSON: `component Button` печатает API, правила и темизац�
 (`DesignKitTheme.surface`, 8.12.0), и Gallery уже переключает Tenra, Dalada и Platina.
 
 **Порядок.** Задуман как 8.9.0, 8.10.0 и 8.11.0; одна ветка выходит одним тегом, поэтому всё вошло в 8.9.0. Остальное: 15 сделан в 8.26.0, 13, 14 и 20 в 8.27.0; 24 и 28 сделаны в 8.17.4, 23 в 8.22.3.
+
+### Раунд 5: iOS 27 SDK и HIG, декабрь 2026
+
+С чем сверяли: что нового для интерфейса в iOS 27 SDK (сессии WWDC26 «What's new in SwiftUI»,
+«Dive into lazy stacks and scrolling», «Compose advanced graphics effects», «Design intuitive search
+experiences», «Communicate your brand identity on iOS», руководство «What's new in Design»),
+изменения Liquid Glass в iOS 27 и то, что ломается при сборке с iOS 27 SDK. Код DesignKit — на
+9.2.1, код Tenra, Dalada и Platina — их `main` на 2026-12-14 (все три на 9.2.0); как приложения
+используют компоненты — [adoption.md](adoption.md), раздел «December 2026».
+
+**Что в iOS 27 важно для дизайн-системы.**
+
+- *Liquid Glass второй версии* приходит сам при сборке с iOS 27 SDK: стекло сильнее размывает
+  сложный фон, у него тёмный край и ярче блик; в Настройках ползунок от прозрачного до
+  тонированного (вместо Clear / Tinted iOS 26); под плавающими барами при прокрутке — ровная
+  подложка. Учитывает Reduce Transparency и Increase Contrast.
+- *iPhone-приложения меняют размер*: собранное с iOS 27 SDK iPhone-приложение на iPad и в
+  iPhone Mirroring больше не идёт в режиме совместимости, а живёт в окне любой ширины; idiom при
+  этом остаётся `.phone`, ориентация — пожелание. Tenra и Dalada — только iPhone
+  (`TARGETED_DEVICE_FAMILY = 1`), и их TestFlight-сборки уже идут с Xcode 27 (REL-7).
+- *Тулбары*: `.toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)` (бар уходит при
+  прокрутке вниз), `.visibilityPriority(_:)`, `ToolbarOverflowMenu`, место `.topBarPinnedTrailing`;
+  `Tab(role: .prominent)`.
+- *Переходы и списки*: `.navigationTransition(.crossFade)` рядом с `.zoom`;
+  `.reorderContainer(for:)` и `.reorderable()` — перетаскивание в любом контейнере, не только в
+  `List`; `.swipeActionsContainer()` (у DesignKit есть обёртка, но свайпы убраны в 8.0.0).
+- *Прочее*: `AsyncImage` кэширует по умолчанию и берёт `URLRequest`; `alert(_:item:)`,
+  `confirmationDialog(_:item:)`; `@State` стал макросом (DesignKit уже собирается Xcode 27 в CI);
+  WidgetKit — виджеты настраиваются через App Intents; App Intents — View Annotations (вид
+  связывается с сущностью, и Siri действует над тем, что на экране); SF Symbols 8 (7000+ символов,
+  выравнивание по тексту); Icon Composer 2 (преломление и блики слоёв иконки).
+
+**Где DesignKit уже совпадает с HIG.** Сессия о бренде: цвет бренда в контенте, а не в заливке
+баров; акцент скупо, для смысла (действие, статус, выбор); свои шрифты с Dynamic Type и переносом
+вместо обрезки; системные компоненты для обычных задач. Это правила DesignKit с 2.0.0 (акцент
+через `DesignKitTheme.accent`, бары системные, `.softScrollEdges()`, Inter с Dynamic Type). Сессия
+о поиске: недавние запросы в поле при фокусе с удалением по одному и всех, подсказки с выделением
+набранного — это `.dsSearchSuggestions` (3.5.0).
+
+Кандидаты (P1 сначала). Владелец взял P1 (2026-12-14); P2 и P3 ждут его выбора
+([backlog/2026-12-14-ios27-round.md](backlog/2026-12-14-ios27-round.md)).
+
+#### P1: iOS 27 меняет то, что уже работает
+
+29. **P1. Карточки на стекле iOS 27 (проверка на устройстве).** `cardStyle()` под
+    `SurfaceStyle.glass` рисует `glassEffect(.regular)` *за* содержимым (3.0.0), `filterChipStyle()`
+    — интерактивное стекло. Не проверено: как они выглядят с тёмным краем и бликом второй
+    версии, на обоих концах ползунка прозрачности, с Reduce Transparency и Increase Contrast, и
+    читается ли текст карточки на «самом прозрачном». CI не умеет iOS 27 (нет симулятора), поэтому —
+    TestFlight-сборка Gallery на устройстве, пресет Tenra (стекло), четыре положения настроек;
+    итог — запись в gotchas.md и, если нужно, правка `CardSurface`. Затрагивает Tenra (стекло);
+    Dalada и Platina — на `.fill`.
+30. ~~**P1. Компоненты в окне любой ширины.**~~ Сделано в 9.3.0: `RefreshIndicator` ищет
+    островок, только когда окно занимает весь экран iPhone; остальное уже держит ширину (Platina
+    на iPad). Снапшоты на широкой ширине не сделать: окно снапшота должно уместиться в экран
+    симулятора iPhone, поэтому ширины смотрят на canvas Gallery. `.readableWidth()` для Tenra и
+    Dalada — в adoption.md. На iOS 27 Tenra и Dalada окажутся на iPad в окне
+    шириной от телефонной до полной, без колонки для чтения (`.readableWidth()` есть только у
+    Platina). В DesignKit `RefreshIndicator` решает по `userInterfaceIdiom == .phone` — на iOS 27
+    это уже не размер. Решение: убрать решения по idiom (размер окна и size class вместо них),
+    проверить карусели, `SnapCardPicker`, шторки и героев на ширинах 320–1366 pt (canvas Gallery
+    переключает ширину), снапшоты на широкой ширине для героев и каруселей; приложениям —
+    предложение `.readableWidth()` на корневых экранах (adoption.md).
+31. **P1. Zoom-переход из карточек и строк.** Делается в волне 1 «вау»-UI (`.zoomSource`,
+    `.zoomDestination`). HIG (сессия о бренде): движение должно идти от
+    того, на что нажали. Zoom-переход есть только в Tenra (15 файлов), у Dalada и Platina — ни
+    одного. В DesignKit источник перехода принимают лишь `ProgressRingTile`, `AmountRow` и
+    `TransactionRow` (`transitionSourceID:`). Решение: тот же параметр у компонентов, которые
+    открывают экран — `ThumbnailRow`, `ThumbnailCard`, `PersonRow`, `ItemRow`, `StatTile`,
+    `HoldingCard`, `PhotoTile` / `PhotoGrid` (в `PhotoViewer`); раздел в motion.md (zoom для
+    объекта, `.crossFade` iOS 27 там, где объекта нет) и паттерн в Gallery. Дёшево и заметно:
+    место → экран места в Dalada, игра → экран игры в Platina.
+32. ~~**P1. Перетаскивание в `CardList` на iOS 27.**~~ Сделано в 9.3.0 (`SystemReorderContainer`;
+    только в режиме `.reordering`: в бетах iOS 27.0 элемент с контекстным меню падал). `CardList(.reordering)` тащит через
+    `onDrag` / `onDrop` (8.0.0): без системного подъёма, автопрокрутки у края и тактильного
+    отклика. Решение: на iOS 27 — `.reorderContainer(for:)` и `.reorderable()`, на iOS 26 —
+    как сейчас (за `#if compiler(>=6.4)` и `#available(iOS 27, *)`, как
+    `swipeActionsContainerIfAvailable()`); VoiceOver «выше / ниже» остаётся.
+
+#### P2: новое в iOS 27, что стоит дать приложениям одним способом
+
+33. **P2. Тулбары iOS 27.** `toolbarMinimizeBehavior(.onScrollDown)` для длинного чтения
+    (`ArticleBody` — гайды Dalada и прохождения Platina, ответы ассистента), `visibilityPriority`
+    и `ToolbarOverflowMenu` для экранов со многими действиями в окне любой ширины. Решение: обёртки
+    с проверкой доступности в `DesignSupport` (один вид, как `.softScrollEdges()`), правило в
+    design-system.md, показ в паттерне Article.
+34. **P2. Виджеты и Live Activities.** Виджеты есть у всех трёх приложений, Live Activities — у
+    Dalada и Platina, а DesignKit для них ничего не даёт: `TripLiveActivity` Dalada держит 16
+    сырых значений в базе линтера, у Platina — свой вид. Решение: строительные блоки на токенах —
+    показатель и прогресс для виджета, раскладки Live Activity (экран блокировки, Dynamic Island:
+    compact, minimal, expanded) с акцентом приложения; страница Gallery с рамкой виджета.
+    WidgetKit iOS 27 (настройка через App Intents) — после этого.
+35. **P2. Шапка профиля.** `ProfileHeader` у Dalada и у Platina свой: аватар, имя, строка под
+    ним и полоса уровня (Platina), без скелетона. В Gallery есть паттерн Profile, а компонента нет.
+    Решение: `ProfileHeader(name:subtitle:avatar:progress:actions:)` со скелетоном; приложения
+    заменяют свои тонким переходником.
+36. **P2. Поиск по HIG iOS 27.** Сессия о поиске: «ничего не найдено» показывает запрос (видно
+    опечатку), отдельная вкладка поиска для приложений с таб-баром. У `EmptyState` нет пресета
+    поиска. Решение: `EmptyState.noResults(query:)` и строки о `Tab(role: .search)` и месте поля
+    в design-system.md.
+
+#### P3: по запросу или уборка
+
+37. **P3. `.formCardStyle()`.** Ни одно приложение его не вызывает, и он не следует
+    `SurfaceStyle`. Решение: deprecated с указанием на `cardStyle()`, удалить в 10.0.0.
+38. **P3. View Annotations (App Intents).** Строка или карточка сущности могла бы передавать
+    аннотацию, чтобы Siri действовала над тем, что на экране. Ждёт приложения, которое это
+    захочет; модификатор ставится на компонент снаружи и без DesignKit.
+39. **P3. Подгрузка в ленивых стеках.** iOS 27 подгружает подвиды заранее для плавной
+    прокрутки (сессия о ленивых стеках). Проверить `CardList`, `PhotoGrid` и ленты с
+    `.onReachEnd` на длинных списках по профилю Instruments; менять, только если видно.
+
+**Не берём.** Документы (`ReadableDocument`, `DocumentGroupLaunchScene`): у приложений их нет.
+`AsyncImage(request:)`: фото идут через `RemotePhoto` и хук `DesignKitPhotoLoader`, кэш у
+приложений свой. SF Symbols 8: по умолчанию иконки Phosphor (9.0.0), Apple-символы остались
+только в исключениях. Icon Composer 2: иконки приложений — работа приложений. `alert(_:item:)`,
+`@State`-макрос, `appearsActive`: системное, обёртка не нужна.

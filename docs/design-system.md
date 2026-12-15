@@ -311,6 +311,8 @@ For dynamic-size amount inputs use `Font.custom(AppTypography.fontFamily, …)` 
 
 **Numbers (1.8.0; proportional since 3.4.0).** `AppTypography.numbers(_:)` is the font of amounts and other figures: `FormattedAmountText`, `AmountDigitDisplay` (the amount input), `TrendBadge` percentages, `ChartSelectionBanner` readouts and the chart legend and pill amounts go through it, so figures are styled in one place: `Text(count, format: .number).font(AppTypography.numbers(AppTypography.h3))`. It returns the style as it is, with Inter's proportional figures. From 1.8.0 to 3.3.0 it added tabular figures (`.monospacedDigit()`, every digit equally wide), and amounts read as a monospaced font; the owner asked for them as before. A counter that must keep its width while it changes uses `.monospacedDigit()` itself, as `StatTile`, `CalculationCard`, `AvatarGroup` and `UniversalRow`'s stepper do.
 
+**Larger type on a large screen (9.4.0).** The sizes above are a phone's. `.largeScreenTypeSize()`, once on the app's `TabView`, adds a step of Dynamic Type on a page regular in both directions (an iPad) and two on a Mac running the iPad app (which draws it at 77 %), on top of the person's own setting; every style grows with it, as do sheets and pushed screens below it. A phone, an iPhone in landscape, a narrow split and Slide Over keep the person's size. `LargeScreenTypeSize.padSteps` / `.macSteps` are the defaults; the modifier takes others. Fixed sizes (icons, heroes, spacing) do not grow.
+
 **Accessibility text sizes (AX1–AX5).** Side-by-side layouts stack when `dynamicTypeSize.isAccessibilitySize` (Apple's HIG rule): a row of columns or a "title …… value" row does not truncate values or break words mid-word, it puts them one under another. Standard sizes keep the side-by-side layout untouched — branch on `isAccessibilitySize`, don't rework the regular layout. Since 1.3.0: `ComparisonCard` (before, now, change), `TotalsCard` (one total per line), `AmountRow`'s info style (the amount under the title), a menu row (`UniversalRow(accessory: .menu)`, the value under the title); since 1.5.1 `AmountRow`'s list style (a detail's amount under its text; spent, "/ limit" and the share on three lines); since 3.6.0 `MetaLine` (the facts one under another, without dots). Snapshot tests check AX2 (`largeText`).
 
 ### Animations (`AppAnimation`)
@@ -529,7 +531,7 @@ ScrollView {
 |---|---|---|
 | `.browsing` | the item as the app draws it | the app's (`NavigationLink`, context menu) |
 | `.selecting` | a `SelectionIndicator` before it (the divider moves past it) | picks the item or leaves it |
-| `.reordering` | a handle (`line.3.horizontal`) after it | none: a long press lifts it, moving it over another puts it there (a tick on each step); VoiceOver: "Move up", "Move down" |
+| `.reordering` | a handle (`line.3.horizontal`) after it | none: a long press lifts it, moving it over another puts it there (a tick on each step); on iOS 27 the system's reordering *(9.3.0)*: its own lift, a gap that follows the finger, scrolling at the edges, one move on the drop; VoiceOver: "Move up", "Move down" |
 
 - `onMove` is `List`'s `(IndexSet, Int)`; `nil` for a list whose order is fixed (a sorted
   list: `cardListToolbar(canReorder: false)`).
@@ -1306,7 +1308,9 @@ into the page, so the beads seem to appear out of the island.
 
 - **Where it comes from**: the island of an iPhone that has one (its frame estimated from the
   window's top safe area: there is no API) when the scroll view starts at the screen's top; the
-  top edge, all accent, otherwise (a notch, landscape, an iPad, a Mac, a sheet, under a header).
+  top edge, all accent, otherwise (a notch, landscape, an iPad, a Mac, a sheet, under a header,
+  and *(9.3.0)* an iPhone app in a window that does not fill an iPhone's screen: built with the
+  iOS 27 SDK it runs on an iPad in a window of any size, its idiom still `.phone`).
 - **On a coloured hero** (`\.heroTone == .onColor`) the beads cast a soft shadow (black 30%,
   4 pt, 2 pt down), not the thread at the island.
 - **Reduce Motion** and `.designKitMotion(false)`: an 18 pt accent ring that fills with the pull

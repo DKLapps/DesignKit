@@ -17,6 +17,39 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.4.0 - 2026-12-15
+
+Larger type on an iPad and a Mac, and the assistant's tab in line with the others in a sidebar.
+[#157](https://github.com/DKLapps/DesignKit/pull/157)
+
+### Added
+
+- `.largeScreenTypeSize()`: one step of Dynamic Type more on a page regular in both directions (an iPad), two on a Mac running the iPad app, which draws it at 77 %. Every `AppTypography` style grows with it; a phone, a narrow split and Slide Over keep the person's size. Apply it once, on the app's `TabView`. `LargeScreenTypeSize` holds the steps.
+- `CreatureGlyph.symbol`: the glyph as a custom symbol (`designkit.creature` in DesignComponents' resources), sized and tinted like Apple's symbols.
+
+### Changed
+
+- `CreatureTabLabel` shows `CreatureGlyph.symbol` in place of a 26 pt template image. In the sidebar of an iPad or a Mac its icon and title now line up with the other tabs; in a tab bar the glyph is sized like the symbols beside it.
+
+### Gallery and tooling
+
+- `scripts/build_creature_symbol.py` writes the symbol from `CreatureGlyphMetrics`; CI's symbol catalog step checks it is up to date.
+
+## 9.3.0 - 2026-12-15
+
+iOS 27, round 5's first part (docs/benchmark.md): `CardList` reorders with the system's drag on
+iOS 27, and the pull to refresh no longer looks for a Dynamic Island in an iPhone app's window on
+an iPad.
+[#168](https://github.com/DKLapps/DesignKit/pull/168)
+
+### Changed
+
+- `CardList(mode: .reordering)` on iOS 27, in an app built with Xcode 27: the system's reordering (`reorderContainer(for:)` and `.reorderable()`) drags the items, with its own lift, a gap that follows the finger and scrolling at the edges; `onMove` is called once, on the drop. iOS 26 and an Xcode 26 build drag as before. VoiceOver's "Move up" and "Move down" stay.
+
+### Fixed
+
+- `RefreshIndicator` and `.dsRefreshable`: the liquid runs out of the Dynamic Island only when the window fills an iPhone's screen. Built with the iOS 27 SDK, an iPhone-only app runs on an iPad in a window of any size, where the idiom is still `.phone`; it now runs from the top edge there.
+
 ## 9.2.1 - 2026-12-14
 
 Inline tokens on neighbouring lines no longer touch.

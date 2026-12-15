@@ -444,7 +444,7 @@ private struct CreatureTabLabelPage: View {
             apps: [.tenra, .platina],
             notes: [
                 "A tab item takes only an image and a text, so the live creature waits inside the screen the tab opens.",
-                "The glyph is CreatureGlyph.templateImage(): a template image, so the bar tints it like a symbol.",
+                "The glyph is CreatureGlyph.symbol: a symbol, so the bar and the sidebar size, line up and tint it like the other tabs.",
             ],
             code: creatureTabCode,
             cases: creatureTabCases

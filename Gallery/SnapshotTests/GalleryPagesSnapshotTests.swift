@@ -110,9 +110,9 @@ private func assertPageSnapshot<V: View>(
         Issue.record("No window scene: snapshot tests must run hosted in the Gallery app")
         return
     }
-    // In Apple's symbols, as the references were recorded (assertComponentSnapshot's symbols:).
+    // In Phosphor, as the apps draw it (assertComponentSnapshot's symbols:).
     let savedSymbols = DesignKitTheme.symbols
-    DesignKitTheme.symbols = .apple
+    DesignKitTheme.symbols = .phosphor
     defer { DesignKitTheme.symbols = savedSymbols }
     let window = UIWindow(windowScene: scene)
     window.windowLevel = .alert + 1

@@ -78,6 +78,7 @@ jobs:
           pip install --quiet svgelements==1.9.6
           python3 scripts/test_build_symbols.py
           python3 scripts/build_symbols.py --check | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/build_creature_symbol.py --check | tee -a "$GITHUB_STEP_SUMMARY"
       # docs/components.md and .json follow the Gallery's pages and the sources (8.9.0); the
       # release bot writes them on main after each merge, so here they only have to build.
       - name: Build the component reference

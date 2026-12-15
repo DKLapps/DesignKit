@@ -2200,7 +2200,7 @@ init(title: String)
 ```
 
 - A tab item takes only an image and a text, so the live creature waits inside the screen the tab opens.
-- The glyph is CreatureGlyph.templateImage(): a template image, so the bar tints it like a symbol.
+- The glyph is CreatureGlyph.symbol: a symbol, so the bar and the sidebar size, line up and tint it like the other tabs.
 
 ### LiveSessionBar
 
@@ -2325,7 +2325,7 @@ init()
 ```
 
 - A Shape: fill it with any colour. For where the live creature cannot go: a tab bar item (CreatureTabLabel) and sizes under 24 pt.
-- CreatureGlyph.templateImage(size:) gives a template UIImage for a tab bar or a UIKit button.
+- CreatureGlyph.symbol is the glyph as a symbol for a tab or a label; CreatureGlyph.templateImage(size:) a template UIImage for a UIKit button.
 - 5.2.0: filled (the owner's variant B), so it weighs as much as the tab bar's filled symbols; the ring and the eyes alone before.
 
 ### AvatarGroup
