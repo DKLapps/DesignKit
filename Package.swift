@@ -42,7 +42,8 @@ let package = Package(
         .target(
             name: "DesignComponents",
             dependencies: ["DesignTokens", "DesignSupport"],
-            resources: [.copy("Resources/Shaders")]
+            // Symbols.xcassets: CreatureGlyph as a symbol (scripts/build_creature_symbol.py).
+            resources: [.copy("Resources/Shaders"), .process("Resources/Symbols.xcassets")]
         ),
 
         // Unit tests (swift-testing) for the logic behind the views: formatting, the

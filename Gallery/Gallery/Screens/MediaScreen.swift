@@ -636,7 +636,7 @@ private struct CreatureGlyphPage: View {
             apps: [.tenra],
             notes: [
                 "A Shape: fill it with any colour. For where the live creature cannot go: a tab bar item (CreatureTabLabel) and sizes under 24 pt.",
-                "CreatureGlyph.templateImage(size:) gives a template UIImage for a tab bar or a UIKit button.",
+                "CreatureGlyph.symbol is the glyph as a symbol for a tab or a label; CreatureGlyph.templateImage(size:) a template UIImage for a UIKit button.",
                 "5.2.0: filled (the owner's variant B), so it weighs as much as the tab bar's filled symbols; the ring and the eyes alone before.",
             ],
             code: glyphCode,

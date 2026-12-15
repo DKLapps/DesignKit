@@ -91,3 +91,69 @@ public enum AppTypography {
     }
 
 }
+
+// MARK: - Larger type on a large screen
+
+/// How much larger the type is on a large screen (vNext): the steps of Dynamic Type that
+/// `.largeScreenTypeSize()` adds to the person's own setting.
+///
+/// The text styles are a phone's sizes; on an iPad the same 18 pt body reads small at arm's
+/// length, and a Mac draws an iPad app at 77 %, so its body is about 14 pt in a large window.
+public enum LargeScreenTypeSize {
+    /// On a page regular in both directions: an iPad in full screen or a wide split.
+    public static let padSteps = 1
+    /// On a Mac running the iPad app ("Designed for iPad") or a Mac Catalyst app.
+    public static let macSteps = 2
+
+    /// `base` moved up by `steps`, at most to the largest accessibility size.
+    public static func size(_ base: DynamicTypeSize, steps: Int) -> DynamicTypeSize {
+        let sizes = DynamicTypeSize.allCases
+        guard steps > 0, let index = sizes.firstIndex(of: base) else { return base }
+        return sizes[min(index + steps, sizes.count - 1)]
+    }
+
+    /// Whether this process is an iPad or iPhone app drawn on a Mac.
+    public static var isOnMac: Bool {
+        ProcessInfo.processInfo.isiOSAppOnMac || ProcessInfo.processInfo.isMacCatalystApp
+    }
+}
+
+public extension View {
+    /// Larger type on an iPad and a Mac (vNext): one step of Dynamic Type more on a page that is
+    /// regular in both directions, two on a Mac; a phone, a narrow split and Slide Over keep the
+    /// person's size. Every `AppTypography` style scales with it, so the whole app grows.
+    ///
+    /// Apply once, at the root of the app's main screens (the `TabView`), so its sheets and
+    /// pushed screens get it too; applied twice it adds twice.
+    ///
+    /// ```swift
+    /// TabView { … }
+    ///     .tabViewStyle(.sidebarAdaptable)
+    ///     .largeScreenTypeSize()
+    /// ```
+    func largeScreenTypeSize(
+        padSteps: Int = LargeScreenTypeSize.padSteps,
+        macSteps: Int = LargeScreenTypeSize.macSteps
+    ) -> some View {
+        modifier(LargeScreenTypeSizeModifier(padSteps: padSteps, macSteps: macSteps))
+    }
+}
+
+private struct LargeScreenTypeSizeModifier: ViewModifier {
+    let padSteps: Int
+    let macSteps: Int
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        content.dynamicTypeSize(LargeScreenTypeSize.size(dynamicTypeSize, steps: steps))
+    }
+
+    /// An iPhone in landscape is regular wide but compact tall: it keeps its size.
+    private var steps: Int {
+        guard horizontalSizeClass == .regular, verticalSizeClass == .regular else { return 0 }
+        return LargeScreenTypeSize.isOnMac ? macSteps : padSteps
+    }
+}

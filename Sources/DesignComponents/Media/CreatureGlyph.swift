@@ -20,7 +20,7 @@ import UIKit
 /// CreatureGlyph()
 ///     .fill(AppColors.accent)
 ///     .frame(width: 22, height: 22)
-/// Image(uiImage: CreatureGlyph.templateImage())     // a tab bar item, tinted by the bar
+/// CreatureGlyph.symbol                              // a tab or a label: sized like a symbol
 /// ```
 public struct CreatureGlyph: Shape {
     public init() {}
@@ -59,7 +59,15 @@ public struct CreatureGlyph: Shape {
         return path.subtracting(eyes)
     }
 
-    /// The glyph as a template image, which the bar or the button holding it tints.
+    /// The glyph as a symbol (vNext): sized and placed by the text, a tab bar or a sidebar like
+    /// Apple's symbols, and tinted like them. Generated from this shape by
+    /// scripts/build_creature_symbol.py (CI checks it is up to date).
+    public static var symbol: Image {
+        Image("designkit.creature", bundle: .module)
+    }
+
+    /// The glyph as a template image of a fixed size, which the bar or the button holding it
+    /// tints. A tab uses `symbol`, which the sidebar lines up with the other tabs.
     public static func templateImage(size: CGFloat = CreatureGlyphMetrics.tabIconSize) -> UIImage {
         let bounds = CGRect(x: 0, y: 0, width: size, height: size)
         let image = UIGraphicsImageRenderer(size: bounds.size).image { _ in
