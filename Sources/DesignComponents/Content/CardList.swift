@@ -102,7 +102,7 @@ public struct CardList<Data: RandomAccessCollection, Card: View>: View where Dat
         switch layout {
         case .cards:
             LazyVStack(spacing: AppSpacing.md) {
-                ForEach(data) { item in
+                items(reorders) { item in
                     // The padding is inside the item's tap target (8.5.0): the whole card opens
                     // it, picks it or drags it.
                     entry(item, inset: AppSpacing.lg)
@@ -110,39 +110,67 @@ public struct CardList<Data: RandomAccessCollection, Card: View>: View where Dat
                         .modifier(reorderable(item, ids: ids, isEnabled: reorders))
                 }
             }
+            .modifier(SystemReorderContainer<Data.Element>(ids: ids, isEnabled: reorders, onMove: onMove))
         case .stack:
             LazyVStack(spacing: AppSpacing.md) {
-                ForEach(data) { item in
+                items(reorders) { item in
                     entry(item)
                         .modifier(reorderable(item, ids: ids, isEnabled: reorders))
                 }
             }
+            .modifier(SystemReorderContainer<Data.Element>(ids: ids, isEnabled: reorders, onMove: onMove))
         case .grid:
             LazyVGrid(columns: AppLayout.cardColumns(spacing: AppSpacing.md), spacing: AppSpacing.md) {
-                ForEach(data) { item in
+                items(reorders) { item in
                     entry(item, inset: AppSpacing.lg)
                         .cardStyle()
                         .modifier(reorderable(item, ids: ids, isEnabled: reorders))
                 }
             }
+            .modifier(SystemReorderContainer<Data.Element>(ids: ids, isEnabled: reorders, onMove: onMove))
         case .section:
             // Each row draws the divider under itself. Splitting the whole list into rows
             // (`DividedRows`) rebuilt every row on a move, and a drag stopped after the first
             // step (the owner's device check of 8.0.0's probe); here a row keeps its identity
             // while it moves, as a card does. Lazy, as the cards are (8.23.0): a long section
             // makes only the rows on the screen.
+            // The last row has no divider; found by its id, so the rows are the data's own
+            // elements, as the system's reordering needs (vNext).
+            let lastID = data.last?.id
             LazyVStack(spacing: 0) {
-                ForEach(Array(data.enumerated()), id: \.element.id) { index, item in
-                    SectionRow(showsDivider: index < data.count - 1) {
+                items(reorders) { item in
+                    SectionRow(showsDivider: item.id != lastID) {
                         entry(item)
                     }
                     .modifier(reorderable(item, ids: ids, isEnabled: reorders))
                 }
             }
+            .modifier(SystemReorderContainer<Data.Element>(ids: ids, isEnabled: reorders, onMove: onMove))
             .padding(.horizontal, AppSpacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardStyle()
         }
+    }
+
+    /// The items. While they can be dragged on iOS 27, the system's reordering takes them
+    /// (`.reorderable()` under `SystemReorderContainer`, vNext): its own lift, a gap that follows
+    /// the finger, scrolling at the edges, one move on the drop. Only then: iOS 27.0's betas
+    /// were reported to crash a reorderable item that has a context menu, and an app's card
+    /// keeps its menu while browsing.
+    @ViewBuilder
+    private func items<Row: View>(
+        _ reorders: Bool,
+        @ViewBuilder row: @escaping (Data.Element) -> Row
+    ) -> some View {
+        #if compiler(>=6.4)
+        if reorders, #available(iOS 27, *) {
+            ForEach(data, content: row).reorderable()
+        } else {
+            ForEach(data, content: row)
+        }
+        #else
+        ForEach(data, content: row)
+        #endif
     }
 
     // MARK: - An item in a mode
@@ -212,6 +240,7 @@ public struct CardList<Data: RandomAccessCollection, Card: View>: View where Dat
             id: item.id,
             ids: ids,
             isEnabled: isEnabled,
+            usesSystemReorder: SystemReorder.isAvailable,
             dragging: $dragging,
             onMove: onMove ?? { _, _ in }
         )
@@ -272,12 +301,54 @@ private struct CardListEntry<Leading: View, Content: View, Trailing: View>: View
     }
 }
 
-/// Drag to reorder (8.0.0): a long press lifts the item, moving it over another puts it there.
-/// VoiceOver moves it up or down.
+/// Whether the system reorders a `CardList` (iOS 27, built with its SDK; vNext).
+private enum SystemReorder {
+    static var isAvailable: Bool {
+        #if compiler(>=6.4)
+        if #available(iOS 27, *) { return true }
+        #endif
+        return false
+    }
+}
+
+/// The system's reordering on iOS 27 (vNext): the container of `.reorderable()` items, its move
+/// handed on as `List`'s `onMove` does. Nothing on iOS 26 or in an Xcode 26 build.
+private struct SystemReorderContainer<Item: Identifiable>: ViewModifier {
+    let ids: [Item.ID]
+    let isEnabled: Bool
+    let onMove: ((IndexSet, Int) -> Void)?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        #if compiler(>=6.4)
+        if isEnabled, let onMove, #available(iOS 27, *) {
+            content.reorderContainer(for: Item.self, isEnabled: true) { difference in
+                let from = IndexSet(difference.sources.compactMap { ids.firstIndex(of: $0) })
+                guard !from.isEmpty else { return }
+                var to = ids.count
+                if case .before(let target) = difference.destination.position {
+                    guard !difference.sources.contains(target) else { return }
+                    to = ids.firstIndex(of: target) ?? ids.count
+                }
+                onMove(from, to)
+            }
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+/// Drag to reorder (8.0.0): a long press lifts the item, moving it over another puts it there;
+/// on iOS 27 the system drags it (`SystemReorderContainer`, vNext) and this keeps the drag
+/// preview's shape and VoiceOver's moves. VoiceOver moves it up or down.
 private struct CardReorderModifier<ID: Hashable>: ViewModifier {
     let id: ID
     let ids: [ID]
     let isEnabled: Bool
+    let usesSystemReorder: Bool
     @Binding var dragging: ID?
     let onMove: (IndexSet, Int) -> Void
 
@@ -289,12 +360,9 @@ private struct CardReorderModifier<ID: Hashable>: ViewModifier {
                 // content takes no taps while reordering, so only the handle did.
                 .contentShape(Rectangle())
                 .contentShape(.dragPreview, .rect(cornerRadius: AppRadius.xl))
-                .onDrag {
-                    dragging = id
-                    return NSItemProvider(object: "\(index)" as NSString)
-                }
-                .onDrop(of: [.text], delegate: CardReorderDropDelegate(
-                    target: id, ids: ids, dragging: $dragging, onMove: onMove
+                .modifier(LegacyDrag(
+                    isEnabled: !usesSystemReorder, id: id, index: index, ids: ids,
+                    dragging: $dragging, onMove: onMove
                 ))
                 .accessibilityAction(named: Text(String(localized: "bulk.moveUp"))) {
                     guard index > 0 else { return }
@@ -304,6 +372,32 @@ private struct CardReorderModifier<ID: Hashable>: ViewModifier {
                     guard index < ids.count - 1 else { return }
                     onMove(IndexSet(integer: index), index + 2)
                 }
+        } else {
+            content
+        }
+    }
+}
+
+/// The drag of iOS 26 (8.0.0): `onDrag` and `onDrop`, the move made as the item passes another.
+private struct LegacyDrag<ID: Hashable>: ViewModifier {
+    let isEnabled: Bool
+    let id: ID
+    let index: Int
+    let ids: [ID]
+    @Binding var dragging: ID?
+    let onMove: (IndexSet, Int) -> Void
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content
+                .onDrag {
+                    dragging = id
+                    return NSItemProvider(object: "\(index)" as NSString)
+                }
+                .onDrop(of: [.text], delegate: CardReorderDropDelegate(
+                    target: id, ids: ids, dragging: $dragging, onMove: onMove
+                ))
         } else {
             content
         }
