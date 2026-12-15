@@ -347,6 +347,16 @@ extension ComponentSnapshots {
                 VStack(alignment: .leading, spacing: AppSpacing.lg) {
                     LineChartSkeleton()
                     HeroSparklineSkeleton()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading),
+                appearances: [.light, .dark]
+            )
+        }
+
+        /// The wow plan's first wave (vNext): the hero value chart and the unlock medal.
+        @Test func wowSkeletons() async {
+            await assertComponentSnapshot(
+                VStack(alignment: .leading, spacing: AppSpacing.lg) {
                     HeroValueChartSkeleton()
                     UnlockMedalSkeleton(size: 90)
                 }
