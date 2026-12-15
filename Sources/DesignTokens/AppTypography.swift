@@ -94,7 +94,7 @@ public enum AppTypography {
 
 // MARK: - Larger type on a large screen
 
-/// How much larger the type is on a large screen (vNext): the steps of Dynamic Type that
+/// How much larger the type is on a large screen (9.4.0): the steps of Dynamic Type that
 /// `.largeScreenTypeSize()` adds to the person's own setting.
 ///
 /// The text styles are a phone's sizes; on an iPad the same 18 pt body reads small at arm's
@@ -119,7 +119,7 @@ public enum LargeScreenTypeSize {
 }
 
 public extension View {
-    /// Larger type on an iPad and a Mac (vNext): one step of Dynamic Type more on a page that is
+    /// Larger type on an iPad and a Mac (9.4.0): one step of Dynamic Type more on a page that is
     /// regular in both directions, two on a Mac; a phone, a narrow split and Slide Over keep the
     /// person's size. Every `AppTypography` style scales with it, so the whole app grows.
     ///

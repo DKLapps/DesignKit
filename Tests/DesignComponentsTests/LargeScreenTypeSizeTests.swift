@@ -2,7 +2,7 @@ import SwiftUI
 import Testing
 import DesignTokens
 
-/// `.largeScreenTypeSize()`'s steps (vNext).
+/// `.largeScreenTypeSize()`'s steps (9.4.0).
 @Suite("Larger type on a large screen")
 struct LargeScreenTypeSizeTests {
     @Test func movesUpBySteps() {

@@ -59,7 +59,7 @@ public struct CreatureGlyph: Shape {
         return path.subtracting(eyes)
     }
 
-    /// The glyph as a symbol (vNext): sized and placed by the text, a tab bar or a sidebar like
+    /// The glyph as a symbol (9.4.0): sized and placed by the text, a tab bar or a sidebar like
     /// Apple's symbols, and tinted like them. Generated from this shape by
     /// scripts/build_creature_symbol.py (CI checks it is up to date).
     public static var symbol: Image {
