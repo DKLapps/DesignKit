@@ -565,9 +565,10 @@ experiences», «Communicate your brand identity on iOS», руководств�
     итог — запись в gotchas.md и, если нужно, правка `CardSurface`. Затрагивает Tenra (стекло);
     Dalada и Platina — на `.fill`.
 30. ~~**P1. Компоненты в окне любой ширины.**~~ Сделано в vNext: `RefreshIndicator` ищет
-    островок, только когда окно занимает весь экран iPhone; снапшоты героя, `SnapCardPicker` и
-    `StatsStrip` в окне 820 pt (`WideWindowSnapshotTests`); остальное уже держит ширину (Platina
-    на iPad); `.readableWidth()` для Tenra и Dalada — в adoption.md. На iOS 27 Tenra и Dalada окажутся на iPad в окне
+    островок, только когда окно занимает весь экран iPhone; остальное уже держит ширину (Platina
+    на iPad). Снапшоты на широкой ширине не сделать: окно снапшота должно уместиться в экран
+    симулятора iPhone, поэтому ширины смотрят на canvas Gallery. `.readableWidth()` для Tenra и
+    Dalada — в adoption.md. На iOS 27 Tenra и Dalada окажутся на iPad в окне
     шириной от телефонной до полной, без колонки для чтения (`.readableWidth()` есть только у
     Platina). В DesignKit `RefreshIndicator` решает по `userInterfaceIdiom == .phone` — на iOS 27
     это уже не размер. Решение: убрать решения по idiom (размер окна и size class вместо них),

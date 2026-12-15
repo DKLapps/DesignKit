@@ -10,6 +10,3 @@ an iPad.
 
 ### Fixed
 - `RefreshIndicator` and `.dsRefreshable`: the liquid runs out of the Dynamic Island only when the window fills an iPhone's screen. Built with the iOS 27 SDK, an iPhone-only app runs on an iPad in a window of any size, where the idiom is still `.phone`; it now runs from the top edge there.
-
-### Gallery and tooling
-- Snapshot tests of a hero, a card picker and a strip of figures in an 820 pt window (`WideWindowSnapshotTests`).
