@@ -55,16 +55,15 @@ struct ComponentSnapshots {}
 /// - Parameter named: Tells several snapshots of one test apart (`<test>.<named>-<appearance>.png`).
 ///   Give each Liquid Glass card its own snapshot: glass reflects a card next to it, and whether
 ///   that reflection shows varies from run to run (docs/snapshots.md).
-/// - Parameter symbols: The symbol set the view draws with. Apple's by default: the references
-///   were recorded in SF Symbols, and 9.0.0's default (`.phosphor`) would redraw every icon;
-///   `SymbolSetSnapshotTests` and `PhosphorSnapshotTests` show Phosphor.
+/// - Parameter symbols: The symbol set the view draws with. Phosphor by default, as every app
+///   draws it since 9.0.0; `.apple` for a view that should show SF Symbols.
 @MainActor
 func assertComponentSnapshot<V: View>(
     _ view: V,
     named: String? = nil,
     width: CGFloat = 360,
     appearances: [SnapshotAppearance] = lightAndDark,
-    symbols: SymbolSet = .apple,
+    symbols: SymbolSet = .phosphor,
     fileID: StaticString = #fileID,
     file: StaticString = #filePath,
     testName: String = #function,
