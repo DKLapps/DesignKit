@@ -17,6 +17,21 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.3.0 - 2026-12-15
+
+iOS 27, round 5's first part (docs/benchmark.md): `CardList` reorders with the system's drag on
+iOS 27, and the pull to refresh no longer looks for a Dynamic Island in an iPhone app's window on
+an iPad.
+[#168](https://github.com/DKLapps/DesignKit/pull/168)
+
+### Changed
+
+- `CardList(mode: .reordering)` on iOS 27, in an app built with Xcode 27: the system's reordering (`reorderContainer(for:)` and `.reorderable()`) drags the items, with its own lift, a gap that follows the finger and scrolling at the edges; `onMove` is called once, on the drop. iOS 26 and an Xcode 26 build drag as before. VoiceOver's "Move up" and "Move down" stay.
+
+### Fixed
+
+- `RefreshIndicator` and `.dsRefreshable`: the liquid runs out of the Dynamic Island only when the window fills an iPhone's screen. Built with the iOS 27 SDK, an iPhone-only app runs on an iPad in a window of any size, where the idiom is still `.phone`; it now runs from the top edge there.
+
 ## 9.2.1 - 2026-12-14
 
 Inline tokens on neighbouring lines no longer touch.

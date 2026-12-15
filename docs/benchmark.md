@@ -564,7 +564,7 @@ experiences», «Communicate your brand identity on iOS», руководств�
     TestFlight-сборка Gallery на устройстве, пресет Tenra (стекло), четыре положения настроек;
     итог — запись в gotchas.md и, если нужно, правка `CardSurface`. Затрагивает Tenra (стекло);
     Dalada и Platina — на `.fill`.
-30. ~~**P1. Компоненты в окне любой ширины.**~~ Сделано в vNext: `RefreshIndicator` ищет
+30. ~~**P1. Компоненты в окне любой ширины.**~~ Сделано в 9.3.0: `RefreshIndicator` ищет
     островок, только когда окно занимает весь экран iPhone; остальное уже держит ширину (Platina
     на iPad). Снапшоты на широкой ширине не сделать: окно снапшота должно уместиться в экран
     симулятора iPhone, поэтому ширины смотрят на canvas Gallery. `.readableWidth()` для Tenra и
@@ -584,7 +584,7 @@ experiences», «Communicate your brand identity on iOS», руководств�
     `HoldingCard`, `PhotoTile` / `PhotoGrid` (в `PhotoViewer`); раздел в motion.md (zoom для
     объекта, `.crossFade` iOS 27 там, где объекта нет) и паттерн в Gallery. Дёшево и заметно:
     место → экран места в Dalada, игра → экран игры в Platina.
-32. ~~**P1. Перетаскивание в `CardList` на iOS 27.**~~ Сделано в vNext (`SystemReorderContainer`;
+32. ~~**P1. Перетаскивание в `CardList` на iOS 27.**~~ Сделано в 9.3.0 (`SystemReorderContainer`;
     только в режиме `.reordering`: в бетах iOS 27.0 элемент с контекстным меню падал). `CardList(.reordering)` тащит через
     `onDrag` / `onDrop` (8.0.0): без системного подъёма, автопрокрутки у края и тактильного
     отклика. Решение: на iOS 27 — `.reorderContainer(for:)` и `.reorderable()`, на iOS 26 —

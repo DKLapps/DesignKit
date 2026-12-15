@@ -237,7 +237,7 @@ struct WindowMetricsReader: UIViewRepresentable {
                 minY: frame.minY,
                 // An island only on an iPhone's own screen: built with the iOS 27 SDK, an
                 // iPhone app also runs in a window of any size on an iPad and in iPhone
-                // Mirroring, where the idiom stays `.phone` (vNext).
+                // Mirroring, where the idiom stays `.phone` (9.3.0).
                 isPhone: traitCollection.userInterfaceIdiom == .phone && fillsScreen(window),
                 isPortrait: window.bounds.height >= window.bounds.width
             )

@@ -135,7 +135,7 @@ public struct CardList<Data: RandomAccessCollection, Card: View>: View where Dat
             // while it moves, as a card does. Lazy, as the cards are (8.23.0): a long section
             // makes only the rows on the screen.
             // The last row has no divider; found by its id, so the rows are the data's own
-            // elements, as the system's reordering needs (vNext).
+            // elements, as the system's reordering needs (9.3.0).
             let lastID = data.last?.id
             LazyVStack(spacing: 0) {
                 items(reorders) { item in
@@ -153,7 +153,7 @@ public struct CardList<Data: RandomAccessCollection, Card: View>: View where Dat
     }
 
     /// The items. While they can be dragged on iOS 27, the system's reordering takes them
-    /// (`.reorderable()` under `SystemReorderContainer`, vNext): its own lift, a gap that follows
+    /// (`.reorderable()` under `SystemReorderContainer`, 9.3.0): its own lift, a gap that follows
     /// the finger, scrolling at the edges, one move on the drop. Only then: iOS 27.0's betas
     /// were reported to crash a reorderable item that has a context menu, and an app's card
     /// keeps its menu while browsing.
@@ -301,7 +301,7 @@ private struct CardListEntry<Leading: View, Content: View, Trailing: View>: View
     }
 }
 
-/// Whether the system reorders a `CardList` (iOS 27, built with its SDK; vNext).
+/// Whether the system reorders a `CardList` (iOS 27, built with its SDK; 9.3.0).
 private enum SystemReorder {
     static var isAvailable: Bool {
         #if compiler(>=6.4)
@@ -311,7 +311,7 @@ private enum SystemReorder {
     }
 }
 
-/// The system's reordering on iOS 27 (vNext): the container of `.reorderable()` items, its move
+/// The system's reordering on iOS 27 (9.3.0): the container of `.reorderable()` items, its move
 /// handed on as `List`'s `onMove` does. Nothing on iOS 26 or in an Xcode 26 build.
 private struct SystemReorderContainer<Item: Identifiable>: ViewModifier {
     let ids: [Item.ID]
@@ -342,7 +342,7 @@ private struct SystemReorderContainer<Item: Identifiable>: ViewModifier {
 }
 
 /// Drag to reorder (8.0.0): a long press lifts the item, moving it over another puts it there;
-/// on iOS 27 the system drags it (`SystemReorderContainer`, vNext) and this keeps the drag
+/// on iOS 27 the system drags it (`SystemReorderContainer`, 9.3.0) and this keeps the drag
 /// preview's shape and VoiceOver's moves. VoiceOver moves it up or down.
 private struct CardReorderModifier<ID: Hashable>: ViewModifier {
     let id: ID
