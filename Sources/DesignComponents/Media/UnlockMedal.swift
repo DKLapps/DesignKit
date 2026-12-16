@@ -69,6 +69,7 @@ public struct UnlockMedal: View {
     let tier: Tier
     let size: CGFloat
     let animatesOnAppear: Bool
+    let isLive: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
@@ -81,11 +82,20 @@ public struct UnlockMedal: View {
     ///   - tier: the metal and its light.
     ///   - size: the medal's diameter; the light around it takes about 1.8 times that.
     ///   - animatesOnAppear: spins in on its first appearance; `false` shows it landed.
-    public init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true) {
+    ///   - isLive: the light around it and the lean with the phone; `false` draws the medal alone,
+    ///     still, in its own box, for a shelf of many (`TrophyShelf`).
+    public init(
+        systemImage: String,
+        tier: Tier,
+        size: CGFloat = UnlockMedalMetrics.size,
+        animatesOnAppear: Bool = true,
+        isLive: Bool = true
+    ) {
         self.systemImage = systemImage
         self.tier = tier
         self.size = size
-        self.animatesOnAppear = animatesOnAppear
+        self.animatesOnAppear = animatesOnAppear && isLive
+        self.isLive = isLive
     }
 
     private var allowsMotion: Bool { !reduceMotion && designKitMotion }
@@ -93,16 +103,19 @@ public struct UnlockMedal: View {
 
     public var body: some View {
         ZStack {
-            light
+            if isLive {
+                light
+            }
             medal
                 .rotation3DEffect(.degrees(isLanded ? 0 : UnlockMedalMetrics.spinDegrees), axis: (x: 0, y: 1, z: 0),
                                   perspective: 0.5)
                 .scaleEffect(isLanded ? 1 : UnlockMedalMetrics.startScale)
                 .opacity(isLanded ? 1 : 0)
-                .modifier(UnlockTilt(active: allowsMotion && isLanded, maxAngle: UnlockMedalMetrics.tiltDegrees))
+                .modifier(UnlockTilt(active: isLive && allowsMotion && isLanded, maxAngle: UnlockMedalMetrics.tiltDegrees))
                 .shine(trigger: landed, in: Circle())
         }
-        .frame(width: size * UnlockMedalMetrics.lightScale, height: size * UnlockMedalMetrics.lightScale)
+        .frame(width: size * (isLive ? UnlockMedalMetrics.lightScale : 1),
+               height: size * (isLive ? UnlockMedalMetrics.lightScale : 1))
         .hapticCue(.celebrate, trigger: landed) { _, new in new }
         .onAppear {
             guard !landed, allowsMotion, animatesOnAppear else { return }

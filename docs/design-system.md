@@ -42,7 +42,7 @@
 |---|---|
 | `DesignTokens` | `AppColors` (grouped `Text` / `Background` / `Status` / `Border` since 1.6.0, roles since 8.21.0, `pale(_:)`, `readable(_:)`, `Data` and `Palette` 3.7.0), `AppSpacing`, `AppRadius`, `AppIconSize`, `AppLayout` (a large screen's column and card grid, 8.13.0; its side column, 8.15.0), `AppTypography`, `AppAnimation` (+ `AppMotion`: springs by purpose, `MotionBudget`, `designKitMotion`, 2.2.0), `AppModifiers` (`cardStyle`, `formCardStyle`, `filterChipStyle`, paddings, `readableWidth` 8.13.0, `chartAppear`, `staggeredEntrance`, `softScrollEdges` 5.4.0, inline field styles), `SurfaceStyle` with `.surfaceStyle(_:)` (8.12.0, glass or a grey fill), `Background.container` / `.containerStrong` (8.21.0) and `.surfaceBackground` (8.20.0), `DSButtonStyle` (`.dsButton`, 2.0.0; `.bounce`), `AmbientMotionGate`, `DesignKitTheme` (`accent`, `surface`, `symbols`), `SymbolSet` (8.29.0), `DesignKitFonts` (Inter) |
 | `DesignSupport` | `IconSource`, `IconStyle`/`IconTint`, `Icon` (a brand logo is `Icon(source: .brandService(name))`; `BrandLogoView` was removed in 2.0.0), `Formatting`, `AmountFormatter`, `AmountDisplayConfiguration`, `AmountInputFormatting`, `ExpressionEvaluator`, `CurrencyInfo`, `RecentSearches` and `SearchMatch` (search suggestions, 3.5.0), `Formatting.relativeTime` / `elapsedTime` / `clockTime` / `dayTitle` (8.9.0), `AccessibilityAnnouncer` and `.voiceOverAnnouncement` (8.9.0), `HapticManager`, `HapticCue` (haptics by meaning, 2.3.0), `DominantColorExtractor`, the Phosphor symbol catalog with `DesignKitSymbols`, `Image(symbol:)`, `UIImage.symbol(_:)` and the `symbol:` labels (8.29.0, "Symbol sets" in §3), host hooks (`DesignKitLogoLoader`, `DesignKitPhotoLoader` (3.1.0), `DesignKitCurrencyConverter`), `amountsHidden` (1.7.0), `matchedTransitionSourceIfPresent`, `swipeActionsContainerIfAvailable` |
-| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included); since 9.5.0 the wow plan's pieces: `HeroValueChart` (a hero value under the finger) and `UnlockMedal` (the hero of an unlock) |
+| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included); since 9.5.0 the wow plan's pieces: `HeroValueChart` (a hero value under the finger) and `UnlockMedal` (the hero of an unlock); since vNext `StoryPlayer` with its slides (a recap as stories), `TrophyShelf` (a collection of medals), `CardStack` (accounts as a stack of cards) |
 
 **Names (2.0.0).** A component is named for what it is, without `View` or `App`: `SectionHeader`,
 `EmptyState`, `Avatar`, `Badge`, `Icon`, `DSButton`. The names before 2.0 were deprecated
@@ -1582,7 +1582,7 @@ SkeletonReveal(isLoading: balance == nil) {
 | `FormattedAmountText`, `ConvertedAmount`, `SpentBudgetText`, `AmountPercentage` | `FormattedAmountTextSkeleton(font:width:)`; `RedactableAmount(isLoading: true)` draws one itself |
 | `HeroSection`, `SectionHeader` (every style) | `HeroSectionSkeleton`, `SectionHeaderSkeleton(style:showsTrailing:showsIcon:)` |
 | `ExpandableText`, `ActivityTimeline`, `MonthCalendar` | `…Skeleton` |
-| `PersonRow`, `CommentRow`, `ThreadCard`, `ReviewCard`, `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`, `UnlockMedal` (9.5.0), `ChecklistRow`, `ChecklistSummaryRow`, `StatsStrip`, `StreakCard`, `ThumbnailCard`, `ThumbnailRow` (1.12.0) | `…Skeleton` (`UnlockMedalSkeleton(size:)`, `StatsStripSkeleton(count:)`, `AchievementTileSkeleton(medalSize:)`, `ThumbnailCardSkeleton(width:)`, `PersonRowSkeleton(showsSubtitle:style:)`) |
+| `PersonRow`, `CommentRow`, `ThreadCard`, `ReviewCard`, `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`, `UnlockMedal` (9.5.0), `TrophyShelf` (vNext), `ChecklistRow`, `ChecklistSummaryRow`, `StatsStrip`, `StreakCard`, `ThumbnailCard`, `ThumbnailRow` (1.12.0) | `…Skeleton` (`UnlockMedalSkeleton(size:)`, `TrophyShelfSkeleton(count:columns:showsSummary:)`, `StatsStripSkeleton(count:)`, `AchievementTileSkeleton(medalSize:)`, `ThumbnailCardSkeleton(width:)`, `PersonRowSkeleton(showsSubtitle:style:)`) |
 | `RemotePhoto` (3.1.0) | `RemotePhotoSkeleton()`: fills the frame; the container gives the corner |
 | `PhotoTile`, `PhotoStrip`, `PhotoGrid`, `PhotoCarousel`, `ShareCardFrame` (and `ShareCardSheet` while it loads), `LiveSessionBar`, `DownloadRow`, `ArticleBody` (2.8.0) | `…Skeleton` (`PhotoTileSkeleton(size:cornerRadius:)`, `PhotoStripSkeleton(count:size:)`, `PhotoGridSkeleton(count:columns:style:)`, `ShareCardSkeleton(format:)`, `ArticleBodySkeleton(paragraphs:)`) |
 | `TransactionRow`, `OptionCardPicker`, `StreamingText`, `SnapCardPicker` (2.9.0) | `…Skeleton` (`TransactionRowSkeleton(showsDetails:)`, `StreamingTextSkeleton(font:)`, `SnapCardPickerSkeleton { the card's skeleton }`, `OptionCardPickerSkeleton()`, 6.0.0) |
@@ -2272,6 +2272,14 @@ A control: no skeleton.
 - **Progress row:** a 32 pt medal, "Up next:" (secondary), the title, the progress text on the
   right and a 6 pt `LinearProgressBar` under them.
 
+#### `CardStack` *(vNext)*
+Accounts as physical cards in a stack, the app's card views all `cardHeight:` high (200). Each card
+shows `peek:` (56) over the one before it; a pull down spreads them with a give that grows (up to
+220 pt in all) and they spring back. A tap lifts a card to the top (`selection`), the others fold
+into a deck at its foot, each 10 pt lower and 4 % smaller; a tap on the lifted card or the deck
+puts it back. `HapticCue.select` on a lift. Under Reduce Motion no fan, no bounce.
+`CardStackSkeleton(count:cardHeight:peek:)`.
+
 #### `UnlockMedal` *(9.5.0)*
 The hero of an unlock, for `MomentOverlay`'s hero slot: a metal medal (rim, a face lit from the
 top left, the symbol struck in) spins in a turn and a half from 30 % of its size, lands with
@@ -2279,6 +2287,16 @@ top left, the symbol struck in) spins in a turn and a half from 30 % of its size
 tilt reading). Its `Tier` sets the metal and the light: `.bronze` a halo, `.silver` and up rays
 turning slowly, `.gold` and `.platinum` a holographic foil. Decorative for VoiceOver (the
 moment's title speaks). Under Reduce Motion it is simply there. `UnlockMedalSkeleton(size:)`.
+
+#### `TrophyShelf` *(vNext)*
+A collection of medals: an optional summary ("34 of 52 earned") over a `LinearProgressBar` of the
+earned share, then a grid (`columns:`, 3) of `UnlockMedal`s drawn still (`isLive: false`, 76 pt,
+growing with Dynamic Type), the ones not earned yet as grey discs with a dashed ring and a lock, a
+filled `Badge` "New" on the newest. Title (caption, semibold) and detail (caption2, tertiary) under
+each. The earned medals swing in round their top one after another (none under Reduce Motion). A
+tap calls `onOpen` (`.bounce`); the app opens the medal large, an `UnlockMedal` in a
+`MomentOverlay`. VoiceOver: the title, then "Locked" or "New" and the detail. Keys:
+`trophyShelf.new`, `trophyShelf.locked`. `TrophyShelfSkeleton(count:columns:showsSummary:)`.
 
 #### `ChecklistRow`, `ChecklistSummaryRow`
 - **Item:** `SelectionIndicator` (success tint), the title struck through and secondary once
@@ -2384,6 +2402,18 @@ double-tap to 2.5× and back, VoiceOver's zoom gesture. `caption:` adds a dark b
 bottom (black 45%, white text) with "2 / 5" under it, and then the page dots go; `actions:` puts
 a control in the top bar (report, block), or none for a photo it returns `nil` for (your own). Present it with `.fullScreenCover`, pass the photo
 fitted (`.scaledToFit()`).
+
+#### `StoryPlayer`, `StorySlide`, `StoryNumber`, `StoryRanking` *(vNext)*
+A year, a month or a trip told as stories, shown full screen (`.fullScreenCover`). A segment per
+slide across the top fills with the slide's time (`duration:`, 5 s); a tap on the leading third
+goes back, anywhere else forward (`HapticCue.tap`); a press of 0.25 s holds the slide and hides the
+chrome; a swipe down or the close button calls `onClose`; past the last slide `onFinish` runs (or
+it stays). `footer:` lies over the slide's bottom (a share button). While VoiceOver runs the
+slides do not move on by themselves (an adjustable element steps them); under Reduce Motion they
+cross-fade. `StorySlide(eyebrow:title:message:tint:hero:)` is a slide on its tint's aurora, the
+text white, its parts rising in one after another (`.cascadeIn`); `StoryNumber(value:unit:)`
+counts up from zero in display type; `StoryRanking` is a top three. `StoryPlayerSkeleton(count:)`
+while the recap is computed. Key: `common.close`.
 
 #### `ShareCardFrame`, `ShareCardStat`, `ShareCard.Format`, `ShareCard.Style`
 A picture to share (`ShareCard` is a namespace, so an app's own `ShareCardFormat` does not

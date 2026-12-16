@@ -15,6 +15,25 @@ extension ComponentSnapshots {
     @MainActor
     @Suite("Cards")
     struct Cards {
+        /// The wow plan's stack (vNext): three cards by their top edges, then one lifted.
+        @Test func cardStack() async {
+            struct Account: Identifiable { let id: Int; let color: Color }
+            let accounts = [Account(id: 0, color: .red), Account(id: 1, color: .green), Account(id: 2, color: .indigo)]
+            let card = { (account: Account) in
+                RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous).fill(account.color)
+            }
+            await assertComponentSnapshot(
+                CardStack(accounts, selection: .constant(nil), card: card),
+                named: "stack",
+                appearances: [.light, .dark]
+            )
+            await assertComponentSnapshot(
+                CardStack(accounts, selection: .constant(1), card: card),
+                named: "lifted"
+            )
+            await assertComponentSnapshot(CardStackSkeleton(), named: "skeleton")
+        }
+
         @Test func financeCards() async {
             await assertComponentSnapshot(
                 FinanceCard(title: "Accounts", isEmpty: false, emptyTitle: "No accounts", subtitle: "3 accounts") {
