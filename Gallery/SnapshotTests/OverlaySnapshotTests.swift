@@ -87,7 +87,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// The wow plan's stories (vNext): a number slide and a ranking slide, as a screen.
+        /// The wow plan's stories (9.6.0): a number slide and a ranking slide, as a screen.
         @Test func storySlides() async {
             await assertComponentSnapshot(
                 screen {

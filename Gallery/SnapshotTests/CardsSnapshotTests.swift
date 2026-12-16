@@ -15,7 +15,7 @@ extension ComponentSnapshots {
     @MainActor
     @Suite("Cards")
     struct Cards {
-        /// The wow plan's stack (vNext): three cards by their top edges, then one lifted.
+        /// The wow plan's stack (9.6.0): three cards by their top edges, then one lifted.
         @Test func cardStack() async {
             struct Account: Identifiable { let id: Int; let color: Color }
             let accounts = [Account(id: 0, color: .red), Account(id: 1, color: .green), Account(id: 2, color: .indigo)]

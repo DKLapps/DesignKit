@@ -77,7 +77,7 @@ text, not keys. A new key goes there as well.
 | `checklist.progress %lld %lld` | ChecklistSummaryRow (under the bar; `progressText` replaces it) | `%lld of %lld` |
 | `common.cancel` | DateButtons, DateRangePickerSheet (Cancel) | `Cancel` (DateRangePickerSheet) |
 | `common.changeIcon` | EditableHero (VoiceOver on the icon) | `Change icon` |
-| `common.close` | PhotoViewer (default `closeTitle`), ShareCardSheet (the close button), StoryPlayer (default `closeTitle`, vNext) | `Close` |
+| `common.close` | PhotoViewer (default `closeTitle`), ShareCardSheet (the close button), StoryPlayer (default `closeTitle`, 9.6.0) | `Close` |
 | `common.hide` | NoticeCard (the hide button's VoiceOver name, default `hideLabel`) | `Hide` |
 | `common.locked` | PickerCarousel (a closed option, VoiceOver; default `lockedLabel`) | `Locked` |
 | `common.retry` | PendingItemCard (Retry, 3.6.0), LoadMoreFooter (4.1.0), MessageBubble (a message not sent, 4.6.0) | `Retry` |
@@ -211,8 +211,8 @@ text, not keys. A new key goes there as well.
 | `timeFilter.customPeriod` | DateRangePickerSheet (default `title`) | `Custom period` |
 | `timeFilter.from` | DateRangePickerSheet (default `fromTitle`) | `From` |
 | `timeFilter.to` | DateRangePickerSheet (default `toTitle`) | `To` |
-| `trophyShelf.locked` | TrophyShelf (VoiceOver's word for a medal not earned yet, default `lockedLabel`, vNext) | `Locked` |
-| `trophyShelf.new` | TrophyShelf (the mark on a new medal, default `newLabel`, vNext) | `New` |
+| `trophyShelf.locked` | TrophyShelf (VoiceOver's word for a medal not earned yet, default `lockedLabel`, 9.6.0) | `Locked` |
+| `trophyShelf.new` | TrophyShelf (the mark on a new medal, default `newLabel`, 9.6.0) | `New` |
 | `typing.indicator` | TypingIndicator (VoiceOver; `accessibilityLabel` replaces it) | `Typing` |
 
 Regenerate the table after changing components:

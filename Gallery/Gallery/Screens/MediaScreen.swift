@@ -1060,7 +1060,7 @@ private struct TrophyShelfPage: View {
         ComponentPage(
             name: "TrophyShelf",
             summary: "A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.",
-            since: "vNext",
+            since: "9.6.0",
             canvas: .fill,
             notes: [
                 "The medals are UnlockMedals drawn still (isLive: false), so a shelf of fifty costs no more than its pictures.",

@@ -2,7 +2,7 @@
 //  CardStackLayoutTests.swift
 //  DesignKit
 //
-//  Where CardStack puts its cards (vNext).
+//  Where CardStack puts its cards (9.6.0).
 //
 
 import Testing

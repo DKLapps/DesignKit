@@ -69,7 +69,7 @@ extension ComponentSnapshots {
     @MainActor
     @Suite("Media")
     struct Media {
-        /// The wow plan's shelf (vNext): earned medals, a new one, locked silhouettes.
+        /// The wow plan's shelf (9.6.0): earned medals, a new one, locked silhouettes.
         @Test func trophyShelf() async {
             await assertComponentSnapshot(
                 TrophyShelf([

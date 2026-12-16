@@ -922,6 +922,34 @@ Anatomy:
 
 ## Cards: Money
 
+### CardStack
+
+Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot.
+
+Since 9.6.0 · Apps: none yet
+
+- `CardStack` in `Sources/DesignComponents/Cards/CardStack.swift`; skeleton `CardStackSkeleton`
+  Cards stacked by their top edges: pull down to fan them, tap one to lift it, tap again to put it back.
+
+```swift
+init(_ items: [Item], selection: Binding<Item.ID?>, cardHeight: CGFloat = CardStackMetrics.cardHeight, peek: CGFloat = CardStackMetrics.peek, @ViewBuilder card: @escaping (Item) -> Card)
+```
+
+Anatomy:
+
+1. Stack: each card peek below the one before, the last one whole.
+2. Lifted card: at the top, whole.
+3. Deck: the other cards under it, a little lower and smaller each.
+
+- The cards are the app's views, all of one height (cardHeight:).
+- A tap on the lifted card or on the deck puts it back. The lift plays a selection tick.
+- Under Reduce Motion the stack does not fan and the cards move without a bounce.
+
+- Do: Show what the person keeps as cards: accounts, bank cards, passes.
+- Do: Show the lifted card's details under the stack (its transactions, its actions).
+- Don't: Don't stack more than about eight: a long list of accounts is a CardList.
+- Don't: Don't mix card heights: the peeks stop lining up.
+
 ### BalanceCard
 
 An account in a carousel: icon, name, balance on Liquid Glass.
@@ -2417,7 +2445,7 @@ Since 9.5.0 · Apps: none yet
   A metal medal for the moment something is unlocked: it spins in, lands, and floats under the phone's tilt in front of its tier's light.
 
 ```swift
-init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true)
+init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true)
 ```
 
 Anatomy:
@@ -2434,6 +2462,36 @@ Anatomy:
 - Do: Let the tier mean something the app already counts (a trophy's grade, a goal's size).
 - Don't: Don't put it in a list or a grid: AchievementMedal is the medal at rest.
 - Don't: Don't use platinum for everything: the rarest tier should feel rare.
+
+### TrophyShelf
+
+A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.
+
+Since 9.6.0 · Apps: none yet
+
+- `TrophyShelf` in `Sources/DesignComponents/Media/TrophyShelf.swift`; skeleton `TrophyShelfSkeleton`
+  A shelf of medals: earned ones in their metal, the rest as locked silhouettes, the newest marked New, a tap to open one.
+
+```swift
+init(id: String, title: String, detail: String? = nil, systemImage: String, tier: UnlockMedal.Tier, isEarned: Bool, isNew: Bool = false)
+init(_ items: [Item], columns: Int = 3, summary: String? = nil, newLabel: String = String(localized: "trophyShelf.new", defaultValue: "New"), lockedLabel: String = String(localized: "trophyShelf.locked", defaultValue: "Locked"), onOpen: ((Item) -> Void)? = nil)
+```
+
+Anatomy:
+
+1. Summary: how many are earned, a bar of the share.
+2. Medal: the metal of its tier, or a grey disc with a lock.
+3. New: a filled badge on the medal's corner.
+4. Title and detail: under the medal, two lines each.
+
+- The medals are UnlockMedals drawn still (isLive: false), so a shelf of fifty costs no more than its pictures.
+- The earned ones swing in one after another as the shelf appears; under Reduce Motion nothing swings.
+- VoiceOver reads each medal as its title, then Locked or New and its detail.
+
+- Do: Open a medal large on a tap: an UnlockMedal in a MomentOverlay, the same tier.
+- Do: Show what is left: a locked medal's detail says how far along it is.
+- Don't: Don't mix collections on one shelf: one game's trophies, one season's summits.
+- Don't: Don't mark everything New: only what was earned since the person last looked.
 
 ### AchievementMedal
 
@@ -3066,6 +3124,36 @@ Apps: Tenra
 ```swift
 init(symbol: String, config: LoopOnBoardingConfig = LoopOnBoardingConfig())
 ```
+
+### StoryPlayer
+
+A year, a month or a trip told as stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.
+
+Since 9.6.0 · Apps: none yet
+
+- `StoryPlayer` in `Sources/DesignComponents/Sheets/StoryPlayer.swift`; skeleton `StoryPlayerSkeleton`
+  Full-screen stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.
+
+```swift
+init(count: Int, duration: Double = StoryPlayerMetrics.duration, closeTitle: String = String(localized: "common.close", defaultValue: "Close"), onFinish: (() -> Void)? = nil, onClose: @escaping () -> Void, @ViewBuilder slide: @escaping (Int) -> Slide, @ViewBuilder footer: @escaping (Int) -> Footer)
+init(count: Int, duration: Double = StoryPlayerMetrics.duration, closeTitle: String = String(localized: "common.close", defaultValue: "Close"), onFinish: (() -> Void)? = nil, onClose: @escaping () -> Void, @ViewBuilder slide: @escaping (Int) -> Slide)
+```
+
+Anatomy:
+
+1. Segments: one per slide, the shown one filling with its time.
+2. Close: top trailing.
+3. Slide: the whole screen; the leading third steps back, the rest forward.
+4. Footer: over the slide's bottom, a share or next button.
+
+- StorySlide lays out a slide on its tint's aurora: a line over the title, the title, a hero, a line under it, rising in one after another.
+- StoryNumber counts up from zero; StoryRanking shows a top three; any view can be the hero (an UnlockMedal, a chart).
+- While VoiceOver runs the slides do not move on by themselves: swipe up or down to step. Under Reduce Motion they cross-fade.
+
+- Do: Show it full screen (.fullScreenCover), once a year, a month or a trip is over.
+- Do: One fact a slide; three to seven slides; a share button in the footer.
+- Don't: Don't use it for onboarding: OnboardingPager waits for the person.
+- Don't: Don't put a form or a list in a slide: it moves on by itself.
 
 ### ShareCardSheet
 

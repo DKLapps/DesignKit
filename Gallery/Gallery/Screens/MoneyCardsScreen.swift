@@ -86,7 +86,7 @@ private struct CardStackPage: View {
         ComponentPage(
             name: "CardStack",
             summary: "Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot.",
-            since: "vNext",
+            since: "9.6.0",
             canvas: .standard,
             notes: [
                 "The cards are the app's views, all of one height (cardHeight:).",
