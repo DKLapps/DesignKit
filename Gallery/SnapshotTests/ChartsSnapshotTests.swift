@@ -180,7 +180,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// The wow plan's hero (vNext): a value over its line with the period picker.
+        /// The wow plan's hero (9.5.0): a value over its line with the period picker.
         @Test func heroValueChart() async {
             let income = ChartSeries<ChartValuePoint>.keyed("income", name: "Income", coloring: .solid(AppColors.Status.positive))
 

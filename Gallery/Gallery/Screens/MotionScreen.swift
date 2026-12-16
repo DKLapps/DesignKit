@@ -670,7 +670,7 @@ private struct ZoomTransitionPage: View {
         ComponentPage(
             name: ".zoomSource · .zoomDestination",
             summary: "A cover opens into its screen: it grows out of its place in the grid into the next screen's hero and shrinks back into it, following the finger on the way back. Tap a cover.",
-            since: "vNext",
+            since: "9.5.0",
             canvas: .standard,
             notes: [
                 "iOS's zoom transition with DesignKit's shapes: the source keeps its corners in flight.",

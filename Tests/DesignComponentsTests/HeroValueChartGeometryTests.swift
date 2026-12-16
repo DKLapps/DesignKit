@@ -2,7 +2,7 @@
 //  HeroValueChartGeometryTests.swift
 //  DesignKit
 //
-//  Where HeroValueChart puts its line and the point under the finger (vNext).
+//  Where HeroValueChart puts its line and the point under the finger (9.5.0).
 //
 
 import Testing

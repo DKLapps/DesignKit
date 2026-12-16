@@ -69,7 +69,7 @@ extension ComponentSnapshots {
     @MainActor
     @Suite("Media")
     struct Media {
-        /// The wow plan's unlock (vNext): the four tiers, landed.
+        /// The wow plan's unlock (9.5.0): the four tiers, landed.
         @Test func unlockMedal() async {
             await assertComponentSnapshot(
                 VStack(spacing: 0) {

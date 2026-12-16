@@ -52,7 +52,7 @@ dropped it since), `.textReveal`, `.staggeredEntrance`, `.hapticCue`, `ScrambleT
 (8.27.0) and `.formCardStyle()` (benchmark.md, round 5, item 37: to deprecate).
 `.scrollReveal` is Tenra's since this list was first written.
 
-## The wow plan's first wave *(vNext)*
+## The wow plan's first wave *(9.5.0)*
 
 Places proposed for the apps (docs/plans/2026-12-14-wow-ui.md):
 

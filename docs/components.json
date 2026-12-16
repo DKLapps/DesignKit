@@ -2527,6 +2527,44 @@
     ]
   },
   {
+    "name": "HeroValueChart",
+    "section": "Charts",
+    "summary": "A screen's hero value over its full-width line: press and drag to read any point, pick a period below.",
+    "since": "9.5.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "Press and hold the line, then drag: the value rolls to the point under the finger, each point ticks, the line after it dims.",
+      "A new period morphs the line from the old one. Under Reduce Motion the line changes at once."
+    ],
+    "dos": [
+      "Put it at the top of a screen whose one number matters most: a balance, net worth, a trophy count.",
+      "Swap dataPoints when the period changes; keep the series."
+    ],
+    "donts": [
+      "Don't put it in a card or a list row: it bleeds to the screen's edges. Use Sparkline there.",
+      "Don't use it for several series: LineChart compares them."
+    ],
+    "anatomy": [
+      "Title: what the value is.",
+      "Value: the shown point's, rolling as it changes.",
+      "Change: from the period's first point, coloured by whether it is good news; the point's date while scrubbing.",
+      "Line: edge to edge, a fill under it, a pulsing dot on the last point.",
+      "Periods: a row of capsules; the picked one slides."
+    ],
+    "code": [
+      {
+        "name": "HeroValueChart",
+        "file": "Sources/DesignComponents/Charts/HeroValueChart.swift",
+        "doc": "A big value over its line: press and drag to read any point, pick a period below.",
+        "initialisers": [
+          "init(dataPoints: [Point], series: ChartSeries<Point>, title: String? = nil, valueFormat: ChartValueFormat = .compact, periods: [String] = [], period: Binding<String> = .constant(\"\"))"
+        ],
+        "skeleton": "HeroValueChartSkeleton"
+      }
+    ]
+  },
+  {
     "name": "HeroSparkline",
     "section": "Charts",
     "summary": "A detail screen's hero trend: a dashed projection tail, min and max markers, tap for a value.",
@@ -4108,6 +4146,43 @@
           "init(items: [PackedCircleItem], maxVisible: Int = 5, containerWidth: CGFloat = 160, style: PackedCircleIconsStyle = .glossy)"
         ],
         "skeleton": "PackedCircleIconsSkeleton"
+      }
+    ]
+  },
+  {
+    "name": "UnlockMedal",
+    "section": "Media & Identity",
+    "summary": "The hero of an unlock: a metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's rays.",
+    "since": "9.5.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.",
+      "The tier sets the metal and the light: bronze has a halo only, silver and up turning rays, gold and platinum a holographic foil.",
+      "Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean; the beat stays."
+    ],
+    "dos": [
+      "Show it once, for something earned: a trophy, a summit, a goal reached.",
+      "Let the tier mean something the app already counts (a trophy's grade, a goal's size)."
+    ],
+    "donts": [
+      "Don't put it in a list or a grid: AchievementMedal is the medal at rest.",
+      "Don't use platinum for everything: the rarest tier should feel rare."
+    ],
+    "anatomy": [
+      "Light: a halo in the tier's colour; from silver up, rays turning slowly.",
+      "Rim: the metal turning round the edge.",
+      "Face: lit from the top left, the symbol struck into it."
+    ],
+    "code": [
+      {
+        "name": "UnlockMedal",
+        "file": "Sources/DesignComponents/Media/UnlockMedal.swift",
+        "doc": "A metal medal for the moment something is unlocked: it spins in, lands, and floats under the phone's tilt in front of its tier's light.",
+        "initialisers": [
+          "init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true)"
+        ],
+        "skeleton": "UnlockMedalSkeleton"
       }
     ]
   },

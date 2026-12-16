@@ -353,7 +353,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// The wow plan's first wave (vNext): the hero value chart and the unlock medal.
+        /// The wow plan's first wave (9.5.0): the hero value chart and the unlock medal.
         @Test func wowSkeletons() async {
             await assertComponentSnapshot(
                 VStack(alignment: .leading, spacing: AppSpacing.lg) {

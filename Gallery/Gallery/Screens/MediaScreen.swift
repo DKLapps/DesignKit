@@ -955,7 +955,7 @@ private struct UnlockMedalPage: View {
         ComponentPage(
             name: "UnlockMedal",
             summary: "The hero of an unlock: a metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's rays.",
-            since: "vNext",
+            since: "9.5.0",
             canvas: .fill,
             notes: [
                 "Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.",

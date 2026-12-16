@@ -81,11 +81,11 @@ Loops go through `AmbientMotionGate`; all of them stop under Reduce Motion and
 | `.textReveal` | glyph by glyph: rise, sharpen, fade | whole-text fade | text that arrives: an insight, an answer |
 | `.skeletonReveal` / `SkeletonReveal(isLoading:)` (2.3.0) | comes into focus from an 8 pt blur, 98 % → 100 % + fade, while the skeleton fades out | cross-fade | content replacing its skeleton; `FinanceCard`'s amount; a `RemotePhoto` after a slow load of a large photo (a quick or small one fades in over 0.15 s, 8.23.0) |
 | `.blurSlideHero` / `.blurSlideWord` | slide + blur (1.x) | — | a block of text replacing another; streaming words |
-| zoom (`.zoomSource(id:in:cornerRadius:)` + `.zoomDestination(id:in:)`, vNext) | the source grows into the destination keeping its corners, shrinks back following the finger | cross-fade (system) | a cover, photo, card or avatar opening its screen, sheet or full-screen cover |
+| zoom (`.zoomSource(id:in:cornerRadius:)` + `.zoomDestination(id:in:)`, 9.5.0) | the source grows into the destination keeping its corners, shrinks back following the finger | cross-fade (system) | a cover, photo, card or avatar opening its screen, sheet or full-screen cover |
 
 Insert with a spring: `withAnimation(AppAnimation.bouncy) { isShown = true }`.
 
-### Zoom: an object opens into its screen *(vNext)*
+### Zoom: an object opens into its screen *(9.5.0)*
 
 When the next screen is about one object the person tapped, the object itself becomes the screen:
 `.zoomSource(id:in:)` on the object, `.zoomDestination(id:in:)` on what it opens (a pushed screen,

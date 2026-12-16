@@ -1489,6 +1489,35 @@ init(values: [Date: Double], weeks: Int = 26, color: Color = AppColors.accent, v
 - Five steps from an empty grey square to the full colour, by the quartiles of the days with a value.
 - Opens on today at the trailing end; days after today are not drawn.
 
+### HeroValueChart
+
+A screen's hero value over its full-width line: press and drag to read any point, pick a period below.
+
+Since 9.5.0 · Apps: none yet
+
+- `HeroValueChart` in `Sources/DesignComponents/Charts/HeroValueChart.swift`; skeleton `HeroValueChartSkeleton`
+  A big value over its line: press and drag to read any point, pick a period below.
+
+```swift
+init(dataPoints: [Point], series: ChartSeries<Point>, title: String? = nil, valueFormat: ChartValueFormat = .compact, periods: [String] = [], period: Binding<String> = .constant(""))
+```
+
+Anatomy:
+
+1. Title: what the value is.
+2. Value: the shown point's, rolling as it changes.
+3. Change: from the period's first point, coloured by whether it is good news; the point's date while scrubbing.
+4. Line: edge to edge, a fill under it, a pulsing dot on the last point.
+5. Periods: a row of capsules; the picked one slides.
+
+- Press and hold the line, then drag: the value rolls to the point under the finger, each point ticks, the line after it dims.
+- A new period morphs the line from the old one. Under Reduce Motion the line changes at once.
+
+- Do: Put it at the top of a screen whose one number matters most: a balance, net worth, a trophy count.
+- Do: Swap dataPoints when the period changes; keep the series.
+- Don't: Don't put it in a card or a list row: it bleeds to the screen's edges. Use Sparkline there.
+- Don't: Don't use it for several series: LineChart compares them.
+
 ### HeroSparkline
 
 A detail screen's hero trend: a dashed projection tail, min and max markers, tap for a value.
@@ -2377,6 +2406,34 @@ init(items: [PackedCircleItem], maxVisible: Int = 5, containerWidth: CGFloat = 1
 - shelf (4.4.0): app icons in a row, the largest amount on the left, each a little over the one before; every one reads. Whole 48 pt tiles, four in the default 160 pt (4.15.0; a pocket cut them off before). They come up one after another; a light runs across them every few seconds. A logo fills its tile. As tall as its row (choosing it shows it in a card at 160 pt, as on Tenra\u{2019}s home). It replaced 3.3.0\u{2019}s fan of cards (.fan, deprecated in 4.4.0, removed in 7.0.0).
 - orbit (4.7.0): a carousel of coins of one size, the largest amount in front, on a ring that turns once in 24 s; the far coins smaller and out of focus, each turning its face to its side and showing its rim. Swipe to spin it, with inertia and a tick per coin. Reads from about 240 pt wide (choosing it sets 300 pt and six). Before 4.7.0: a marble in the middle with the rest on a tilted orbit.
 - Every style is 160 pt wide by default (4.15.0; 120 pt before). Items past Visible fold into a \u{201C}+N\u{201D} circle or tile. Under Reduce Motion everything stands still.
+
+### UnlockMedal
+
+The hero of an unlock: a metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's rays.
+
+Since 9.5.0 · Apps: none yet
+
+- `UnlockMedal` in `Sources/DesignComponents/Media/UnlockMedal.swift`; skeleton `UnlockMedalSkeleton`
+  A metal medal for the moment something is unlocked: it spins in, lands, and floats under the phone's tilt in front of its tier's light.
+
+```swift
+init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true)
+```
+
+Anatomy:
+
+1. Light: a halo in the tier's colour; from silver up, rays turning slowly.
+2. Rim: the metal turning round the edge.
+3. Face: lit from the top left, the symbol struck into it.
+
+- Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.
+- The tier sets the metal and the light: bronze has a halo only, silver and up turning rays, gold and platinum a holographic foil.
+- Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean; the beat stays.
+
+- Do: Show it once, for something earned: a trophy, a summit, a goal reached.
+- Do: Let the tier mean something the app already counts (a trophy's grade, a goal's size).
+- Don't: Don't put it in a list or a grid: AchievementMedal is the medal at rest.
+- Don't: Don't use platinum for everything: the rarest tier should feel rare.
 
 ### AchievementMedal
 

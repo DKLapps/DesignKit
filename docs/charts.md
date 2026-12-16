@@ -233,7 +233,7 @@ Tenra's insight series map onto this: spending / avg-daily → `.solid(destructi
 `.solid(success)`, cash flow → `.signed(success, destructive)` + `.signed`, wealth →
 `.solid(accent)` + `.signed`, line width 2.5.
 
-### The hero value under the finger *(vNext)*
+### The hero value under the finger *(9.5.0)*
 
 `HeroValueChart(dataPoints:series:title:valueFormat:periods:period:)` is a screen's one number
 over its line, edge to edge, like the best finance apps' home screens.
