@@ -2,7 +2,7 @@
 //  VoiceConversation.swift
 //  DesignKit
 //
-//  A spoken conversation with the app's assistant, full screen (vNext): the creature in the
+//  A spoken conversation with the app's assistant, full screen (9.7.0): the creature in the
 //  middle listens with its whole body, the screen's edges glow in its mood's colours, the
 //  words being said appear under it, a stop orb at the foot. The microphone, recognition and
 //  speech stay in the app; it passes the phase, the level and the words.

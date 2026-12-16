@@ -2,7 +2,7 @@
 //  HeroScene.swift
 //  DesignKit
 //
-//  A screen's hero picture with depth (vNext), for a first launch, a feature's welcome, an
+//  A screen's hero picture with depth (9.7.0), for a first launch, a feature's welcome, an
 //  empty screen that should sell what it does: an aurora far behind, symbols orbiting the
 //  subject in the middle, the subject floating in front, a big title under them. The layers
 //  move apart as the phone tilts or a finger drags, so the picture reads as a scene.

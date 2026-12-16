@@ -2,7 +2,7 @@
 //  ElevationProfileGeometryTests.swift
 //  DesignKit
 //
-//  ElevationProfile's grades, stretches and plot points (vNext).
+//  ElevationProfile's grades, stretches and plot points (9.7.0).
 //
 
 import Testing

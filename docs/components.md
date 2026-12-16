@@ -1546,6 +1546,35 @@ Anatomy:
 - Don't: Don't put it in a card or a list row: it bleeds to the screen's edges. Use Sparkline there.
 - Don't: Don't use it for several series: LineChart compares them.
 
+### ElevationProfile
+
+A route's height along its length, each stretch coloured by how steep it is; press and drag to read any point.
+
+Since 9.7.0 · Apps: none yet
+
+- `ElevationProfile` in `Sources/DesignComponents/Charts/ElevationProfile.swift`; skeleton `ElevationProfileSkeleton`
+  A route's height along its length, coloured by grade; press and drag to read any point.
+
+```swift
+init(distance: Double, elevation: Double)
+init(_ samples: [Sample], distanceText: @escaping (Double) -> String = ElevationProfile.defaultDistance, elevationText: @escaping (Double) -> String = ElevationProfile.defaultElevation, onScrub: ((Sample?) -> Void)? = nil)
+```
+
+Anatomy:
+
+1. Plot: the route's outline, each stretch filled by its steepness.
+2. Heights: the highest and the lowest point at the side.
+3. Distances: the start and the whole length under it.
+4. Ruler: while dragging, a line, a dot and the point's height and distance.
+
+- Stretches steeper than 8% turn amber, steeper than 15% red, whichever way they go.
+- Press and hold, then drag: a ruler follows the finger with the height and the distance, each point ticks, onScrub tells the screen which point is under it (to move a dot on the map).
+- Heights and distances follow the person's region: metres and kilometres, or feet and miles.
+
+- Do: Put it under a route's map, in the route's sheet, and move a dot on the map from onScrub.
+- Do: Pass the route's points in metres from its start.
+- Don't: Don't use it for a value over time: that is LineChart or HeroValueChart.
+
 ### HeroSparkline
 
 A detail screen's hero trend: a dashed projection tail, min and max markers, tap for a value.
@@ -2332,6 +2361,36 @@ init(name: String?, image: Image? = nil, size: CGFloat = AppIconSize.xxl, tint: 
 
 - status: (8.27.0) is a dot on the lower trailing edge, ringed in the surface's colour; VoiceOver reads it. An app's own round picture takes it through .avatarStatus(_:).
 
+### VoiceConversation
+
+A spoken conversation with the assistant over the whole screen: the creature listens with its whole body, the edges glow in its mood's colours, the words appear under it.
+
+Since 9.7.0 · Apps: none yet
+
+- `VoiceConversation` in `Sources/DesignComponents/Media/VoiceConversation.swift`; skeleton `VoiceConversationSkeleton`
+  A voice conversation with the assistant, over the whole screen.
+
+```swift
+init(phase: Phase, level: Double? = nil, words: String = "", creatureAccessory: CreatureAccessory? = nil, stopLabel: String = String(localized: "common.stop", defaultValue: "Stop"), onStop: @escaping () -> Void, @ViewBuilder accessory: () -> Accessory)
+init(phase: Phase, level: Double? = nil, words: String = "", creatureAccessory: CreatureAccessory? = nil, stopLabel: String = String(localized: "common.stop", defaultValue: "Stop"), onStop: @escaping () -> Void)
+```
+
+Anatomy:
+
+1. Glow: the screen's edges in the mood's colours, over a soft aurora.
+2. Creature: in the middle, its mood by the phase.
+3. Words: the person's, then the reply; the phase's name while there are none.
+4. Accessory: the app's own buttons over the orb (optional).
+5. Stop orb: at the foot, swelling with the voice.
+
+- Listening: the creature swells and ripples with the person's voice, the glow widens with it. Thinking: it thinks, the glow breathes. Speaking: it talks, the glow follows its voice.
+- Each new phase plays a soft tick. Under Reduce Motion nothing moves, the words still change.
+- The microphone, recognition and speech stay in the app: it passes the phase, the level and the words.
+
+- Do: Show it full screen when the person taps the microphone, and close it from onStop.
+- Do: Pass the words as they are recognised, then the reply as it is spoken.
+- Don't: Don't use it for a dictation into a field: VoiceOrbButton and VoiceWave are for that.
+
 ### ParticleCreature
 
 A character made of light: a swarm of particles in the shape of a sphere, a rim of light round it and a soft core of its colours inside, with a glowing robot face. Its moods are shapes: a gyroscope while thinking, a beam over a globe while it searches, turning bands while it calculates, a network while it connects, a ribbon while it writes, a ring and waves of light while it answers, light filling it while it works, a coin; and faces: ^ ^, > <, hearts, slanted lids, a wink, a tear.
@@ -2401,6 +2460,37 @@ init(_ people: [Person], maxVisible: Int = 4, size: CGFloat = 32, accessibilityL
 
 - AvatarGroup(names:) draws initials. With photos (5.5.0), AvatarGroup(people) { person in … } takes the app's own avatar view, which loads the photo its way and shows the initials until then; the group cuts it to a circle of its size and rings it.
 - Here every other person has a photo, through the Gallery's DesignKitPhotoLoader.
+
+### HeroScene
+
+A hero picture with depth for a first launch or a feature's welcome: an aurora far behind, symbols orbiting the subject, a big title; the layers move apart as the phone tilts or a finger drags.
+
+Since 9.7.0 · Apps: none yet
+
+- `HeroScene` in `Sources/DesignComponents/Media/HeroScene.swift`; skeleton `HeroSceneSkeleton`
+  A hero picture in layers that move apart with the phone's tilt and the finger.
+
+```swift
+init(title: String, message: String? = nil, tint: Color = AppColors.accent, orbit: [String] = [], @ViewBuilder subject: () -> Subject, @ViewBuilder footer: () -> Footer)
+init(title: String, message: String? = nil, tint: Color = AppColors.accent, orbit: [String] = [], @ViewBuilder subject: () -> Subject)
+```
+
+Anatomy:
+
+1. Aurora: the far layer, in the tint's colours.
+2. Orbit: symbols on a tilted ring round the subject.
+3. Subject: the near layer, floating: a medal, the creature, the app's icon.
+4. Title and message: in front, rising in one after another.
+5. Footer: the screen's button (optional).
+
+- Tilt the phone or drag across the scene: the aurora moves least and the other way, the orbit more, the subject most.
+- The orbit's symbols pass behind the subject and in front of it, smaller and dimmer at the back.
+- Under Reduce Motion the scene stands still, the symbols round it on their ring.
+
+- Do: Use it once per screen, at its top: a first launch, a feature's welcome, an empty screen that sells what it does.
+- Do: Pick three to seven symbols of what the app is about.
+- Don't: Don't put it in a list or a card: it needs the screen's width.
+- Don't: Don't put controls in the subject: the scene moves under the finger.
 
 ### HeroSymbol
 

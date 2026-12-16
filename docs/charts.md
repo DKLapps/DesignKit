@@ -254,7 +254,7 @@ over its line, edge to edge, like the best finance apps' home screens.
 - **VoiceOver.** One adjustable element: swipe up and down to step through the points, each read
   as its title and value.
 
-### A route's height *(vNext)*
+### A route's height *(9.7.0)*
 
 `ElevationProfile(_:distanceText:elevationText:onScrub:)` is a route's height along its length,
 for a trip's or a hike's sheet under its map.

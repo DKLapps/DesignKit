@@ -399,7 +399,7 @@ public struct ParticleCreature: View {
         .id(line.id)
     }
 
-    /// The mood's four colours as the creature wears them (vNext), for a glow or an aurora
+    /// The mood's four colours as the creature wears them (9.7.0), for a glow or an aurora
     /// around it: `VoiceConversation` lights the screen's edges with them.
     public static func glowColors(_ mood: Mood) -> [Color] {
         CreaturePalette.of(CreaturePose(mood)).map { Color(.sRGB, red: $0.x / 255, green: $0.y / 255, blue: $0.z / 255) }

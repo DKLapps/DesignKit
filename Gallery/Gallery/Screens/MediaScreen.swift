@@ -298,7 +298,7 @@ private struct VoiceConversationPage: View {
         ComponentPage(
             name: "VoiceConversation",
             summary: "A spoken conversation with the assistant over the whole screen: the creature listens with its whole body, the edges glow in its mood's colours, the words appear under it.",
-            since: "vNext",
+            since: "9.7.0",
             canvas: .bleed,
             notes: [
                 "Listening: the creature swells and ripples with the person's voice, the glow widens with it. Thinking: it thinks, the glow breathes. Speaking: it talks, the glow follows its voice.",
@@ -894,7 +894,7 @@ private struct HeroScenePage: View {
         ComponentPage(
             name: "HeroScene",
             summary: "A hero picture with depth for a first launch or a feature's welcome: an aurora far behind, symbols orbiting the subject, a big title; the layers move apart as the phone tilts or a finger drags.",
-            since: "vNext",
+            since: "9.7.0",
             canvas: .bleed,
             notes: [
                 "Tilt the phone or drag across the scene: the aurora moves least and the other way, the orbit more, the subject most.",

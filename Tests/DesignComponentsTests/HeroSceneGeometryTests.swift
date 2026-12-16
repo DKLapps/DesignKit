@@ -2,7 +2,7 @@
 //  HeroSceneGeometryTests.swift
 //  DesignKit
 //
-//  Where HeroScene's orbit puts its symbols (vNext).
+//  Where HeroScene's orbit puts its symbols (9.7.0).
 //
 
 import Testing

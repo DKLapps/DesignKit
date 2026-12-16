@@ -717,7 +717,7 @@ private struct ElevationProfilePage: View {
         ComponentPage(
             name: "ElevationProfile",
             summary: "A route's height along its length, each stretch coloured by how steep it is; press and drag to read any point.",
-            since: "vNext",
+            since: "9.7.0",
             notes: [
                 "Stretches steeper than 8% turn amber, steeper than 15% red, whichever way they go.",
                 "Press and hold, then drag: a ruler follows the finger with the height and the distance, each point ticks, onScrub tells the screen which point is under it (to move a dot on the map).",

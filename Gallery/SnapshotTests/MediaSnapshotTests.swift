@@ -83,7 +83,7 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(TrophyShelfSkeleton(count: 3), named: "skeleton")
         }
 
-        /// The wow plan's hero scene (vNext): a medal in an orbit of five symbols, the skeleton.
+        /// The wow plan's hero scene (9.7.0): a medal in an orbit of five symbols, the skeleton.
         @Test func heroScene() async {
             await assertComponentSnapshot(
                 HeroScene(
@@ -101,7 +101,7 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(HeroSceneSkeleton(), named: "skeleton")
         }
 
-        /// The wow plan's voice mode (vNext): asking, answering, the skeleton.
+        /// The wow plan's voice mode (9.7.0): asking, answering, the skeleton.
         @Test func voiceConversation() async {
             await assertComponentSnapshot(
                 VoiceConversation(phase: .listening, level: 0.6, words: "How much did I spend on coffee this month?") {}
