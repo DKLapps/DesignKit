@@ -83,6 +83,39 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(TrophyShelfSkeleton(count: 3), named: "skeleton")
         }
 
+        /// The wow plan's hero scene (vNext): a medal in an orbit of five symbols, the skeleton.
+        @Test func heroScene() async {
+            await assertComponentSnapshot(
+                HeroScene(
+                    title: "Every trophy, in one place",
+                    message: "Follow your games and see what is next.",
+                    orbit: ["trophy.fill", "gamecontroller.fill", "star.fill", "flame.fill", "bolt.fill"]
+                ) {
+                    UnlockMedal(systemImage: "trophy.fill", tier: .platinum, size: 150, animatesOnAppear: false)
+                } footer: {
+                    DSButton("Get started", fullWidth: true) {}
+                }
+                .frame(height: 640),
+                appearances: [.light, .dark, .largeText]
+            )
+            await assertComponentSnapshot(HeroSceneSkeleton(), named: "skeleton")
+        }
+
+        /// The wow plan's voice mode (vNext): asking, answering, the skeleton.
+        @Test func voiceConversation() async {
+            await assertComponentSnapshot(
+                VoiceConversation(phase: .listening, level: 0.6, words: "How much did I spend on coffee this month?") {}
+                    .frame(height: 640),
+                named: "listening"
+            )
+            await assertComponentSnapshot(
+                VoiceConversation(phase: .speaking, level: 0.3, words: "A third less than in November.") {}
+                    .frame(height: 640),
+                named: "speaking"
+            )
+            await assertComponentSnapshot(VoiceConversationSkeleton().frame(height: 640), named: "skeleton")
+        }
+
         /// The wow plan's unlock (9.5.0): the four tiers, landed.
         @Test func unlockMedal() async {
             await assertComponentSnapshot(

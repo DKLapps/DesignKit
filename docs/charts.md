@@ -254,6 +254,24 @@ over its line, edge to edge, like the best finance apps' home screens.
 - **VoiceOver.** One adjustable element: swipe up and down to step through the points, each read
   as its title and value.
 
+### A route's height *(vNext)*
+
+`ElevationProfile(_:distanceText:elevationText:onScrub:)` is a route's height along its length,
+for a trip's or a hike's sheet under its map.
+
+- **Grades.** Each stretch between two points is filled by its steepness, whichever way it goes:
+  under 8 % `Status.positive`, under 15 % `Status.warning`, steeper `Status.negative`
+  (`ElevationProfileMetrics.steepGrade`, `.verySteepGrade`). Neighbouring stretches of one grade
+  join (`ElevationProfileGeometry.stretches`).
+- **Scale.** The highest and the lowest point at the side, the start and the length under it;
+  a flat route still gets 20 m of height so a few metres don't look like a mountain. Defaults
+  read metres and kilometres or feet and miles by the region (`Measurement`).
+- **Scrub.** Press and hold (0.12 s), then drag: a ruler and a dot follow, a capsule reads the
+  point's height and distance, each point plays `HapticCue.select`, and `onScrub` gives the
+  screen the point (to move a dot on the map), `nil` on letting go.
+- **VoiceOver.** One adjustable element of 20 steps along the route, each read as its distance
+  and height.
+
 ## 2026-07 charts refactor — rename map
 
 Feature-bound names replaced with reusable ones (old → new; grep for the new name):

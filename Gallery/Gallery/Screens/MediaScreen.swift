@@ -24,7 +24,9 @@ struct MediaScreen: View {
         AvatarPage()
         AvatarGroupPage()
         HeroSymbolPage()
+        HeroScenePage()
         ParticleCreaturePage()
+        VoiceConversationPage()
         CreatureGlyphPage()
         PackedCircleIconsPage()
         UnlockMedalPage()
@@ -282,6 +284,137 @@ private struct AvatarPage: View {
                 name = "Marat Abenov"; size = 40; hasPhoto = false; status = 1; state = .content
             },
         ]
+    }
+}
+
+private struct VoiceConversationPage: View {
+    @State private var phase: VoiceConversation<EmptyView>.Phase = .listening
+    @State private var level = 0.5
+    @State private var hasWords = true
+    @State private var isFull = false
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "VoiceConversation",
+            summary: "A spoken conversation with the assistant over the whole screen: the creature listens with its whole body, the edges glow in its mood's colours, the words appear under it.",
+            since: "vNext",
+            canvas: .bleed,
+            notes: [
+                "Listening: the creature swells and ripples with the person's voice, the glow widens with it. Thinking: it thinks, the glow breathes. Speaking: it talks, the glow follows its voice.",
+                "Each new phase plays a soft tick. Under Reduce Motion nothing moves, the words still change.",
+                "The microphone, recognition and speech stay in the app: it passes the phase, the level and the words.",
+            ],
+            dos: [
+                "Show it full screen when the person taps the microphone, and close it from onStop.",
+                "Pass the words as they are recognised, then the reply as it is spoken.",
+            ],
+            donts: [
+                "Don't use it for a dictation into a field: VoiceOrbButton and VoiceWave are for that.",
+            ],
+            anatomy: [
+                "Glow: the screen's edges in the mood's colours, over a soft aurora.",
+                "Creature: in the middle, its mood by the phase.",
+                "Words: the person's, then the reply; the phase's name while there are none.",
+                "Accessory: the app's own buttons over the orb (optional).",
+                "Stop orb: at the foot, swelling with the voice.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            Group {
+                if state == .loading {
+                    VoiceConversationSkeleton()
+                } else {
+                    VoiceConversation(phase: phase, level: level, words: words) { isFull = true }
+                }
+            }
+            .frame(height: 620)
+            .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
+            .padding(.horizontal, AppSpacing.lg)
+            .fullScreenCover(isPresented: $isFull) {
+                GalleryVoiceDemo { isFull = false }
+            }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Phase", selection: $phase, options: [("Listening", .listening), ("Thinking", .thinking), ("Speaking", .speaking)])
+            SliderControl("Level", value: $level, in: 0...1, step: 0.05)
+            ToggleControl("Words", isOn: $hasWords)
+            ActionControl("Play a conversation", systemImage: "waveform") { isFull = true }
+        }
+    }
+
+    private var words: String {
+        guard hasWords else { return "" }
+        return phase == .speaking ? GalleryVoiceDemo.reply : GalleryVoiceDemo.question
+    }
+
+    /// The conversation as the controls set it; `voice` is the app's recogniser.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("VoiceConversationSkeleton")
+        }
+        let phaseName: String = switch phase {
+        case .listening: ".listening"
+        case .thinking: ".thinking"
+        case .speaking: ".speaking"
+        }
+        return SwiftCode.call("VoiceConversation", [
+            .labeled("phase", phaseName),
+            .labeled("level", "voice.level"),
+            hasWords ? .labeled("words", "voice.words") : nil,
+        ], trailing: "isTalking = false")
+    }
+
+    /// A question being asked, the app working it out, the answer read aloud.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Asking") { phase = .listening; level = 0.6; hasWords = true; state = .content },
+            SpecimenCase("Working it out") { phase = .thinking; hasWords = false; state = .content },
+            SpecimenCase("Answering") { phase = .speaking; level = 0.4; hasWords = true; state = .content },
+        ]
+    }
+}
+
+/// A conversation that plays itself: the question word by word with a voice, a pause to think,
+/// then the reply.
+private struct GalleryVoiceDemo: View {
+    static let question = "How much did I spend on coffee this month?"
+    static let reply = "12 400 ₸ on coffee in December, a third less than in November."
+
+    let onStop: () -> Void
+    @State private var phase: VoiceConversation<EmptyView>.Phase = .listening
+    @State private var words = ""
+    @State private var level = 0.0
+
+    var body: some View {
+        VoiceConversation(phase: phase, level: level, words: words, onStop: onStop)
+            .task { await play() }
+    }
+
+    private func play() async {
+        while !Task.isCancelled {
+            phase = .listening
+            words = ""
+            for word in Self.question.split(separator: " ") {
+                words += (words.isEmpty ? "" : " ") + word
+                level = Double.random(in: 0.35...0.9)
+                try? await Task.sleep(for: .milliseconds(320))
+            }
+            level = 0.1
+            try? await Task.sleep(for: .milliseconds(500))
+            phase = .thinking
+            words = ""
+            try? await Task.sleep(for: .seconds(1.6))
+            phase = .speaking
+            for word in Self.reply.split(separator: " ") {
+                words += (words.isEmpty ? "" : " ") + word
+                level = Double.random(in: 0.25...0.7)
+                try? await Task.sleep(for: .milliseconds(280))
+            }
+            level = 0
+            try? await Task.sleep(for: .seconds(2.5))
+        }
     }
 }
 
@@ -742,6 +875,134 @@ private struct AvatarGroupPage: View {
             SpecimenCase("Two people") { count = 2; maxVisible = 4; photos = false; state = .content },
             SpecimenCase("Big group") { count = 8; maxVisible = 3; photos = true; state = .content },
             SpecimenCase("One person") { count = 1; maxVisible = 4; photos = false; state = .content },
+        ]
+    }
+}
+
+private struct HeroScenePage: View {
+    enum SubjectKind: String, CaseIterable, Hashable { case medal, creature, symbol }
+
+    @State private var subjectKind: SubjectKind = .medal
+    @State private var orbitCount = 5
+    @State private var hasMessage = true
+    @State private var hasButton = true
+    @State private var state: SpecimenState = .content
+
+    private static let symbols = ["trophy.fill", "gamecontroller.fill", "star.fill", "flame.fill", "bolt.fill", "crown.fill", "sparkles"]
+
+    var body: some View {
+        ComponentPage(
+            name: "HeroScene",
+            summary: "A hero picture with depth for a first launch or a feature's welcome: an aurora far behind, symbols orbiting the subject, a big title; the layers move apart as the phone tilts or a finger drags.",
+            since: "vNext",
+            canvas: .bleed,
+            notes: [
+                "Tilt the phone or drag across the scene: the aurora moves least and the other way, the orbit more, the subject most.",
+                "The orbit's symbols pass behind the subject and in front of it, smaller and dimmer at the back.",
+                "Under Reduce Motion the scene stands still, the symbols round it on their ring.",
+            ],
+            dos: [
+                "Use it once per screen, at its top: a first launch, a feature's welcome, an empty screen that sells what it does.",
+                "Pick three to seven symbols of what the app is about.",
+            ],
+            donts: [
+                "Don't put it in a list or a card: it needs the screen's width.",
+                "Don't put controls in the subject: the scene moves under the finger.",
+            ],
+            anatomy: [
+                "Aurora: the far layer, in the tint's colours.",
+                "Orbit: symbols on a tilted ring round the subject.",
+                "Subject: the near layer, floating: a medal, the creature, the app's icon.",
+                "Title and message: in front, rising in one after another.",
+                "Footer: the screen's button (optional).",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            Group {
+                if state == .loading {
+                    HeroSceneSkeleton()
+                } else {
+                    HeroScene(
+                        title: title,
+                        message: hasMessage ? message : nil,
+                        orbit: Array(Self.symbols.prefix(orbitCount))
+                    ) {
+                        subject
+                    } footer: {
+                        if hasButton {
+                            DSButton("Get started", fullWidth: true) {}
+                        }
+                    }
+                    .id("\(subjectKind)\(orbitCount)")
+                }
+            }
+            .frame(height: 640)
+            .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
+            .padding(.horizontal, AppSpacing.lg)
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Subject", selection: $subjectKind, options: [("Medal", .medal), ("Creature", .creature), ("Symbol", .symbol)])
+            StepperControl("Symbols in orbit", value: $orbitCount, in: 0...7)
+            ToggleControl("Message", isOn: $hasMessage)
+            ToggleControl("Button", isOn: $hasButton)
+        }
+    }
+
+    private var title: String {
+        switch subjectKind {
+        case .medal: "Every trophy, in one place"
+        case .creature: "Meet Ten"
+        case .symbol: "Plan your next trip"
+        }
+    }
+
+    private var message: String {
+        switch subjectKind {
+        case .medal: "Follow your games and see what is next."
+        case .creature: "Ask about your money in your own words."
+        case .symbol: "Routes, gear and friends, ready offline."
+        }
+    }
+
+    @ViewBuilder private var subject: some View {
+        switch subjectKind {
+        case .medal:
+            UnlockMedal(systemImage: "trophy.fill", tier: .platinum, size: 150, animatesOnAppear: false)
+        case .creature:
+            ParticleCreature(mood: .happy).frame(width: 180, height: 180)
+        case .symbol:
+            HeroSymbol(systemImage: "mountain.2.fill", size: 150)
+        }
+    }
+
+    /// The scene as the controls set it.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("HeroSceneSkeleton")
+        }
+        let subjectCode: String = switch subjectKind {
+        case .medal: "UnlockMedal(systemImage: \"trophy.fill\", tier: .platinum, size: 150, animatesOnAppear: false)"
+        case .creature: "ParticleCreature(mood: .happy).frame(width: 180, height: 180)"
+        case .symbol: "HeroSymbol(systemImage: \"mountain.2.fill\", size: 150)"
+        }
+        var call = SwiftCode.call("HeroScene", [
+            .text("title", title),
+            hasMessage ? .text("message", message) : nil,
+            orbitCount > 0 ? .labeled("orbit", SwiftCode.array(Self.symbols.prefix(orbitCount).map(SwiftCode.string))) : nil,
+        ], trailing: subjectCode)
+        if hasButton {
+            call += " footer: " + SwiftCode.closure("DSButton(\"Get started\", fullWidth: true) { start() }")
+        }
+        return call
+    }
+
+    /// A trophy app's welcome, an assistant's introduction, a trip planner's first screen.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Trophies") { subjectKind = .medal; orbitCount = 5; hasMessage = true; hasButton = true; state = .content },
+            SpecimenCase("Assistant") { subjectKind = .creature; orbitCount = 0; hasMessage = true; hasButton = true; state = .content },
+            SpecimenCase("Trips") { subjectKind = .symbol; orbitCount = 3; hasMessage = true; hasButton = false; state = .content },
         ]
     }
 }
