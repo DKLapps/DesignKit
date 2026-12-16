@@ -2284,9 +2284,13 @@ puts it back. `HapticCue.select` on a lift. Under Reduce Motion no fan, no bounc
 The hero of an unlock, for `MomentOverlay`'s hero slot: a metal medal (rim, a face lit from the
 top left, the symbol struck in) spins in a turn and a half from 30 % of its size, lands with
 `HapticCue.celebrate` and a `.shine` sweep, then leans up to 14° with the phone (the creature's
-tilt reading). Its `Tier` sets the metal and the light: `.bronze` a halo, `.silver` and up rays
-turning slowly, `.gold` and `.platinum` a holographic foil. Decorative for VoiceOver (the
-moment's title speaks). Under Reduce Motion it is simply there. `UnlockMedalSkeleton(size:)`.
+tilt reading). It is a coin: a face, a stacked edge and a back with rings, foreshortened as it
+turns. A horizontal drag turns it (it settles face up); three quick taps toss it up like a coin,
+turning over, with a tick on the catch (`isInteractive:`, true; off on a still medal). Its `Tier`
+sets the metal and the light: `.bronze` a halo, `.silver` and up rays turning slowly, and a soft
+band of light slides across the face as it turns, strongest on gold and platinum. Decorative for
+VoiceOver (the moment's title speaks). Under Reduce Motion it is simply there and does not toss;
+a drag still turns it. `UnlockMedalSkeleton(size:)`.
 
 #### `TrophyShelf` *(9.6.0)*
 A collection of medals: an optional summary ("34 of 52 earned") over a `LinearProgressBar` of the

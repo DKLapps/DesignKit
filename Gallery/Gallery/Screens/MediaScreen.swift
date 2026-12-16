@@ -1221,8 +1221,9 @@ private struct UnlockMedalPage: View {
             canvas: .fill,
             notes: [
                 "Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.",
-                "The tier sets the metal and the light: bronze has a halo only, silver and up turning rays, gold and platinum a holographic foil.",
-                "Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean; the beat stays.",
+                "The tier sets the metal and the light: bronze has a halo only, silver and up turning rays; a band of light slides across the metal as it turns.",
+                "It is a coin with an edge and a back: drag sideways to turn it, let go and it spins on and settles face up. Tap it three times quickly and it is tossed like a coin, landing on either side.",
+                "Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean, no toss; a drag still turns it; the beat stays.",
             ],
             dos: [
                 "Show it once, for something earned: a trophy, a summit, a goal reached.",
@@ -1235,7 +1236,8 @@ private struct UnlockMedalPage: View {
             anatomy: [
                 "Light: a halo in the tier's colour; from silver up, rays turning slowly.",
                 "Rim: the metal turning round the edge.",
-                "Face: lit from the top left, the symbol struck into it.",
+                "Face: lit from the top left, the symbol struck into it, a band of light across it.",
+                "Edge and back: the coin's thickness when it turns, rings on the back.",
             ],
             code: code,
             cases: cases
