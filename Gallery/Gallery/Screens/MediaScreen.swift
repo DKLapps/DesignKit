@@ -1408,7 +1408,6 @@ private struct TrophyShelfPage: View {
             name: "TrophyShelf",
             summary: "A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.",
             since: "9.6.0",
-            styles: TrophyShelf.Style.allCases.map(\.rawValue),
             canvas: .fill,
             notes: [
                 "style: .cup puts trophy cups on plinths on the shelf (TrophyCup), as a games tracker's trophies; .medal round medals.",
@@ -1416,6 +1415,7 @@ private struct TrophyShelfPage: View {
                 "The earned ones swing in one after another as the shelf appears; under Reduce Motion nothing swings.",
                 "VoiceOver reads each medal as its title, then Locked or New and its detail.",
             ],
+            styles: TrophyShelf.Style.allCases.map(\.rawValue),
             dos: [
                 "Open a medal large on a tap: an UnlockMedal in a MomentOverlay, the same tier.",
                 "Show what is left: a locked medal's detail says how far along it is.",
