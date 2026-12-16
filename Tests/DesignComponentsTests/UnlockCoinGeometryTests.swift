@@ -2,7 +2,7 @@
 //  UnlockCoinGeometryTests.swift
 //  DesignKit
 //
-//  How UnlockMedal's coin looks at a turn (vNext).
+//  How UnlockMedal's coin looks at a turn (9.8.0).
 //
 
 import Testing

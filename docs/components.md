@@ -2535,23 +2535,55 @@ Since 9.5.0 · Apps: none yet
   A metal medal for the moment something is unlocked: it spins in, lands, and floats under the phone's tilt in front of its tier's light.
 
 ```swift
-init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true)
+init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true)
 ```
 
 Anatomy:
 
 1. Light: a halo in the tier's colour; from silver up, rays turning slowly.
 2. Rim: the metal turning round the edge.
-3. Face: lit from the top left, the symbol struck into it.
+3. Face: lit from the top left, the symbol struck into it, a band of light across it.
+4. Edge and back: the coin's thickness when it turns, rings on the back.
 
 - Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.
-- The tier sets the metal and the light: bronze has a halo only, silver and up turning rays, gold and platinum a holographic foil.
-- Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean; the beat stays.
+- The tier sets the metal and the light: bronze has a halo only, silver and up turning rays; a band of light slides across the metal as it turns.
+- It is a coin with an edge and a back: drag sideways to turn it, let go and it spins on and settles face up. Tap it three times quickly and it is tossed like a coin, landing on either side.
+- Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean, no toss; a drag still turns it; the beat stays.
 
 - Do: Show it once, for something earned: a trophy, a summit, a goal reached.
 - Do: Let the tier mean something the app already counts (a trophy's grade, a goal's size).
 - Don't: Don't put it in a list or a grid: AchievementMedal is the medal at rest.
 - Don't: Don't use platinum for everything: the rarest tier should feel rare.
+
+### TrophyCup
+
+A trophy cup as a 3D object: drag it to turn it round, tap to spin it; the light stays on the metal while the handles, the flutes and the symbol turn.
+
+Since 9.8.0 · Apps: none yet
+
+- `TrophyCup` in `Sources/DesignComponents/Media/TrophyCup.swift`; skeleton `TrophyCupSkeleton`
+  A metal trophy cup you can turn with a finger: handles, flutes and a struck symbol turn while the light stays on the metal.
+
+```swift
+init(systemImage: String? = nil, tier: UnlockMedal.Tier, size: CGFloat = TrophyCupMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true)
+```
+
+Anatomy:
+
+1. Bowl: the metal of its tier, flutes down it, the symbol struck on its front, the dark inside under the rim.
+2. Handles: two loops that pass in front of and behind the bowl as it turns.
+3. Stem and foot: a knot under the bowl, a stepped foot.
+4. Plinth: dark lacquer with a metal plaque on its front.
+
+- A body of revolution drawn as a stack of shaded discs: the metal keeps its light as it turns, the handles, flutes, symbol and plaque turn with it.
+- Drag sideways to turn it; let go and it spins on with the finger and settles facing you. A tap spins it round once.
+- Live it spins in, glows in its tier's colour and leans with the phone; isLive: false draws it still for a shelf (TrophyShelf(style: .cup)).
+- Under Reduce Motion the cup is simply there and a tap does not spin it; a drag still turns it.
+
+- Do: Use it where trophies are cups: a games tracker's trophies, a season's win.
+- Do: Open a cup large on a trophy's screen or in MomentOverlay, the same tier as on the shelf.
+- Don't: Don't make a grid of live cups: on a shelf they are drawn still.
+- Don't: Don't mix cups and medals for the same kind of award.
 
 ### TrophyShelf
 
@@ -2564,7 +2596,7 @@ Since 9.6.0 · Apps: none yet
 
 ```swift
 init(id: String, title: String, detail: String? = nil, systemImage: String, tier: UnlockMedal.Tier, isEarned: Bool, isNew: Bool = false)
-init(_ items: [Item], columns: Int = 3, summary: String? = nil, newLabel: String = String(localized: "trophyShelf.new", defaultValue: "New"), lockedLabel: String = String(localized: "trophyShelf.locked", defaultValue: "Locked"), onOpen: ((Item) -> Void)? = nil)
+init(_ items: [Item], columns: Int = 3, style: Style = .medal, summary: String? = nil, newLabel: String = String(localized: "trophyShelf.new", defaultValue: "New"), lockedLabel: String = String(localized: "trophyShelf.locked", defaultValue: "Locked"), onOpen: ((Item) -> Void)? = nil)
 ```
 
 Anatomy:
@@ -2574,6 +2606,7 @@ Anatomy:
 3. New: a filled badge on the medal's corner.
 4. Title and detail: under the medal, two lines each.
 
+- style: .cup puts trophy cups on plinths on the shelf (TrophyCup), as a games tracker's trophies; .medal round medals.
 - The medals are UnlockMedals drawn still (isLive: false), so a shelf of fifty costs no more than its pictures.
 - The earned ones swing in one after another as the shelf appears; under Reduce Motion nothing swings.
 - VoiceOver reads each medal as its title, then Locked or New and its detail.

@@ -1306,7 +1306,7 @@ private struct TrophyCupPage: View {
         ComponentPage(
             name: "TrophyCup",
             summary: "A trophy cup as a 3D object: drag it to turn it round, tap to spin it; the light stays on the metal while the handles, the flutes and the symbol turn.",
-            since: "vNext",
+            since: "9.8.0",
             canvas: .fill,
             notes: [
                 "A body of revolution drawn as a stack of shaded discs: the metal keeps its light as it turns, the handles, flutes, symbol and plaque turn with it.",

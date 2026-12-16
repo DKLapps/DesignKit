@@ -83,7 +83,7 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(TrophyShelfSkeleton(count: 3), named: "skeleton")
         }
 
-        /// Trophy cups on the shelf (vNext): earned cups on plinths, a locked silhouette.
+        /// Trophy cups on the shelf (9.8.0): earned cups on plinths, a locked silhouette.
         @Test func trophyShelfCups() async {
             await assertComponentSnapshot(
                 TrophyShelf([
@@ -96,7 +96,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// A trophy cup in its four tiers (vNext), standing, live with its glow.
+        /// A trophy cup in its four tiers (9.8.0), standing, live with its glow.
         @Test func trophyCup() async {
             await assertComponentSnapshot(
                 VStack(spacing: 0) {

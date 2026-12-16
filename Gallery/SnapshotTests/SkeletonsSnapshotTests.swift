@@ -365,7 +365,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// vNext: a trophy cup's outline and a shelf of cups.
+        /// 9.8.0: a trophy cup's outline and a shelf of cups.
         @Test func trophyCupSkeletons() async {
             await assertComponentSnapshot(
                 VStack(alignment: .leading, spacing: AppSpacing.lg) {

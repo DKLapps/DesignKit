@@ -17,6 +17,28 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.8.0 - 2026-12-16
+
+The unlock medal becomes a coin: natural light in place of the rainbow foil, a turn under the finger and a toss on quick taps.
+
+A trophy cup as a 3D object, for a games tracker's trophies: turn it with a finger, see it on the shelf.
+[#175](https://github.com/DKLapps/DesignKit/pull/175)
+
+### Added
+
+- `UnlockMedal(isInteractive:)`: a horizontal drag turns the medal (its face, its stacked edge and its back with rings) and it settles face up; three quick taps toss it up like a coin, turning over, with a tick on the catch. True by default; a still medal (`isLive: false`) takes no gestures.
+- `TrophyCup(systemImage:tier:size:animatesOnAppear:isLive:isInteractive:)`: a metal cup with handles, flutes and a struck symbol on a dark plinth with a plaque. The light stays on the metal while the cup turns; a sideways drag turns it and it settles facing you, a tap spins it round once. Live it spins in, glows in its tier's colour and leans with the phone. The tiers are `UnlockMedal.Tier`'s. `TrophyCupSilhouette` (its outline), `TrophyCupMetrics`, `TrophyCupSkeleton`.
+- `TrophyShelf(style:)` and `TrophyShelfSkeleton(style:)`: `.cup` puts trophy cups on the shelf, the locked ones as grey cup outlines; `.medal` (the default) keeps the medals.
+
+### Changed
+
+- `UnlockMedal`: the holographic foil on gold and platinum is replaced by a soft band of light that slides across the face as the medal turns, strongest on polished gold and platinum. `TrophyShelf`'s medals show the same light.
+
+### Gallery and tooling
+
+- Media: the `UnlockMedal` page says how to turn and toss the medal; unit tests of the coin's geometry (foreshortening, the edge, the back, where it settles).
+- Media: a `TrophyCup` page with its tiers and symbols and a moment to show it in; the `TrophyShelf` page switches between medals and cups. Snapshot tests of the four cups, a shelf of cups and their skeletons; unit tests of the cup's shape and turn.
+
 ## 9.7.0 - 2026-12-16
 
 The third wave of the wow plan: a route's height under the finger, an assistant that listens with its whole body, a hero scene with depth.

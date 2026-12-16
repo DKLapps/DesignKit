@@ -2,7 +2,7 @@
 //  TrophyCupGeometryTests.swift
 //  DesignKit
 //
-//  The shape of TrophyCup and how its features turn (vNext).
+//  The shape of TrophyCup and how its features turn (9.8.0).
 //
 
 import Testing
