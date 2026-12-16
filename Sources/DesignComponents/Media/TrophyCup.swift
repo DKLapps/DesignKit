@@ -212,7 +212,7 @@ struct TrophyCupBody: View, Animatable {
         }
 
         // The body: discs from the bottom up, each shaded across; a step's top face lighter.
-        let step = 0.75 / s
+        let step = Double(0.75 / s)
         var y = TrophyCupGeometry.bottom
         while y >= TrophyCupGeometry.rimTop {
             let r = CGFloat(TrophyCupGeometry.radius(at: y))
