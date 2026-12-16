@@ -27,6 +27,14 @@ import DesignSupport
 /// }, summary: "34 of 52 earned", newLabel: "New") { item in open(item.id) }
 /// ```
 public struct TrophyShelf: View {
+    /// What stands on the shelf.
+    public enum Style: String, CaseIterable, Hashable, Sendable {
+        /// Round metal medals (`UnlockMedal`).
+        case medal
+        /// Trophy cups on plinths (`TrophyCup`), as a games tracker's trophies.
+        case cup
+    }
+
     /// One medal on the shelf.
     public struct Item: Identifiable, Hashable {
         public let id: String
@@ -62,6 +70,7 @@ public struct TrophyShelf: View {
 
     let items: [Item]
     let columns: Int
+    let style: Style
     let summary: String?
     let newLabel: String
     let lockedLabel: String
@@ -73,6 +82,7 @@ public struct TrophyShelf: View {
 
     /// - Parameters:
     ///   - columns: medals a row.
+    ///   - style: medals or cups.
     ///   - summary: over the shelf ("34 of 52 earned"), with a bar of the earned share; `nil`:
     ///     the grid alone.
     ///   - newLabel: the mark on a new medal (key `trophyShelf.new`).
@@ -81,6 +91,7 @@ public struct TrophyShelf: View {
     public init(
         _ items: [Item],
         columns: Int = 3,
+        style: Style = .medal,
         summary: String? = nil,
         newLabel: String = String(localized: "trophyShelf.new", defaultValue: "New"),
         lockedLabel: String = String(localized: "trophyShelf.locked", defaultValue: "Locked"),
@@ -88,6 +99,7 @@ public struct TrophyShelf: View {
     ) {
         self.items = items
         self.columns = max(1, columns)
+        self.style = style
         self.summary = summary
         self.newLabel = newLabel
         self.lockedLabel = lockedLabel
@@ -119,7 +131,7 @@ public struct TrophyShelf: View {
 
     @ViewBuilder
     private func cell(_ item: Item, order: Int) -> some View {
-        let content = TrophyShelfCell(item: item, medalSize: medalSize, newLabel: newLabel, order: order)
+        let content = TrophyShelfCell(item: item, style: style, medalSize: medalSize, newLabel: newLabel, order: order)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(item.title))
             .accessibilityValue(Text([item.isEarned ? nil : lockedLabel, item.isNew ? newLabel : nil, item.detail]
@@ -136,6 +148,7 @@ public struct TrophyShelf: View {
 /// A medal on the shelf, its title and detail under it.
 private struct TrophyShelfCell: View {
     let item: TrophyShelf.Item
+    let style: TrophyShelf.Style
     let medalSize: CGFloat
     let newLabel: String
     let order: Int
@@ -149,8 +162,8 @@ private struct TrophyShelfCell: View {
     var body: some View {
         VStack(spacing: AppSpacing.sm) {
             medal
-                .rotationEffect(.degrees(item.isEarned && allowsMotion && !swung ? TrophyShelfMetrics.swingDegrees : 0),
-                                anchor: .top)
+                .rotationEffect(.degrees(item.isEarned && allowsMotion && !swung ? swingDegrees : 0),
+                                anchor: style == .cup ? .bottom : .top)
                 .overlay(alignment: .topTrailing) {
                     if item.isNew {
                         Badge(newLabel, style: .filled)
@@ -182,9 +195,16 @@ private struct TrophyShelfCell: View {
         }
     }
 
+    /// A medal swings in from its ribbon, a cup rocks on its plinth.
+    private var swingDegrees: Double {
+        style == .cup ? TrophyShelfMetrics.rockDegrees : TrophyShelfMetrics.swingDegrees
+    }
+
     @ViewBuilder
     private var medal: some View {
-        if item.isEarned {
+        if style == .cup {
+            cup
+        } else if item.isEarned {
             UnlockMedal(systemImage: item.systemImage, tier: item.tier, size: medalSize, isLive: false)
         } else {
             // A grey silhouette of the medal with a lock in its middle.
@@ -202,6 +222,27 @@ private struct TrophyShelfCell: View {
     }
 }
 
+extension TrophyShelfCell {
+    @ViewBuilder
+    var cup: some View {
+        if item.isEarned {
+            TrophyCup(systemImage: item.systemImage, tier: item.tier, size: medalSize * TrophyShelfMetrics.cupScale,
+                      isLive: false)
+        } else {
+            // A grey silhouette of the cup with a lock on its bowl.
+            let height = medalSize * TrophyShelfMetrics.cupScale
+            ZStack(alignment: .top) {
+                TrophyCupSilhouette()
+                    .fill(SurfaceStyle.glass.containerStrong)
+                Icon(source: .sfSymbol("lock.fill"),
+                     style: .glyph(medalSize * TrophyShelfMetrics.lockScale * 0.8, tint: .monochrome(AppColors.Text.tertiary)))
+                    .padding(.top, height * 0.18)
+            }
+            .frame(width: height * TrophyCupMetrics.widthRatio, height: height)
+        }
+    }
+}
+
 public enum TrophyShelfMetrics {
     /// A medal's diameter at the default text size; it grows with Dynamic Type.
     public static let medalSize: CGFloat = 76
@@ -211,6 +252,9 @@ public enum TrophyShelfMetrics {
     static let swingStiffness: Double = 170
     static let swingDamping: Double = 9
     static let swingStep: Double = 0.05
+    /// A cup's height against a medal's diameter, and how far it rocks in.
+    static let cupScale: CGFloat = 1.1
+    static let rockDegrees: Double = -8
 }
 
 // MARK: - Skeleton
@@ -220,13 +264,15 @@ public enum TrophyShelfMetrics {
 public struct TrophyShelfSkeleton: View {
     let count: Int
     let columns: Int
+    let style: TrophyShelf.Style
     let showsSummary: Bool
 
     @ScaledMetric(relativeTo: .body) private var medalSize: CGFloat = TrophyShelfMetrics.medalSize
 
-    public init(count: Int = 6, columns: Int = 3, showsSummary: Bool = true) {
+    public init(count: Int = 6, columns: Int = 3, style: TrophyShelf.Style = .medal, showsSummary: Bool = true) {
         self.count = max(1, count)
         self.columns = max(1, columns)
+        self.style = style
         self.showsSummary = showsSummary
     }
 
@@ -242,7 +288,14 @@ public struct TrophyShelfSkeleton: View {
                       spacing: AppSpacing.xl) {
                 ForEach(0..<count, id: \.self) { _ in
                     VStack(spacing: AppSpacing.sm) {
-                        Skeleton.circle(medalSize)
+                        if style == .cup {
+                            TrophyCupSilhouette()
+                                .fill(Skeleton.fill)
+                                .frame(width: medalSize * TrophyShelfMetrics.cupScale * TrophyCupMetrics.widthRatio,
+                                       height: medalSize * TrophyShelfMetrics.cupScale)
+                        } else {
+                            Skeleton.circle(medalSize)
+                        }
                         SkeletonText(AppTypography.caption, width: 70)
                     }
                     .frame(maxWidth: .infinity)

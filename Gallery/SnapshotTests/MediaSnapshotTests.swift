@@ -83,6 +83,37 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(TrophyShelfSkeleton(count: 3), named: "skeleton")
         }
 
+        /// Trophy cups on the shelf (vNext): earned cups on plinths, a locked silhouette.
+        @Test func trophyShelfCups() async {
+            await assertComponentSnapshot(
+                TrophyShelf([
+                    .init(id: "p", title: "Astro Bot", detail: "12 Dec", systemImage: "trophy.fill", tier: .platinum, isEarned: true, isNew: true),
+                    .init(id: "g", title: "Speedrunner", detail: "9 Dec", systemImage: "bolt.fill", tier: .gold, isEarned: true),
+                    .init(id: "b", title: "First steps", detail: "28 Nov", systemImage: "flag.fill", tier: .bronze, isEarned: true),
+                    .init(id: "s", title: "Explorer", detail: "7 of 10 worlds", systemImage: "map.fill", tier: .silver, isEarned: false),
+                ], style: .cup, summary: "3 of 4 earned"),
+                appearances: [.light, .dark]
+            )
+        }
+
+        /// A trophy cup in its four tiers (vNext), standing, live with its glow.
+        @Test func trophyCup() async {
+            await assertComponentSnapshot(
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        TrophyCup(systemImage: "star.fill", tier: .bronze, size: 110, animatesOnAppear: false)
+                        TrophyCup(systemImage: "star.fill", tier: .silver, size: 110, animatesOnAppear: false)
+                    }
+                    HStack(spacing: 0) {
+                        TrophyCup(systemImage: "star.fill", tier: .gold, size: 110, animatesOnAppear: false)
+                        TrophyCup(tier: .platinum, size: 110, animatesOnAppear: false)
+                    }
+                }
+                .frame(maxWidth: .infinity),
+                appearances: [.light, .dark]
+            )
+        }
+
         /// The wow plan's hero scene (9.7.0): a medal in an orbit of five symbols, the skeleton.
         @Test func heroScene() async {
             await assertComponentSnapshot(

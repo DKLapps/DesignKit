@@ -30,6 +30,7 @@ struct MediaScreen: View {
         CreatureGlyphPage()
         PackedCircleIconsPage()
         UnlockMedalPage()
+        TrophyCupPage()
         TrophyShelfPage()
         AchievementMedalPage()
         AchievementTilePage()
@@ -1295,6 +1296,88 @@ private struct UnlockMedalPage: View {
     }
 }
 
+private struct TrophyCupPage: View {
+    @State private var tier: UnlockMedal.Tier = .platinum
+    @State private var symbol: String? = "star.fill"
+    @State private var replays = 0
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "TrophyCup",
+            summary: "A trophy cup as a 3D object: drag it to turn it round, tap to spin it; the light stays on the metal while the handles, the flutes and the symbol turn.",
+            since: "vNext",
+            canvas: .fill,
+            notes: [
+                "A body of revolution drawn as a stack of shaded discs: the metal keeps its light as it turns, the handles, flutes, symbol and plaque turn with it.",
+                "Drag sideways to turn it; let go and it spins on with the finger and settles facing you. A tap spins it round once.",
+                "Live it spins in, glows in its tier's colour and leans with the phone; isLive: false draws it still for a shelf (TrophyShelf(style: .cup)).",
+                "Under Reduce Motion the cup is simply there and a tap does not spin it; a drag still turns it.",
+            ],
+            dos: [
+                "Use it where trophies are cups: a games tracker's trophies, a season's win.",
+                "Open a cup large on a trophy's screen or in MomentOverlay, the same tier as on the shelf.",
+            ],
+            donts: [
+                "Don't make a grid of live cups: on a shelf they are drawn still.",
+                "Don't mix cups and medals for the same kind of award.",
+            ],
+            anatomy: [
+                "Bowl: the metal of its tier, flutes down it, the symbol struck on its front, the dark inside under the rim.",
+                "Handles: two loops that pass in front of and behind the bowl as it turns.",
+                "Stem and foot: a knot under the bowl, a stepped foot.",
+                "Plinth: dark lacquer with a metal plaque on its front.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                TrophyCupSkeleton()
+            } else {
+                TrophyCup(systemImage: symbol, tier: tier)
+                    .id("\(tier)\(symbol ?? "")\(replays)")
+                    .frame(maxWidth: .infinity)
+            }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Tier", selection: $tier, options: [
+                ("Bronze", .bronze), ("Silver", .silver), ("Gold", .gold), ("Platinum", .platinum),
+            ])
+            ChoiceControl("Symbol", selection: $symbol, options: [
+                ("Star", "star.fill"), ("Trophy", "trophy.fill"), ("Bolt", "bolt.fill"), ("None", nil),
+            ])
+            ActionControl("Replay", systemImage: "arrow.counterclockwise") { replays += 1 }
+            ActionControl("Show as a moment", systemImage: "rectangle.stack") {
+                MomentPresenter.shared.present {
+                    MomentOverlay(title: "Platinum", message: "Every trophy of the game.", celebrates: true,
+                                  dismissTitle: "Close") {
+                        TrophyCup(systemImage: symbol, tier: tier)
+                    }
+                }
+            }
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("TrophyCupSkeleton")
+        }
+        return SwiftCode.call("TrophyCup", [
+            symbol.map { SwiftCode.Argument.text("systemImage", $0) },
+            .labeled("tier", ".\(tier.rawValue)"),
+        ])
+    }
+
+    /// A game's platinum, a gold trophy, a plain bronze cup.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Platinum trophy") { tier = .platinum; symbol = "star.fill"; state = .content; replays += 1 },
+            SpecimenCase("Gold trophy") { tier = .gold; symbol = "bolt.fill"; state = .content; replays += 1 },
+            SpecimenCase("Plain bronze") { tier = .bronze; symbol = nil; state = .content; replays += 1 },
+        ]
+    }
+}
+
 /// A game's trophies for the TrophyShelf page.
 enum TrophySamples {
     static let items: [TrophyShelf.Item] = [
@@ -1309,6 +1392,7 @@ enum TrophySamples {
 
 private struct TrophyShelfPage: View {
     @State private var columns = 3
+    @State private var style: TrophyShelf.Style = .medal
     @State private var showsSummary = true
     @State private var showsLocked = true
     @State private var opened: TrophyShelf.Item?
@@ -1324,8 +1408,10 @@ private struct TrophyShelfPage: View {
             name: "TrophyShelf",
             summary: "A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.",
             since: "9.6.0",
+            styles: TrophyShelf.Style.allCases.map(\.rawValue),
             canvas: .fill,
             notes: [
+                "style: .cup puts trophy cups on plinths on the shelf (TrophyCup), as a games tracker's trophies; .medal round medals.",
                 "The medals are UnlockMedals drawn still (isLive: false), so a shelf of fifty costs no more than its pictures.",
                 "The earned ones swing in one after another as the shelf appears; under Reduce Motion nothing swings.",
                 "VoiceOver reads each medal as its title, then Locked or New and its detail.",
@@ -1348,9 +1434,9 @@ private struct TrophyShelfPage: View {
             cases: cases
         ) {
             if state == .loading {
-                TrophyShelfSkeleton(count: items.count, columns: columns, showsSummary: showsSummary)
+                TrophyShelfSkeleton(count: items.count, columns: columns, style: style, showsSummary: showsSummary)
             } else {
-                TrophyShelf(items, columns: columns,
+                TrophyShelf(items, columns: columns, style: style,
                             summary: showsSummary ? "\(items.filter(\.isEarned).count) of \(items.count) earned" : nil) { item in
                     if item.isEarned { opened = item }
                 }
@@ -1358,6 +1444,7 @@ private struct TrophyShelfPage: View {
             }
         } controls: {
             StateControl(state: $state)
+            ChoiceControl("Style", selection: $style, options: [("Medals", .medal), ("Cups", .cup)])
             StepperControl("Columns", value: $columns, in: 2...4)
             ToggleControl("Summary", isOn: $showsSummary)
             ToggleControl("Locked medals", isOn: $showsLocked)
@@ -1367,7 +1454,11 @@ private struct TrophyShelfPage: View {
             guard let item else { return }
             MomentPresenter.shared.present(onDismissed: { opened = nil }) {
                 MomentOverlay(title: item.title, message: item.detail, celebrates: item.isNew, dismissTitle: "Close") {
-                    UnlockMedal(systemImage: item.systemImage, tier: item.tier, animatesOnAppear: false)
+                    if style == .cup {
+                        TrophyCup(systemImage: item.systemImage, tier: item.tier, animatesOnAppear: false)
+                    } else {
+                        UnlockMedal(systemImage: item.systemImage, tier: item.tier, animatesOnAppear: false)
+                    }
                 }
             }
         }
@@ -1378,12 +1469,14 @@ private struct TrophyShelfPage: View {
             return SwiftCode.call("TrophyShelfSkeleton", [
                 .number("count", Double(items.count), default: 6),
                 .number("columns", Double(columns), default: 3),
+                style == .cup ? .labeled("style", ".cup") : nil,
                 .flag("showsSummary", showsSummary, default: true),
             ])
         }
         return SwiftCode.call("TrophyShelf", [
             .positional("trophies"),
             .number("columns", Double(columns), default: 3),
+            style == .cup ? .labeled("style", ".cup") : nil,
             showsSummary ? .text("summary", "4 of 6 earned") : nil,
         ], trailing: "trophy in open(trophy)")
     }
@@ -1391,8 +1484,8 @@ private struct TrophyShelfPage: View {
     /// A game's trophies, a season's summits without the locked ones, a narrow shelf.
     private var cases: [SpecimenCase] {
         [
-            SpecimenCase("Game trophies") { columns = 3; showsSummary = true; showsLocked = true; state = .content; replays += 1 },
-            SpecimenCase("Earned only") { columns = 4; showsSummary = false; showsLocked = false; state = .content; replays += 1 },
+            SpecimenCase("Game trophies") { columns = 3; style = .cup; showsSummary = true; showsLocked = true; state = .content; replays += 1 },
+            SpecimenCase("Earned only") { columns = 4; style = .medal; showsSummary = false; showsLocked = false; state = .content; replays += 1 },
             SpecimenCase("Two columns") { columns = 2; showsSummary = true; showsLocked = true; state = .content; replays += 1 },
         ]
     }
