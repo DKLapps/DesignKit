@@ -52,6 +52,18 @@ dropped it since), `.textReveal`, `.staggeredEntrance`, `.hapticCue`, `ScrambleT
 (8.27.0) and `.formCardStyle()` (benchmark.md, round 5, item 37: to deprecate).
 `.scrollReveal` is Tenra's since this list was first written.
 
+## The wow plan's first wave *(vNext)*
+
+Places proposed for the apps (docs/plans/2026-12-14-wow-ui.md):
+
+- `HeroValueChart`: Tenra's home (net worth, over its periods) and an asset's screen; Platina's
+  profile (trophies over time).
+- `UnlockMedal` in a `MomentOverlay`: Platina when a trophy is earned (the tier is the trophy's
+  grade); Dalada when a summit or a goal of a season is reached; Tenra when a goal is saved up.
+- `.zoomSource` / `.zoomDestination`: Platina's game covers (library, a friend's games) into the
+  game screen with `.heroBackground(picture:)`; Dalada's places and trip photos (`ThumbnailCard`,
+  `PhotoGrid` → `PhotoViewer`) into their screens; Tenra's asset cards into their detail.
+
 ## 8.9.0: proposals for the new components
 
 Benchmark round 4 (docs/benchmark.md, against Meta's Astryx) added these. Where they went by

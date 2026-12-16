@@ -20,6 +20,7 @@ struct ChartsScreen: View {
 
     /// One page per component; the home screen counts them (ShowcaseCount).
     @ViewBuilder static var pages: some View {
+        HeroValueChartPage()
         ChartSwitcherPage()
         LineChartPage()
         BarChartPage()
@@ -589,6 +590,119 @@ private struct CalendarHeatmapPage: View {
             SpecimenCase("Nothing yet") {
                 weeks = 26; tint = .spending; state = .empty
             },
+        ]
+    }
+}
+
+/// A balance over four periods for `HeroValueChart`'s page: a walk upwards with dips, the same
+/// every run.
+private enum HeroValueSamples {
+    static let periods = ["1M", "3M", "1Y", "All"]
+
+    static func points(for period: String) -> [ChartValuePoint] {
+        let count: Int
+        let step: Calendar.Component
+        switch period {
+        case "1M": count = 30; step = .day
+        case "3M": count = 13; step = .weekOfYear
+        case "1Y": count = 12; step = .month
+        default: count = 36; step = .month
+        }
+        let calendar = Calendar.current
+        let now = Date()
+        let style: Date.FormatStyle = step == .month
+            ? .dateTime.month(.wide).year() : .dateTime.day().month(.wide)
+        return (0..<count).map { index in
+            // A fixed wobble: rises overall, with a dip a third of the way.
+            let t = Double(index) / Double(max(count - 1, 1))
+            let value = 4_200_000 + 1_600_000 * t + 260_000 * sin(t * 9.0) - (t > 0.3 && t < 0.45 ? 340_000 : 0)
+            let date = calendar.date(byAdding: step, value: index - count + 1, to: now) ?? now
+            return ChartValuePoint(label: "\(period)-\(index)", title: date.formatted(style),
+                                   date: date, values: ["balance": value])
+        }
+    }
+
+    static let balance = ChartSeries<ChartValuePoint>.keyed(
+        "balance", name: "Balance", coloring: .solid(AppColors.accent))
+    static let spending = ChartSeries<ChartValuePoint>.keyed(
+        "balance", name: "Spending", coloring: .signed(positive: AppColors.Status.positive, negative: AppColors.Status.negative),
+        better: .lower)
+}
+
+private struct HeroValueChartPage: View {
+    @State private var period = "1Y"
+    @State private var showsPeriods = true
+    @State private var signed = false
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "HeroValueChart",
+            summary: "A screen's hero value over its full-width line: press and drag to read any point, pick a period below.",
+            since: "vNext",
+            canvas: .bleed,
+            notes: [
+                "Press and hold the line, then drag: the value rolls to the point under the finger, each point ticks, the line after it dims.",
+                "A new period morphs the line from the old one. Under Reduce Motion the line changes at once.",
+            ],
+            dos: [
+                "Put it at the top of a screen whose one number matters most: a balance, net worth, a trophy count.",
+                "Swap dataPoints when the period changes; keep the series.",
+            ],
+            donts: [
+                "Don't put it in a card or a list row: it bleeds to the screen's edges. Use Sparkline there.",
+                "Don't use it for several series: LineChart compares them.",
+            ],
+            anatomy: [
+                "Title: what the value is.",
+                "Value: the shown point's, rolling as it changes.",
+                "Change: from the period's first point, coloured by whether it is good news; the point's date while scrubbing.",
+                "Line: edge to edge, a fill under it, a pulsing dot on the last point.",
+                "Periods: a row of capsules; the picked one slides.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                HeroValueChartSkeleton(showsPeriods: showsPeriods)
+            } else {
+                HeroValueChart(
+                    dataPoints: HeroValueSamples.points(for: showsPeriods ? period : "1Y"),
+                    series: signed ? HeroValueSamples.spending : HeroValueSamples.balance,
+                    title: signed ? "Spending" : "Net worth",
+                    valueFormat: .currency("KZT"),
+                    periods: showsPeriods ? HeroValueSamples.periods : [],
+                    period: $period
+                )
+            }
+        } controls: {
+            StateControl(state: $state)
+            ToggleControl("Periods", isOn: $showsPeriods)
+            ToggleControl("Less is better", isOn: $signed)
+        }
+    }
+
+    /// The chart as the controls set it; `points` and `balance` are the app's.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("HeroValueChartSkeleton", [.flag("showsPeriods", showsPeriods, default: true)])
+        }
+        return SwiftCode.call("HeroValueChart", [
+            .labeled("dataPoints", "points"),
+            .labeled("series", signed ? "spending" : "balance"),
+            .text("title", signed ? "Spending" : "Net worth"),
+            .labeled("valueFormat", ".currency(\"KZT\")"),
+            showsPeriods ? .labeled("periods", SwiftCode.array(HeroValueSamples.periods.map(SwiftCode.string))) : nil,
+            showsPeriods ? .labeled("period", "$period") : nil,
+        ])
+    }
+
+    /// A home screen's net worth, a month of spending, a value with no picker.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Net worth") { period = "1Y"; showsPeriods = true; signed = false; state = .content },
+            SpecimenCase("Spending") { period = "1M"; showsPeriods = true; signed = true; state = .content },
+            SpecimenCase("No periods") { showsPeriods = false; signed = false; state = .content },
         ]
     }
 }

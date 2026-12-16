@@ -81,9 +81,30 @@ Loops go through `AmbientMotionGate`; all of them stop under Reduce Motion and
 | `.textReveal` | glyph by glyph: rise, sharpen, fade | whole-text fade | text that arrives: an insight, an answer |
 | `.skeletonReveal` / `SkeletonReveal(isLoading:)` (2.3.0) | comes into focus from an 8 pt blur, 98 % → 100 % + fade, while the skeleton fades out | cross-fade | content replacing its skeleton; `FinanceCard`'s amount; a `RemotePhoto` after a slow load of a large photo (a quick or small one fades in over 0.15 s, 8.23.0) |
 | `.blurSlideHero` / `.blurSlideWord` | slide + blur (1.x) | — | a block of text replacing another; streaming words |
-| zoom navigation (`matchedTransitionSourceIfPresent`) | system | system | a row or card opening its detail |
+| zoom (`.zoomSource(id:in:cornerRadius:)` + `.zoomDestination(id:in:)`, vNext) | the source grows into the destination keeping its corners, shrinks back following the finger | cross-fade (system) | a cover, photo, card or avatar opening its screen, sheet or full-screen cover |
 
 Insert with a spring: `withAnimation(AppAnimation.bouncy) { isShown = true }`.
+
+### Zoom: an object opens into its screen *(vNext)*
+
+When the next screen is about one object the person tapped, the object itself becomes the screen:
+`.zoomSource(id:in:)` on the object, `.zoomDestination(id:in:)` on what it opens (a pushed screen,
+a sheet, a full-screen cover), one `@Namespace` per screen and the item's id as the zoom's id.
+The source keeps its corners in flight (`cornerRadius:`, a card's by default). Zoom from a picture
+into a screen that starts with the same picture (`.heroBackground(picture:)`); a row of text
+opens with the ordinary push.
+
+Where each component takes it:
+
+- A whole card: `ThumbnailCard`, `StatTile`, `HoldingCard`, `PhotoTile`, `BalanceCard`: the
+  modifier on the card.
+- The picture inside a row: `ThumbnailRow`'s `picture:` and `PersonRow`'s `avatar:` are the
+  caller's views, so the modifier goes on them (`RemotePhoto(…).zoomSource(…)`,
+  `Avatar(…).zoomSource(…)`); `ItemRow`'s leading view likewise.
+- `PhotoGrid` → `PhotoViewer`: `.zoomSource(id: item.id, in: zoom)` on the grid's `photo:` view,
+  `.zoomDestination(id: opened.id, in: zoom)` on the viewer's full-screen cover.
+- `ProgressRingTile`, `AmountRow` and `TransactionRow` already take `transitionSourceID:` and
+  `transitionNamespace:` (a ring or an icon inside them is the source).
 
 ### Leaving (8.27.0)
 

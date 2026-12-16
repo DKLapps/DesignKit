@@ -27,6 +27,7 @@ struct MediaScreen: View {
         ParticleCreaturePage()
         CreatureGlyphPage()
         PackedCircleIconsPage()
+        UnlockMedalPage()
         AchievementMedalPage()
         AchievementTilePage()
         AchievementProgressRowPage()
@@ -940,6 +941,92 @@ private struct PackedCircleIconsPage: View {
             SpecimenCase("Most folded") {
                 style = .flat; showsLogos = false; inCard = true; maxVisible = 2; width = 160; state = .content
             },
+        ]
+    }
+}
+
+private struct UnlockMedalPage: View {
+    @State private var tier: UnlockMedal.Tier = .platinum
+    @State private var symbol = "trophy.fill"
+    @State private var replays = 0
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "UnlockMedal",
+            summary: "The hero of an unlock: a metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's rays.",
+            since: "vNext",
+            canvas: .fill,
+            notes: [
+                "Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.",
+                "The tier sets the metal and the light: bronze has a halo only, silver and up turning rays, gold and platinum a holographic foil.",
+                "Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean; the beat stays.",
+            ],
+            dos: [
+                "Show it once, for something earned: a trophy, a summit, a goal reached.",
+                "Let the tier mean something the app already counts (a trophy's grade, a goal's size).",
+            ],
+            donts: [
+                "Don't put it in a list or a grid: AchievementMedal is the medal at rest.",
+                "Don't use platinum for everything: the rarest tier should feel rare.",
+            ],
+            anatomy: [
+                "Light: a halo in the tier's colour; from silver up, rays turning slowly.",
+                "Rim: the metal turning round the edge.",
+                "Face: lit from the top left, the symbol struck into it.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                UnlockMedalSkeleton()
+            } else {
+                UnlockMedal(systemImage: symbol, tier: tier)
+                    .id("\(tier)\(symbol)\(replays)")
+                    .frame(maxWidth: .infinity)
+            }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Tier", selection: $tier, options: [
+                ("Bronze", .bronze), ("Silver", .silver), ("Gold", .gold), ("Platinum", .platinum),
+            ])
+            ChoiceControl("Symbol", selection: $symbol, options: [
+                ("Trophy", "trophy.fill"), ("Mountain", "mountain.2.fill"), ("Star", "star.fill"), ("Flag", "flag.fill"),
+            ])
+            ActionControl("Replay", systemImage: "arrow.counterclockwise") { replays += 1 }
+            ActionControl("Show as a moment", systemImage: "rectangle.stack") {
+                MomentPresenter.shared.present {
+                    MomentOverlay(title: "Platinum", message: "Every trophy of the game.", celebrates: true,
+                                  dismissTitle: "Close") {
+                        UnlockMedal(systemImage: symbol, tier: tier)
+                    }
+                }
+            }
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("UnlockMedalSkeleton")
+        }
+        let medal = SwiftCode.call("UnlockMedal", [
+            .text("systemImage", symbol),
+            .labeled("tier", ".\(tier.rawValue)"),
+        ])
+        return SwiftCode.call("MomentOverlay", [
+            .text("title", "Platinum"),
+            .text("message", "Every trophy of the game."),
+            .flag("celebrates", true),
+            .text("dismissTitle", "Close"),
+        ], trailing: medal)
+    }
+
+    /// A game's platinum, a summit reached, a first goal.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Platinum trophy") { tier = .platinum; symbol = "trophy.fill"; state = .content; replays += 1 },
+            SpecimenCase("Summit") { tier = .gold; symbol = "mountain.2.fill"; state = .content; replays += 1 },
+            SpecimenCase("First goal") { tier = .bronze; symbol = "flag.fill"; state = .content; replays += 1 },
         ]
     }
 }
