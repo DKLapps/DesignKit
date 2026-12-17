@@ -122,6 +122,7 @@ enum TrophyModelScene {
     }
 
     private static var meshes: [String: (MeshResource, Int)] = [:]
+    private static var kinds: Set<TrophyModel.Kind> = []
     private static var studio: EnvironmentResource?
     private static var symbols: [String: TextureResource] = [:]
 
@@ -157,9 +158,19 @@ enum TrophyModelScene {
         let pivot = Entity()
         stand.addChild(pivot)
 
+        // The meshes' points are worked out away from the main thread, once per kind.
+        if !kinds.contains(kind) {
+            let parts = await Task.detached(priority: .userInitiated) { TrophyModelGeometry.parts(of: kind) }.value
+            for (key, data) in parts where meshes[key] == nil {
+                guard let mesh = meshResource(key, data) else { continue }
+                meshes[key] = (mesh, data.triangleCount)
+            }
+            kinds.insert(kind)
+        }
+
         var triangles = 0
-        func add(_ key: String, _ build: () -> TrophyMeshData, material: any RealityKit.Material, to parent: Entity) {
-            guard let built = meshResource(key, build) else { return }
+        func add(_ key: String, material: any RealityKit.Material, to parent: Entity) {
+            guard let built = meshes[key] else { return }
             let (mesh, count) = built
             let model = ModelEntity(mesh: mesh, materials: [material])
             model.components.set(ImageBasedLightReceiverComponent(imageBasedLight: lightEntity))
@@ -177,39 +188,35 @@ enum TrophyModelScene {
             let coin = Entity()
             coin.orientation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
             pivot.addChild(coin)
-            add("coin", TrophyModelGeometry.coin, material: TrophyModelLook.metal(tier), to: coin)
+            add("coin", material: TrophyModelLook.metal(tier), to: coin)
             if let symbol {
-                add("coin.symbol", TrophyModelGeometry.coinSymbol, material: TrophyModelLook.struck(tier, symbol), to: coin)
+                add("coin.symbol", material: TrophyModelLook.struck(tier, symbol), to: coin)
             }
         case .cup:
-            add("cup.metal", TrophyModelGeometry.cupMetal, material: TrophyModelLook.metal(tier), to: pivot)
-            add("cup.plinth", TrophyModelGeometry.cupPlinth, material: TrophyModelLook.plinth(), to: pivot)
-            add("cup.plaque", TrophyModelGeometry.cupPlaque, material: TrophyModelLook.metal(tier), to: pivot)
+            add("cup.metal", material: TrophyModelLook.metal(tier), to: pivot)
+            add("cup.plinth", material: TrophyModelLook.plinth(), to: pivot)
+            add("cup.plaque", material: TrophyModelLook.metal(tier), to: pivot)
             if let symbol {
-                add("cup.symbol", TrophyModelGeometry.cupSymbol, material: TrophyModelLook.struck(tier, symbol), to: pivot)
+                add("cup.symbol", material: TrophyModelLook.struck(tier, symbol), to: pivot)
             }
         }
         return Built(root: root, pivot: pivot, wasCached: wasCached, triangles: triangles)
     }
 
-    private static func meshResource(_ key: String, _ build: () -> TrophyMeshData) -> (MeshResource, Int)? {
-        if let cached = meshes[key] { return cached }
-        let data = build()
+    private static func meshResource(_ key: String, _ data: TrophyMeshData) -> MeshResource? {
         var descriptor = MeshDescriptor(name: key)
         descriptor.positions = MeshBuffers.Positions(data.positions)
         descriptor.normals = MeshBuffers.Normals(data.normals)
         descriptor.textureCoordinates = MeshBuffers.TextureCoordinates(data.uvs)
         descriptor.primitives = .triangles(data.indices)
-        guard let mesh = try? MeshResource.generate(from: [descriptor]) else { return nil }
-        meshes[key] = (mesh, data.triangleCount)
-        return (mesh, data.triangleCount)
+        return try? MeshResource.generate(from: [descriptor])
     }
 
     /// The studio the metal reflects, built once.
     private static func studioLight() async -> EnvironmentResource? {
         if let studio { return studio }
         let width = 512
-        let bytes = TrophyModelGeometry.studio(width: width)
+        let bytes = await Task.detached(priority: .userInitiated) { TrophyModelGeometry.studio(width: width) }.value
         guard let provider = CGDataProvider(data: Data(bytes) as CFData),
               let image = CGImage(width: width, height: width / 2, bitsPerComponent: 8, bitsPerPixel: 32,
                                   bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
@@ -225,12 +232,15 @@ enum TrophyModelScene {
     /// draws Phosphor).
     private static func symbolTexture(_ systemImage: String) async -> TextureResource? {
         if let cached = symbols[systemImage] { return cached }
-        let side = TrophyModelLook.symbolPixels
+        // A glyph (under 44 pt, so no plate: build 215 drew a 204 pt icon, a tile on its plate,
+        // and the decal came out a dark disc), drawn at a scale that makes it 256 pixels.
+        let side = TrophyModelLook.symbolPoints
         let renderer = ImageRenderer(content:
-            Icon(source: .sfSymbol(systemImage), style: .glyph(side * 0.8, tint: .monochrome(.white)))
+            Icon(source: .sfSymbol(systemImage), style: .glyph(side * 0.84, tint: .monochrome(.white)))
                 .frame(width: side, height: side)
+                .environment(\.dynamicTypeSize, .large)
         )
-        renderer.scale = 1
+        renderer.scale = TrophyModelLook.symbolPixels / side
         guard let image = renderer.cgImage,
               let texture = try? await TextureResource(image: image, options: .init(semantic: .color))
         else { return nil }
@@ -243,8 +253,9 @@ enum TrophyModelScene {
 @MainActor
 enum TrophyModelLook {
     static let symbolPixels: CGFloat = 256
+    static let symbolPoints: CGFloat = 40
     /// The studio's brightness, as a power of two.
-    static let lightExponent: Float = 0.8
+    static let lightExponent: Float = 1.0
 
     /// How rough the metal is: polished gold and platinum the least.
     static func roughness(_ tier: UnlockMedal.Tier) -> Float {

@@ -41,7 +41,8 @@ struct TrophyMeshData {
         columns: Int,
         wraps: Bool,
         point: (Int, Int) -> SIMD3<Float>,
-        normal: ((Int, Int) -> SIMD3<Float>)? = nil
+        normal: ((Int, Int) -> SIMD3<Float>)? = nil,
+        shading: ((Int, Int) -> SIMD3<Float>)? = nil
     ) -> TrophyMeshData {
         precondition(rows >= 2 && columns >= 2)
         var mesh = TrophyMeshData()
@@ -51,7 +52,19 @@ struct TrophyMeshData {
                 mesh.positions.append(point(i, j))
             }
         }
-        func at(_ i: Int, _ j: Int) -> SIMD3<Float> { mesh.positions[i * columns + j] }
+        // The surface the normals come from: the mesh itself, or a finer one (`shading`) whose
+        // detail only the light shows, as flutes cut into a bowl that stays round at its edge.
+        var surface = mesh.positions
+        if let shading {
+            surface = []
+            surface.reserveCapacity(rows * columns)
+            for i in 0..<rows {
+                for j in 0..<columns {
+                    surface.append(shading(i, j))
+                }
+            }
+        }
+        func at(_ i: Int, _ j: Int) -> SIMD3<Float> { surface[i * columns + j] }
 
         var normals = [SIMD3<Float>](repeating: .zero, count: rows * columns)
         var degenerate = Set<Int>()
@@ -107,19 +120,22 @@ struct TrophyMeshData {
 
     /// A profile turned round the upright axis. Each point is (distance from the axis, height);
     /// walked with the solid on its left (down the outside, inwards along a bottom), the normals
-    /// face out. `radius` may reshape a point at a turn (flutes): (distance, height, angle) →
-    /// distance. Angle 0 faces +z, the viewer.
+    /// face out. `shading` reshapes a point at a turn for the light only (flutes): (distance,
+    /// height, angle) → distance; the mesh keeps the profile. Angle 0 faces +z, the viewer.
     static func lathe(
         _ profile: [SIMD2<Float>],
         segments: Int,
-        radius: ((Float, Float, Float) -> Float)? = nil
+        shading: ((Float, Float, Float) -> Float)? = nil
     ) -> TrophyMeshData {
-        grid(rows: profile.count, columns: segments + 1, wraps: true) { i, j in
+        func point(_ i: Int, _ j: Int, _ radius: ((Float, Float, Float) -> Float)?) -> SIMD3<Float> {
             let angle = 2 * Float.pi * Float(j) / Float(segments)
             let p = profile[i]
             let r = radius?(p.x, p.y, angle) ?? p.x
             return SIMD3(r * sin(angle), p.y, r * cos(angle))
         }
+        return grid(rows: profile.count, columns: segments + 1, wraps: true,
+                    point: { point($0, $1, nil) },
+                    shading: shading.map { radius -> (Int, Int) -> SIMD3<Float> in { i, j in point(i, j, radius) } })
     }
 
     /// A piece of a surface of revolution facing the viewer, for a decal: `halfAngle` either side
@@ -169,7 +185,7 @@ enum TrophyModelGeometry {
     static let coinField: Float = 0.40
     static let coinRimInner: Float = 0.5 - Float(UnlockMedalMetrics.rimWidth)
     /// Turns round the coin's axis: smooth enough for its rim's light.
-    static let coinSegments = 96
+    static let coinSegments = 48
 
     /// The coin turned round its own axis (y here; the model stands it up to face the viewer),
     /// in sections that meet at an edge: the face, the bevel to the rim, the rounded rim and
@@ -178,10 +194,10 @@ enum TrophyModelGeometry {
         let h = coinHalfThickness
         let face = h - coinRecess
         let rim = coinRimInner
-        let back: [SIMD2<Float>] = (0...160).map { step in
-            let r = coinField * (1 - Float(step) / 160)
-            // Fine rings every 0.04, cut a little into the metal.
-            let ring = pow(max(0, cos(r * 2 * .pi / 0.04)), 8)
+        let back: [SIMD2<Float>] = (0...30).map { step in
+            let r = coinField * (1 - Float(step) / 30)
+            // Five rings turned into the metal, every 0.08.
+            let ring = pow(max(0, cos(r * 2 * .pi / 0.08)), 2)
             return SIMD2(r, -face + 0.0025 * ring)
         }
         return [
@@ -216,10 +232,12 @@ enum TrophyModelGeometry {
 
     // MARK: Cup
 
-    /// Turns round the cup's axis: twelve to a flute.
-    static let cupSegments = TrophyCupMetrics.flutes * 12
-    /// Steps down the outline, in fractions of the cup's height.
-    static let cupStep: Double = 0.004
+    /// Turns round the cup's axis: four to a flute. The flutes are in the light only (the
+    /// normals), not the mesh, so the cup is about 10 000 triangles (111 000 in build 215).
+    static let cupSegments = TrophyCupMetrics.flutes * 4
+    /// Steps down the outline and the inside, in fractions of the cup's height.
+    static let cupStep: Double = 0.014
+    static let cupInsideStep: Double = 0.02
     /// Where the outline jumps: the knot, the foot's steps, the plinth.
     static let cupBreaks: [Double] = [0.50, 0.56, 0.70, 0.75, TrophyCupGeometry.plinthTop, 0.83]
     /// How deep a flute is cut, against the bowl's radius.
@@ -252,7 +270,7 @@ enum TrophyModelGeometry {
 
         // The inside, from its floor up to the lip, then over the lip to the outside.
         let floor = 0.42
-        var inside: [SIMD2<Float>] = stride(from: floor, to: rimTop, by: -cupStep).map { point(innerRadius(at: $0), $0) }
+        var inside: [SIMD2<Float>] = stride(from: floor, to: rimTop, by: -cupInsideStep).map { point(innerRadius(at: $0), $0) }
         inside.append(point(innerRadius(at: rimTop), rimTop))
         let lipOuter = TrophyCupGeometry.radius(at: rimTop)
         let lip = [point(innerRadius(at: rimTop), rimTop), point(0.29, rimTop - 0.008),
@@ -301,7 +319,7 @@ enum TrophyModelGeometry {
         let bottom = modelY(TrophyCupMetrics.fluteBottom)
         guard y <= top, y >= bottom else { return radius }
         let along = sin(.pi * (top - y) / (top - bottom))
-        let groove = pow(max(0, cos(Float(TrophyCupMetrics.flutes) * angle)), 6)
+        let groove = pow(max(0, cos(Float(TrophyCupMetrics.flutes) * angle)), 2)
         return radius * (1 - fluteDepth * along * groove)
     }
 
@@ -313,11 +331,11 @@ enum TrophyModelGeometry {
             mesh.append(.lathe(section, segments: cupSegments))
         }
         for section in sections.outside {
-            mesh.append(.lathe(section, segments: cupSegments, radius: fluted))
+            mesh.append(.lathe(section, segments: cupSegments, shading: fluted))
         }
         for side in [Float(1), -1] {
-            let curve = TrophyCupGeometry.handleCurve(steps: 40).map { SIMD3(side * Float($0.rho), modelY($0.y), 0) }
-            mesh.append(.tube(along: curve, radius: Float(TrophyCupMetrics.handleWidth) / 2, sides: 16))
+            let curve = TrophyCupGeometry.handleCurve(steps: 16).map { SIMD3(side * Float($0.rho), modelY($0.y), 0) }
+            mesh.append(.tube(along: curve, radius: Float(TrophyCupMetrics.handleWidth) / 2, sides: 8))
         }
         return mesh
     }
@@ -335,7 +353,7 @@ enum TrophyModelGeometry {
         let half = Double(TrophyCupMetrics.symbolScale) / 2
         let centre = TrophyCupMetrics.symbolY
         let r = TrophyCupGeometry.radius(at: centre)
-        return .patch(rows: 12, columns: 12, halfAngle: Float(half / r),
+        return .patch(rows: 6, columns: 8, halfAngle: Float(half / r),
                       top: modelY(centre - half), bottom: modelY(centre + half)) { y in
             Float(TrophyCupGeometry.radius(at: 0.5 - Double(y))) + 0.004
         }
@@ -346,38 +364,43 @@ enum TrophyModelGeometry {
         let y = TrophyCupMetrics.plaqueY
         let halfHeight = Double(TrophyCupMetrics.plaqueHeight) / 2
         let r = TrophyCupGeometry.radius(at: y)
-        return .patch(rows: 2, columns: 12, halfAngle: Float(Double(TrophyCupMetrics.plaqueWidth) / 2 / r),
+        return .patch(rows: 2, columns: 8, halfAngle: Float(Double(TrophyCupMetrics.plaqueWidth) / 2 / r),
                       top: modelY(y - halfHeight), bottom: modelY(y + halfHeight)) { _ in Float(r) + 0.003 }
     }
 
     // MARK: Light
 
-    /// A photo studio as an equirectangular picture (`width` × `width / 2`, RGBA bytes): a dark
-    /// room, a big soft box up front-left, strip lights at the sides and behind, a bright
-    /// ceiling. The metal reflects it, so it is what the medal and the cup shine with.
+    /// A photo studio as an equirectangular picture (`width` × `width / 2`, RGBA bytes, sRGB): a
+    /// light grey room, a big soft box up front-left, strip lights at the sides and behind, a
+    /// bright ceiling, two dark flags that give the metal its contrast. The metal reflects it, so
+    /// it is what the medal and the cup shine with. The room is light because the picture is
+    /// read as sRGB: a mid grey is a dark light (build 215's room of 0.3 left the metal black).
     static func studio(width: Int) -> [UInt8] {
         let height = width / 2
-        struct Box { var u: Float; var v: Float; var w: Float; var h: Float; var level: Float }
-        let boxes = [
-            Box(u: 0.42, v: 0.28, w: 0.16, h: 0.18, level: 1.0),
-            Box(u: 0.62, v: 0.40, w: 0.03, h: 0.36, level: 0.9),
-            Box(u: 0.15, v: 0.34, w: 0.10, h: 0.20, level: 0.55),
-            Box(u: 0.88, v: 0.30, w: 0.05, h: 0.30, level: 0.8),
+        struct Panel { var u: Float; var v: Float; var w: Float; var h: Float; var level: Float }
+        let panels = [
+            // Dark flags first, so the lights stay bright where they cross.
+            Panel(u: 0.27, v: 0.45, w: 0.08, h: 0.5, level: 0.12),
+            Panel(u: 0.74, v: 0.42, w: 0.06, h: 0.45, level: 0.16),
+            Panel(u: 0.42, v: 0.28, w: 0.16, h: 0.18, level: 1.0),
+            Panel(u: 0.62, v: 0.40, w: 0.03, h: 0.36, level: 1.0),
+            Panel(u: 0.12, v: 0.34, w: 0.10, h: 0.20, level: 0.95),
+            Panel(u: 0.90, v: 0.30, w: 0.05, h: 0.30, level: 1.0),
         ]
-        let soft: Float = 0.02
+        let soft: Float = 0.025
         var bytes = [UInt8](repeating: 255, count: width * height * 4)
         for row in 0..<height {
             let v = (Float(row) + 0.5) / Float(height)
             // Ceiling, walls, floor.
-            let room: Float = v < 0.08 ? 0.6 : v < 0.5 ? 0.32 - (v - 0.08) * 0.3 : max(0.05, 0.2 - (v - 0.5) * 0.4)
+            let room: Float = v < 0.1 ? 0.95 : v < 0.5 ? 0.78 - (v - 0.1) * 0.2 : max(0.4, 0.66 - (v - 0.5) * 0.6)
             for column in 0..<width {
                 let u = (Float(column) + 0.5) / Float(width)
                 var level = room
-                for box in boxes {
-                    let dx = max(0, abs(u - box.u) - box.w / 2)
-                    let dy = max(0, abs(v - box.v) - box.h / 2)
+                for panel in panels {
+                    let dx = max(0, abs(u - panel.u) - panel.w / 2)
+                    let dy = max(0, abs(v - panel.v) - panel.h / 2)
                     let fade = max(0, 1 - (dx * dx + dy * dy).squareRoot() / soft)
-                    level = max(level, box.level * fade * fade)
+                    level += (panel.level - level) * fade * fade
                 }
                 let value = UInt8(min(255, max(0, level * 255)))
                 let index = (row * width + column) * 4
@@ -387,5 +410,16 @@ enum TrophyModelGeometry {
             }
         }
         return bytes
+    }
+
+    /// Everything an object is made of, by the key its mesh is kept under. Pure, so the scene
+    /// builds it away from the main thread.
+    static func parts(of kind: TrophyModel.Kind) -> [String: TrophyMeshData] {
+        switch kind {
+        case .coin:
+            return ["coin": coin(), "coin.symbol": coinSymbol()]
+        case .cup:
+            return ["cup.metal": cupMetal(), "cup.plinth": cupPlinth(), "cup.plaque": cupPlaque(), "cup.symbol": cupSymbol()]
+        }
     }
 }
