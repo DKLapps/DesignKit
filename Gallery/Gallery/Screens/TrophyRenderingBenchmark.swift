@@ -29,7 +29,11 @@ struct TrophyRenderingBenchmark: View {
         let title: String
         /// Milliseconds from the start of building the 3D scene to it being ready.
         let load: Double?
+        /// Milliseconds from the object being put on the screen to the 3D scene being ready.
+        let appears: Double?
         let fps: Double
+        /// The longest gap between two frames, in milliseconds: a hitch you feel as a freeze.
+        let longest: Double
         let hitches: Int
         /// The app's CPU over the run, in percent of one core.
         let cpu: Double
@@ -107,8 +111,13 @@ struct TrophyRenderingBenchmark: View {
             Grid(alignment: .leading, horizontalSpacing: AppSpacing.lg, verticalSpacing: AppSpacing.xxs) {
                 GridRow {
                     figure("Build", run.load.map { String(format: "%.0f ms", $0) } ?? "none")
+                    figure("Appears", run.appears.map { String(format: "%.0f ms", $0) } ?? "at once")
+                    figure("Longest frame", String(format: "%.0f ms", run.longest))
+                }
+                GridRow {
                     figure("Frames", String(format: "%.0f fps", run.fps))
                     figure("Missed", "\(run.hitches)")
+                    Color.clear.frame(height: 0)
                 }
                 GridRow {
                     figure("CPU", String(format: "%.0f %%", run.cpu))
@@ -128,6 +137,10 @@ struct TrophyRenderingBenchmark: View {
             Text(value)
                 .font(AppTypography.body.monospacedDigit())
         }
+    }
+
+    private static func milliseconds(_ duration: Duration) -> Double {
+        Double(duration.components.seconds) * 1000 + Double(duration.components.attoseconds) / 1e15
     }
 
     @MainActor
@@ -150,6 +163,7 @@ struct TrophyRenderingBenchmark: View {
             showing = rendering
 
             var load: Double?
+            var appears: Double?
             var triangles: Int?
             if rendering == .model {
                 let deadline = started + .seconds(5)
@@ -157,8 +171,9 @@ struct TrophyRenderingBenchmark: View {
                     try? await Task.sleep(for: .milliseconds(5))
                 }
                 if TrophyModelStats.shared.loads > loadsBefore, let duration = TrophyModelStats.shared.lastLoad {
-                    load = Double(duration.components.attoseconds) / 1e15 + Double(duration.components.seconds) * 1000
+                    load = Self.milliseconds(duration)
                     triangles = TrophyModelStats.shared.triangles
+                    appears = Self.milliseconds(ContinuousClock.now - started)
                 }
             }
             try? await Task.sleep(until: started + Self.window)
@@ -169,7 +184,9 @@ struct TrophyRenderingBenchmark: View {
             runs.append(Run(
                 title: title,
                 load: load,
+                appears: appears,
                 fps: counter.fps,
+                longest: counter.longestGap * 1000,
                 hitches: counter.hitches,
                 cpu: (ProcessProbe.cpuSeconds() - cpuBefore) / max(seconds, 0.001) * 100,
                 memory: ProcessProbe.footprintMegabytes() - memoryBefore,
@@ -192,6 +209,8 @@ private final class FrameCounter: NSObject {
     private var endTime: CFTimeInterval = 0
     private(set) var frames = 0
     private(set) var hitches = 0
+    /// The longest gap between two frames, in seconds.
+    private(set) var longestGap: CFTimeInterval = 0
 
     var fps: Double {
         let duration = endTime - startTime
@@ -215,6 +234,7 @@ private final class FrameCounter: NSObject {
     @objc private func tick(_ link: CADisplayLink) {
         if let last {
             let expected = max(link.targetTimestamp - link.timestamp, 1.0 / 120)
+            longestGap = max(longestGap, link.timestamp - last)
             if link.timestamp - last > expected * 1.5 {
                 hitches += 1
             }
