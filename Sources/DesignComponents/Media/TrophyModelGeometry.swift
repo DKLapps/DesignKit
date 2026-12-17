@@ -41,7 +41,8 @@ struct TrophyMeshData {
         columns: Int,
         wraps: Bool,
         point: (Int, Int) -> SIMD3<Float>,
-        normal: ((Int, Int) -> SIMD3<Float>)? = nil
+        normal: ((Int, Int) -> SIMD3<Float>)? = nil,
+        shading: ((Int, Int) -> SIMD3<Float>)? = nil
     ) -> TrophyMeshData {
         precondition(rows >= 2 && columns >= 2)
         var mesh = TrophyMeshData()
@@ -51,7 +52,19 @@ struct TrophyMeshData {
                 mesh.positions.append(point(i, j))
             }
         }
-        func at(_ i: Int, _ j: Int) -> SIMD3<Float> { mesh.positions[i * columns + j] }
+        // The surface the normals come from: the mesh itself, or a finer one (`shading`) whose
+        // detail only the light shows, as flutes cut into a bowl that stays round at its edge.
+        var surface = mesh.positions
+        if let shading {
+            surface = []
+            surface.reserveCapacity(rows * columns)
+            for i in 0..<rows {
+                for j in 0..<columns {
+                    surface.append(shading(i, j))
+                }
+            }
+        }
+        func at(_ i: Int, _ j: Int) -> SIMD3<Float> { surface[i * columns + j] }
 
         var normals = [SIMD3<Float>](repeating: .zero, count: rows * columns)
         var degenerate = Set<Int>()
@@ -107,19 +120,22 @@ struct TrophyMeshData {
 
     /// A profile turned round the upright axis. Each point is (distance from the axis, height);
     /// walked with the solid on its left (down the outside, inwards along a bottom), the normals
-    /// face out. `radius` may reshape a point at a turn (flutes): (distance, height, angle) →
-    /// distance. Angle 0 faces +z, the viewer.
+    /// face out. `shading` reshapes a point at a turn for the light only (flutes): (distance,
+    /// height, angle) → distance; the mesh keeps the profile. Angle 0 faces +z, the viewer.
     static func lathe(
         _ profile: [SIMD2<Float>],
         segments: Int,
-        radius: ((Float, Float, Float) -> Float)? = nil
+        shading: ((Float, Float, Float) -> Float)? = nil
     ) -> TrophyMeshData {
-        grid(rows: profile.count, columns: segments + 1, wraps: true) { i, j in
+        func point(_ i: Int, _ j: Int, _ radius: ((Float, Float, Float) -> Float)?) -> SIMD3<Float> {
             let angle = 2 * Float.pi * Float(j) / Float(segments)
             let p = profile[i]
             let r = radius?(p.x, p.y, angle) ?? p.x
             return SIMD3(r * sin(angle), p.y, r * cos(angle))
         }
+        return grid(rows: profile.count, columns: segments + 1, wraps: true,
+                    point: { point($0, $1, nil) },
+                    shading: shading.map { radius -> (Int, Int) -> SIMD3<Float> in { i, j in point(i, j, radius) } })
     }
 
     /// A piece of a surface of revolution facing the viewer, for a decal: `halfAngle` either side
@@ -169,7 +185,7 @@ enum TrophyModelGeometry {
     static let coinField: Float = 0.40
     static let coinRimInner: Float = 0.5 - Float(UnlockMedalMetrics.rimWidth)
     /// Turns round the coin's axis: smooth enough for its rim's light.
-    static let coinSegments = 72
+    static let coinSegments = 48
 
     /// The coin turned round its own axis (y here; the model stands it up to face the viewer),
     /// in sections that meet at an edge: the face, the bevel to the rim, the rounded rim and
@@ -178,10 +194,10 @@ enum TrophyModelGeometry {
         let h = coinHalfThickness
         let face = h - coinRecess
         let rim = coinRimInner
-        let back: [SIMD2<Float>] = (0...80).map { step in
-            let r = coinField * (1 - Float(step) / 80)
-            // Fine rings every 0.04, cut a little into the metal.
-            let ring = pow(max(0, cos(r * 2 * .pi / 0.04)), 2)
+        let back: [SIMD2<Float>] = (0...30).map { step in
+            let r = coinField * (1 - Float(step) / 30)
+            // Five rings turned into the metal, every 0.08.
+            let ring = pow(max(0, cos(r * 2 * .pi / 0.08)), 2)
             return SIMD2(r, -face + 0.0025 * ring)
         }
         return [
@@ -216,11 +232,12 @@ enum TrophyModelGeometry {
 
     // MARK: Cup
 
-    /// Turns round the cup's axis: seven to a flute (build 215 had twelve and 111 000
-    /// triangles; this keeps the flutes round at about a third of that).
-    static let cupSegments = TrophyCupMetrics.flutes * 7
-    /// Steps down the outline, in fractions of the cup's height.
-    static let cupStep: Double = 0.008
+    /// Turns round the cup's axis: four to a flute. The flutes are in the light only (the
+    /// normals), not the mesh, so the cup is about 10 000 triangles (111 000 in build 215).
+    static let cupSegments = TrophyCupMetrics.flutes * 4
+    /// Steps down the outline and the inside, in fractions of the cup's height.
+    static let cupStep: Double = 0.014
+    static let cupInsideStep: Double = 0.02
     /// Where the outline jumps: the knot, the foot's steps, the plinth.
     static let cupBreaks: [Double] = [0.50, 0.56, 0.70, 0.75, TrophyCupGeometry.plinthTop, 0.83]
     /// How deep a flute is cut, against the bowl's radius.
@@ -253,7 +270,7 @@ enum TrophyModelGeometry {
 
         // The inside, from its floor up to the lip, then over the lip to the outside.
         let floor = 0.42
-        var inside: [SIMD2<Float>] = stride(from: floor, to: rimTop, by: -cupStep).map { point(innerRadius(at: $0), $0) }
+        var inside: [SIMD2<Float>] = stride(from: floor, to: rimTop, by: -cupInsideStep).map { point(innerRadius(at: $0), $0) }
         inside.append(point(innerRadius(at: rimTop), rimTop))
         let lipOuter = TrophyCupGeometry.radius(at: rimTop)
         let lip = [point(innerRadius(at: rimTop), rimTop), point(0.29, rimTop - 0.008),
@@ -314,11 +331,11 @@ enum TrophyModelGeometry {
             mesh.append(.lathe(section, segments: cupSegments))
         }
         for section in sections.outside {
-            mesh.append(.lathe(section, segments: cupSegments, radius: fluted))
+            mesh.append(.lathe(section, segments: cupSegments, shading: fluted))
         }
         for side in [Float(1), -1] {
-            let curve = TrophyCupGeometry.handleCurve(steps: 24).map { SIMD3(side * Float($0.rho), modelY($0.y), 0) }
-            mesh.append(.tube(along: curve, radius: Float(TrophyCupMetrics.handleWidth) / 2, sides: 10))
+            let curve = TrophyCupGeometry.handleCurve(steps: 16).map { SIMD3(side * Float($0.rho), modelY($0.y), 0) }
+            mesh.append(.tube(along: curve, radius: Float(TrophyCupMetrics.handleWidth) / 2, sides: 8))
         }
         return mesh
     }
@@ -336,7 +353,7 @@ enum TrophyModelGeometry {
         let half = Double(TrophyCupMetrics.symbolScale) / 2
         let centre = TrophyCupMetrics.symbolY
         let r = TrophyCupGeometry.radius(at: centre)
-        return .patch(rows: 12, columns: 12, halfAngle: Float(half / r),
+        return .patch(rows: 6, columns: 8, halfAngle: Float(half / r),
                       top: modelY(centre - half), bottom: modelY(centre + half)) { y in
             Float(TrophyCupGeometry.radius(at: 0.5 - Double(y))) + 0.004
         }
@@ -347,7 +364,7 @@ enum TrophyModelGeometry {
         let y = TrophyCupMetrics.plaqueY
         let halfHeight = Double(TrophyCupMetrics.plaqueHeight) / 2
         let r = TrophyCupGeometry.radius(at: y)
-        return .patch(rows: 2, columns: 12, halfAngle: Float(Double(TrophyCupMetrics.plaqueWidth) / 2 / r),
+        return .patch(rows: 2, columns: 8, halfAngle: Float(Double(TrophyCupMetrics.plaqueWidth) / 2 / r),
                       top: modelY(y - halfHeight), bottom: modelY(y + halfHeight)) { _ in Float(r) + 0.003 }
     }
 

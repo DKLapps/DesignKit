@@ -41,6 +41,14 @@ struct TrophyModelGeometryTests {
         }
     }
 
+    /// The owner's limit (2026-12-17): about 10 000 triangles a cup, 3 000 to 5 000 a coin.
+    @Test func theObjectsAreLight() {
+        let cup = TrophyModelGeometry.parts(of: .cup).values.map(\.triangleCount).reduce(0, +)
+        let coin = TrophyModelGeometry.parts(of: .coin).values.map(\.triangleCount).reduce(0, +)
+        #expect(cup <= 12_000)
+        #expect(coin <= 5_000)
+    }
+
     @Test func aLathesOutsideFacesOutAndItsTopFacesUp() {
         // A cylinder walked across its top, down its side and in across its bottom.
         let profile: [SIMD2<Float>] = [[0, 0.5], [0.4, 0.5]]
