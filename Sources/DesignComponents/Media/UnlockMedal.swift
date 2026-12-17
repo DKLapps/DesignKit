@@ -79,6 +79,7 @@ public struct UnlockMedal: View {
     let animatesOnAppear: Bool
     let isLive: Bool
     let isInteractive: Bool
+    let rendering: TrophyRendering
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
@@ -105,13 +106,16 @@ public struct UnlockMedal: View {
     ///     still, in its own box, for a shelf of many (`TrophyShelf`).
     ///   - isInteractive: a live medal turns under a finger's sideways drag and, tapped quickly
     ///     three times, is tossed like a coin.
+    ///   - rendering: `.drawn` (the default) draws the coin in 2D; `.model` makes it a real 3D
+    ///     object (RealityKit), for one hero at a time.
     public init(
         systemImage: String,
         tier: Tier,
         size: CGFloat = UnlockMedalMetrics.size,
         animatesOnAppear: Bool = true,
         isLive: Bool = true,
-        isInteractive: Bool = true
+        isInteractive: Bool = true,
+        rendering: TrophyRendering = .drawn
     ) {
         self.systemImage = systemImage
         self.tier = tier
@@ -119,6 +123,7 @@ public struct UnlockMedal: View {
         self.animatesOnAppear = animatesOnAppear && isLive
         self.isLive = isLive
         self.isInteractive = isInteractive && isLive
+        self.rendering = rendering
     }
 
     private var allowsMotion: Bool { !reduceMotion && designKitMotion }
@@ -160,14 +165,23 @@ public struct UnlockMedal: View {
         if isLive && allowsMotion && isLanded {
             TimelineView(.animation) { _ in
                 let gaze = CreatureTilt.shared.gaze ?? (x: 0, y: 0)
-                UnlockCoin(yaw: yaw + gaze.x * UnlockMedalMetrics.tiltDegrees,
-                           pitch: pitch - gaze.y * UnlockMedalMetrics.tiltDegrees,
-                           systemImage: systemImage, tier: tier, size: size)
+                coinBody(yaw: yaw + gaze.x * UnlockMedalMetrics.tiltDegrees,
+                         pitch: pitch - gaze.y * UnlockMedalMetrics.tiltDegrees)
             }
             .onAppear { CreatureTilt.shared.start() }
             .onDisappear { CreatureTilt.shared.stop() }
         } else {
+            coinBody(yaw: yaw, pitch: pitch)
+        }
+    }
+
+    /// The coin drawn or as a 3D object.
+    @ViewBuilder private func coinBody(yaw: Double, pitch: Double) -> some View {
+        switch rendering {
+        case .drawn:
             UnlockCoin(yaw: yaw, pitch: pitch, systemImage: systemImage, tier: tier, size: size)
+        case .model:
+            TrophyModel(kind: .coin, yaw: yaw, pitch: pitch, systemImage: systemImage, tier: tier, size: size)
         }
     }
 

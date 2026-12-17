@@ -34,6 +34,7 @@ public struct TrophyCup: View {
     let animatesOnAppear: Bool
     let isLive: Bool
     let isInteractive: Bool
+    let rendering: TrophyRendering
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
@@ -52,13 +53,16 @@ public struct TrophyCup: View {
     ///   - isLive: the glow behind it and the lean with the phone; `false` draws the cup alone,
     ///     still, for a shelf of many (`TrophyShelf(style: .cup)`).
     ///   - isInteractive: a live cup turns under a sideways drag and spins round on a tap.
+    ///   - rendering: `.drawn` (the default) draws the cup in 2D; `.model` makes it a real 3D
+    ///     object (RealityKit), for one hero at a time.
     public init(
         systemImage: String? = nil,
         tier: UnlockMedal.Tier,
         size: CGFloat = TrophyCupMetrics.size,
         animatesOnAppear: Bool = true,
         isLive: Bool = true,
-        isInteractive: Bool = true
+        isInteractive: Bool = true,
+        rendering: TrophyRendering = .drawn
     ) {
         self.systemImage = systemImage
         self.tier = tier
@@ -66,6 +70,7 @@ public struct TrophyCup: View {
         self.animatesOnAppear = animatesOnAppear && isLive
         self.isLive = isLive
         self.isInteractive = isInteractive && isLive
+        self.rendering = rendering
     }
 
     private var allowsMotion: Bool { !reduceMotion && designKitMotion }
@@ -104,13 +109,23 @@ public struct TrophyCup: View {
         if isLive && allowsMotion && isLanded {
             TimelineView(.animation) { _ in
                 let gaze = CreatureTilt.shared.gaze ?? (x: 0, y: 0)
-                TrophyCupBody(yaw: yaw + gaze.x * TrophyCupMetrics.tiltDegrees, light: gaze.x * 0.25,
-                              systemImage: systemImage, tier: tier, size: size)
+                cupBody(yaw: yaw + gaze.x * TrophyCupMetrics.tiltDegrees, light: gaze.x * 0.25)
             }
             .onAppear { CreatureTilt.shared.start() }
             .onDisappear { CreatureTilt.shared.stop() }
         } else {
-            TrophyCupBody(yaw: yaw, light: 0, systemImage: systemImage, tier: tier, size: size)
+            cupBody(yaw: yaw, light: 0)
+        }
+    }
+
+    /// The cup drawn or as a 3D object; the 3D cup on the same shadow as the drawn one.
+    @ViewBuilder private func cupBody(yaw: Double, light: Double) -> some View {
+        switch rendering {
+        case .drawn:
+            TrophyCupBody(yaw: yaw, light: light, systemImage: systemImage, tier: tier, size: size)
+        case .model:
+            TrophyModel(kind: .cup, yaw: yaw, pitch: 0, systemImage: systemImage, tier: tier, size: size)
+                .background { TrophyCupFloorShadow(size: size) }
         }
     }
 
@@ -333,6 +348,22 @@ struct TrophyCupBody: View, Animatable {
     }
 }
 
+/// The soft shadow the cup stands on, where the drawn cup puts it.
+struct TrophyCupFloorShadow: View {
+    let size: CGFloat
+
+    var body: some View {
+        let k = TrophyCupGeometry.ellipseRatio
+        let plinth = CGFloat(TrophyCupGeometry.radius(at: TrophyCupGeometry.bottom - 0.01)) * size
+        Ellipse()
+            .fill(.black.opacity(0.22))
+            .frame(width: plinth * 2.3, height: plinth * k * 2.2)
+            .position(x: size * TrophyCupMetrics.widthRatio / 2,
+                      y: CGFloat(TrophyCupGeometry.bottom) * size + plinth * k * 0.2)
+            .frame(width: size * TrophyCupMetrics.widthRatio, height: size)
+    }
+}
+
 /// The cup's shape, in fractions of its height; pure, so the tests can check it.
 enum TrophyCupGeometry {
     /// How flat a level circle looks: the cup is seen a little from above.
@@ -377,17 +408,24 @@ enum TrophyCupGeometry {
 
     /// A handle at `angle` round the cup: a loop from under the rim out and down to the bowl.
     static func handle(angle: Double) -> Handle {
+        let points = handleCurve(steps: 24).map { point -> CGPoint in
+            let p = project(radius: point.rho, y: point.y, angle: angle)
+            return CGPoint(x: p.x, y: p.y)
+        }
+        return Handle(points: points, depth: cos(angle * .pi / 180))
+    }
+
+    /// A handle's centre line in its own plane: its distance from the axis and its height, from
+    /// under the rim out and down to the bowl. The drawn cup and the 3D model share it.
+    static func handleCurve(steps: Int) -> [(rho: Double, y: Double)] {
         let p0 = (0.285, 0.18), p1 = (0.50, 0.13), p2 = (0.47, 0.42), p3 = (0.17, 0.44)
-        var points: [CGPoint] = []
-        for step in 0...24 {
-            let t = Double(step) / 24
+        return (0...steps).map { step in
+            let t = Double(step) / Double(steps)
             let u = 1 - t
             let rho = u * u * u * p0.0 + 3 * u * u * t * p1.0 + 3 * u * t * t * p2.0 + t * t * t * p3.0
             let y = u * u * u * p0.1 + 3 * u * u * t * p1.1 + 3 * u * t * t * p2.1 + t * t * t * p3.1
-            let p = project(radius: rho, y: y, angle: angle)
-            points.append(CGPoint(x: p.x, y: p.y))
+            return (rho, y)
         }
-        return Handle(points: points, depth: cos(angle * .pi / 180))
     }
 
     /// The nearest whole turn to `yaw`, where the cup faces you.

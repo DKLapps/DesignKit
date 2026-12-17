@@ -1211,8 +1211,10 @@ private struct PackedCircleIconsPage: View {
 private struct UnlockMedalPage: View {
     @State private var tier: UnlockMedal.Tier = .platinum
     @State private var symbol = "trophy.fill"
+    @State private var rendering: TrophyRendering = .drawn
     @State private var replays = 0
     @State private var state: SpecimenState = .content
+    @State private var measuring = false
 
     var body: some View {
         ComponentPage(
@@ -1225,6 +1227,7 @@ private struct UnlockMedalPage: View {
                 "The tier sets the metal and the light: bronze has a halo only, silver and up turning rays; a band of light slides across the metal as it turns.",
                 "It is a coin with an edge and a back: drag sideways to turn it, let go and it spins on and settles face up. Tap it three times quickly and it is tossed like a coin, landing on either side.",
                 "Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean, no toss; a drag still turns it; the beat stays.",
+                "rendering: .model makes the coin a real 3D object (RealityKit): metal reflecting a studio, built in code, no model files. .drawn (the default) draws it in 2D. Measure drawn vs 3D compares them on this device.",
             ],
             dos: [
                 "Show it once, for something earned: a trophy, a summit, a goal reached.",
@@ -1243,12 +1246,17 @@ private struct UnlockMedalPage: View {
             code: code,
             cases: cases
         ) {
-            if state == .loading {
-                UnlockMedalSkeleton()
-            } else {
-                UnlockMedal(systemImage: symbol, tier: tier)
-                    .id("\(tier)\(symbol)\(replays)")
-                    .frame(maxWidth: .infinity)
+            Group {
+                if state == .loading {
+                    UnlockMedalSkeleton()
+                } else {
+                    UnlockMedal(systemImage: symbol, tier: tier, rendering: rendering)
+                        .id("\(tier)\(symbol)\(rendering)\(replays)")
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .sheet(isPresented: $measuring) {
+                TrophyRenderingBenchmark(subject: .medal, tier: tier, systemImage: symbol)
             }
         } controls: {
             StateControl(state: $state)
@@ -1258,15 +1266,17 @@ private struct UnlockMedalPage: View {
             ChoiceControl("Symbol", selection: $symbol, options: [
                 ("Trophy", "trophy.fill"), ("Mountain", "mountain.2.fill"), ("Star", "star.fill"), ("Flag", "flag.fill"),
             ])
+            ChoiceControl("Rendering", selection: $rendering, options: [("Drawn", .drawn), ("3D model", .model)])
             ActionControl("Replay", systemImage: "arrow.counterclockwise") { replays += 1 }
             ActionControl("Show as a moment", systemImage: "rectangle.stack") {
                 MomentPresenter.shared.present {
                     MomentOverlay(title: "Platinum", message: "Every trophy of the game.", celebrates: true,
                                   dismissTitle: "Close") {
-                        UnlockMedal(systemImage: symbol, tier: tier)
+                        UnlockMedal(systemImage: symbol, tier: tier, rendering: rendering)
                     }
                 }
             }
+            ActionControl("Measure drawn vs 3D", systemImage: "gauge.with.dots.needle.67percent") { measuring = true }
         }
     }
 
@@ -1277,6 +1287,7 @@ private struct UnlockMedalPage: View {
         let medal = SwiftCode.call("UnlockMedal", [
             .text("systemImage", symbol),
             .labeled("tier", ".\(tier.rawValue)"),
+            .option("rendering", ".\(rendering.rawValue)", default: ".drawn"),
         ])
         return SwiftCode.call("MomentOverlay", [
             .text("title", "Platinum"),
@@ -1289,9 +1300,10 @@ private struct UnlockMedalPage: View {
     /// A game's platinum, a summit reached, a first goal.
     private var cases: [SpecimenCase] {
         [
-            SpecimenCase("Platinum trophy") { tier = .platinum; symbol = "trophy.fill"; state = .content; replays += 1 },
-            SpecimenCase("Summit") { tier = .gold; symbol = "mountain.2.fill"; state = .content; replays += 1 },
-            SpecimenCase("First goal") { tier = .bronze; symbol = "flag.fill"; state = .content; replays += 1 },
+            SpecimenCase("Platinum trophy") { tier = .platinum; symbol = "trophy.fill"; rendering = .drawn; state = .content; replays += 1 },
+            SpecimenCase("Summit") { tier = .gold; symbol = "mountain.2.fill"; rendering = .drawn; state = .content; replays += 1 },
+            SpecimenCase("First goal") { tier = .bronze; symbol = "flag.fill"; rendering = .drawn; state = .content; replays += 1 },
+            SpecimenCase("Platinum in 3D") { tier = .platinum; symbol = "trophy.fill"; rendering = .model; state = .content; replays += 1 },
         ]
     }
 }
@@ -1299,8 +1311,10 @@ private struct UnlockMedalPage: View {
 private struct TrophyCupPage: View {
     @State private var tier: UnlockMedal.Tier = .platinum
     @State private var symbol: String? = "star.fill"
+    @State private var rendering: TrophyRendering = .drawn
     @State private var replays = 0
     @State private var state: SpecimenState = .content
+    @State private var measuring = false
 
     var body: some View {
         ComponentPage(
@@ -1313,6 +1327,7 @@ private struct TrophyCupPage: View {
                 "Drag sideways to turn it; let go and it spins on with the finger and settles facing you. A tap spins it round once.",
                 "Live it spins in, glows in its tier's colour and leans with the phone; isLive: false draws it still for a shelf (TrophyShelf(style: .cup)).",
                 "Under Reduce Motion the cup is simply there and a tap does not spin it; a drag still turns it.",
+                "rendering: .model makes the cup a real 3D object (RealityKit): the same outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. .drawn (the default) draws it in 2D. Measure drawn vs 3D compares them on this device.",
             ],
             dos: [
                 "Use it where trophies are cups: a games tracker's trophies, a season's win.",
@@ -1331,12 +1346,17 @@ private struct TrophyCupPage: View {
             code: code,
             cases: cases
         ) {
-            if state == .loading {
-                TrophyCupSkeleton()
-            } else {
-                TrophyCup(systemImage: symbol, tier: tier)
-                    .id("\(tier)\(symbol ?? "")\(replays)")
-                    .frame(maxWidth: .infinity)
+            Group {
+                if state == .loading {
+                    TrophyCupSkeleton()
+                } else {
+                    TrophyCup(systemImage: symbol, tier: tier, rendering: rendering)
+                        .id("\(tier)\(symbol ?? "")\(rendering)\(replays)")
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .sheet(isPresented: $measuring) {
+                TrophyRenderingBenchmark(subject: .cup, tier: tier, systemImage: symbol)
             }
         } controls: {
             StateControl(state: $state)
@@ -1346,15 +1366,17 @@ private struct TrophyCupPage: View {
             ChoiceControl("Symbol", selection: $symbol, options: [
                 ("Star", "star.fill"), ("Trophy", "trophy.fill"), ("Bolt", "bolt.fill"), ("None", nil),
             ])
+            ChoiceControl("Rendering", selection: $rendering, options: [("Drawn", .drawn), ("3D model", .model)])
             ActionControl("Replay", systemImage: "arrow.counterclockwise") { replays += 1 }
             ActionControl("Show as a moment", systemImage: "rectangle.stack") {
                 MomentPresenter.shared.present {
                     MomentOverlay(title: "Platinum", message: "Every trophy of the game.", celebrates: true,
                                   dismissTitle: "Close") {
-                        TrophyCup(systemImage: symbol, tier: tier)
+                        TrophyCup(systemImage: symbol, tier: tier, rendering: rendering)
                     }
                 }
             }
+            ActionControl("Measure drawn vs 3D", systemImage: "gauge.with.dots.needle.67percent") { measuring = true }
         }
     }
 
@@ -1365,15 +1387,17 @@ private struct TrophyCupPage: View {
         return SwiftCode.call("TrophyCup", [
             symbol.map { SwiftCode.Argument.text("systemImage", $0) },
             .labeled("tier", ".\(tier.rawValue)"),
+            .option("rendering", ".\(rendering.rawValue)", default: ".drawn"),
         ])
     }
 
     /// A game's platinum, a gold trophy, a plain bronze cup.
     private var cases: [SpecimenCase] {
         [
-            SpecimenCase("Platinum trophy") { tier = .platinum; symbol = "star.fill"; state = .content; replays += 1 },
-            SpecimenCase("Gold trophy") { tier = .gold; symbol = "bolt.fill"; state = .content; replays += 1 },
-            SpecimenCase("Plain bronze") { tier = .bronze; symbol = nil; state = .content; replays += 1 },
+            SpecimenCase("Platinum trophy") { tier = .platinum; symbol = "star.fill"; rendering = .drawn; state = .content; replays += 1 },
+            SpecimenCase("Gold trophy") { tier = .gold; symbol = "bolt.fill"; rendering = .drawn; state = .content; replays += 1 },
+            SpecimenCase("Plain bronze") { tier = .bronze; symbol = nil; rendering = .drawn; state = .content; replays += 1 },
+            SpecimenCase("Gold in 3D") { tier = .gold; symbol = "star.fill"; rendering = .model; state = .content; replays += 1 },
         ]
     }
 }
