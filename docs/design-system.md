@@ -42,7 +42,7 @@
 |---|---|
 | `DesignTokens` | `AppColors` (grouped `Text` / `Background` / `Status` / `Border` since 1.6.0, roles since 8.21.0, `pale(_:)`, `readable(_:)`, `Data` and `Palette` 3.7.0), `AppSpacing`, `AppRadius`, `AppIconSize`, `AppLayout` (a large screen's column and card grid, 8.13.0; its side column, 8.15.0), `AppTypography`, `AppAnimation` (+ `AppMotion`: springs by purpose, `MotionBudget`, `designKitMotion`, 2.2.0), `AppModifiers` (`cardStyle`, `formCardStyle`, `filterChipStyle`, paddings, `readableWidth` 8.13.0, `chartAppear`, `staggeredEntrance`, `softScrollEdges` 5.4.0, inline field styles), `SurfaceStyle` with `.surfaceStyle(_:)` (8.12.0, glass or a grey fill), `Background.container` / `.containerStrong` (8.21.0) and `.surfaceBackground` (8.20.0), `DSButtonStyle` (`.dsButton`, 2.0.0; `.bounce`), `AmbientMotionGate`, `DesignKitTheme` (`accent`, `surface`, `symbols`), `SymbolSet` (8.29.0), `DesignKitFonts` (Inter) |
 | `DesignSupport` | `IconSource`, `IconStyle`/`IconTint`, `Icon` (a brand logo is `Icon(source: .brandService(name))`; `BrandLogoView` was removed in 2.0.0), `Formatting`, `AmountFormatter`, `AmountDisplayConfiguration`, `AmountInputFormatting`, `ExpressionEvaluator`, `CurrencyInfo`, `RecentSearches` and `SearchMatch` (search suggestions, 3.5.0), `Formatting.relativeTime` / `elapsedTime` / `clockTime` / `dayTitle` (8.9.0), `AccessibilityAnnouncer` and `.voiceOverAnnouncement` (8.9.0), `HapticManager`, `HapticCue` (haptics by meaning, 2.3.0), `DominantColorExtractor`, the Phosphor symbol catalog with `DesignKitSymbols`, `Image(symbol:)`, `UIImage.symbol(_:)` and the `symbol:` labels (8.29.0, "Symbol sets" in §3), host hooks (`DesignKitLogoLoader`, `DesignKitPhotoLoader` (3.1.0), `DesignKitCurrencyConverter`), `amountsHidden` (1.7.0), `matchedTransitionSourceIfPresent`, `swipeActionsContainerIfAvailable` |
-| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included); since 9.5.0 the wow plan's pieces: `HeroValueChart` (a hero value under the finger) and `UnlockMedal` (the hero of an unlock); since 9.6.0 `StoryPlayer` with its slides (a recap as stories), `TrophyShelf` (a collection of medals), `CardStack` (accounts as a stack of cards); since 9.7.0 `ElevationProfile` (a route's height), `VoiceConversation` (talking to the assistant), `HeroScene` (a hero picture with depth); since 9.8.0 `TrophyCup` (a trophy cup as a 3D object) |
+| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included); since 9.5.0 the wow plan's pieces: `HeroValueChart` (a hero value under the finger) and `UnlockMedal` (the hero of an unlock); since 9.6.0 `StoryPlayer` with its slides (a recap as stories), `TrophyShelf` (a collection of medals), `CardStack` (accounts as a stack of cards); since 9.7.0 `ElevationProfile` (a route's height), `VoiceConversation` (talking to the assistant), `HeroScene` (a hero picture with depth); since 9.8.0 `TrophyCup` (a trophy cup as a 3D object); since vNext `TrophyRendering` (`.model`: the medal and the cup as real RealityKit objects) |
 
 **Names (2.0.0).** A component is named for what it is, without `View` or `App`: `SectionHeader`,
 `EmptyState`, `Avatar`, `Badge`, `Icon`, `DSButton`. The names before 2.0 were deprecated
@@ -2304,6 +2304,23 @@ round once (`isInteractive:`). `isLive: false` draws it still for a shelf. The t
 `UnlockMedal.Tier`'s. Decorative for VoiceOver. Under Reduce Motion it is simply there, a tap does
 not spin it, a drag still turns it. `TrophyCupSilhouette` is its outline (a locked trophy);
 `TrophyCupSkeleton(size:)`.
+
+#### `TrophyRendering` *(vNext)*
+How `UnlockMedal` and `TrophyCup` are drawn (`rendering:`). `.drawn`, the default, is the 2D
+object above: SwiftUI shapes and a `Canvas`, light, sharp at any size, the one for a shelf of
+many. `.model` makes it a real 3D object in a RealityKit `RealityView`: the same shapes turned on a
+lathe in code (`TrophyModelGeometry`: the coin with its rim and rings, the cup's outline from
+`TrophyCupGeometry` with flutes cut into the bowl, handles swept along the same curve, the plinth
+and plaque), physically based metal of the tier (polished gold and platinum the least rough), the
+plinth lacquer under a clear coat, the symbol a decal of the tier's dark metal, all lit by a studio
+picture made in code (`EnvironmentResource(equirectangular:)`). No model files: the package grows
+by its code alone and RealityKit is part of iOS. The touch, the spin in, the toss, the tilt and
+Reduce Motion are the drawn object's; the light really stays in the room while the object turns.
+The first 3D object builds its meshes and light (kept for later ones), so it appears a moment
+after the drawn one would. Use it for one hero at a time; a shelf stays `.drawn`.
+`TrophyModelStats.shared` records what the last build took (the Gallery's "Measure drawn vs 3D"
+sheet reads it, with frames, CPU and memory). Snapshot tests cover the drawn objects only: a
+`RealityView` does not draw into a snapshot.
 
 #### `TrophyShelf` *(9.6.0)*
 A collection of medals: an optional summary ("34 of 52 earned") over a `LinearProgressBar` of the
