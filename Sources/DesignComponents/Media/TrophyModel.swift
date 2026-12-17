@@ -158,7 +158,7 @@ enum TrophyModelScene {
         stand.addChild(pivot)
 
         var triangles = 0
-        func add(_ key: String, _ build: () -> TrophyMeshData, material: any Material, to parent: Entity) {
+        func add(_ key: String, _ build: () -> TrophyMeshData, material: any RealityKit.Material, to parent: Entity) {
             guard let built = meshResource(key, build) else { return }
             let (mesh, count) = built
             let model = ModelEntity(mesh: mesh, materials: [material])
