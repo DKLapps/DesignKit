@@ -32,44 +32,44 @@ public enum AppTypography {
 
     /// Display — the one number a screen is about, in a hero (72pt semibold, scales with
     /// largeTitle; 4.2.0): `ScoreGaugeCard(style: .hero)`'s score. Not for titles.
-    public static let display = Font.custom(AppInterFont.family, size: 72, relativeTo: .largeTitle).weight(.semibold)
+    public static var display: Font { Font.custom(AppInterFont.family, size: scaled(72), relativeTo: .largeTitle).weight(.semibold) }
 
     // MARK: Headers
 
     /// H1 - Screen titles (34pt bold, scales with largeTitle)
-    public static let h1 = Font.custom(AppInterFont.family, size: 34, relativeTo: .largeTitle).weight(.bold)
+    public static var h1: Font { Font.custom(AppInterFont.family, size: scaled(34), relativeTo: .largeTitle).weight(.bold) }
 
     /// H2 - Major section titles (28pt semibold, scales with title)
-    public static let h2 = Font.custom(AppInterFont.family, size: 28, relativeTo: .title).weight(.semibold)
+    public static var h2: Font { Font.custom(AppInterFont.family, size: scaled(28), relativeTo: .title).weight(.semibold) }
 
     /// H3 - Card headers, modal titles (24pt semibold, scales with title2)
-    public static let h3 = Font.custom(AppInterFont.family, size: 24, relativeTo: .title2).weight(.semibold)
+    public static var h3: Font { Font.custom(AppInterFont.family, size: scaled(24), relativeTo: .title2).weight(.semibold) }
 
     /// H4 - Row titles, list item headers (20pt semibold, scales with title3)
-    public static let h4 = Font.custom(AppInterFont.family, size: 20, relativeTo: .title3).weight(.semibold)
+    public static var h4: Font { Font.custom(AppInterFont.family, size: scaled(20), relativeTo: .title3).weight(.semibold) }
 
     // MARK: Body Text
 
     /// Body Emphasis — акцентированный body (18pt medium).
     /// Отличается от `body` ВЕСОМ (medium vs regular), не размером.
     /// Используй для: названия строк, лейблы кнопок, section subheaders.
-    public static let bodyEmphasis = Font.custom(AppInterFont.family, size: 18, relativeTo: .body).weight(.semibold)
+    public static var bodyEmphasis: Font { Font.custom(AppInterFont.family, size: scaled(18), relativeTo: .body).weight(.semibold) }
 
     /// Body - Default text (18pt regular, scales with body)
-    public static let body = Font.custom(AppInterFont.family, size: 18, relativeTo: .body).weight(.regular)
+    public static var body: Font { Font.custom(AppInterFont.family, size: scaled(18), relativeTo: .body).weight(.regular) }
 
     /// Body Small - Secondary text (16pt regular, scales with subheadline)
-    public static let bodySmall = Font.custom(AppInterFont.family, size: 16, relativeTo: .subheadline).weight(.regular)
+    public static var bodySmall: Font { Font.custom(AppInterFont.family, size: scaled(16), relativeTo: .subheadline).weight(.regular) }
 
     // MARK: Captions
 
     /// Caption - Helper text, timestamps, metadata (14pt regular, scales with caption)
-    public static let caption = Font.custom(AppInterFont.family, size: 14, relativeTo: .caption).weight(.regular)
+    public static var caption: Font { Font.custom(AppInterFont.family, size: scaled(14), relativeTo: .caption).weight(.regular) }
 
     /// Caption 2 - Very small text (12pt regular, scales with caption2).
     /// Примечание: системный iOS caption2 = 11pt; наши 12pt намеренно выше минимума.
     /// Применяй только для не-критичного декоративного текста (бейджи, мета-информация).
-    public static let caption2 = Font.custom(AppInterFont.family, size: 12, relativeTo: .caption2).weight(.regular)
+    public static var caption2: Font { Font.custom(AppInterFont.family, size: scaled(12), relativeTo: .caption2).weight(.regular) }
 
     // MARK: Numbers
 
@@ -90,6 +90,12 @@ public enum AppTypography {
         font
     }
 
+    /// A style's size in points on this device: × `DesignKitTheme.macTextScale` on a Mac
+    /// (vNext), as it is elsewhere.
+    public static func scaled(_ points: CGFloat) -> CGFloat {
+        LargeScreenTypeSize.isOnMac ? points * DesignKitTheme.macTextScale : points
+    }
+
 }
 
 // MARK: - Larger type on a large screen
@@ -99,11 +105,15 @@ public enum AppTypography {
 ///
 /// The text styles are a phone's sizes; on an iPad the same 18 pt body reads small at arm's
 /// length, and a Mac draws an iPad app at 77 %, so its body is about 14 pt in a large window.
+/// On a Mac running the iPad app the steps did not reach the text (Platina 1.3 drew its
+/// styles at a phone's sizes), so on a Mac the styles grow by `DesignKitTheme.macTextScale`
+/// instead (vNext).
 public enum LargeScreenTypeSize {
     /// On a page regular in both directions: an iPad in full screen or a wide split.
     public static let padSteps = 1
-    /// On a Mac running the iPad app ("Designed for iPad") or a Mac Catalyst app.
-    public static let macSteps = 2
+    /// On a Mac running the iPad app ("Designed for iPad") or a Mac Catalyst app: none, since
+    /// Dynamic Type does not reach the text there; `DesignKitTheme.macTextScale` does (vNext).
+    public static let macSteps = 0
 
     /// `base` moved up by `steps`, at most to the largest accessibility size.
     public static func size(_ base: DynamicTypeSize, steps: Int) -> DynamicTypeSize {
@@ -113,15 +123,15 @@ public enum LargeScreenTypeSize {
     }
 
     /// Whether this process is an iPad or iPhone app drawn on a Mac.
-    public static var isOnMac: Bool {
+    public static let isOnMac: Bool =
         ProcessInfo.processInfo.isiOSAppOnMac || ProcessInfo.processInfo.isMacCatalystApp
-    }
 }
 
 public extension View {
-    /// Larger type on an iPad and a Mac (9.4.0): one step of Dynamic Type more on a page that is
-    /// regular in both directions, two on a Mac; a phone, a narrow split and Slide Over keep the
-    /// person's size. Every `AppTypography` style scales with it, so the whole app grows.
+    /// Larger type on an iPad (9.4.0): one step of Dynamic Type more on a page that is regular in
+    /// both directions; a phone, a narrow split and Slide Over keep the person's size. Every
+    /// `AppTypography` style scales with it, so the whole app grows. A Mac's text grows by
+    /// `DesignKitTheme.macTextScale` (vNext).
     ///
     /// Apply once, at the root of the app's main screens (the `TabView`), so its sheets and
     /// pushed screens get it too; applied twice it adds twice.
