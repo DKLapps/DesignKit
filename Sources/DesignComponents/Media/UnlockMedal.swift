@@ -95,6 +95,8 @@ public struct UnlockMedal: View {
     @State private var tapTimes: [Date] = []
     @State private var tosses = 0
     @State private var catches = 0
+    /// Whether this medal holds the phone's tilt reading on.
+    @State private var tilting = false
 
     /// - Parameters:
     ///   - systemImage: the symbol struck into the medal (through `Icon`, so Phosphor when the
@@ -161,18 +163,23 @@ public struct UnlockMedal: View {
     }
 
     /// The coin at its turn, leaning with the phone while it is live.
-    @ViewBuilder private var coin: some View {
-        if isLive && allowsMotion && isLanded {
-            TimelineView(.animation) { _ in
-                let gaze = CreatureTilt.shared.gaze ?? (x: 0, y: 0)
-                coinBody(yaw: yaw + gaze.x * UnlockMedalMetrics.tiltDegrees,
-                         pitch: pitch - gaze.y * UnlockMedalMetrics.tiltDegrees)
-            }
-            .onAppear { CreatureTilt.shared.start() }
-            .onDisappear { CreatureTilt.shared.stop() }
-        } else {
-            coinBody(yaw: yaw, pitch: pitch)
+    /// One view throughout: the timeline only pauses, so the coin is never put up anew when it
+    /// lands (a 3D coin would build again).
+    private var coin: some View {
+        let follows = isLive && allowsMotion && isLanded
+        return TimelineView(.animation(paused: !follows)) { _ in
+            let gaze = follows ? (CreatureTilt.shared.gaze ?? (x: 0, y: 0)) : (x: 0, y: 0)
+            coinBody(yaw: yaw + gaze.x * UnlockMedalMetrics.tiltDegrees,
+                     pitch: pitch - gaze.y * UnlockMedalMetrics.tiltDegrees)
         }
+        .onChange(of: follows, initial: true) { _, on in follow(on) }
+        .onDisappear { follow(false) }
+    }
+
+    private func follow(_ on: Bool) {
+        guard on != tilting else { return }
+        tilting = on
+        if on { CreatureTilt.shared.start() } else { CreatureTilt.shared.stop() }
     }
 
     /// The coin drawn or as a 3D object.
@@ -234,23 +241,29 @@ public struct UnlockMedal: View {
 
     // MARK: - Light
 
-    /// A soft halo and, from silver up, rays turning slowly behind the medal.
+    /// A soft halo and, from silver up, soft beams turning slowly behind the medal. Both reach
+    /// past the medal's box and fade out with no edge.
     private var light: some View {
         ZStack {
-            Circle()
-                .fill(RadialGradient(colors: [tier.glow.opacity(0.55), tier.glow.opacity(0)],
-                                     center: .center, startRadius: size * 0.3, endRadius: size * 0.9))
             if tier.rays > 0 {
                 TimelineView(.animation(paused: !allowsMotion)) { context in
                     let turn = allowsMotion ? context.date.timeIntervalSince(startDate) * UnlockMedalMetrics.raysDegreesPerSecond : 0
                     UnlockRays(count: tier.rays)
-                        .fill(tier.glow.opacity(0.35))
+                        .fill(tier.glow.opacity(UnlockMedalMetrics.rayOpacity))
                         .rotationEffect(.degrees(turn))
-                        .mask(RadialGradient(colors: [.white, .white.opacity(0)], center: .center,
-                                             startRadius: size * 0.35, endRadius: size * 0.9))
+                        .frame(width: size * UnlockMedalMetrics.raysReach * 2, height: size * UnlockMedalMetrics.raysReach * 2)
+                        .blur(radius: size * UnlockMedalMetrics.raysBlur)
+                        .mask(RadialGradient(stops: [
+                            .init(color: .clear, location: 0.3),
+                            .init(color: .white, location: 0.45),
+                            .init(color: .white.opacity(0.35), location: 0.72),
+                            .init(color: .clear, location: 1),
+                        ], center: .center, startRadius: 0, endRadius: size * UnlockMedalMetrics.raysReach))
                 }
             }
+            UnlockGlow(color: tier.glow, radius: size * UnlockMedalMetrics.glowRadius, strength: 0.5)
         }
+        .allowsHitTesting(false)
         .opacity(isLanded ? 1 : 0)
         .scaleEffect(isLanded ? 1 : 0.6)
     }
@@ -401,6 +414,29 @@ enum UnlockCoinGeometry {
     }
 }
 
+/// A glow of `color` that fades from the middle to nothing at `radius` along a smooth curve, so
+/// it shows no edge; it may reach past its view's box. The light behind `UnlockMedal` and
+/// `TrophyCup`.
+struct UnlockGlow: View {
+    let color: Color
+    let radius: CGFloat
+    /// The opacity at the middle.
+    let strength: Double
+
+    var body: some View {
+        Circle()
+            .fill(RadialGradient(stops: [
+                .init(color: color.opacity(strength), location: 0),
+                .init(color: color.opacity(strength * 0.62), location: 0.25),
+                .init(color: color.opacity(strength * 0.3), location: 0.5),
+                .init(color: color.opacity(strength * 0.1), location: 0.75),
+                .init(color: color.opacity(0), location: 1),
+            ], center: .center, startRadius: 0, endRadius: radius))
+            .frame(width: radius * 2, height: radius * 2)
+            .allowsHitTesting(false)
+    }
+}
+
 /// Thin wedges from the centre, evenly round the circle.
 struct UnlockRays: Shape {
     let count: Int
@@ -457,7 +493,13 @@ public enum UnlockMedalMetrics {
     static let spinDelay: Double = 0.15
     static let raysDegreesPerSecond: Double = 8
     /// Each ray's share of its slice of the circle.
-    static let rayShare: Double = 0.4
+    static let rayShare: Double = 0.3
+    /// How far the rays reach from the middle against the medal's diameter, how soft they are
+    /// and how strong; how far the halo reaches.
+    static let raysReach: CGFloat = 1.15
+    static let raysBlur: CGFloat = 0.035
+    static let rayOpacity: Double = 0.28
+    static let glowRadius: CGFloat = 1.05
     /// The largest lean with the phone.
     static let tiltDegrees: Double = 14
 }

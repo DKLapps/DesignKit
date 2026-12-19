@@ -43,6 +43,8 @@ public struct TrophyCup: View {
     @State private var yaw: Double = 0
     @State private var dragStartYaw: Double?
     @State private var spins = 0
+    /// Whether this cup holds the phone's tilt reading on.
+    @State private var tilting = false
 
     /// - Parameters:
     ///   - systemImage: the symbol struck on the bowl's front (through `Icon`, so Phosphor when
@@ -84,7 +86,6 @@ public struct TrophyCup: View {
             cup
                 .scaleEffect(isLanded ? 1 : TrophyCupMetrics.startScale, anchor: .bottom)
                 .opacity(isLanded ? 1 : 0)
-                .shine(trigger: landed)
         }
         .frame(width: size * (isLive ? TrophyCupMetrics.glowScale : TrophyCupMetrics.widthRatio),
                height: size * (isLive ? TrophyCupMetrics.glowScale : 1))
@@ -105,17 +106,23 @@ public struct TrophyCup: View {
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder private var cup: some View {
-        if isLive && allowsMotion && isLanded {
-            TimelineView(.animation) { _ in
-                let gaze = CreatureTilt.shared.gaze ?? (x: 0, y: 0)
-                cupBody(yaw: yaw + gaze.x * TrophyCupMetrics.tiltDegrees, light: gaze.x * 0.25)
-            }
-            .onAppear { CreatureTilt.shared.start() }
-            .onDisappear { CreatureTilt.shared.stop() }
-        } else {
-            cupBody(yaw: yaw, light: 0)
+    /// The cup at its turn, leaning with the phone once it has landed. One view throughout: the
+    /// timeline only pauses, so the cup is never put up anew when it lands (a 3D cup would
+    /// build again, and both showed for a moment).
+    private var cup: some View {
+        let follows = isLive && allowsMotion && isLanded
+        return TimelineView(.animation(paused: !follows)) { _ in
+            let gaze = follows ? (CreatureTilt.shared.gaze ?? (x: 0, y: 0)) : (x: 0, y: 0)
+            cupBody(yaw: yaw + gaze.x * TrophyCupMetrics.tiltDegrees, light: gaze.x * 0.25)
         }
+        .onChange(of: follows, initial: true) { _, on in follow(on) }
+        .onDisappear { follow(false) }
+    }
+
+    private func follow(_ on: Bool) {
+        guard on != tilting else { return }
+        tilting = on
+        if on { CreatureTilt.shared.start() } else { CreatureTilt.shared.stop() }
     }
 
     /// The cup drawn or as a 3D object; the 3D cup on the same shadow as the drawn one.
@@ -129,12 +136,11 @@ public struct TrophyCup: View {
         }
     }
 
-    /// A soft glow of the tier's metal behind the cup.
+    /// A soft glow of the tier's metal behind the cup, wider than the cup's box and fading out
+    /// with no edge (`UnlockGlow`).
     private var glow: some View {
-        Circle()
-            .fill(RadialGradient(colors: [tier.metal[1].opacity(0.45), tier.metal[1].opacity(0)],
-                                 center: .center, startRadius: 0, endRadius: size * 0.75))
-            .frame(width: size * TrophyCupMetrics.glowScale, height: size * TrophyCupMetrics.glowScale)
+        UnlockGlow(color: tier.metal[1], radius: size * TrophyCupMetrics.glowRadius, strength: 0.4)
+            .offset(y: -size * 0.06)
             .opacity(isLanded ? 1 : 0)
             .scaleEffect(isLanded ? 1 : 0.6)
     }
@@ -480,6 +486,8 @@ public enum TrophyCupMetrics {
     /// Its width against its height, handles included.
     public static let widthRatio: CGFloat = 1.0
     static let glowScale: CGFloat = 1.5
+    /// How far the glow reaches from the cup's middle, against its height.
+    static let glowRadius: CGFloat = 1.1
     static let startScale: CGFloat = 0.3
     static let symbolScale: CGFloat = 0.2
     static let symbolY: Double = 0.27
