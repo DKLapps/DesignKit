@@ -254,8 +254,8 @@ enum TrophyModelScene {
 enum TrophyModelLook {
     static let symbolPixels: CGFloat = 256
     static let symbolPoints: CGFloat = 40
-    /// The studio's brightness, as a power of two.
-    static let lightExponent: Float = 1.0
+    /// The studio's brightness, as a power of two (9.9.1's 1.0 still read dark on a device).
+    static let lightExponent: Float = 1.7
 
     /// How rough the metal is: polished gold and platinum the least.
     static func roughness(_ tier: UnlockMedal.Tier) -> Float {
@@ -269,7 +269,9 @@ enum TrophyModelLook {
 
     static func metal(_ tier: UnlockMedal.Tier) -> PhysicallyBasedMaterial {
         var material = PhysicallyBasedMaterial()
-        material.baseColor = .init(tint: UIColor(tier.metal[1]))
+        // Between the metal's light and middle tones: metal shows its colour only in what it
+        // reflects, so the middle tone alone made it dim.
+        material.baseColor = .init(tint: UIColor(tier.metal[0].mix(with: tier.metal[1], by: 0.45)))
         material.metallic = 1.0
         material.roughness = .init(floatLiteral: roughness(tier))
         material.faceCulling = .none
