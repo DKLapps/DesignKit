@@ -17,6 +17,21 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.10.0 - 2026-12-19
+
+A softer light behind the medal and the cup, a clean entrance for the cup, and brighter 3D metal.
+[#178](https://github.com/DKLapps/DesignKit/pull/178)
+
+### Changed
+
+- `UnlockMedal`: the halo is larger and fades out with no edge; the rays are thinner, softer and fainter, and fade in from the medal and out at their ends.
+- `TrophyCup`: no band of light sweeps across the cup when it lands (it showed the square it was drawn in); its glow is larger and fades out with no edge.
+- `rendering: .model`: the metal is brighter (a lighter base tone and a brighter studio).
+
+### Fixed
+
+- `UnlockMedal` and `TrophyCup`: the object is no longer put up anew when it lands, so a 3D one is not built twice and no second copy shows for a moment.
+
 ## 9.9.1 - 2026-12-17
 
 The 3D medal and cup from 9.9.0, fixed after the first look on a device.
