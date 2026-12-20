@@ -18,6 +18,7 @@
 //
 
 import SwiftUI
+import UIKit
 import DesignTokens
 import DesignSupport
 
@@ -78,8 +79,6 @@ public struct UnlockMedal: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
     @State private var landed = false
-    /// Whether the rays have been set turning.
-    @State private var raysTurning = false
     /// The turn round the upright axis, in degrees: the spin in, a finger's drag.
     @State private var yaw: Double = 0
     @State private var dragStartYaw: Double?
@@ -157,13 +156,10 @@ public struct UnlockMedal: View {
         .hapticCue(.tap, trigger: tosses)
         .hapticCue(.tick, trigger: catches)
         .onAppear {
+            // The turn it spins in from; the spin starts once the 3D scene is built
+            // (`land()`), so building it never stalls the spin.
             guard !landed, allowsMotion, animatesOnAppear else { return }
             yaw = UnlockMedalMetrics.spinDegrees
-            withAnimation(.spring(response: UnlockMedalMetrics.spinResponse, dampingFraction: UnlockMedalMetrics.spinDamping)
-                .delay(UnlockMedalMetrics.spinDelay)) {
-                landed = true
-                yaw = 0
-            }
         }
         .accessibilityHidden(true)
     }
@@ -175,11 +171,21 @@ public struct UnlockMedal: View {
         if isLive {
             let follows = allowsMotion && isLanded
             TrophyModel(kind: .coin, yaw: yaw, pitch: pitch, tilt: follows ? UnlockMedalMetrics.tiltDegrees : 0,
-                        systemImage: systemImage, tier: tier, size: size)
+                        systemImage: systemImage, tier: tier, size: size, onReady: land)
                 .onChange(of: follows, initial: true) { _, on in follow(on) }
                 .onDisappear { follow(false) }
         } else {
             TrophyStill(kind: .coin, systemImage: systemImage, tier: tier, size: size)
+        }
+    }
+
+    /// Spins in and lands, once the 3D scene is ready.
+    private func land() {
+        guard !landed, allowsMotion, animatesOnAppear else { return }
+        withAnimation(.spring(response: UnlockMedalMetrics.spinResponse, dampingFraction: UnlockMedalMetrics.spinDamping)
+            .delay(UnlockMedalMetrics.spinDelay)) {
+            landed = true
+            yaw = 0
         }
     }
 
@@ -239,23 +245,20 @@ public struct UnlockMedal: View {
     // MARK: - Light
 
     /// A soft halo and, from silver up, soft beams turning slowly behind the medal. Both reach
-    /// past the medal's box and fade out with no edge. The beams are one gradient drawn once and
-    /// turned as a whole by a repeating animation: no blur and nothing redrawn while they turn.
+    /// past the medal's box and fade out with no edge. The beams are Core Animation gradients
+    /// turned by Core Animation: the app does no work while they turn, even while a page scrolls.
     private var light: some View {
         ZStack {
             if tier.rays > 0 {
                 UnlockRayField(count: tier.rays, color: tier.glow, opacity: UnlockMedalMetrics.rayOpacity,
-                               reach: size * UnlockMedalMetrics.raysReach)
-                    .rotationEffect(.degrees(raysTurning ? 360 : 0))
-                    .animation(raysTurning ? .linear(duration: 360 / UnlockMedalMetrics.raysDegreesPerSecond)
-                        .repeatForever(autoreverses: false) : nil, value: raysTurning)
+                               turns: allowsMotion)
+                    .frame(width: size * UnlockMedalMetrics.raysReach * 2, height: size * UnlockMedalMetrics.raysReach * 2)
             }
             UnlockGlow(color: tier.glow, radius: size * UnlockMedalMetrics.glowRadius, strength: 0.5)
         }
         .allowsHitTesting(false)
         .opacity(isLanded ? 1 : 0)
         .scaleEffect(isLanded ? 1 : 0.6)
-        .onChange(of: allowsMotion, initial: true) { _, on in raysTurning = on }
     }
 }
 
@@ -290,46 +293,95 @@ struct UnlockGlow: View {
     }
 }
 
-/// Soft beams from the centre, evenly round the circle: an angular gradient with a soft peak
-/// in each slice, faded out towards its edge, flattened into one layer so turning it redraws
-/// nothing.
-struct UnlockRayField: View {
+/// Soft beams from the centre, evenly round the circle, reaching to the view's edge: a conic
+/// gradient with a soft peak in each slice under a radial fade, both Core Animation layers, turned
+/// by a Core Animation rotation that runs in the render server.
+struct UnlockRayField: UIViewRepresentable {
     let count: Int
     let color: Color
     /// The beams' opacity at their brightest.
     let opacity: Double
-    /// How far they reach from the centre.
-    let reach: CGFloat
+    let turns: Bool
 
-    var body: some View {
-        Circle()
-            .fill(AngularGradient(stops: Self.stops(count: count, color: color, opacity: opacity), center: .center))
-            .frame(width: reach * 2, height: reach * 2)
-            .mask(RadialGradient(stops: [
-                .init(color: .clear, location: 0.3),
-                .init(color: .white, location: 0.45),
-                .init(color: .white.opacity(0.35), location: 0.72),
-                .init(color: .clear, location: 1),
-            ], center: .center, startRadius: 0, endRadius: reach))
-            .drawingGroup()
+    func makeUIView(context: Context) -> UnlockRaysView {
+        UnlockRaysView()
     }
 
-    /// Clear between the beams, rising softly to each beam's middle and falling again.
-    static func stops(count: Int, color: Color, opacity: Double) -> [Gradient.Stop] {
+    func updateUIView(_ view: UnlockRaysView, context: Context) {
+        view.configure(stops: Self.stops(count: count), color: UIColor(color), opacity: opacity, turns: turns)
+    }
+
+    /// Clear between the beams, rising softly to each beam's middle and falling again: where
+    /// round the circle (0…1) and how bright (0…1).
+    static func stops(count: Int) -> [(location: Double, level: Double)] {
         let count = max(count, 1)
         let slice = 1 / Double(count)
         let half = UnlockMedalMetrics.rayShare / 2
         let profile: [(at: Double, level: Double)] = [
             (0, 0), (0.5 - half, 0), (0.5 - half * 0.45, 0.5), (0.5, 1), (0.5 + half * 0.45, 0.5), (0.5 + half, 0),
         ]
-        var stops: [Gradient.Stop] = []
+        var stops: [(location: Double, level: Double)] = []
         for index in 0..<count {
             for point in profile {
-                stops.append(.init(color: color.opacity(opacity * point.level), location: (Double(index) + point.at) * slice))
+                stops.append(((Double(index) + point.at) * slice, point.level))
             }
         }
-        stops.append(.init(color: color.opacity(0), location: 1))
+        stops.append((1, 0))
         return stops
+    }
+}
+
+final class UnlockRaysView: UIView {
+    private let rays = CAGradientLayer()
+    private let fade = CAGradientLayer()
+    private static let spin = "unlockRays.spin"
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        backgroundColor = .clear
+        rays.type = .conic
+        rays.startPoint = CGPoint(x: 0.5, y: 0.5)
+        rays.endPoint = CGPoint(x: 0.5, y: 0)
+        fade.type = .radial
+        fade.startPoint = CGPoint(x: 0.5, y: 0.5)
+        fade.endPoint = CGPoint(x: 1, y: 1)
+        fade.colors = ([0, 0, 1, 0.35, 0] as [CGFloat]).map { UIColor.white.withAlphaComponent($0).cgColor }
+        fade.locations = [0, 0.3, 0.45, 0.72, 1]
+        rays.mask = fade
+        layer.addSublayer(rays)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        rays.bounds = bounds
+        rays.position = CGPoint(x: bounds.midX, y: bounds.midY)
+        fade.frame = bounds
+        CATransaction.commit()
+    }
+
+    func configure(stops: [(location: Double, level: Double)], color: UIColor, opacity: Double, turns: Bool) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        rays.colors = stops.map { color.withAlphaComponent(opacity * $0.level).cgColor }
+        rays.locations = stops.map { NSNumber(value: $0.location) }
+        CATransaction.commit()
+        if turns, rays.animation(forKey: Self.spin) == nil {
+            let spin = CABasicAnimation(keyPath: "transform.rotation.z")
+            spin.fromValue = 0
+            spin.toValue = 2 * Double.pi
+            spin.duration = 360 / UnlockMedalMetrics.raysDegreesPerSecond
+            spin.repeatCount = .infinity
+            spin.isRemovedOnCompletion = false
+            rays.add(spin, forKey: Self.spin)
+        } else if !turns {
+            rays.removeAnimation(forKey: Self.spin)
+        }
     }
 }
 
