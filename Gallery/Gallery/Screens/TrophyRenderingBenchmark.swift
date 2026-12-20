@@ -2,11 +2,12 @@
 //  TrophyRenderingBenchmark.swift
 //  Gallery
 //
-//  "Drawn vs 3D" (2026-12-17): the UnlockMedal and TrophyCup pages measure their drawn object
-//  against the RealityKit one on the device it runs on. Each runs in turn, alone on the stage,
-//  through its spin in: how long the 3D scene takes to build (the first time and again, once its
-//  meshes and light are kept), the frames the screen got and the ones it missed, the app's CPU
-//  and how much memory the object added.
+//  "Measure 3D" (2026-12-17; 3D only since 2026-12-20): the UnlockMedal and TrophyCup pages
+//  measure the RealityKit object on the device it runs on. The live object runs twice, alone on
+//  the stage, through its spin in (how long its scene takes to build, the first time and again,
+//  once its meshes and light are kept); then a shelf of six still pictures. Each run gives the
+//  frames the screen got and the ones it missed, the longest frame, the app's CPU and how much
+//  memory it added.
 //
 
 import SwiftUI
@@ -27,7 +28,8 @@ struct TrophyRenderingBenchmark: View {
     struct Run: Identifiable {
         let id = UUID()
         let title: String
-        /// Milliseconds from the start of building the 3D scene to it being ready.
+        /// Milliseconds from the start of building the 3D scene to it being ready; for the
+        /// shelf, the last still picture's render.
         let load: Double?
         /// Milliseconds from the object being put on the screen to the 3D scene being ready.
         let appears: Double?
@@ -43,13 +45,19 @@ struct TrophyRenderingBenchmark: View {
     }
 
     @Environment(\.dismiss) private var dismiss
-    @State private var showing: TrophyRendering?
+    enum Mode: Equatable {
+        case live, shelf
+    }
+
+    @State private var showing: Mode?
     @State private var round = 0
     @State private var runs: [Run] = []
     @State private var isRunning = false
-    @State private var status = "Each object runs alone through its spin in, 2.5 seconds."
+    @State private var status = "The live object runs alone through its spin in twice, then a shelf of six still pictures, 2.5 seconds each."
 
     private static let window: Duration = .milliseconds(2500)
+    /// Six symbols the shelf's pictures carry, each a picture of its own.
+    private static let shelfSymbols = ["trophy.fill", "star.fill", "bolt.fill", "flag.fill", "flame.fill", "crown.fill"]
 
     var body: some View {
         NavigationStack {
@@ -68,11 +76,11 @@ struct TrophyRenderingBenchmark: View {
                     }
                 }
                 Section("Package weight") {
-                    Text("Neither adds files to the package. The 3D object's meshes, its metal and the studio it reflects are built in code when it first appears; RealityKit is part of iOS, so an app grows only by this code (tens of kilobytes).")
+                    Text("No files are added to the package. The 3D object's meshes, its metal and the studio it reflects are built in code when it first appears; RealityKit is part of iOS, so an app grows only by this code (tens of kilobytes).")
                         .font(AppTypography.caption)
                 }
             }
-            .navigationTitle("Drawn vs 3D")
+            .navigationTitle("Measure 3D")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -90,13 +98,33 @@ struct TrophyRenderingBenchmark: View {
 
     @ViewBuilder private var stage: some View {
         ZStack {
-            if let showing {
+            switch showing {
+            case .live:
                 switch subject {
                 case .medal:
-                    UnlockMedal(systemImage: systemImage ?? "trophy.fill", tier: tier, size: 140, rendering: showing)
+                    UnlockMedal(systemImage: systemImage ?? "trophy.fill", tier: tier, size: 140)
                 case .cup:
-                    TrophyCup(systemImage: systemImage, tier: tier, size: 150, rendering: showing)
+                    TrophyCup(systemImage: systemImage, tier: tier, size: 150)
                 }
+            case .shelf:
+                Grid(horizontalSpacing: AppSpacing.md, verticalSpacing: AppSpacing.md) {
+                    ForEach(0..<2, id: \.self) { row in
+                        GridRow {
+                            ForEach(0..<3, id: \.self) { column in
+                                let tier = UnlockMedal.Tier.allCases[(row * 3 + column) % 4]
+                                let symbol = Self.shelfSymbols[row * 3 + column]
+                                switch subject {
+                                case .medal:
+                                    UnlockMedal(systemImage: symbol, tier: tier, size: 64, isLive: false)
+                                case .cup:
+                                    TrophyCup(systemImage: symbol, tier: tier, size: 72, isLive: false)
+                                }
+                            }
+                        }
+                    }
+                }
+            case nil:
+                EmptyView()
             }
         }
         .id(round)
@@ -147,8 +175,8 @@ struct TrophyRenderingBenchmark: View {
     private func run() async {
         isRunning = true
         runs = []
-        let plan: [(String, TrophyRendering)] = [("Drawn", .drawn), ("3D, first time", .model), ("3D, again", .model)]
-        for (title, rendering) in plan {
+        let plan: [(String, Mode)] = [("Live, first time", .live), ("Live, again", .live), ("Shelf of six pictures", .shelf)]
+        for (title, mode) in plan {
             status = "Measuring: \(title)…"
             showing = nil
             try? await Task.sleep(for: .milliseconds(700))
@@ -156,16 +184,26 @@ struct TrophyRenderingBenchmark: View {
             let memoryBefore = ProcessProbe.footprintMegabytes()
             let cpuBefore = ProcessProbe.cpuSeconds()
             let loadsBefore = TrophyModelStats.shared.loads
+            let stillsBefore = TrophyModelStats.shared.stills
             let counter = FrameCounter()
             let started = ContinuousClock.now
             counter.start()
             round += 1
-            showing = rendering
+            showing = mode
 
             var load: Double?
             var appears: Double?
             var triangles: Int?
-            if rendering == .model {
+            if mode == .shelf {
+                let deadline = started + .seconds(5)
+                while TrophyModelStats.shared.stills < stillsBefore + 6, ContinuousClock.now < deadline {
+                    try? await Task.sleep(for: .milliseconds(5))
+                }
+                if TrophyModelStats.shared.stills > stillsBefore, let duration = TrophyModelStats.shared.lastStill {
+                    load = Self.milliseconds(duration)
+                    appears = Self.milliseconds(ContinuousClock.now - started)
+                }
+            } else {
                 let deadline = started + .seconds(5)
                 while TrophyModelStats.shared.loads == loadsBefore, ContinuousClock.now < deadline {
                     try? await Task.sleep(for: .milliseconds(5))
@@ -194,7 +232,7 @@ struct TrophyRenderingBenchmark: View {
             ))
         }
         showing = nil
-        status = "Done. Run it again for a second reading; the first 3D run builds what later ones keep."
+        status = "Done. Run it again for a second reading: the first run builds what later ones keep, and pictures already rendered are kept."
         isRunning = false
     }
 }

@@ -9,7 +9,8 @@
 //  the shelf appears; a tap opens one (the app shows it large, an `UnlockMedal` in a
 //  `MomentOverlay`).
 //
-//  The medals are `UnlockMedal`s drawn still (`isLive: false`), so a shelf of fifty costs no more
+//  The medals are `UnlockMedal`s still (`isLive: false`): pictures rendered once from the 3D
+//  medal and kept, so a shelf of fifty costs no more
 //  than its pictures. Under Reduce Motion nothing swings.
 //
 
