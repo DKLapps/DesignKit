@@ -33,12 +33,21 @@ enum TrophyStillRenderer {
 
     /// The object resting, facing the viewer, `pixels` square: premultiplied RGBA, sRGB, rows from
     /// the top. Drawn at `supersampling` times the size and averaged down, for smooth edges.
-    static func render(kind: TrophyModel.Kind, look: TrophyStillLook, pixels: Int, supersampling: Int = 2) -> [UInt8] {
+    /// `parts` and `studio` are what `TrophyModelGeometry.parts(of:)` and `Studio(width:roughness:)`
+    /// give; the scene builds each once and keeps it, so a shelf pays for them once.
+    static func render(
+        kind: TrophyModel.Kind,
+        look: TrophyStillLook,
+        pixels: Int,
+        supersampling: Int = 2,
+        parts: [String: TrophyMeshData]? = nil,
+        studio: Studio? = nil
+    ) -> [UInt8] {
         let side = pixels * supersampling
         guard side > 0 else { return [] }
-        let studio = Studio(width: studioWidth, roughness: look.roughness)
+        let studio = studio ?? Studio(width: studioWidth, roughness: look.roughness)
         var canvas = Canvas(side: side)
-        let parts = TrophyModelGeometry.parts(of: kind)
+        let parts = parts ?? TrophyModelGeometry.parts(of: kind)
         let transform = Transform(kind: kind)
 
         // Opaque parts first, then the decal over them.
@@ -210,6 +219,9 @@ enum TrophyStillRenderer {
             let size = Float(side)
             let positions = mesh.positions.map { transform.rotation.act($0) + transform.offset }
             let normals = mesh.normals.map { transform.rotation.act($0) }
+            // Whether each point faces the eye: a triangle facing away at all three is behind the
+            // object's front and is skipped (half the work on a closed surface).
+            let facing = zip(positions, normals).map { simd_dot($0.1, -$0.0) > 0 }
             let screen = positions.map { p -> SIMD3<Float> in
                 let w = -p.z
                 return SIMD3((transform.focal * p.x / w + 1) / 2 * size, (1 - transform.focal * p.y / w) / 2 * size, w)
@@ -218,6 +230,7 @@ enum TrophyStillRenderer {
             while triangle + 2 < mesh.indices.count {
                 let i0 = Int(mesh.indices[triangle]), i1 = Int(mesh.indices[triangle + 1]), i2 = Int(mesh.indices[triangle + 2])
                 triangle += 3
+                guard facing[i0] || facing[i1] || facing[i2] else { continue }
                 let a = screen[i0], b = screen[i1], c = screen[i2]
                 let area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
                 guard abs(area) > 1e-9 else { continue }

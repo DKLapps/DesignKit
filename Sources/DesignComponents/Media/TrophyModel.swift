@@ -243,7 +243,8 @@ enum TrophyModelScene {
     private static var stills: [StillKey: CGImage] = [:]
     private static var stillOrder: [StillKey] = []
     private static var stillTasks: [StillKey: Task<CGImage?, Never>] = [:]
-    private static var lastStillTask: Task<CGImage?, Never>?
+    private static var stillParts: [TrophyModel.Kind: Task<[String: TrophyMeshData], Never>] = [:]
+    private static var stillStudios: [Float: Task<TrophyStillRenderer.Studio, Never>] = [:]
     private static var symbolMasks: [String: [UInt8]] = [:]
     static let symbolMaskSide = 128
 
@@ -424,21 +425,18 @@ enum TrophyModelScene {
         stills[key]
     }
 
-    /// The object resting, facing the viewer, as a picture `key.pixels` square. One is rendered
-    /// at a time; asking again for one being rendered waits for it.
+    /// The object resting, facing the viewer, as a picture `key.pixels` square, drawn away from
+    /// the main thread; asking again for one being drawn waits for it.
     static func still(_ key: StillKey) async -> CGImage? {
         if let image = stills[key] { return image }
         if let task = stillTasks[key] { return await task.value }
-        let previous = lastStillTask
         let task = Task { @MainActor () -> CGImage? in
-            _ = await previous?.value
             let started = ContinuousClock.now
             let image = await renderStill(key)
             TrophyModelStats.shared.recordStill(ContinuousClock.now - started)
             return image
         }
         stillTasks[key] = task
-        lastStillTask = task
         let image = await task.value
         stillTasks[key] = nil
         if let image, stills[key] == nil {
@@ -451,6 +449,24 @@ enum TrophyModelScene {
         return image
     }
 
+    /// A kind's meshes for the stills, built once away from the main thread.
+    private static func stillMeshes(_ kind: TrophyModel.Kind) async -> [String: TrophyMeshData] {
+        if let task = stillParts[kind] { return await task.value }
+        let task = Task.detached(priority: .userInitiated) { TrophyModelGeometry.parts(of: kind) }
+        stillParts[kind] = task
+        return await task.value
+    }
+
+    /// The studio blurred for a roughness, built once away from the main thread.
+    private static func stillStudio(_ roughness: Float) async -> TrophyStillRenderer.Studio {
+        if let task = stillStudios[roughness] { return await task.value }
+        let task = Task.detached(priority: .userInitiated) {
+            TrophyStillRenderer.Studio(width: TrophyStillRenderer.studioWidth, roughness: roughness)
+        }
+        stillStudios[roughness] = task
+        return await task.value
+    }
+
     private static func renderStill(_ key: StillKey) async -> CGImage? {
         guard key.pixels > 0 else { return nil }
         var look = TrophyModelLook.still(key.tier)
@@ -461,8 +477,11 @@ enum TrophyModelScene {
         let kind = key.kind
         let pixels = key.pixels
         let supersampling = stillSupersampling
+        let parts = await stillMeshes(kind)
+        let studio = await stillStudio(look.roughness)
         let bytes = await Task.detached(priority: .userInitiated) {
-            TrophyStillRenderer.render(kind: kind, look: look, pixels: pixels, supersampling: supersampling)
+            TrophyStillRenderer.render(kind: kind, look: look, pixels: pixels, supersampling: supersampling,
+                                       parts: parts, studio: studio)
         }.value
         guard !bytes.isEmpty,
               let provider = CGDataProvider(data: Data(bytes) as CFData),
