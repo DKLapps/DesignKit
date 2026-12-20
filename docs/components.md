@@ -2535,21 +2535,23 @@ Since 9.5.0 · Apps: none yet
   A metal medal for the moment something is unlocked: it spins in, lands, and floats under the phone's tilt in front of its tier's light.
 
 ```swift
-init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true, rendering: TrophyRendering = .drawn)
+init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true)
+init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true, rendering: TrophyRendering)
 ```
 
 Anatomy:
 
 1. Light: a halo in the tier's colour; from silver up, rays turning slowly.
 2. Rim: the metal turning round the edge.
-3. Face: lit from the top left, the symbol struck into it, a band of light across it.
-4. Edge and back: the coin's thickness when it turns, rings on the back.
+3. Face: polished metal reflecting a studio, the symbol struck into it.
+4. Edge and back: the coin's milled edge when it turns, rings on the back.
 
 - Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.
-- The tier sets the metal and the light: bronze has a halo only, silver and up turning rays; a band of light slides across the metal as it turns.
+- The tier sets the metal and the light: bronze has a halo only, silver and up soft rays turning slowly.
 - It is a coin with an edge and a back: drag sideways to turn it, let go and it spins on and settles face up. Tap it three times quickly and it is tossed like a coin, landing on either side.
 - Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean, no toss; a drag still turns it; the beat stays.
-- rendering: .model makes the coin a real 3D object (RealityKit): metal reflecting a studio, built in code, no model files. .drawn (the default) draws it in 2D. Measure drawn vs 3D compares them on this device.
+- The coin is a real 3D object (RealityKit): metal reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves; isLive: false is a picture rendered once from it, for a shelf. Measure 3D times it on this device.
+- TrophyModels.prepare() builds the 3D objects' meshes, light and materials ahead: call it on a screen that may unlock something, and the first medal opens without a pause.
 
 - Do: Show it once, for something earned: a trophy, a summit, a goal reached.
 - Do: Let the tier mean something the app already counts (a trophy's grade, a goal's size).
@@ -2566,7 +2568,8 @@ Since 9.8.0 · Apps: none yet
   A metal trophy cup you can turn with a finger: handles, flutes and a struck symbol turn while the light stays on the metal.
 
 ```swift
-init(systemImage: String? = nil, tier: UnlockMedal.Tier, size: CGFloat = TrophyCupMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true, rendering: TrophyRendering = .drawn)
+init(systemImage: String? = nil, tier: UnlockMedal.Tier, size: CGFloat = TrophyCupMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true)
+init(systemImage: String? = nil, tier: UnlockMedal.Tier, size: CGFloat = TrophyCupMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true, rendering: TrophyRendering)
 ```
 
 Anatomy:
@@ -2576,15 +2579,15 @@ Anatomy:
 3. Stem and foot: a knot under the bowl, a stepped foot.
 4. Plinth: dark lacquer with a metal plaque on its front.
 
-- A body of revolution drawn as a stack of shaded discs: the metal keeps its light as it turns, the handles, flutes, symbol and plaque turn with it.
+- A real 3D object (RealityKit): the outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves.
 - Drag sideways to turn it; let go and it spins on with the finger and settles facing you. A tap spins it round once.
-- Live it spins in, glows in its tier's colour and leans with the phone; isLive: false draws it still for a shelf (TrophyShelf(style: .cup)).
+- Live it spins in, glows in its tier's colour and leans with the phone; isLive: false is a picture rendered once from it, for a shelf (TrophyShelf(style: .cup)).
 - Under Reduce Motion the cup is simply there and a tap does not spin it; a drag still turns it.
-- rendering: .model makes the cup a real 3D object (RealityKit): the same outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. .drawn (the default) draws it in 2D. Measure drawn vs 3D compares them on this device.
+- TrophyModels.prepare() builds the meshes, light and materials ahead, so the first cup opens without a pause. Measure 3D times it on this device.
 
 - Do: Use it where trophies are cups: a games tracker's trophies, a season's win.
 - Do: Open a cup large on a trophy's screen or in MomentOverlay, the same tier as on the shelf.
-- Don't: Don't make a grid of live cups: on a shelf they are drawn still.
+- Don't: Don't make a grid of live cups: each is a running 3D view. On a shelf they are still pictures.
 - Don't: Don't mix cups and medals for the same kind of award.
 
 ### TrophyShelf
