@@ -2287,7 +2287,7 @@ from 30 % of its size, lands with `HapticCue.celebrate` and a `.shine` sweep, th
 with the phone (the creature's tilt reading). A horizontal drag turns it (it settles face up);
 three quick taps toss it up like a coin, turning over, with a tick on the catch (`isInteractive:`,
 true; off on a still medal). Its `Tier` sets the metal and the light: `.bronze` a halo, `.silver`
-and up soft rays turning slowly (one angular gradient turned by a repeating animation, no blur).
+and up soft rays turning slowly (a conic Core Animation gradient under a radial fade, turned by a Core Animation rotation: no work for the app on any frame).
 Live (`isLive:`, true) it is a RealityKit object (the 3D medal and cup, below); `isLive: false` is a
 still picture of it, for a shelf. Decorative for VoiceOver (the moment's title speaks). Under
 Reduce Motion it is simply there and does not toss; a drag still turns it.

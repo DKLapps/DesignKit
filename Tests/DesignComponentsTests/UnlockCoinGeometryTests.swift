@@ -12,10 +12,11 @@ import SwiftUI
 @Suite("UnlockMedal coin")
 struct UnlockCoinGeometryTests {
     @Test func theRaysAreSoftPeaksRoundTheCircle() {
-        let stops = UnlockRayField.stops(count: 10, color: .white, opacity: 0.3)
+        let stops = UnlockRayField.stops(count: 10)
         #expect(stops.first?.location == 0)
         #expect(stops.last?.location == 1)
         #expect(zip(stops, stops.dropFirst()).allSatisfy { $0.location <= $1.location })
+        #expect(stops.map(\.level).max() == 1)
     }
 
     @Test func aLetGoSettlesFaceUpOnTheNearestTurn() {
