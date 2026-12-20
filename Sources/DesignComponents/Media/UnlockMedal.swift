@@ -9,6 +9,10 @@
 //  catch the light most). Made for `MomentOverlay`'s hero slot, which dims the screen, brings the title and the
 //  button, and closes it.
 //
+//  The coin is a real 3D object (`TrophyModel`, RealityKit; 3D only since the owner's choice of
+//  2026-12-20): live it is one `RealityView` that leans with the phone inside RealityKit; still
+//  (`isLive: false`, a shelf) it is a picture rendered once from the same object.
+//
 //  Under Reduce Motion or `.designKitMotion(false)` the medal is simply there: no spin, no rays
 //  turning, no tilt; the beat stays.
 //
@@ -62,15 +66,6 @@ public struct UnlockMedal: View {
             }
         }
 
-        /// How bright the light off the metal gets: polished gold and platinum the most.
-        var sheenStrength: Double {
-            switch self {
-            case .bronze: 0.35
-            case .silver: 0.55
-            case .gold: 0.6
-            case .platinum: 0.7
-            }
-        }
     }
 
     let systemImage: String
@@ -79,12 +74,12 @@ public struct UnlockMedal: View {
     let animatesOnAppear: Bool
     let isLive: Bool
     let isInteractive: Bool
-    let rendering: TrophyRendering
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
     @State private var landed = false
-    @State private var startDate = Date()
+    /// Whether the rays have been set turning.
+    @State private var raysTurning = false
     /// The turn round the upright axis, in degrees: the spin in, a finger's drag.
     @State private var yaw: Double = 0
     @State private var dragStartYaw: Double?
@@ -104,20 +99,18 @@ public struct UnlockMedal: View {
     ///   - tier: the metal and its light.
     ///   - size: the medal's diameter; the light around it takes about 1.8 times that.
     ///   - animatesOnAppear: spins in on its first appearance; `false` shows it landed.
-    ///   - isLive: the light around it and the lean with the phone; `false` draws the medal alone,
-    ///     still, in its own box, for a shelf of many (`TrophyShelf`).
+    ///   - isLive: a live 3D medal with the light around it that leans with the phone (one hero
+    ///     at a time); `false` is a picture of it, still, in its own box, for a shelf of many
+    ///     (`TrophyShelf`).
     ///   - isInteractive: a live medal turns under a finger's sideways drag and, tapped quickly
     ///     three times, is tossed like a coin.
-    ///   - rendering: `.drawn` (the default) draws the coin in 2D; `.model` makes it a real 3D
-    ///     object (RealityKit), for one hero at a time.
     public init(
         systemImage: String,
         tier: Tier,
         size: CGFloat = UnlockMedalMetrics.size,
         animatesOnAppear: Bool = true,
         isLive: Bool = true,
-        isInteractive: Bool = true,
-        rendering: TrophyRendering = .drawn
+        isInteractive: Bool = true
     ) {
         self.systemImage = systemImage
         self.tier = tier
@@ -125,7 +118,20 @@ public struct UnlockMedal: View {
         self.animatesOnAppear = animatesOnAppear && isLive
         self.isLive = isLive
         self.isInteractive = isInteractive && isLive
-        self.rendering = rendering
+    }
+
+    @available(*, deprecated, message: "UnlockMedal is 3D only: drop rendering:.")
+    public init(
+        systemImage: String,
+        tier: Tier,
+        size: CGFloat = UnlockMedalMetrics.size,
+        animatesOnAppear: Bool = true,
+        isLive: Bool = true,
+        isInteractive: Bool = true,
+        rendering: TrophyRendering
+    ) {
+        self.init(systemImage: systemImage, tier: tier, size: size, animatesOnAppear: animatesOnAppear,
+                  isLive: isLive, isInteractive: isInteractive)
     }
 
     private var allowsMotion: Bool { !reduceMotion && designKitMotion }
@@ -162,34 +168,25 @@ public struct UnlockMedal: View {
         .accessibilityHidden(true)
     }
 
-    /// The coin at its turn, leaning with the phone while it is live.
-    /// One view throughout: the timeline only pauses, so the coin is never put up anew when it
-    /// lands (a 3D coin would build again).
-    private var coin: some View {
-        let follows = isLive && allowsMotion && isLanded
-        return TimelineView(.animation(paused: !follows)) { _ in
-            let gaze = follows ? (CreatureTilt.shared.gaze ?? (x: 0, y: 0)) : (x: 0, y: 0)
-            coinBody(yaw: yaw + gaze.x * UnlockMedalMetrics.tiltDegrees,
-                     pitch: pitch - gaze.y * UnlockMedalMetrics.tiltDegrees)
+    /// The coin at its turn: live, a 3D object that leans with the phone once it has landed
+    /// (RealityKit turns it each frame, so SwiftUI does nothing while it leans); still, its
+    /// picture.
+    @ViewBuilder private var coin: some View {
+        if isLive {
+            let follows = allowsMotion && isLanded
+            TrophyModel(kind: .coin, yaw: yaw, pitch: pitch, tilt: follows ? UnlockMedalMetrics.tiltDegrees : 0,
+                        systemImage: systemImage, tier: tier, size: size)
+                .onChange(of: follows, initial: true) { _, on in follow(on) }
+                .onDisappear { follow(false) }
+        } else {
+            TrophyStill(kind: .coin, systemImage: systemImage, tier: tier, size: size)
         }
-        .onChange(of: follows, initial: true) { _, on in follow(on) }
-        .onDisappear { follow(false) }
     }
 
     private func follow(_ on: Bool) {
         guard on != tilting else { return }
         tilting = on
         if on { CreatureTilt.shared.start() } else { CreatureTilt.shared.stop() }
-    }
-
-    /// The coin drawn or as a 3D object.
-    @ViewBuilder private func coinBody(yaw: Double, pitch: Double) -> some View {
-        switch rendering {
-        case .drawn:
-            UnlockCoin(yaw: yaw, pitch: pitch, systemImage: systemImage, tier: tier, size: size)
-        case .model:
-            TrophyModel(kind: .coin, yaw: yaw, pitch: pitch, systemImage: systemImage, tier: tier, size: size)
-        }
     }
 
     // MARK: - Touch
@@ -242,172 +239,28 @@ public struct UnlockMedal: View {
     // MARK: - Light
 
     /// A soft halo and, from silver up, soft beams turning slowly behind the medal. Both reach
-    /// past the medal's box and fade out with no edge.
+    /// past the medal's box and fade out with no edge. The beams are one gradient drawn once and
+    /// turned as a whole by a repeating animation: no blur and nothing redrawn while they turn.
     private var light: some View {
         ZStack {
             if tier.rays > 0 {
-                TimelineView(.animation(paused: !allowsMotion)) { context in
-                    let turn = allowsMotion ? context.date.timeIntervalSince(startDate) * UnlockMedalMetrics.raysDegreesPerSecond : 0
-                    UnlockRays(count: tier.rays)
-                        .fill(tier.glow.opacity(UnlockMedalMetrics.rayOpacity))
-                        .rotationEffect(.degrees(turn))
-                        .frame(width: size * UnlockMedalMetrics.raysReach * 2, height: size * UnlockMedalMetrics.raysReach * 2)
-                        .blur(radius: size * UnlockMedalMetrics.raysBlur)
-                        .mask(RadialGradient(stops: [
-                            .init(color: .clear, location: 0.3),
-                            .init(color: .white, location: 0.45),
-                            .init(color: .white.opacity(0.35), location: 0.72),
-                            .init(color: .clear, location: 1),
-                        ], center: .center, startRadius: 0, endRadius: size * UnlockMedalMetrics.raysReach))
-                }
+                UnlockRayField(count: tier.rays, color: tier.glow, opacity: UnlockMedalMetrics.rayOpacity,
+                               reach: size * UnlockMedalMetrics.raysReach)
+                    .rotationEffect(.degrees(raysTurning ? 360 : 0))
+                    .animation(raysTurning ? .linear(duration: 360 / UnlockMedalMetrics.raysDegreesPerSecond)
+                        .repeatForever(autoreverses: false) : nil, value: raysTurning)
             }
             UnlockGlow(color: tier.glow, radius: size * UnlockMedalMetrics.glowRadius, strength: 0.5)
         }
         .allowsHitTesting(false)
         .opacity(isLanded ? 1 : 0)
         .scaleEffect(isLanded ? 1 : 0.6)
+        .onChange(of: allowsMotion, initial: true) { _, on in raysTurning = on }
     }
 }
 
-/// The medal as a coin seen at a turn: its face foreshortened, the milled edge showing beside it,
-/// the back when it has turned over, a band of light sliding across the metal as it turns.
-/// Animatable, so a spring between two turns passes through every angle.
-struct UnlockCoin: View, Animatable {
-    var yaw: Double
-    var pitch: Double
-    let systemImage: String
-    let tier: UnlockMedal.Tier
-    let size: CGFloat
-
-    var animatableData: AnimatablePair<Double, Double> {
-        get { AnimatablePair(yaw, pitch) }
-        set { yaw = newValue.first; pitch = newValue.second }
-    }
-
-    var body: some View {
-        let view = UnlockCoinGeometry.look(yaw: yaw, pitch: pitch)
-        let thickness = size * UnlockMedalMetrics.thickness
-        let metal = tier.metal
-        let layers = UnlockMedalMetrics.edgeLayers
-        ZStack {
-            // The edge: discs of the rim's darker metal stacked back from the face.
-            ForEach(0..<layers, id: \.self) { index in
-                let depth = CGFloat(layers - index) / CGFloat(layers)
-                Circle()
-                    .fill(index % 2 == 0 ? metal[2] : metal[1].mix(with: metal[2], by: 0.5))
-                    .frame(width: size, height: size)
-                    .scaleEffect(x: view.scaleX, y: view.scaleY)
-                    .offset(x: -view.edgeX * thickness * depth, y: -view.edgeY * thickness * depth)
-            }
-            Group {
-                if view.showsBack {
-                    UnlockMedalFace(systemImage: nil, tier: tier, size: size, sheen: view.sheen)
-                } else {
-                    UnlockMedalFace(systemImage: systemImage, tier: tier, size: size, sheen: view.sheen)
-                }
-            }
-            .scaleEffect(x: view.scaleX, y: view.scaleY)
-        }
-        .frame(width: size, height: size)
-        .shadow(color: metal[2].opacity(0.45), radius: size * 0.08, y: size * 0.05)
-    }
-}
-
-/// One face of the medal: the rim, the face a step in, the symbol struck in (or, on the back,
-/// rings turned into the metal), and the light across it.
-struct UnlockMedalFace: View {
-    let systemImage: String?
-    let tier: UnlockMedal.Tier
-    let size: CGFloat
-    /// Where the light's band crosses the face, -1…1 from the leading edge to the trailing.
-    let sheen: Double
-
-    var body: some View {
-        let metal = tier.metal
-        ZStack {
-            // The rim: the metal turning round the edge.
-            Circle()
-                .fill(AngularGradient(colors: [metal[0], metal[2], metal[1], metal[0], metal[2], metal[0]],
-                                      center: .center))
-            // The face, a step in from the rim, lit from the top left.
-            Circle()
-                .fill(LinearGradient(colors: [metal[0], metal[1], metal[2]],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .padding(size * UnlockMedalMetrics.rimWidth)
-                .overlay(
-                    Circle()
-                        .strokeBorder(LinearGradient(colors: [metal[2].opacity(0.8), metal[0]],
-                                                     startPoint: .topLeading, endPoint: .bottomTrailing),
-                                      lineWidth: 1.5)
-                        .padding(size * UnlockMedalMetrics.rimWidth)
-                )
-            if let systemImage {
-                // The symbol, struck in: dark metal with a light edge under it.
-                Icon(source: .sfSymbol(systemImage),
-                     style: .glyph(size * UnlockMedalMetrics.symbolScale, tint: .monochrome(metal[2])))
-                    .shadow(color: metal[0].opacity(0.9), radius: 0, x: 0, y: 1.5)
-                    .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: -1)
-            } else {
-                // The back: rings turned into the metal.
-                ForEach(1..<4, id: \.self) { ring in
-                    Circle()
-                        .strokeBorder(metal[2].opacity(0.35), lineWidth: 1)
-                        .padding(size * (UnlockMedalMetrics.rimWidth + 0.08 * CGFloat(ring)))
-                }
-            }
-            sheenBand
-        }
-        .frame(width: size, height: size)
-    }
-
-    /// Light off polished metal: a soft wide band and a narrow bright core, slanting across the
-    /// face, in the metal's own lightest tone.
-    private var sheenBand: some View {
-        let centre = 0.5 + sheen * 0.45
-        let soft = UnlockMedalMetrics.sheenSoft
-        let core = UnlockMedalMetrics.sheenCore
-        let tone = tier.metal[0]
-        return Circle()
-            .fill(LinearGradient(stops: [
-                .init(color: tone.opacity(0), location: max(0, centre - soft)),
-                .init(color: tone.opacity(0.35), location: max(0, centre - core)),
-                .init(color: .white.opacity(tier.sheenStrength), location: centre),
-                .init(color: tone.opacity(0.35), location: min(1, centre + core)),
-                .init(color: tone.opacity(0), location: min(1, centre + soft)),
-            ], startPoint: .topLeading, endPoint: .bottomTrailing))
-            .blendMode(.screen)
-            .allowsHitTesting(false)
-    }
-}
-
-/// How the coin looks at a turn; pure, so the tests can check it.
+/// When a drag lets go, where the medal comes to rest; pure, so the tests can check it.
 enum UnlockCoinGeometry {
-    struct Look: Equatable {
-        /// The face's width and height against a coin seen straight on.
-        var scaleX: CGFloat
-        var scaleY: CGFloat
-        /// Which way and how much the edge shows, -1…1 on each axis.
-        var edgeX: CGFloat
-        var edgeY: CGFloat
-        var showsBack: Bool
-        /// Where the light crosses the face, -1…1.
-        var sheen: Double
-    }
-
-    static func look(yaw: Double, pitch: Double) -> Look {
-        let y = yaw * .pi / 180
-        let p = pitch * .pi / 180
-        let minimum = UnlockMedalMetrics.minimumScale
-        return Look(
-            scaleX: max(CGFloat(abs(cos(y))), minimum),
-            scaleY: max(CGFloat(abs(cos(p))), minimum),
-            edgeX: CGFloat(sin(y)),
-            edgeY: CGFloat(sin(p)),
-            showsBack: cos(y) * cos(p) < 0,
-            sheen: UnlockMedalMetrics.restingSheen + sin(y) * 0.8 - sin(p) * 0.5
-        )
-    }
-
     /// The nearest whole turn to `yaw`, where the medal shows its face.
     static func restingYaw(after yaw: Double) -> Double {
         (yaw / 360).rounded() * 360
@@ -437,24 +290,46 @@ struct UnlockGlow: View {
     }
 }
 
-/// Thin wedges from the centre, evenly round the circle.
-struct UnlockRays: Shape {
+/// Soft beams from the centre, evenly round the circle: an angular gradient with a soft peak
+/// in each slice, faded out towards its edge, flattened into one layer so turning it redraws
+/// nothing.
+struct UnlockRayField: View {
     let count: Int
+    let color: Color
+    /// The beams' opacity at their brightest.
+    let opacity: Double
+    /// How far they reach from the centre.
+    let reach: CGFloat
 
-    func path(in rect: CGRect) -> Path {
-        let centre = CGPoint(x: rect.midX, y: rect.midY)
-        let radius = hypot(rect.width, rect.height) / 2
-        let step = 2 * Double.pi / Double(max(count, 1))
-        let half = step * UnlockMedalMetrics.rayShare / 2
-        return Path { path in
-            for index in 0..<count {
-                let angle = Double(index) * step
-                path.move(to: centre)
-                path.addArc(center: centre, radius: radius, startAngle: .radians(angle - half),
-                            endAngle: .radians(angle + half), clockwise: false)
-                path.closeSubpath()
+    var body: some View {
+        Circle()
+            .fill(AngularGradient(stops: Self.stops(count: count, color: color, opacity: opacity), center: .center))
+            .frame(width: reach * 2, height: reach * 2)
+            .mask(RadialGradient(stops: [
+                .init(color: .clear, location: 0.3),
+                .init(color: .white, location: 0.45),
+                .init(color: .white.opacity(0.35), location: 0.72),
+                .init(color: .clear, location: 1),
+            ], center: .center, startRadius: 0, endRadius: reach))
+            .drawingGroup()
+    }
+
+    /// Clear between the beams, rising softly to each beam's middle and falling again.
+    static func stops(count: Int, color: Color, opacity: Double) -> [Gradient.Stop] {
+        let count = max(count, 1)
+        let slice = 1 / Double(count)
+        let half = UnlockMedalMetrics.rayShare / 2
+        let profile: [(at: Double, level: Double)] = [
+            (0, 0), (0.5 - half, 0), (0.5 - half * 0.45, 0.5), (0.5, 1), (0.5 + half * 0.45, 0.5), (0.5 + half, 0),
+        ]
+        var stops: [Gradient.Stop] = []
+        for index in 0..<count {
+            for point in profile {
+                stops.append(.init(color: color.opacity(opacity * point.level), location: (Double(index) + point.at) * slice))
             }
         }
+        stops.append(.init(color: color.opacity(0), location: 1))
+        return stops
     }
 }
 
@@ -465,15 +340,8 @@ public enum UnlockMedalMetrics {
     static let lightScale: CGFloat = 1.8
     static let rimWidth: CGFloat = 0.07
     static let symbolScale: CGFloat = 0.42
-    /// The coin's thickness against its diameter, and the discs its edge is drawn with.
+    /// The coin's thickness against its diameter.
     static let thickness: CGFloat = 0.09
-    static let edgeLayers = 8
-    /// Edge on, the face keeps this much width, so it never vanishes into a line.
-    static let minimumScale: CGFloat = 0.04
-    /// The light's band: where it rests, its soft width and its bright core, along the diagonal.
-    static let restingSheen: Double = -0.35
-    static let sheenSoft: Double = 0.32
-    static let sheenCore: Double = 0.08
     /// A drag of one point turns the medal this many degrees.
     static let degreesPerPoint: Double = 0.9
     static let dragSlop: CGFloat = 8
@@ -493,12 +361,11 @@ public enum UnlockMedalMetrics {
     static let spinDelay: Double = 0.15
     static let raysDegreesPerSecond: Double = 8
     /// Each ray's share of its slice of the circle.
-    static let rayShare: Double = 0.3
-    /// How far the rays reach from the middle against the medal's diameter, how soft they are
-    /// and how strong; how far the halo reaches.
+    static let rayShare: Double = 0.36
+    /// How far the rays reach from the middle against the medal's diameter and how strong; how
+    /// far the halo reaches.
     static let raysReach: CGFloat = 1.15
-    static let raysBlur: CGFloat = 0.035
-    static let rayOpacity: Double = 0.28
+    static let rayOpacity: Double = 0.3
     static let glowRadius: CGFloat = 1.05
     /// The largest lean with the phone.
     static let tiltDegrees: Double = 14

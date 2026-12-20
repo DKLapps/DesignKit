@@ -2,15 +2,15 @@
 //  TrophyCup.swift
 //  DesignKit
 //
-//  A trophy cup as a 3D object (the owner's ask for Platina, 2026-12-16): a metal cup on a stem
-//  and a dark plinth, two handles, flutes down the bowl, a symbol struck on its front and a
-//  plaque on the plinth. It is a body of revolution drawn as a stack of shaded discs, so the
-//  light on the metal stays where the light is while the cup turns; the handles, the flutes, the
-//  symbol and the plaque turn with it. A sideways drag turns it and it settles facing you; a tap
-//  spins it round once. The same tiers as `UnlockMedal`.
+//  A trophy cup as a 3D object (the owner's ask for Platina, 2026-12-16; a real RealityKit object,
+//  `TrophyModel`, and 3D only since 2026-12-20): a metal cup on a stem and a dark plinth, two
+//  handles, flutes down the bowl, a symbol struck on its front and a plaque on the plinth. A
+//  sideways drag turns it and it settles facing you; a tap spins it round once. The same tiers
+//  as `UnlockMedal`.
 //
 //  Live (`isLive`, the hero of an unlock or a trophy's screen) it spins in, glows, leans with the
-//  phone and takes a finger; still (`isLive: false`, a shelf of many) it is a picture. Under
+//  phone and takes a finger; still (`isLive: false`, a shelf of many) it is a picture rendered
+//  once from the same object. Under
 //  Reduce Motion it is simply there and a tap does not spin it; a drag still turns it.
 //
 
@@ -34,7 +34,6 @@ public struct TrophyCup: View {
     let animatesOnAppear: Bool
     let isLive: Bool
     let isInteractive: Bool
-    let rendering: TrophyRendering
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
@@ -52,19 +51,17 @@ public struct TrophyCup: View {
     ///   - tier: the metal.
     ///   - size: the cup's height; it is `TrophyCupMetrics.widthRatio` of that wide.
     ///   - animatesOnAppear: spins in on its first appearance; `false` shows it standing.
-    ///   - isLive: the glow behind it and the lean with the phone; `false` draws the cup alone,
-    ///     still, for a shelf of many (`TrophyShelf(style: .cup)`).
+    ///   - isLive: a live 3D cup with the glow behind it that leans with the phone (one hero at
+    ///     a time); `false` is a picture of it, still, for a shelf of many
+    ///     (`TrophyShelf(style: .cup)`).
     ///   - isInteractive: a live cup turns under a sideways drag and spins round on a tap.
-    ///   - rendering: `.drawn` (the default) draws the cup in 2D; `.model` makes it a real 3D
-    ///     object (RealityKit), for one hero at a time.
     public init(
         systemImage: String? = nil,
         tier: UnlockMedal.Tier,
         size: CGFloat = TrophyCupMetrics.size,
         animatesOnAppear: Bool = true,
         isLive: Bool = true,
-        isInteractive: Bool = true,
-        rendering: TrophyRendering = .drawn
+        isInteractive: Bool = true
     ) {
         self.systemImage = systemImage
         self.tier = tier
@@ -72,7 +69,20 @@ public struct TrophyCup: View {
         self.animatesOnAppear = animatesOnAppear && isLive
         self.isLive = isLive
         self.isInteractive = isInteractive && isLive
-        self.rendering = rendering
+    }
+
+    @available(*, deprecated, message: "TrophyCup is 3D only: drop rendering:.")
+    public init(
+        systemImage: String? = nil,
+        tier: UnlockMedal.Tier,
+        size: CGFloat = TrophyCupMetrics.size,
+        animatesOnAppear: Bool = true,
+        isLive: Bool = true,
+        isInteractive: Bool = true,
+        rendering: TrophyRendering
+    ) {
+        self.init(systemImage: systemImage, tier: tier, size: size, animatesOnAppear: animatesOnAppear,
+                  isLive: isLive, isInteractive: isInteractive)
     }
 
     private var allowsMotion: Bool { !reduceMotion && designKitMotion }
@@ -106,34 +116,27 @@ public struct TrophyCup: View {
         .accessibilityHidden(true)
     }
 
-    /// The cup at its turn, leaning with the phone once it has landed. One view throughout: the
-    /// timeline only pauses, so the cup is never put up anew when it lands (a 3D cup would
-    /// build again, and both showed for a moment).
-    private var cup: some View {
-        let follows = isLive && allowsMotion && isLanded
-        return TimelineView(.animation(paused: !follows)) { _ in
-            let gaze = follows ? (CreatureTilt.shared.gaze ?? (x: 0, y: 0)) : (x: 0, y: 0)
-            cupBody(yaw: yaw + gaze.x * TrophyCupMetrics.tiltDegrees, light: gaze.x * 0.25)
+    /// The cup at its turn on its shadow: live, a 3D object that leans with the phone once it
+    /// has landed (RealityKit turns it each frame, so SwiftUI does nothing while it leans);
+    /// still, its picture.
+    @ViewBuilder private var cup: some View {
+        if isLive {
+            let follows = allowsMotion && isLanded
+            TrophyModel(kind: .cup, yaw: yaw, pitch: 0, tilt: follows ? TrophyCupMetrics.tiltDegrees : 0,
+                        systemImage: systemImage, tier: tier, size: size)
+                .background { TrophyCupFloorShadow(size: size) }
+                .onChange(of: follows, initial: true) { _, on in follow(on) }
+                .onDisappear { follow(false) }
+        } else {
+            TrophyStill(kind: .cup, systemImage: systemImage, tier: tier, size: size)
+                .background { TrophyCupFloorShadow(size: size) }
         }
-        .onChange(of: follows, initial: true) { _, on in follow(on) }
-        .onDisappear { follow(false) }
     }
 
     private func follow(_ on: Bool) {
         guard on != tilting else { return }
         tilting = on
         if on { CreatureTilt.shared.start() } else { CreatureTilt.shared.stop() }
-    }
-
-    /// The cup drawn or as a 3D object; the 3D cup on the same shadow as the drawn one.
-    @ViewBuilder private func cupBody(yaw: Double, light: Double) -> some View {
-        switch rendering {
-        case .drawn:
-            TrophyCupBody(yaw: yaw, light: light, systemImage: systemImage, tier: tier, size: size)
-        case .model:
-            TrophyModel(kind: .cup, yaw: yaw, pitch: 0, systemImage: systemImage, tier: tier, size: size)
-                .background { TrophyCupFloorShadow(size: size) }
-        }
     }
 
     /// A soft glow of the tier's metal behind the cup, wider than the cup's box and fading out
@@ -179,182 +182,7 @@ public struct TrophyCup: View {
     }
 }
 
-/// The cup drawn at a turn. Animatable, so a spring between two turns passes every angle.
-struct TrophyCupBody: View, Animatable {
-    var yaw: Double
-    /// Where the light falls across the metal, -1…1 against its resting place (the phone's tilt).
-    var light: Double
-    let systemImage: String?
-    let tier: UnlockMedal.Tier
-    let size: CGFloat
-
-    var animatableData: Double {
-        get { yaw }
-        set { yaw = newValue }
-    }
-
-    private enum Symbol: Hashable { case dark, light }
-
-    var body: some View {
-        Canvas { context, canvas in
-            draw(in: &context, canvas: canvas)
-        } symbols: {
-            if let systemImage {
-                Icon(source: .sfSymbol(systemImage),
-                     style: .glyph(size * TrophyCupMetrics.symbolScale, tint: .monochrome(tier.metal[2])))
-                    .tag(Symbol.dark)
-                Icon(source: .sfSymbol(systemImage),
-                     style: .glyph(size * TrophyCupMetrics.symbolScale, tint: .monochrome(tier.metal[0])))
-                    .tag(Symbol.light)
-            }
-        }
-        .frame(width: size * TrophyCupMetrics.widthRatio, height: size)
-    }
-
-    private func draw(in context: inout GraphicsContext, canvas: CGSize) {
-        let s = size
-        let cx = canvas.width / 2
-        let k = TrophyCupGeometry.ellipseRatio
-        let metal = tier.metal
-        let cupShade = Self.shading(metal, strength: tier.sheenStrength, light: light)
-        let baseShade = Self.shading(TrophyCupMetrics.plinth, strength: 0.28, light: light)
-        let handles = [yaw + 90, yaw - 90].map { TrophyCupGeometry.handle(angle: $0) }
-
-        // The floor shadow.
-        let floorY = CGFloat(TrophyCupGeometry.bottom) * s
-        let plinthR = CGFloat(TrophyCupGeometry.radius(at: TrophyCupGeometry.bottom - 0.01)) * s
-        context.fill(Path(ellipseIn: CGRect(x: cx - plinthR * 1.15, y: floorY - plinthR * k * 0.9,
-                                            width: plinthR * 2.3, height: plinthR * k * 2.2)),
-                     with: .color(.black.opacity(0.22)))
-
-        // Handles behind the bowl.
-        for handle in handles where handle.depth < 0 {
-            strokeHandle(handle, in: &context, cx: cx, metal: metal, behind: true)
-        }
-
-        // The body: discs from the bottom up, each shaded across; a step's top face lighter.
-        let step = Double(0.75 / s)
-        var y = TrophyCupGeometry.bottom
-        while y >= TrophyCupGeometry.rimTop {
-            let r = CGFloat(TrophyCupGeometry.radius(at: y))
-            if r > 0 {
-                let isBase = y >= TrophyCupGeometry.plinthTop
-                let isTopFace = CGFloat(TrophyCupGeometry.radius(at: y - step)) < r - 0.006
-                let centreY = CGFloat(y) * s
-                let rect = CGRect(x: cx - r * s, y: centreY - r * k * s, width: r * 2 * s, height: r * k * 2 * s)
-                let shade: Gradient
-                if isTopFace {
-                    shade = isBase ? Gradient(colors: [TrophyCupMetrics.plinth[0], TrophyCupMetrics.plinth[1]])
-                                   : Gradient(colors: [metal[0], metal[1]])
-                } else {
-                    shade = isBase ? baseShade : cupShade
-                }
-                context.fill(Path(ellipseIn: rect),
-                             with: .linearGradient(shade,
-                                                   startPoint: CGPoint(x: rect.minX, y: rect.midY),
-                                                   endPoint: CGPoint(x: rect.maxX, y: rect.midY)))
-            }
-            y -= step
-        }
-
-        // The rim and the inside of the bowl.
-        let lip = CGFloat(TrophyCupGeometry.radius(at: TrophyCupGeometry.rimTop)) * s
-        let rimY = CGFloat(TrophyCupGeometry.rimTop) * s
-        context.fill(Path(ellipseIn: CGRect(x: cx - lip, y: rimY - lip * k, width: lip * 2, height: lip * k * 2)),
-                     with: .linearGradient(Gradient(colors: [metal[0], metal[1]]),
-                                           startPoint: CGPoint(x: cx - lip, y: rimY), endPoint: CGPoint(x: cx + lip, y: rimY)))
-        let inner = lip * TrophyCupMetrics.innerRatio
-        context.fill(Path(ellipseIn: CGRect(x: cx - inner, y: rimY - inner * k, width: inner * 2, height: inner * k * 2)),
-                     with: .linearGradient(Gradient(colors: [metal[2], metal[2].mix(with: metal[1], by: 0.5), metal[1]]),
-                                           startPoint: CGPoint(x: cx, y: rimY - inner * k),
-                                           endPoint: CGPoint(x: cx, y: rimY + inner * k)))
-
-        // Flutes down the bowl, turning with it.
-        for index in 0..<TrophyCupMetrics.flutes {
-            let angle = yaw + Double(index) * 360 / Double(TrophyCupMetrics.flutes)
-            let facing = cos(angle * .pi / 180)
-            guard facing > 0.05 else { continue }
-            var path = Path()
-            for (i, fy) in stride(from: TrophyCupMetrics.fluteTop, through: TrophyCupMetrics.fluteBottom, by: 0.01).enumerated() {
-                let p = TrophyCupGeometry.project(radius: TrophyCupGeometry.radius(at: fy), y: fy, angle: angle)
-                let point = CGPoint(x: cx + CGFloat(p.x) * s, y: CGFloat(p.y) * s)
-                if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
-            }
-            context.stroke(path, with: .color(metal[2].opacity(0.35 * facing)), lineWidth: max(0.75, s * 0.006))
-            context.stroke(path.offsetBy(dx: -max(0.75, s * 0.006), dy: 0),
-                           with: .color(metal[0].opacity(0.45 * facing)), lineWidth: max(0.5, s * 0.004))
-        }
-
-        // The symbol struck on the front, foreshortened as it turns.
-        let front = TrophyCupGeometry.project(radius: TrophyCupGeometry.radius(at: TrophyCupMetrics.symbolY),
-                                              y: TrophyCupMetrics.symbolY, angle: yaw)
-        if front.depth > 0.12,
-           let dark = context.resolveSymbol(id: Symbol.dark),
-           let lit = context.resolveSymbol(id: Symbol.light) {
-            var face = context
-            face.opacity = min(1, (front.depth - 0.12) * 4)
-            face.translateBy(x: cx + CGFloat(front.x) * s, y: CGFloat(front.y) * s)
-            face.scaleBy(x: CGFloat(front.depth), y: 1)
-            face.draw(lit, at: CGPoint(x: 0, y: 1.2))
-            face.draw(dark, at: .zero)
-        }
-
-        // The plaque on the plinth.
-        let plaque = TrophyCupGeometry.project(radius: TrophyCupGeometry.radius(at: TrophyCupMetrics.plaqueY),
-                                               y: TrophyCupMetrics.plaqueY, angle: yaw)
-        if plaque.depth > 0.05 {
-            let w = TrophyCupMetrics.plaqueWidth * s * CGFloat(plaque.depth)
-            let h = TrophyCupMetrics.plaqueHeight * s
-            let rect = CGRect(x: cx + CGFloat(plaque.x) * s - w / 2, y: CGFloat(plaque.y) * s - h / 2, width: w, height: h)
-            context.fill(Path(roundedRect: rect, cornerRadius: h * 0.15),
-                         with: .linearGradient(Gradient(colors: [metal[0], metal[1], metal[2]]),
-                                               startPoint: CGPoint(x: rect.minX, y: rect.minY),
-                                               endPoint: CGPoint(x: rect.maxX, y: rect.maxY)))
-        }
-
-        // Handles in front of the bowl.
-        for handle in handles where handle.depth >= 0 {
-            strokeHandle(handle, in: &context, cx: cx, metal: metal, behind: false)
-        }
-    }
-
-    private func strokeHandle(_ handle: TrophyCupGeometry.Handle, in context: inout GraphicsContext,
-                              cx: CGFloat, metal: [Color], behind: Bool) {
-        let s = size
-        var path = Path()
-        for (i, point) in handle.points.enumerated() {
-            let p = CGPoint(x: cx + point.x * s, y: point.y * s)
-            if i == 0 { path.move(to: p) } else { path.addLine(to: p) }
-        }
-        let width = TrophyCupMetrics.handleWidth * s
-        let style = StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
-        context.stroke(path, with: .color(metal[2]), style: style)
-        context.stroke(path, with: .color(behind ? metal[2].mix(with: metal[1], by: 0.4) : metal[1]),
-                       style: StrokeStyle(lineWidth: width * 0.7, lineCap: .round, lineJoin: .round))
-        if !behind {
-            context.stroke(path.offsetBy(dx: -width * 0.15, dy: -width * 0.1), with: .color(metal[0]),
-                           style: StrokeStyle(lineWidth: width * 0.25, lineCap: .round, lineJoin: .round))
-        }
-    }
-
-    /// Light across a turned metal surface: dark at the sides, bright where the light falls a
-    /// little left of the middle, a narrow white glint in it.
-    static func shading(_ metal: [Color], strength: Double, light: Double) -> Gradient {
-        let centre = min(0.7, max(0.2, 0.36 + light * 0.2))
-        return Gradient(stops: [
-            .init(color: metal[2], location: 0),
-            .init(color: metal[1], location: max(0, centre - 0.2)),
-            .init(color: metal[0], location: centre - 0.05),
-            .init(color: metal[0].mix(with: .white, by: strength), location: centre),
-            .init(color: metal[0], location: centre + 0.06),
-            .init(color: metal[1], location: centre + 0.3),
-            .init(color: metal[2], location: 0.92),
-            .init(color: metal[1].mix(with: metal[2], by: 0.5), location: 1),
-        ])
-    }
-}
-
-/// The soft shadow the cup stands on, where the drawn cup puts it.
+/// The soft shadow the cup stands on, under its plinth.
 struct TrophyCupFloorShadow: View {
     let size: CGFloat
 
@@ -422,7 +250,7 @@ enum TrophyCupGeometry {
     }
 
     /// A handle's centre line in its own plane: its distance from the axis and its height, from
-    /// under the rim out and down to the bowl. The drawn cup and the 3D model share it.
+    /// under the rim out and down to the bowl. The silhouette and the 3D model share it.
     static func handleCurve(steps: Int) -> [(rho: Double, y: Double)] {
         let p0 = (0.285, 0.18), p1 = (0.50, 0.13), p2 = (0.47, 0.42), p3 = (0.17, 0.44)
         return (0...steps).map { step in

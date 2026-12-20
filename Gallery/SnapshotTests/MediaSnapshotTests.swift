@@ -96,17 +96,18 @@ extension ComponentSnapshots {
             )
         }
 
-        /// A trophy cup in its four tiers (9.8.0), standing, live with its glow.
+        /// A trophy cup in its four tiers (9.8.0), still: the pictures rendered from the 3D cup
+        /// (a live one is a running RealityKit view, which a snapshot does not capture).
         @Test func trophyCup() async {
             await assertComponentSnapshot(
                 VStack(spacing: 0) {
                     HStack(spacing: 0) {
-                        TrophyCup(systemImage: "star.fill", tier: .bronze, size: 110, animatesOnAppear: false)
-                        TrophyCup(systemImage: "star.fill", tier: .silver, size: 110, animatesOnAppear: false)
+                        TrophyCup(systemImage: "star.fill", tier: .bronze, size: 110, isLive: false)
+                        TrophyCup(systemImage: "star.fill", tier: .silver, size: 110, isLive: false)
                     }
                     HStack(spacing: 0) {
-                        TrophyCup(systemImage: "star.fill", tier: .gold, size: 110, animatesOnAppear: false)
-                        TrophyCup(tier: .platinum, size: 110, animatesOnAppear: false)
+                        TrophyCup(systemImage: "star.fill", tier: .gold, size: 110, isLive: false)
+                        TrophyCup(tier: .platinum, size: 110, isLive: false)
                     }
                 }
                 .frame(maxWidth: .infinity),
@@ -122,7 +123,7 @@ extension ComponentSnapshots {
                     message: "Follow your games and see what is next.",
                     orbit: ["trophy.fill", "gamecontroller.fill", "star.fill", "flame.fill", "bolt.fill"]
                 ) {
-                    UnlockMedal(systemImage: "trophy.fill", tier: .platinum, size: 150, animatesOnAppear: false)
+                    UnlockMedal(systemImage: "trophy.fill", tier: .platinum, size: 150, isLive: false)
                 } footer: {
                     DSButton("Get started", fullWidth: true) {}
                 }
@@ -147,17 +148,17 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(VoiceConversationSkeleton().frame(height: 640), named: "skeleton")
         }
 
-        /// The wow plan's unlock (9.5.0): the four tiers, landed.
+        /// The wow plan's unlock (9.5.0): the four tiers, still pictures of the 3D medal.
         @Test func unlockMedal() async {
             await assertComponentSnapshot(
                 VStack(spacing: 0) {
                     HStack(spacing: 0) {
-                        UnlockMedal(systemImage: "trophy.fill", tier: .bronze, size: 90, animatesOnAppear: false)
-                        UnlockMedal(systemImage: "trophy.fill", tier: .silver, size: 90, animatesOnAppear: false)
+                        UnlockMedal(systemImage: "trophy.fill", tier: .bronze, size: 90, isLive: false)
+                        UnlockMedal(systemImage: "trophy.fill", tier: .silver, size: 90, isLive: false)
                     }
                     HStack(spacing: 0) {
-                        UnlockMedal(systemImage: "trophy.fill", tier: .gold, size: 90, animatesOnAppear: false)
-                        UnlockMedal(systemImage: "trophy.fill", tier: .platinum, size: 90, animatesOnAppear: false)
+                        UnlockMedal(systemImage: "trophy.fill", tier: .gold, size: 90, isLive: false)
+                        UnlockMedal(systemImage: "trophy.fill", tier: .platinum, size: 90, isLive: false)
                     }
                 }
                 .frame(maxWidth: .infinity),

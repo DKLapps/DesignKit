@@ -42,7 +42,7 @@
 |---|---|
 | `DesignTokens` | `AppColors` (grouped `Text` / `Background` / `Status` / `Border` since 1.6.0, roles since 8.21.0, `pale(_:)`, `readable(_:)`, `Data` and `Palette` 3.7.0), `AppSpacing`, `AppRadius`, `AppIconSize`, `AppLayout` (a large screen's column and card grid, 8.13.0; its side column, 8.15.0), `AppTypography`, `AppAnimation` (+ `AppMotion`: springs by purpose, `MotionBudget`, `designKitMotion`, 2.2.0), `AppModifiers` (`cardStyle`, `formCardStyle`, `filterChipStyle`, paddings, `readableWidth` 8.13.0, `chartAppear`, `staggeredEntrance`, `softScrollEdges` 5.4.0, inline field styles), `SurfaceStyle` with `.surfaceStyle(_:)` (8.12.0, glass or a grey fill), `Background.container` / `.containerStrong` (8.21.0) and `.surfaceBackground` (8.20.0), `DSButtonStyle` (`.dsButton`, 2.0.0; `.bounce`), `AmbientMotionGate`, `DesignKitTheme` (`accent`, `surface`, `symbols`), `SymbolSet` (8.29.0), `DesignKitFonts` (Inter) |
 | `DesignSupport` | `IconSource`, `IconStyle`/`IconTint`, `Icon` (a brand logo is `Icon(source: .brandService(name))`; `BrandLogoView` was removed in 2.0.0), `Formatting`, `AmountFormatter`, `AmountDisplayConfiguration`, `AmountInputFormatting`, `ExpressionEvaluator`, `CurrencyInfo`, `RecentSearches` and `SearchMatch` (search suggestions, 3.5.0), `Formatting.relativeTime` / `elapsedTime` / `clockTime` / `dayTitle` (8.9.0), `AccessibilityAnnouncer` and `.voiceOverAnnouncement` (8.9.0), `HapticManager`, `HapticCue` (haptics by meaning, 2.3.0), `DominantColorExtractor`, the Phosphor symbol catalog with `DesignKitSymbols`, `Image(symbol:)`, `UIImage.symbol(_:)` and the `symbol:` labels (8.29.0, "Symbol sets" in §3), host hooks (`DesignKitLogoLoader`, `DesignKitPhotoLoader` (3.1.0), `DesignKitCurrencyConverter`), `amountsHidden` (1.7.0), `matchedTransitionSourceIfPresent`, `swipeActionsContainerIfAvailable` |
-| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included); since 9.5.0 the wow plan's pieces: `HeroValueChart` (a hero value under the finger) and `UnlockMedal` (the hero of an unlock); since 9.6.0 `StoryPlayer` with its slides (a recap as stories), `TrophyShelf` (a collection of medals), `CardStack` (accounts as a stack of cards); since 9.7.0 `ElevationProfile` (a route's height), `VoiceConversation` (talking to the assistant), `HeroScene` (a hero picture with depth); since 9.8.0 `TrophyCup` (a trophy cup as a 3D object); since 9.9.0 `TrophyRendering` (`.model`: the medal and the cup as real RealityKit objects) |
+| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included); since 9.5.0 the wow plan's pieces: `HeroValueChart` (a hero value under the finger) and `UnlockMedal` (the hero of an unlock); since 9.6.0 `StoryPlayer` with its slides (a recap as stories), `TrophyShelf` (a collection of medals), `CardStack` (accounts as a stack of cards); since 9.7.0 `ElevationProfile` (a route's height), `VoiceConversation` (talking to the assistant), `HeroScene` (a hero picture with depth); since 9.8.0 `TrophyCup` (a trophy cup as a 3D object); since 9.9.0 the medal and the cup as real RealityKit objects (3D only and `TrophyModels.prepare` since vNext) |
 
 **Names (2.0.0).** A component is named for what it is, without `View` or `App`: `SectionHeader`,
 `EmptyState`, `Avatar`, `Badge`, `Icon`, `DSButton`. The names before 2.0 were deprecated
@@ -2281,50 +2281,59 @@ puts it back. `HapticCue.select` on a lift. Under Reduce Motion no fan, no bounc
 `CardStackSkeleton(count:cardHeight:peek:)`.
 
 #### `UnlockMedal` *(9.5.0)*
-The hero of an unlock, for `MomentOverlay`'s hero slot: a metal medal (rim, a face lit from the
-top left, the symbol struck in) spins in a turn and a half from 30 % of its size, lands with
-`HapticCue.celebrate` and a `.shine` sweep, then leans up to 14° with the phone (the creature's
-tilt reading). It is a coin: a face, a stacked edge and a back with rings, foreshortened as it
-turns. A horizontal drag turns it (it settles face up); three quick taps toss it up like a coin,
-turning over, with a tick on the catch (`isInteractive:`, true; off on a still medal). Its `Tier`
-sets the metal and the light: `.bronze` a halo, `.silver` and up rays turning slowly, and a soft
-band of light slides across the face as it turns, strongest on gold and platinum. Decorative for
-VoiceOver (the moment's title speaks). Under Reduce Motion it is simply there and does not toss;
-a drag still turns it. `UnlockMedalSkeleton(size:)`.
+The hero of an unlock, for `MomentOverlay`'s hero slot: a metal medal (a 3D coin: a rim, the face
+a step in with the symbol struck in, a milled edge, a back with rings) spins in a turn and a half
+from 30 % of its size, lands with `HapticCue.celebrate` and a `.shine` sweep, then leans up to 14°
+with the phone (the creature's tilt reading). A horizontal drag turns it (it settles face up);
+three quick taps toss it up like a coin, turning over, with a tick on the catch (`isInteractive:`,
+true; off on a still medal). Its `Tier` sets the metal and the light: `.bronze` a halo, `.silver`
+and up soft rays turning slowly (one angular gradient turned by a repeating animation, no blur).
+Live (`isLive:`, true) it is a RealityKit object (the 3D medal and cup, below); `isLive: false` is a
+still picture of it, for a shelf. Decorative for VoiceOver (the moment's title speaks). Under
+Reduce Motion it is simply there and does not toss; a drag still turns it.
+`UnlockMedalSkeleton(size:)`.
 
 #### `TrophyCup` *(9.8.0)*
 A trophy cup as a 3D object, for a games tracker's trophies (Platina): a metal bowl with flutes
 down it and the symbol struck on its front (`systemImage:`, optional), two handles, a knotted stem
-and a stepped foot on a dark lacquer plinth with a metal plaque. It is a body of revolution drawn
-in a `Canvas` as a stack of shaded discs, so the light stays on the metal while the cup turns; the
-handles (in front of or behind the bowl), the flutes, the symbol and the plaque turn with it. Live
-(`isLive:`, true) it spins in two turns from 30 % with `HapticCue.celebrate`, glows in its tier's
+and a stepped foot on a dark lacquer plinth with a metal plaque. Live (`isLive:`, true) it is a
+RealityKit object: it spins in two turns from 30 % with `HapticCue.celebrate`, glows in its tier's
 colour and leans with the phone; a sideways drag turns it and it settles facing you, a tap spins it
-round once (`isInteractive:`). `isLive: false` draws it still for a shelf. The tiers are
+round once (`isInteractive:`). `isLive: false` is a still picture of it, for a shelf. The tiers are
 `UnlockMedal.Tier`'s. Decorative for VoiceOver. Under Reduce Motion it is simply there, a tap does
 not spin it, a drag still turns it. `TrophyCupSilhouette` is its outline (a locked trophy);
 `TrophyCupSkeleton(size:)`.
 
-#### `TrophyRendering` *(9.9.0)*
-How `UnlockMedal` and `TrophyCup` are drawn (`rendering:`). `.drawn`, the default, is the 2D
-object above: SwiftUI shapes and a `Canvas`, light, sharp at any size, the one for a shelf of
-many. `.model` makes it a real 3D object in a RealityKit `RealityView`: the same shapes turned on a
-lathe in code (`TrophyModelGeometry`: the coin with its rim and rings, the cup's outline from
-`TrophyCupGeometry` with flutes cut into the bowl, handles swept along the same curve, the plinth
-and plaque), physically based metal of the tier (polished gold and platinum the least rough), the
-plinth lacquer under a clear coat, the symbol a decal of the tier's dark metal, all lit by a studio
-picture made in code (`EnvironmentResource(equirectangular:)`). No model files: the package grows
-by its code alone and RealityKit is part of iOS. The touch, the spin in, the toss, the tilt and
-Reduce Motion are the drawn object's; the light really stays in the room while the object turns.
-The first 3D object builds its meshes and light (kept for later ones), so it appears a moment
-after the drawn one would. Use it for one hero at a time; a shelf stays `.drawn`.
-`TrophyModelStats.shared` records what the last build took (the Gallery's "Measure drawn vs 3D"
-sheet reads it, with frames, CPU and memory). Snapshot tests cover the drawn objects only: a
-`RealityView` does not draw into a snapshot.
+#### The 3D medal and cup *(9.9.0; 3D only since vNext)*
+`UnlockMedal` and `TrophyCup` are real 3D objects: the shapes turned on a lathe in code
+(`TrophyModelGeometry`: the coin with its rim and rings, the cup's outline from `TrophyCupGeometry`
+with flutes in its normals, handles swept along one curve, the plinth and plaque; about 4k
+triangles a coin, 10k a cup, a test keeps them there), physically based metal of the tier
+(polished gold and platinum the least rough), the plinth lacquer under a clear coat, the symbol a
+decal of the tier's dark metal, all lit by a studio picture made in code
+(`EnvironmentResource(equirectangular:)`). No model files: the package grows by its code alone and
+RealityKit is part of iOS.
+
+- **Live** (`TrophyModel`): one `RealityView`. The spin in, a drag and a toss animate its turn
+  through SwiftUI; the lean with the phone is applied by the scene's own frame update
+  (`SceneEvents.Update`), so SwiftUI does no work while it leans. One hero at a time: each live
+  object is a running 3D view.
+- **Still** (`isLive: false`, `TrophyStill`): the same scene rendered once off screen
+  (`RealityRenderer`, twice the pixels, scaled down) into a picture, kept in a cache of 40. A shelf
+  costs pictures, not running views; its box stays empty for the moment the first picture takes.
+- **Ahead**: `TrophyModels.prepare(systemImages:)` builds the studio, the meshes and the symbols'
+  decals and renders one of each object, so RealityKit has compiled their materials. Call it on a
+  screen that may soon show one (a game's screen before an unlock); the first then opens without a
+  pause. The meshes and the light are built once, off the main thread where they can be.
+
+`TrophyModelStats.shared` records what the last build and the last still took (the Gallery's
+"Measure 3D" sheet reads it, with frames, CPU and memory). `TrophyRendering` and `rendering:` are
+deprecated: there is nothing to choose. Snapshot tests show the still pictures: a `RealityView`
+does not draw into a snapshot.
 
 #### `TrophyShelf` *(9.6.0)*
 A collection of medals: an optional summary ("34 of 52 earned") over a `LinearProgressBar` of the
-earned share, then a grid (`columns:`, 3) of `UnlockMedal`s drawn still (`isLive: false`, 76 pt,
+earned share, then a grid (`columns:`, 3) of `UnlockMedal`s as still pictures (`isLive: false`, 76 pt,
 growing with Dynamic Type), the ones not earned yet as grey discs with a dashed ring and a lock, a
 filled `Badge` "New" on the newest. Title (caption, semibold) and detail (caption2, tertiary) under
 each. The earned medals swing in round their top one after another (none under Reduce Motion). A

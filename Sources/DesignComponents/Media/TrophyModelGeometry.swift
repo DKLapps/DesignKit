@@ -2,9 +2,8 @@
 //  TrophyModelGeometry.swift
 //  DesignKit
 //
-//  The meshes of the 3D medal and cup (`TrophyRendering.model`, the owner's ask of 2026-12-17:
-//  "a real 3D object, keep the drawn one too, we'll measure which is better"). They are built
-//  in code from the same shapes the drawn ones use, so the package carries no model files: a
+//  The meshes of the 3D medal and cup (the owner's ask of 2026-12-17, the only way they are
+//  drawn since 2026-12-20). They are built in code, so the package carries no model files: a
 //  coin turned on a lathe, the cup's outline from `TrophyCupGeometry` turned round its axis with
 //  flutes cut into the bowl, its handles swept along `TrophyCupGeometry.handleCurve`. Plain
 //  arrays here, no RealityKit, so the tests can check them; `TrophyModel` makes them meshes.
