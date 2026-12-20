@@ -8,14 +8,14 @@
 //  the package grows by this code alone and RealityKit is part of iOS.
 //
 //  A live object (`TrophyModel`) is a `RealityView` that turns its pivot itself, once a frame,
-//  from RealityKit's own update: SwiftUI does no work while it leans with the phone. A still one
-//  (`TrophyStill`, a shelf of many) is the same scene rendered once off screen into a picture,
-//  kept in a cache: a shelf costs pictures, not running 3D views.
+//  from RealityKit's own update: SwiftUI does no work while it leans with the phone. It shows
+//  only once its scene is built. A still one (`TrophyStill`, a shelf of many) is a picture of the
+//  same meshes drawn once on the CPU (`TrophyStillRenderer`), kept in a cache: a shelf costs
+//  pictures, not running 3D views, and nothing but the live object uses RealityKit.
 //
 
 import SwiftUI
 import UIKit
-import Metal
 import RealityKit
 import Observation
 import DesignTokens
@@ -30,18 +30,12 @@ public enum TrophyRendering: String, CaseIterable, Hashable, Sendable {
 
 /// Work done ahead for the 3D medal and cup.
 public enum TrophyModels {
-    /// Builds what every medal and cup shares (the studio light, the meshes, the symbols' decals)
-    /// and renders one of each off screen, so RealityKit has compiled their materials. Call it
-    /// where one may soon appear (a game's screen before an unlock, the shelf's page): the first
-    /// object then opens without a pause. Cheap when already done.
+    /// Builds what every medal and cup shares (the studio light, both kinds' meshes, the
+    /// symbols' decals), so the first object only puts its scene together. Call it where one may
+    /// soon appear (a game's screen before an unlock, the shelf's page). Cheap when already done.
     @MainActor
     public static func prepare(systemImages: [String] = []) async {
-        for systemImage in systemImages {
-            _ = await TrophyModelScene.symbolTexture(systemImage)
-        }
-        let symbol = systemImages.first ?? "trophy.fill"
-        _ = await TrophyModelScene.still(.init(kind: .coin, tier: .gold, systemImage: symbol, pixels: TrophyModelScene.warmUpPixels))
-        _ = await TrophyModelScene.still(.init(kind: .cup, tier: .gold, systemImage: symbol, pixels: TrophyModelScene.warmUpPixels))
+        await TrophyModelScene.prepare(systemImages: systemImages)
     }
 }
 
@@ -99,7 +93,13 @@ struct TrophyModel: View, Animatable {
         set { yaw = newValue.first; pitch = newValue.second }
     }
 
+    /// Called once the scene is built and showing.
+    var onReady: (@MainActor () -> Void)?
+
     @State private var pivot = TrophyModelPivot()
+    /// The scene is built: until then the view is hidden (a `RealityView` with nothing in it yet
+    /// may show as a black square).
+    @State private var isReady = false
 
     var body: some View {
         let pivot = pivot
@@ -121,9 +121,12 @@ struct TrophyModel: View, Animatable {
             }
             TrophyModelStats.shared.record(ContinuousClock.now - started, cached: scene.wasCached,
                                            triangles: scene.triangles)
+            isReady = true
+            onReady?()
         } update: { _ in
             pivot.set(yaw: yaw, pitch: pitch, tilt: tilt)
         }
+        .opacity(isReady ? 1 : 0)
         // A new object when what it is changes.
         .id("\(kind)\(tier)\(systemImage ?? "")")
         .allowsHitTesting(false)
@@ -212,12 +215,10 @@ enum TrophyModelScene {
     static let fieldOfView: Float = 30
     /// The cup is seen a little from above (`TrophyCupGeometry.ellipseRatio`).
     static let cupElevation: Float = asin(Float(TrophyCupGeometry.ellipseRatio))
-    /// A still is rendered this many times larger and scaled down: smooth edges.
+    /// A still is drawn this many times larger and averaged down: smooth edges.
     static let stillSupersampling = 2
     /// How many still pictures are kept.
     static let stillCacheLimit = 40
-    /// The side of `TrophyModels.prepare`'s warm-up renders, in pixels.
-    static let warmUpPixels = 64
 
     struct Built {
         var root: Entity
@@ -243,8 +244,8 @@ enum TrophyModelScene {
     private static var stillOrder: [StillKey] = []
     private static var stillTasks: [StillKey: Task<CGImage?, Never>] = [:]
     private static var lastStillTask: Task<CGImage?, Never>?
-    private static var stillRenderer: RealityRenderer?
-    private static let stillHolder = Entity()
+    private static var symbolMasks: [String: [UInt8]] = [:]
+    static let symbolMaskSide = 128
 
     /// The turn of the object: round the upright axis, then (the coin) round the level one.
     static func orientation(kind: TrophyModel.Kind, yaw: Double, pitch: Double) -> simd_quatf {
@@ -339,7 +340,7 @@ enum TrophyModelScene {
         descriptor.normals = MeshBuffers.Normals(data.normals)
         descriptor.textureCoordinates = MeshBuffers.TextureCoordinates(data.uvs)
         descriptor.primitives = .triangles(data.indices)
-        return try? await MeshResource(from: [descriptor])
+        return try? MeshResource.generate(from: [descriptor])
     }
 
     /// The studio the metal reflects, built once.
@@ -364,20 +365,53 @@ enum TrophyModelScene {
         return resource
     }
 
-    /// The symbol as a white mask on clear, drawn through `Icon` (so Phosphor when the app
-    /// draws Phosphor).
-    static func symbolTexture(_ systemImage: String) async -> TextureResource? {
-        if let cached = symbols[systemImage] { return cached }
-        // A glyph (under 44 pt, so no plate: build 215 drew a 204 pt icon, a tile on its plate,
-        // and the decal came out a dark disc), drawn at a scale that makes it 256 pixels.
+    static func prepare(systemImages: [String]) async {
+        _ = await studioLight()
+        await buildMeshes(.coin)
+        await buildMeshes(.cup)
+        for systemImage in systemImages {
+            _ = await symbolTexture(systemImage)
+        }
+    }
+
+    /// The symbol's glyph as it is drawn on the objects: white on clear, through `Icon` (so
+    /// Phosphor when the app draws Phosphor), `TrophyModelLook.symbolPixels` square.
+    private static func symbolImage(_ systemImage: String, pixels: CGFloat) -> CGImage? {
         let side = TrophyModelLook.symbolPoints
         let renderer = ImageRenderer(content:
             Icon(source: .sfSymbol(systemImage), style: .glyph(side * 0.84, tint: .monochrome(.white)))
                 .frame(width: side, height: side)
                 .environment(\.dynamicTypeSize, .large)
         )
-        renderer.scale = TrophyModelLook.symbolPixels / side
-        guard let image = renderer.cgImage,
+        renderer.scale = pixels / side
+        return renderer.cgImage
+    }
+
+    /// The symbol's coverage for a still, `symbolMaskSide` square.
+    private static func symbolMask(_ systemImage: String) -> [UInt8] {
+        if let cached = symbolMasks[systemImage] { return cached }
+        let side = symbolMaskSide
+        guard let image = symbolImage(systemImage, pixels: CGFloat(side)),
+              let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side,
+                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
+        else { return [] }
+        // The white glyph over black: the grey is its coverage.
+        context.setFillColor(gray: 0, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+        guard let data = context.data else { return [] }
+        let mask = Array(UnsafeBufferPointer(start: data.assumingMemoryBound(to: UInt8.self), count: side * side))
+        symbolMasks[systemImage] = mask
+        return mask
+    }
+
+    /// The symbol as a white mask on clear, drawn through `Icon` (so Phosphor when the app
+    /// draws Phosphor).
+    static func symbolTexture(_ systemImage: String) async -> TextureResource? {
+        if let cached = symbols[systemImage] { return cached }
+        // A glyph (under 44 pt, so no plate: build 215 drew a 204 pt icon, a tile on its plate,
+        // and the decal came out a dark disc), drawn at a scale that makes it 256 pixels.
+        guard let image = symbolImage(systemImage, pixels: TrophyModelLook.symbolPixels),
               let texture = try? await TextureResource(image: image, options: .init(semantic: .color))
         else { return nil }
         symbols[systemImage] = texture
@@ -418,66 +452,25 @@ enum TrophyModelScene {
     }
 
     private static func renderStill(_ key: StillKey) async -> CGImage? {
-        guard key.pixels > 0,
-              let scene = await make(kind: key.kind, tier: key.tier, systemImage: key.systemImage),
-              let device = MTLCreateSystemDefaultDevice()
-        else { return nil }
-        scene.pivot.orientation = orientation(kind: key.kind, yaw: 0, pitch: 0)
-        let side = key.pixels * stillSupersampling
-        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: side, height: side,
-                                                                  mipmapped: false)
-        descriptor.usage = [.renderTarget, .shaderRead, .shaderWrite]
-        descriptor.storageMode = .shared
-        guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
-        let region = MTLRegionMake2D(0, 0, side, side)
-        let clear = [UInt8](repeating: 0, count: side * side * 4)
-
-        stillHolder.addChild(scene.root)
-        defer { scene.root.removeFromParent() }
-        do {
-            let renderer: RealityRenderer
-            if let stillRenderer {
-                renderer = stillRenderer
-            } else {
-                renderer = try RealityRenderer()
-                renderer.entities.append(stillHolder)
-                stillRenderer = renderer
-            }
-            renderer.activeCamera = scene.camera
-            // Drawn over the texture as it is, cleared: the picture is clear round the object.
-            renderer.cameraSettings.colorBackground = .outputTexture()
-            let output = try RealityRenderer.CameraOutput(.singleProjection(colorTexture: texture))
-            // Twice: the first frame may still be taking in the scene's resources.
-            for _ in 0..<2 {
-                texture.replace(region: region, mipmapLevel: 0, withBytes: clear, bytesPerRow: side * 4)
-                try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-                    do {
-                        try renderer.updateAndRender(deltaTime: 1.0 / 60, cameraOutput: output,
-                                                     onComplete: { _ in continuation.resume() })
-                    } catch {
-                        continuation.resume(throwing: error)
-                    }
-                }
-            }
-        } catch {
-            return nil
+        guard key.pixels > 0 else { return nil }
+        var look = TrophyModelLook.still(key.tier)
+        if let systemImage = key.systemImage {
+            look.symbol = symbolMask(systemImage)
+            look.symbolSide = look.symbol.isEmpty ? 0 : symbolMaskSide
         }
-
-        var bytes = [UInt8](repeating: 0, count: side * side * 4)
-        texture.getBytes(&bytes, bytesPerRow: side * 4, from: region, mipmapLevel: 0)
-        let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
-        let info = CGBitmapInfo(rawValue: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue)
-        guard let provider = CGDataProvider(data: Data(bytes) as CFData),
-              let full = CGImage(width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: side * 4,
-                                 space: space, bitmapInfo: info, provider: provider, decode: nil,
-                                 shouldInterpolate: true, intent: .defaultIntent)
+        let kind = key.kind
+        let pixels = key.pixels
+        let supersampling = stillSupersampling
+        let bytes = await Task.detached(priority: .userInitiated) {
+            TrophyStillRenderer.render(kind: kind, look: look, pixels: pixels, supersampling: supersampling)
+        }.value
+        guard !bytes.isEmpty,
+              let provider = CGDataProvider(data: Data(bytes) as CFData),
+              let space = CGColorSpace(name: CGColorSpace.sRGB)
         else { return nil }
-        guard let context = CGContext(data: nil, width: key.pixels, height: key.pixels, bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: space, bitmapInfo: info.rawValue)
-        else { return full }
-        context.interpolationQuality = .high
-        context.draw(full, in: CGRect(x: 0, y: 0, width: key.pixels, height: key.pixels))
-        return context.makeImage() ?? full
+        return CGImage(width: pixels, height: pixels, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: pixels * 4,
+                       space: space, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                       provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     }
 }
 
@@ -499,11 +492,25 @@ enum TrophyModelLook {
         }
     }
 
+    /// The live materials' colours for the CPU still, linear.
+    static func still(_ tier: UnlockMedal.Tier) -> TrophyStillLook {
+        func linear(_ color: Color) -> SIMD3<Float> {
+            let resolved = color.resolve(in: EnvironmentValues())
+            return SIMD3(resolved.linearRed, resolved.linearGreen, resolved.linearBlue)
+        }
+        return TrophyStillLook(metal: linear(metalTone(tier)), struck: linear(tier.metal[2]),
+                               lacquer: linear(TrophyCupMetrics.plinth[1]), roughness: roughness(tier))
+    }
+
+    static func metalTone(_ tier: UnlockMedal.Tier) -> Color {
+        tier.metal[0].mix(with: tier.metal[1], by: 0.45)
+    }
+
     static func metal(_ tier: UnlockMedal.Tier) -> PhysicallyBasedMaterial {
         var material = PhysicallyBasedMaterial()
         // Between the metal's light and middle tones: metal shows its colour only in what it
         // reflects, so the middle tone alone made it dim.
-        material.baseColor = .init(tint: UIColor(tier.metal[0].mix(with: tier.metal[1], by: 0.45)))
+        material.baseColor = .init(tint: UIColor(metalTone(tier)))
         material.metallic = 1.0
         material.roughness = .init(floatLiteral: roughness(tier))
         material.faceCulling = .none

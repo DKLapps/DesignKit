@@ -1,0 +1,284 @@
+//
+//  TrophyStillRenderer.swift
+//  DesignKit
+//
+//  The still medal and cup (a shelf of many) drawn from the same meshes as the live 3D object,
+//  by a small renderer on the CPU, away from the main thread: the meshes rasterised with a depth
+//  buffer, the metal reflecting the same studio, tone mapped as a camera would. Build 221 drew
+//  the stills with RealityKit's off-screen renderer and the live objects came out black squares
+//  beside it; this needs no GPU and runs anywhere, the tests included.
+//
+
+import Foundation
+import simd
+
+/// What a still is drawn with: linear colours, the metal's roughness, the symbol's mask.
+struct TrophyStillLook: Sendable {
+    /// The metal's colour (the live material's base colour), linear.
+    var metal: SIMD3<Float>
+    /// The struck symbol's dark metal, linear.
+    var struck: SIMD3<Float>
+    /// The plinth's lacquer, linear.
+    var lacquer: SIMD3<Float>
+    var roughness: Float
+    /// The symbol's coverage, row by row from the top, `symbolSide` square; empty: no symbol.
+    var symbol: [UInt8] = []
+    var symbolSide = 0
+}
+
+enum TrophyStillRenderer {
+    /// The studio's brightness, as the live light's `TrophyModelLook.lightExponent`.
+    static let exposure: Float = pow(2, 1.7)
+    static let studioWidth = 128
+
+    /// The object resting, facing the viewer, `pixels` square: premultiplied RGBA, sRGB, rows from
+    /// the top. Drawn at `supersampling` times the size and averaged down, for smooth edges.
+    static func render(kind: TrophyModel.Kind, look: TrophyStillLook, pixels: Int, supersampling: Int = 2) -> [UInt8] {
+        let side = pixels * supersampling
+        guard side > 0 else { return [] }
+        let studio = Studio(width: studioWidth, roughness: look.roughness)
+        var canvas = Canvas(side: side)
+        let parts = TrophyModelGeometry.parts(of: kind)
+        let transform = Transform(kind: kind)
+
+        // Opaque parts first, then the decal over them.
+        let opaque: [(String, Surface)] = kind == .coin
+            ? [("coin", .metal)]
+            : [("cup.metal", .metal), ("cup.plinth", .lacquer), ("cup.plaque", .metal)]
+        for (key, surface) in opaque {
+            guard let mesh = parts[key] else { continue }
+            canvas.draw(mesh, transform: transform) { normal, view, _ in
+                (shade(surface, normal: normal, view: view, look: look, studio: studio), 1)
+            }
+        }
+        if look.symbolSide > 0, let mesh = parts[kind == .coin ? "coin.symbol" : "cup.symbol"] {
+            canvas.draw(mesh, transform: transform, blends: true) { normal, view, uv in
+                let coverage = sampleSymbol(look, uv: uv)
+                guard coverage > 0.004 else { return nil }
+                return (shade(.struck, normal: normal, view: view, look: look, studio: studio), coverage)
+            }
+        }
+        return canvas.output(pixels: pixels, supersampling: supersampling)
+    }
+
+    enum Surface {
+        case metal, struck, lacquer
+    }
+
+    /// Light off a surface at `normal`, seen along `view` (towards the eye), before tone mapping.
+    static func shade(_ surface: Surface, normal: SIMD3<Float>, view: SIMD3<Float>, look: TrophyStillLook,
+                      studio: Studio) -> SIMD3<Float> {
+        var n = normal
+        if simd_dot(n, view) < 0 { n = -n }
+        let cosine = max(simd_dot(n, view), 0)
+        let reflected = 2 * cosine * n - view
+        let fresnel = pow(1 - cosine, 5)
+        switch surface {
+        case .metal, .struck:
+            let tint = surface == .metal ? look.metal : look.struck
+            let rough = surface == .metal ? studio.glossy : studio.rough
+            let f = tint + (SIMD3<Float>(repeating: 1) - tint) * fresnel
+            return f * studio.sample(rough, direction: reflected) * exposure
+        case .lacquer:
+            let diffuse = look.lacquer * studio.sample(studio.diffuse, direction: n) * exposure
+            let coat = (0.04 + 0.96 * fresnel) * studio.sample(studio.sharp, direction: reflected) * exposure
+            return diffuse + SIMD3<Float>(repeating: coat)
+        }
+    }
+
+    static func sampleSymbol(_ look: TrophyStillLook, uv: SIMD2<Float>) -> Float {
+        let side = look.symbolSide
+        let x = min(max(uv.x, 0), 1) * Float(side - 1)
+        let y = min(max(1 - uv.y, 0), 1) * Float(side - 1)
+        let x0 = Int(x), y0 = Int(y)
+        let x1 = min(x0 + 1, side - 1), y1 = min(y0 + 1, side - 1)
+        let fx = x - Float(x0), fy = y - Float(y0)
+        func at(_ px: Int, _ py: Int) -> Float { Float(look.symbol[py * side + px]) / 255 }
+        let top = at(x0, y0) * (1 - fx) + at(x1, y0) * fx
+        let bottom = at(x0, y1) * (1 - fx) + at(x1, y1) * fx
+        return top * (1 - fy) + bottom * fy
+    }
+
+    /// ACES filmic curve (Narkowicz's fit), then sRGB.
+    static func display(_ linear: Float) -> Float {
+        let x = max(linear, 0)
+        let mapped = min(max((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0), 1)
+        return mapped <= 0.0031308 ? mapped * 12.92 : 1.055 * pow(mapped, 1 / 2.4) - 0.055
+    }
+
+    /// Where the live scene puts the object: the coin stood up to face the viewer, the cup seen
+    /// a little from above, both at the distance that fits the scene's box.
+    struct Transform {
+        let rotation: simd_quatf
+        let offset: SIMD3<Float>
+        let focal: Float
+
+        init(kind: TrophyModel.Kind) {
+            let fieldOfView = Float(30) * .pi / 180
+            focal = 1 / tan(fieldOfView / 2)
+            let canvas: Float = 1.3
+            offset = SIMD3(0, 0, -canvas / 2 * focal)
+            switch kind {
+            case .coin: rotation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
+            case .cup: rotation = simd_quatf(angle: asin(0.16), axis: [1, 0, 0])
+            }
+        }
+    }
+
+    /// The studio the metal reflects, as linear light, blurred for each roughness it is read at.
+    struct Studio {
+        let width: Int
+        let height: Int
+        let sharp: [Float]
+        let glossy: [Float]
+        let rough: [Float]
+        let diffuse: [Float]
+
+        init(width: Int, roughness: Float) {
+            self.width = width
+            height = width / 2
+            let bytes = TrophyModelGeometry.studio(width: width)
+            var light = [Float](repeating: 0, count: width * height)
+            for index in 0..<(width * height) {
+                let value = Float(bytes[index * 4]) / 255
+                light[index] = value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+            }
+            sharp = Self.blur(light, width: width, height: height, radius: 1)
+            glossy = Self.blur(light, width: width, height: height, radius: max(1, Int(roughness * 14)))
+            rough = Self.blur(light, width: width, height: height, radius: max(2, Int((roughness + 0.2) * 14)))
+            diffuse = Self.blur(light, width: width, height: height, radius: width / 6)
+        }
+
+        func sample(_ map: [Float], direction: SIMD3<Float>) -> Float {
+            let d = simd_normalize(direction)
+            let u = 0.5 + atan2(d.x, -d.z) / (2 * .pi)
+            let v = acos(min(max(d.y, -1), 1)) / .pi
+            let x = min(max(Int(u * Float(width)), 0), width - 1)
+            let y = min(max(Int(v * Float(height)), 0), height - 1)
+            return map[y * width + x]
+        }
+
+        /// Three box blurs (close to a Gaussian), wrapping round the sides, clamped at the poles.
+        static func blur(_ source: [Float], width: Int, height: Int, radius: Int) -> [Float] {
+            var image = source
+            var scratch = source
+            for _ in 0..<3 {
+                for y in 0..<height {
+                    for x in 0..<width {
+                        var sum: Float = 0
+                        for k in -radius...radius {
+                            sum += image[y * width + ((x + k) % width + width) % width]
+                        }
+                        scratch[y * width + x] = sum / Float(2 * radius + 1)
+                    }
+                }
+                for y in 0..<height {
+                    for x in 0..<width {
+                        var sum: Float = 0
+                        for k in -radius...radius {
+                            sum += scratch[min(max(y + k, 0), height - 1) * width + x]
+                        }
+                        image[y * width + x] = sum / Float(2 * radius + 1)
+                    }
+                }
+            }
+            return image
+        }
+    }
+
+    /// A colour and depth buffer the meshes are rasterised into.
+    struct Canvas {
+        let side: Int
+        var colour: [SIMD4<Float>]
+        var depth: [Float]
+
+        init(side: Int) {
+            self.side = side
+            colour = [SIMD4<Float>](repeating: .zero, count: side * side)
+            depth = [Float](repeating: .infinity, count: side * side)
+        }
+
+        /// Draws `mesh`; `shade` gives a pixel's light and coverage from its normal, the way to
+        /// the eye and its texture coordinates, or nothing. `blends`: over what is there, without
+        /// writing depth (a decal).
+        mutating func draw(
+            _ mesh: TrophyMeshData,
+            transform: Transform,
+            blends: Bool = false,
+            shade: (SIMD3<Float>, SIMD3<Float>, SIMD2<Float>) -> (SIMD3<Float>, Float)?
+        ) {
+            let size = Float(side)
+            let positions = mesh.positions.map { transform.rotation.act($0) + transform.offset }
+            let normals = mesh.normals.map { transform.rotation.act($0) }
+            let screen = positions.map { p -> SIMD3<Float> in
+                let w = -p.z
+                return SIMD3((transform.focal * p.x / w + 1) / 2 * size, (1 - transform.focal * p.y / w) / 2 * size, w)
+            }
+            var triangle = 0
+            while triangle + 2 < mesh.indices.count {
+                let i0 = Int(mesh.indices[triangle]), i1 = Int(mesh.indices[triangle + 1]), i2 = Int(mesh.indices[triangle + 2])
+                triangle += 3
+                let a = screen[i0], b = screen[i1], c = screen[i2]
+                let area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+                guard abs(area) > 1e-9 else { continue }
+                let minX = max(Int(floor(min(a.x, b.x, c.x))), 0), maxX = min(Int(ceil(max(a.x, b.x, c.x))), side - 1)
+                let minY = max(Int(floor(min(a.y, b.y, c.y))), 0), maxY = min(Int(ceil(max(a.y, b.y, c.y))), side - 1)
+                guard minX <= maxX, minY <= maxY else { continue }
+                for y in minY...maxY {
+                    let py = Float(y) + 0.5
+                    for x in minX...maxX {
+                        let px = Float(x) + 0.5
+                        let w0 = ((b.x - px) * (c.y - py) - (b.y - py) * (c.x - px)) / area
+                        let w1 = ((c.x - px) * (a.y - py) - (c.y - py) * (a.x - px)) / area
+                        let w2 = 1 - w0 - w1
+                        guard w0 >= 0, w1 >= 0, w2 >= 0 else { continue }
+                        let z = w0 * a.z + w1 * b.z + w2 * c.z
+                        let index = y * side + x
+                        if blends {
+                            guard z <= depth[index] + 0.004 else { continue }
+                        } else {
+                            guard z < depth[index] else { continue }
+                        }
+                        let point = w0 * positions[i0] + w1 * positions[i1] + w2 * positions[i2]
+                        let normal = simd_normalize(w0 * normals[i0] + w1 * normals[i1] + w2 * normals[i2])
+                        let uv = w0 * mesh.uvs[i0] + w1 * mesh.uvs[i1] + w2 * mesh.uvs[i2]
+                        guard let shaded = shade(normal, simd_normalize(-point), uv) else { continue }
+                        let (light, coverage) = shaded
+                        let shown = SIMD4(TrophyStillRenderer.display(light.x), TrophyStillRenderer.display(light.y),
+                                          TrophyStillRenderer.display(light.z), 1)
+                        if blends {
+                            colour[index] = colour[index] * (1 - coverage) + shown * coverage
+                        } else {
+                            colour[index] = shown
+                            depth[index] = z
+                        }
+                    }
+                }
+            }
+        }
+
+        /// Averages `supersampling`² pixels into one: premultiplied RGBA bytes.
+        func output(pixels: Int, supersampling: Int) -> [UInt8] {
+            var bytes = [UInt8](repeating: 0, count: pixels * pixels * 4)
+            let count = Float(supersampling * supersampling)
+            for y in 0..<pixels {
+                for x in 0..<pixels {
+                    var sum = SIMD4<Float>.zero
+                    for dy in 0..<supersampling {
+                        for dx in 0..<supersampling {
+                            sum += colour[(y * supersampling + dy) * side + x * supersampling + dx]
+                        }
+                    }
+                    let mean = sum / count
+                    let index = (y * pixels + x) * 4
+                    // Colour is stored with alpha 1 where covered, so the mean is premultiplied.
+                    bytes[index] = UInt8(min(max(mean.x * 255, 0), 255).rounded())
+                    bytes[index + 1] = UInt8(min(max(mean.y * 255, 0), 255).rounded())
+                    bytes[index + 2] = UInt8(min(max(mean.z * 255, 0), 255).rounded())
+                    bytes[index + 3] = UInt8(min(max(mean.w * 255, 0), 255).rounded())
+                }
+            }
+            return bytes
+        }
+    }
+}

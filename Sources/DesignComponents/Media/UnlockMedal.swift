@@ -157,13 +157,10 @@ public struct UnlockMedal: View {
         .hapticCue(.tap, trigger: tosses)
         .hapticCue(.tick, trigger: catches)
         .onAppear {
+            // The turn it spins in from; the spin starts once the 3D scene is built
+            // (`land()`), so building it never stalls the spin.
             guard !landed, allowsMotion, animatesOnAppear else { return }
             yaw = UnlockMedalMetrics.spinDegrees
-            withAnimation(.spring(response: UnlockMedalMetrics.spinResponse, dampingFraction: UnlockMedalMetrics.spinDamping)
-                .delay(UnlockMedalMetrics.spinDelay)) {
-                landed = true
-                yaw = 0
-            }
         }
         .accessibilityHidden(true)
     }
@@ -175,11 +172,21 @@ public struct UnlockMedal: View {
         if isLive {
             let follows = allowsMotion && isLanded
             TrophyModel(kind: .coin, yaw: yaw, pitch: pitch, tilt: follows ? UnlockMedalMetrics.tiltDegrees : 0,
-                        systemImage: systemImage, tier: tier, size: size)
+                        systemImage: systemImage, tier: tier, size: size, onReady: land)
                 .onChange(of: follows, initial: true) { _, on in follow(on) }
                 .onDisappear { follow(false) }
         } else {
             TrophyStill(kind: .coin, systemImage: systemImage, tier: tier, size: size)
+        }
+    }
+
+    /// Spins in and lands, once the 3D scene is ready.
+    private func land() {
+        guard !landed, allowsMotion, animatesOnAppear else { return }
+        withAnimation(.spring(response: UnlockMedalMetrics.spinResponse, dampingFraction: UnlockMedalMetrics.spinDamping)
+            .delay(UnlockMedalMetrics.spinDelay)) {
+            landed = true
+            yaw = 0
         }
     }
 

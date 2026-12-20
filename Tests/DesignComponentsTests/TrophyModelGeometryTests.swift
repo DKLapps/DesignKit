@@ -99,4 +99,32 @@ struct TrophyModelGeometryTests {
         #expect(levels.max() ?? 0 > 240)
         #expect(levels.min() ?? 255 < 60)
     }
+
+    /// The still pictures (`TrophyStillRenderer`): the object in the middle, clear round it,
+    /// lit metal rather than black.
+    @Test(arguments: [TrophyModel.Kind.coin, .cup])
+    func aStillShowsTheObjectOnClear(kind: TrophyModel.Kind) {
+        let look = TrophyStillLook(metal: [0.9, 0.65, 0.2], struck: [0.3, 0.2, 0.05], lacquer: [0.03, 0.03, 0.04],
+                                   roughness: 0.2)
+        let side = 48
+        let bytes = TrophyStillRenderer.render(kind: kind, look: look, pixels: side)
+        #expect(bytes.count == side * side * 4)
+        func alpha(_ x: Int, _ y: Int) -> UInt8 { bytes[(y * side + x) * 4 + 3] }
+        #expect(alpha(side / 2, side * 2 / 5) == 255)
+        #expect(alpha(1, 1) == 0)
+        #expect(alpha(side - 2, side - 2) == 0)
+        let centre = (side * 2 / 5 * side + side / 2) * 4
+        #expect(Int(bytes[centre]) + Int(bytes[centre + 1]) + Int(bytes[centre + 2]) > 150)
+    }
+
+    @Test func aStillCarriesItsSymbol() {
+        var look = TrophyStillLook(metal: [0.9, 0.9, 0.9], struck: [0.05, 0.05, 0.05], lacquer: [0.03, 0.03, 0.04],
+                                   roughness: 0.2)
+        let plain = TrophyStillRenderer.render(kind: .coin, look: look, pixels: 32)
+        look.symbol = [UInt8](repeating: 255, count: 16 * 16)
+        look.symbolSide = 16
+        let struck = TrophyStillRenderer.render(kind: .coin, look: look, pixels: 32)
+        let centre = (16 * 32 + 16) * 4
+        #expect(struck[centre] < plain[centre])
+    }
 }

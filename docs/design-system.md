@@ -2314,17 +2314,20 @@ decal of the tier's dark metal, all lit by a studio picture made in code
 (`EnvironmentResource(equirectangular:)`). No model files: the package grows by its code alone and
 RealityKit is part of iOS.
 
-- **Live** (`TrophyModel`): one `RealityView`. The spin in, a drag and a toss animate its turn
-  through SwiftUI; the lean with the phone is applied by the scene's own frame update
-  (`SceneEvents.Update`), so SwiftUI does no work while it leans. One hero at a time: each live
-  object is a running 3D view.
-- **Still** (`isLive: false`, `TrophyStill`): the same scene rendered once off screen
-  (`RealityRenderer`, twice the pixels, scaled down) into a picture, kept in a cache of 40. A shelf
-  costs pictures, not running views; its box stays empty for the moment the first picture takes.
-- **Ahead**: `TrophyModels.prepare(systemImages:)` builds the studio, the meshes and the symbols'
-  decals and renders one of each object, so RealityKit has compiled their materials. Call it on a
-  screen that may soon show one (a game's screen before an unlock); the first then opens without a
-  pause. The meshes and the light are built once, off the main thread where they can be.
+- **Live** (`TrophyModel`): one `RealityView`, shown only once its scene is built (an empty one
+  can show as a black square); the spin in starts then, so building never stalls it. The spin
+  in, a drag and a toss animate its turn through SwiftUI; the lean with the phone is applied by
+  the scene's own frame update (`SceneEvents.Update`), so SwiftUI does no work while it leans.
+  One hero at a time: each live object is a running 3D view.
+- **Still** (`isLive: false`, `TrophyStill`): a picture of the same meshes drawn once on the CPU,
+  away from the main thread (`TrophyStillRenderer`: a depth buffer, the metal reflecting the same
+  studio, a filmic tone curve, twice the pixels averaged down), kept in a cache of 40. A shelf
+  costs pictures, not running views, and nothing but the live object touches RealityKit (build
+  221 rendered the stills with RealityKit's off-screen renderer and the live objects came out
+  black beside it).
+- **Ahead**: `TrophyModels.prepare(systemImages:)` builds the studio, both kinds' meshes and the
+  symbols' decals. Call it on a screen that may soon show one (a game's screen before an
+  unlock); the first then only puts its scene together.
 
 `TrophyModelStats.shared` records what the last build and the last still took (the Gallery's
 "Measure 3D" sheet reads it, with frames, CPU and memory). `TrophyRendering` and `rendering:` are

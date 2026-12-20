@@ -105,13 +105,10 @@ public struct TrophyCup: View {
         .hapticCue(.celebrate, trigger: landed) { _, new in new }
         .hapticCue(.tap, trigger: spins)
         .onAppear {
+            // The turn it spins in from; the spin starts once the 3D scene is built
+            // (`land()`), so building it never stalls the spin.
             guard !landed, allowsMotion, animatesOnAppear else { return }
             yaw = TrophyCupMetrics.spinDegrees
-            withAnimation(.spring(response: TrophyCupMetrics.spinResponse, dampingFraction: TrophyCupMetrics.spinDamping)
-                .delay(TrophyCupMetrics.spinDelay)) {
-                landed = true
-                yaw = 0
-            }
         }
         .accessibilityHidden(true)
     }
@@ -123,13 +120,23 @@ public struct TrophyCup: View {
         if isLive {
             let follows = allowsMotion && isLanded
             TrophyModel(kind: .cup, yaw: yaw, pitch: 0, tilt: follows ? TrophyCupMetrics.tiltDegrees : 0,
-                        systemImage: systemImage, tier: tier, size: size)
+                        systemImage: systemImage, tier: tier, size: size, onReady: land)
                 .background { TrophyCupFloorShadow(size: size) }
                 .onChange(of: follows, initial: true) { _, on in follow(on) }
                 .onDisappear { follow(false) }
         } else {
             TrophyStill(kind: .cup, systemImage: systemImage, tier: tier, size: size)
                 .background { TrophyCupFloorShadow(size: size) }
+        }
+    }
+
+    /// Spins in and lands, once the 3D scene is ready.
+    private func land() {
+        guard !landed, allowsMotion, animatesOnAppear else { return }
+        withAnimation(.spring(response: TrophyCupMetrics.spinResponse, dampingFraction: TrophyCupMetrics.spinDamping)
+            .delay(TrophyCupMetrics.spinDelay)) {
+            landed = true
+            yaw = 0
         }
     }
 
