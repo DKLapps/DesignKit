@@ -9,6 +9,8 @@
 
 import Testing
 import SwiftUI
+import Metal
+import simd
 @testable import DesignComponents
 
 @MainActor
@@ -74,5 +76,63 @@ struct ShaderLibraryTests {
             .color(.orange)
         )
         try await shader.compile(as: .layerEffect)
+    }
+
+    @Test("The live 3D medal and cup draw on a clear background", arguments: [TrophyModel.Kind.coin, .cup])
+    func trophyDrawsOnClear(kind: TrophyModel.Kind) async throws {
+        let renderer = try #require(TrophyLiveRenderer.shared)
+        let scene = try #require(await TrophyModelScene.live(kind: kind, tier: .gold, systemImage: "star.fill"))
+        let side = 96
+        let device = renderer.device
+
+        func texture(_ format: MTLPixelFormat, samples: Int, usage: MTLTextureUsage) -> MTLTexture? {
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: side, height: side,
+                                                                      mipmapped: false)
+            descriptor.textureType = samples > 1 ? .type2DMultisample : .type2D
+            descriptor.sampleCount = samples
+            descriptor.usage = usage
+            descriptor.storageMode = samples > 1 || format == TrophyLiveRenderer.depthFormat ? .private : .shared
+            return device.makeTexture(descriptor: descriptor)
+        }
+        let samples = TrophyLiveRenderer.sampleCount
+        let colour = try #require(texture(TrophyLiveRenderer.colorFormat, samples: samples, usage: .renderTarget))
+        let resolved = try #require(texture(TrophyLiveRenderer.colorFormat, samples: 1, usage: [.renderTarget, .shaderRead]))
+        let depth = try #require(texture(TrophyLiveRenderer.depthFormat, samples: samples, usage: .renderTarget))
+
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = colour
+        pass.colorAttachments[0].resolveTexture = resolved
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        pass.colorAttachments[0].storeAction = .multisampleResolve
+        pass.depthAttachment.texture = depth
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.clearDepth = 1
+        pass.depthAttachment.storeAction = .dontCare
+
+        let buffer = try #require(renderer.queue.makeCommandBuffer())
+        let encoder = try #require(buffer.makeRenderCommandEncoder(descriptor: pass))
+        renderer.encode(scene, orientation: simd_quatf(angle: 0, axis: [0, 1, 0]), into: encoder)
+        encoder.endEncoding()
+        buffer.commit()
+        buffer.waitUntilCompleted()
+        #expect(buffer.status == .completed)
+
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        pixels.withUnsafeMutableBytes { bytes in
+            resolved.getBytes(bytes.baseAddress!, bytesPerRow: side * 4,
+                              from: MTLRegionMake2D(0, 0, side, side), mipmapLevel: 0)
+        }
+        func pixel(_ x: Int, _ y: Int) -> (blue: Int, green: Int, red: Int, alpha: Int) {
+            let index = (y * side + x) * 4
+            return (Int(pixels[index]), Int(pixels[index + 1]), Int(pixels[index + 2]), Int(pixels[index + 3]))
+        }
+        // The object covers the middle, lit (not black); the corners are clear.
+        let middle = pixel(side / 2, side * 2 / 5)
+        #expect(middle.alpha == 255)
+        #expect(middle.red + middle.green + middle.blue > 150)
+        for corner in [pixel(0, 0), pixel(side - 1, 0), pixel(0, side - 1), pixel(side - 1, side - 1)] {
+            #expect(corner.alpha == 0)
+        }
     }
 }

@@ -4,9 +4,9 @@
 //
 //  The still medal and cup (a shelf of many) drawn from the same meshes as the live 3D object,
 //  by a small renderer on the CPU, away from the main thread: the meshes rasterised with a depth
-//  buffer, the metal reflecting the same studio, tone mapped as a camera would. Build 221 drew
-//  the stills with RealityKit's off-screen renderer and the live objects came out black squares
-//  beside it; this needs no GPU and runs anywhere, the tests included.
+//  buffer, the metal reflecting the same studio, tone mapped as a camera would. It needs no GPU
+//  and runs anywhere, the tests included; the live renderer's shader (Shaders/Trophy.metal)
+//  lights the same way, so live and still look the same.
 //
 
 import Foundation
@@ -27,7 +27,7 @@ struct TrophyStillLook: Sendable {
 }
 
 enum TrophyStillRenderer {
-    /// The studio's brightness, as the live light's `TrophyModelLook.lightExponent`.
+    /// The studio's brightness (two to the 1.7), for the live and the still objects.
     static let exposure: Float = pow(2, 1.7)
     static let studioWidth = 128
 

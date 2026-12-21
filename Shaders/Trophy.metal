@@ -1,0 +1,133 @@
+//
+//  Trophy.metal
+//  DesignKit
+//
+//  The live 3D medal and cup (9.11.3): the meshes of `TrophyModelGeometry` drawn by DesignKit's
+//  own small renderer (`TrophyLiveRenderer`), lit exactly as the still pictures are
+//  (`TrophyStillRenderer.shade`): the metal reflecting a studio picture blurred for its
+//  roughness, Fresnel at grazing angles, the plinth a lacquer under a clear coat, the symbol a
+//  decal of darker metal, then a filmic tone curve and sRGB. The output is premultiplied, on a
+//  clear background.
+//
+//  Not compiled by the package: CI compiles it into the two .metallib files in
+//  Sources/DesignComponents/Resources/Shaders (Shaders/build.sh).
+//
+
+#include <metal_stdlib>
+using namespace metal;
+
+/// Matches `TrophyLiveUniforms` in TrophyLiveRenderer.swift.
+struct TrophyUniforms {
+    float4x4 model;
+    float4x4 projection;
+    float4 metal;
+    float4 struck;
+    float4 lacquer;
+    float exposure;
+    int surface;      // 0 metal, 1 struck symbol, 2 lacquer
+    int hasSymbol;
+    float padding;
+};
+
+struct TrophyVertexOut {
+    float4 position [[position]];
+    float3 point;
+    float3 normal;
+    float2 uv;
+};
+
+vertex TrophyVertexOut trophyVertex(
+    uint id [[vertex_id]],
+    const device float3 *positions [[buffer(0)]],
+    const device float3 *normals [[buffer(1)]],
+    const device float2 *uvs [[buffer(2)]],
+    constant TrophyUniforms &u [[buffer(3)]]
+) {
+    TrophyVertexOut out;
+    float4 point = u.model * float4(positions[id], 1.0);
+    out.point = point.xyz;
+    out.normal = (u.model * float4(normals[id], 0.0)).xyz;
+    out.uv = uvs[id];
+    out.position = u.projection * point;
+    return out;
+}
+
+/// A studio map (linear light, equirectangular) read along a direction, between its four
+/// nearest pixels (a 32-bit float texture is not filtered by every GPU).
+static float trophyStudio(texture2d<float, access::read> map, float3 direction) {
+    float3 d = normalize(direction);
+    float width = float(map.get_width());
+    float height = float(map.get_height());
+    float u = 0.5 + atan2(d.x, -d.z) / (2.0 * M_PI_F);
+    float v = acos(clamp(d.y, -1.0, 1.0)) / M_PI_F;
+    float x = u * width - 0.5;
+    float y = clamp(v * height - 0.5, 0.0, height - 1.0);
+    float x0 = floor(x);
+    float y0 = floor(y);
+    float fx = x - x0;
+    float fy = y - y0;
+    int w = int(width);
+    int h = int(height);
+    int ix0 = ((int(x0) % w) + w) % w;
+    int ix1 = (ix0 + 1) % w;
+    int iy0 = int(y0);
+    int iy1 = min(iy0 + 1, h - 1);
+    float a = map.read(uint2(ix0, iy0)).r;
+    float b = map.read(uint2(ix1, iy0)).r;
+    float c = map.read(uint2(ix0, iy1)).r;
+    float e = map.read(uint2(ix1, iy1)).r;
+    return mix(mix(a, b, fx), mix(c, e, fx), fy);
+}
+
+/// ACES filmic curve (Narkowicz's fit), then sRGB: as `TrophyStillRenderer.display`.
+static float3 trophyDisplay(float3 linear) {
+    float3 x = max(linear, 0.0);
+    float3 mapped = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+    float3 low = mapped * 12.92;
+    float3 high = 1.055 * pow(mapped, 1.0 / 2.4) - 0.055;
+    return select(high, low, mapped <= 0.0031308);
+}
+
+fragment float4 trophyFragment(
+    TrophyVertexOut in [[stage_in]],
+    constant TrophyUniforms &u [[buffer(0)]],
+    texture2d<float, access::read> sharp [[texture(0)]],
+    texture2d<float, access::read> glossy [[texture(1)]],
+    texture2d<float, access::read> rough [[texture(2)]],
+    texture2d<float, access::read> diffuse [[texture(3)]],
+    texture2d<float> symbol [[texture(4)]]
+) {
+    float coverage = 1.0;
+    if (u.surface == 1) {
+        if (u.hasSymbol == 0) {
+            discard_fragment();
+        }
+        constexpr sampler linear(filter::linear, address::clamp_to_edge);
+        coverage = symbol.sample(linear, float2(in.uv.x, 1.0 - in.uv.y)).r;
+        if (coverage < 0.004) {
+            discard_fragment();
+        }
+    }
+
+    float3 view = normalize(-in.point);
+    float3 n = normalize(in.normal);
+    if (dot(n, view) < 0.0) {
+        n = -n;
+    }
+    float cosine = max(dot(n, view), 0.0);
+    float3 reflected = 2.0 * cosine * n - view;
+    float fresnel = pow(1.0 - cosine, 5.0);
+
+    float3 light;
+    if (u.surface == 2) {
+        float3 base = u.lacquer.xyz * trophyStudio(diffuse, n) * u.exposure;
+        float coat = (0.04 + 0.96 * fresnel) * trophyStudio(sharp, reflected) * u.exposure;
+        light = base + coat;
+    } else {
+        float3 tint = u.surface == 0 ? u.metal.xyz : u.struck.xyz;
+        float3 f = tint + (1.0 - tint) * fresnel;
+        float level = u.surface == 0 ? trophyStudio(glossy, reflected) : trophyStudio(rough, reflected);
+        light = f * level * u.exposure;
+    }
+    return float4(trophyDisplay(light) * coverage, coverage);
+}

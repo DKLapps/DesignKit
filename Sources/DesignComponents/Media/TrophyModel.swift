@@ -3,27 +3,28 @@
 //  DesignKit
 //
 //  The medal and the cup as real 3D objects (9.9.0; the only way they are drawn since the owner
-//  chose 3D on 2026-12-20): RealityKit meshes built from `TrophyModelGeometry`, physically based
-//  metal lit by a studio picture made in code, the symbol a decal on the front. No model files:
-//  the package grows by this code alone and RealityKit is part of iOS.
+//  chose 3D on 2026-12-20): meshes built from `TrophyModelGeometry`, metal lit by a studio
+//  picture made in code, the symbol a decal on the front. No model files: the package grows by
+//  this code alone.
 //
-//  A live object (`TrophyModel`) is a `RealityView` whose pivot the tilt sensor's updates turn:
-//  SwiftUI does no work while it leans with the phone. Its RealityKit resources (meshes, light,
-//  decals) are made inside a `RealityView` only; `TrophyModels.prepare` does the CPU work ahead.
-//  A still one (`TrophyStill`, a shelf of many) is a picture of the same meshes drawn once on
-//  the CPU (`TrophyStillRenderer`), kept in a cache: a shelf costs pictures, not running 3D
-//  views, and nothing but the live object uses RealityKit.
+//  A live object (`TrophyModel`) is drawn by DesignKit's own Metal renderer
+//  (`TrophyLiveRenderer`, 9.11.3; RealityKit before, whose view showed as a black square on a
+//  device): one pipeline for every object, a frame only when the object turns, none while it
+//  rests; the tilt sensor's updates turn it, so SwiftUI does no work while it leans. A still one
+//  (`TrophyStill`, a shelf of many) is a picture of the same meshes drawn once on the CPU
+//  (`TrophyStillRenderer`) and kept in a cache. Both read the same meshes, studio and symbol, so
+//  they look the same.
 //
 
 import SwiftUI
 import UIKit
-import RealityKit
 import Observation
+import simd
 import DesignTokens
 import DesignSupport
 
 /// How `UnlockMedal` and `TrophyCup` were drawn before they became 3D only.
-@available(*, deprecated, message: "UnlockMedal and TrophyCup are 3D only: a live one is a RealityKit object, a still one a picture rendered from it. Drop rendering:.")
+@available(*, deprecated, message: "UnlockMedal and TrophyCup are 3D only: a live one is drawn in 3D, a still one is a picture rendered from it. Drop rendering:.")
 public enum TrophyRendering: String, CaseIterable, Hashable, Sendable {
     case drawn
     case model
@@ -31,9 +32,10 @@ public enum TrophyRendering: String, CaseIterable, Hashable, Sendable {
 
 /// Work done ahead for the 3D medal and cup.
 public enum TrophyModels {
-    /// Works out what every medal and cup shares (the studio's pixels, both kinds' mesh points,
-    /// the symbols' pictures), so the first object only makes its RealityKit resources. Call it where one may
-    /// soon appear (a game's screen before an unlock, the shelf's page). Cheap when already done.
+    /// Works out what every medal and cup shares (both kinds' meshes, the studio light for each
+    /// tier, the symbols' masks) away from the main thread, so the first object only uploads them.
+    /// Call it where one may soon appear (a game's screen before an unlock, the shelf's page).
+    /// Cheap when already done.
     @MainActor
     public static func prepare(systemImages: [String] = []) async {
         await TrophyModelScene.prepare(systemImages: systemImages)
@@ -45,8 +47,8 @@ public enum TrophyModels {
 public final class TrophyModelStats {
     public static let shared = TrophyModelStats()
 
-    /// How long the last object took from the start of building its scene to its first frame
-    /// being ready, and whether its meshes and light were already built by an earlier one.
+    /// How long the last live object took from the start of building its scene to being ready
+    /// to draw, and whether its meshes and light were already built by an earlier one.
     public private(set) var lastLoad: Duration?
     public private(set) var lastLoadWasCached = false
     /// Objects built so far.
@@ -70,9 +72,10 @@ public final class TrophyModelStats {
     }
 }
 
-/// The medal or the cup as a live RealityKit object at a turn. Animatable, so a spring between
-/// two turns passes every angle. While `tilt` is above 0 it leans with the phone by up to that
-/// many degrees, turned by the tilt sensor's updates.
+
+/// The medal or the cup as a live 3D object at a turn. Animatable, so a spring between two turns
+/// passes every angle. While `tilt` is above 0 it leans with the phone by up to that many
+/// degrees, turned by the tilt sensor's updates. Where Metal is not there, its still picture.
 struct TrophyModel: View, Animatable {
     enum Kind: Hashable, Sendable {
         case coin, cup
@@ -94,51 +97,85 @@ struct TrophyModel: View, Animatable {
         set { yaw = newValue.first; pitch = newValue.second }
     }
 
-    /// Called once the scene is built and showing.
+    /// Called once the object is ready to draw.
     var onReady: (@MainActor () -> Void)?
 
+    private struct Key: Hashable {
+        let kind: Kind
+        let tier: UnlockMedal.Tier
+        let systemImage: String?
+    }
+
     @State private var pivot = TrophyModelPivot()
+    @State private var scene: TrophyLiveScene?
+    @State private var unavailable = false
 
     var body: some View {
-        let pivot = pivot
-        let kind = kind
-        let tier = tier
-        let systemImage = systemImage
-        let (yaw, pitch, tilt) = (yaw, pitch, tilt)
-        let onReady = onReady
-        // Nothing but the scene in the view: no RealityKit event subscription and no opacity on
-        // the view (build 223 showed the live object as a black square with both).
-        RealityView { content in
-            content.camera = .virtual
-            let started = ContinuousClock.now
-            guard let scene = await TrophyModelScene.make(kind: kind, tier: tier, systemImage: systemImage) else { return }
-            content.add(scene.root)
-            pivot.kind = kind
-            pivot.entity = scene.pivot
-            pivot.set(yaw: yaw, pitch: pitch, tilt: tilt)
-            TrophyModelStats.shared.record(ContinuousClock.now - started, cached: scene.wasCached,
-                                           triangles: scene.triangles)
-            onReady?()
-        } update: { _ in
-            pivot.set(yaw: yaw, pitch: pitch, tilt: tilt)
+        let canvas = size * TrophyModelScene.canvasScale
+        ZStack {
+            if let scene {
+                TrophyLiveView(scene: scene, pivot: pivot, yaw: yaw, pitch: pitch, tilt: tilt)
+            } else if unavailable {
+                TrophyStill(kind: kind, systemImage: systemImage, tier: tier, size: size)
+            }
         }
-        // A new object when what it is changes.
-        .id("\(kind)\(tier)\(systemImage ?? "")")
-        .allowsHitTesting(false)
         // The scene is drawn in a larger box than the object, so a near handle or a tilted rim
         // is never cut at the edge; the layout keeps the object's own box.
-        .frame(width: size * TrophyModelScene.canvasScale, height: size * TrophyModelScene.canvasScale)
-        .frame(width: size * (kind == .cup ? TrophyCupMetrics.widthRatio : 1), height: size)
+        .frame(width: canvas, height: canvas)
+        .allowsHitTesting(false)
+        .task(id: Key(kind: kind, tier: tier, systemImage: systemImage)) {
+            let started = ContinuousClock.now
+            let built = await TrophyModelScene.live(kind: kind, tier: tier, systemImage: systemImage)
+            guard !Task.isCancelled else { return }
+            scene = built
+            unavailable = built == nil
+            if let built {
+                TrophyModelStats.shared.record(ContinuousClock.now - started, cached: built.wasCached,
+                                               triangles: built.triangles)
+            }
+            onReady?()
+        }
         .onDisappear { pivot.stopFollowing() }
+        .frame(width: size * (kind == .cup ? TrophyCupMetrics.widthRatio : 1), height: size)
     }
 }
 
-/// The entity an object turns and where it is turned to, kept across updates. While it leans
-/// with the phone, the tilt sensor's own updates turn it (30 a second, on the main thread):
-/// SwiftUI does no work while it leans.
+/// The Metal view of a live object; SwiftUI passes it the turn, the pivot draws it.
+private struct TrophyLiveView: UIViewRepresentable {
+    let scene: TrophyLiveScene
+    let pivot: TrophyModelPivot
+    let yaw: Double
+    let pitch: Double
+    let tilt: Double
+
+    func makeUIView(context: Context) -> TrophyMetalView {
+        // `scene` exists only when the renderer does.
+        let view = TrophyMetalView(renderer: TrophyLiveRenderer.shared!)
+        view.scene = scene
+        pivot.view = view
+        pivot.kind = scene.kind
+        pivot.set(yaw: yaw, pitch: pitch, tilt: tilt)
+        view.setNeedsDisplay()
+        return view
+    }
+
+    func updateUIView(_ view: TrophyMetalView, context: Context) {
+        if view.scene !== scene {
+            view.scene = scene
+            pivot.kind = scene.kind
+            pivot.redraw()
+        }
+        pivot.view = view
+        pivot.set(yaw: yaw, pitch: pitch, tilt: tilt)
+    }
+}
+
+/// Where a live object is turned to, and its view. While it leans with the phone, the tilt
+/// sensor's own updates (30 a second, on the main thread) turn it: SwiftUI does no work while
+/// it leans. A frame is drawn only when the turn changes.
 @MainActor
 final class TrophyModelPivot {
-    var entity: Entity?
+    weak var view: TrophyMetalView?
     var kind: TrophyModel.Kind = .coin
     private var yaw = 0.0
     private var pitch = 0.0
@@ -167,9 +204,16 @@ final class TrophyModelPivot {
         CreatureTilt.shared.forget(self)
     }
 
-    /// Turns the entity to the turn plus the phone's lean; leaves it alone when nothing moved.
+    /// Draws again at the same turn (a new scene).
+    func redraw() {
+        applied = nil
+        apply()
+    }
+
+    /// Turns the object to the turn plus the phone's lean and draws a frame; nothing when it
+    /// did not move.
     func apply() {
-        guard let entity else { return }
+        guard let view else { return }
         var yaw = yaw
         var pitch = pitch
         if tilt > 0, let gaze = CreatureTilt.shared.gaze {
@@ -179,7 +223,8 @@ final class TrophyModelPivot {
         let turn = TrophyModelScene.orientation(kind: kind, yaw: yaw, pitch: pitch)
         guard turn.vector != applied else { return }
         applied = turn.vector
-        entity.orientation = turn
+        view.orientation = turn
+        view.setNeedsDisplay()
     }
 }
 
@@ -218,8 +263,8 @@ struct TrophyStill: View {
     }
 }
 
-/// Builds the scenes and keeps what they share: the meshes, the studio light, the symbols, the
-/// still pictures.
+/// Keeps what the objects share: the meshes' points, the studio blurred for each roughness, the
+/// symbols' masks, the still pictures; makes a live object's GPU side from them.
 @MainActor
 enum TrophyModelScene {
     /// The scene's box against the object's.
@@ -232,14 +277,6 @@ enum TrophyModelScene {
     /// How many still pictures are kept.
     static let stillCacheLimit = 40
 
-    struct Built {
-        var root: Entity
-        var camera: Entity
-        var pivot: Entity
-        var wasCached: Bool
-        var triangles: Int
-    }
-
     struct StillKey: Hashable, Sendable {
         var kind: TrophyModel.Kind
         var tier: UnlockMedal.Tier
@@ -247,18 +284,15 @@ enum TrophyModelScene {
         var pixels: Int
     }
 
-    private static var meshes: [String: (MeshResource, Int)] = [:]
-    private static var building: [TrophyModel.Kind: Task<Void, Never>] = [:]
-    private static var studio: EnvironmentResource?
-    private static var studioTask: Task<EnvironmentResource?, Never>?
-    private static var symbols: [String: TextureResource] = [:]
     private static var stills: [StillKey: CGImage] = [:]
     private static var stillOrder: [StillKey] = []
     private static var stillTasks: [StillKey: Task<CGImage?, Never>] = [:]
     private static var stillParts: [TrophyModel.Kind: Task<[String: TrophyMeshData], Never>] = [:]
     private static var stillStudios: [Float: Task<TrophyStillRenderer.Studio, Never>] = [:]
     private static var symbolMasks: [String: [UInt8]] = [:]
+    /// The symbol's mask: a still's, and the live object's, which is seen larger.
     static let symbolMaskSide = 128
+    static let liveSymbolMaskSide = 256
 
     /// The turn of the object: round the upright axis, then (the coin) round the level one.
     static func orientation(kind: TrophyModel.Kind, yaw: Double, pitch: Double) -> simd_quatf {
@@ -267,153 +301,33 @@ enum TrophyModelScene {
         return simd_quatf(angle: Float(pitch * .pi / 180), axis: [1, 0, 0]) * turn
     }
 
-    static func make(kind: TrophyModel.Kind, tier: UnlockMedal.Tier, systemImage: String?) async -> Built? {
-        let wasCached = studio != nil && building[kind] != nil
-        guard let light = await studioLight() else { return nil }
-        await buildMeshes(kind)
-
-        // The camera at the origin looking down -z, as RealityView's own virtual camera stands;
-        // the object in front of it, at the distance that fits the scene's box.
-        let root = Entity()
-        let camera = PerspectiveCamera()
-        camera.camera.fieldOfViewInDegrees = fieldOfView
-        root.addChild(camera)
-        let distance = Float(canvasScale) / 2 / tan(fieldOfView / 2 * .pi / 180)
-
-        let lightEntity = Entity()
-        lightEntity.components.set(ImageBasedLightComponent(source: .single(light), intensityExponent: TrophyModelLook.lightExponent))
-        root.addChild(lightEntity)
-
-        let stand = Entity()
-        stand.position = [0, 0, -distance]
-        if kind == .cup {
-            stand.orientation = simd_quatf(angle: cupElevation, axis: [1, 0, 0])
-        }
-        root.addChild(stand)
-        let pivot = Entity()
-        stand.addChild(pivot)
-
-        var triangles = 0
-        func add(_ key: String, material: any RealityKit.Material, to parent: Entity) {
-            guard let built = meshes[key] else { return }
-            let (mesh, count) = built
-            let model = ModelEntity(mesh: mesh, materials: [material])
-            model.components.set(ImageBasedLightReceiverComponent(imageBasedLight: lightEntity))
-            parent.addChild(model)
-            triangles += count
-        }
-
-        var symbol: TextureResource?
+    /// A live object's GPU side, or `nil` where Metal or the shaders are not there.
+    static func live(kind: TrophyModel.Kind, tier: UnlockMedal.Tier, systemImage: String?) async -> TrophyLiveScene? {
+        guard let renderer = TrophyLiveRenderer.shared else { return nil }
+        var look = TrophyModelLook.still(tier)
         if let systemImage {
-            symbol = await symbolTexture(systemImage)
+            look.symbol = symbolMask(systemImage, side: liveSymbolMaskSide)
+            look.symbolSide = look.symbol.isEmpty ? 0 : liveSymbolMaskSide
         }
-        switch kind {
-        case .coin:
-            // The coin is turned on its own axis (y); stood up, it faces the viewer.
-            let coin = Entity()
-            coin.orientation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
-            pivot.addChild(coin)
-            add("coin", material: TrophyModelLook.metal(tier), to: coin)
-            if let symbol {
-                add("coin.symbol", material: TrophyModelLook.struck(tier, symbol), to: coin)
-            }
-        case .cup:
-            add("cup.metal", material: TrophyModelLook.metal(tier), to: pivot)
-            add("cup.plinth", material: TrophyModelLook.plinth(), to: pivot)
-            add("cup.plaque", material: TrophyModelLook.metal(tier), to: pivot)
-            if let symbol {
-                add("cup.symbol", material: TrophyModelLook.struck(tier, symbol), to: pivot)
-            }
-        }
-        return Built(root: root, camera: camera, pivot: pivot, wasCached: wasCached, triangles: triangles)
+        let parts = await stillMeshes(kind)
+        let studio = await stillStudio(look.roughness)
+        return renderer.scene(kind: kind, look: look, symbolName: systemImage, parts: parts, studio: studio)
     }
 
-    /// The meshes of a kind, built once: their points away from the main thread, the meshes
-    /// themselves by RealityKit's asynchronous initialiser. Objects that open together wait for
-    /// the same build.
-    private static func buildMeshes(_ kind: TrophyModel.Kind) async {
-        if let task = building[kind] {
-            await task.value
-            return
-        }
-        let task = Task { @MainActor in
-            let parts = await stillMeshes(kind)
-            for (key, data) in parts where meshes[key] == nil {
-                guard let mesh = await meshResource(key, data) else { continue }
-                meshes[key] = (mesh, data.triangleCount)
-            }
-        }
-        building[kind] = task
-        await task.value
-    }
-
-    private static func meshResource(_ key: String, _ data: TrophyMeshData) async -> MeshResource? {
-        var descriptor = MeshDescriptor(name: key)
-        descriptor.positions = MeshBuffers.Positions(data.positions)
-        descriptor.normals = MeshBuffers.Normals(data.normals)
-        descriptor.textureCoordinates = MeshBuffers.TextureCoordinates(data.uvs)
-        descriptor.primitives = .triangles(data.indices)
-        return try? MeshResource.generate(from: [descriptor])
-    }
-
-    /// The studio the metal reflects, built once.
-    private static func studioLight() async -> EnvironmentResource? {
-        if let studio { return studio }
-        if let studioTask { return await studioTask.value }
-        let task = Task { @MainActor () -> EnvironmentResource? in
-            let width = studioWidth
-            let bytes = await studioBytes()
-            guard let provider = CGDataProvider(data: Data(bytes) as CFData),
-                  let image = CGImage(width: width, height: width / 2, bitsPerComponent: 8, bitsPerPixel: 32,
-                                      bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
-                                      provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
-            else { return nil }
-            return try? await EnvironmentResource(equirectangular: image)
-        }
-        studioTask = task
-        let resource = await task.value
-        studio = resource
-        if resource == nil { studioTask = nil }
-        return resource
-    }
-
-    private static let studioWidth = 512
-    private static var studioBytesTask: Task<[UInt8], Never>?
-
-    /// The studio picture's pixels, worked out once away from the main thread.
-    private static func studioBytes() async -> [UInt8] {
-        if let studioBytesTask { return await studioBytesTask.value }
-        let width = studioWidth
-        let task = Task.detached(priority: .userInitiated) { TrophyModelGeometry.studio(width: width) }
-        studioBytesTask = task
-        return await task.value
-    }
-
-    /// The work ahead: only what the CPU computes (the meshes' points, the studio's pixels, the
-    /// symbols' pictures). The RealityKit resources themselves are made the first time a
-    /// `RealityView` builds its scene, never outside one.
+    /// The work ahead, all of it away from the main thread but the symbols' masks.
     static func prepare(systemImages: [String]) async {
-        _ = await studioBytes()
         _ = await stillMeshes(.coin)
         _ = await stillMeshes(.cup)
-        for systemImage in systemImages {
-            _ = symbolPicture(systemImage)
+        for tier in [UnlockMedal.Tier.bronze, .silver, .gold, .platinum] {
+            _ = await stillStudio(TrophyModelLook.roughness(tier))
         }
-    }
-
-    private static var symbolPictures: [String: CGImage] = [:]
-
-    /// The decal's picture, drawn once.
-    private static func symbolPicture(_ systemImage: String) -> CGImage? {
-        if let cached = symbolPictures[systemImage] { return cached }
-        let image = symbolImage(systemImage, pixels: TrophyModelLook.symbolPixels)
-        symbolPictures[systemImage] = image
-        return image
+        for systemImage in systemImages {
+            _ = symbolMask(systemImage, side: liveSymbolMaskSide)
+        }
     }
 
     /// The symbol's glyph as it is drawn on the objects: white on clear, through `Icon` (so
-    /// Phosphor when the app draws Phosphor), `TrophyModelLook.symbolPixels` square.
+    /// Phosphor when the app draws Phosphor), `pixels` square.
     private static func symbolImage(_ systemImage: String, pixels: CGFloat) -> CGImage? {
         let side = TrophyModelLook.symbolPoints
         let renderer = ImageRenderer(content:
@@ -425,10 +339,10 @@ enum TrophyModelScene {
         return renderer.cgImage
     }
 
-    /// The symbol's coverage for a still, `symbolMaskSide` square.
-    private static func symbolMask(_ systemImage: String) -> [UInt8] {
-        if let cached = symbolMasks[systemImage] { return cached }
-        let side = symbolMaskSide
+    /// The symbol's coverage, `side` square.
+    private static func symbolMask(_ systemImage: String, side: Int = symbolMaskSide) -> [UInt8] {
+        let cacheKey = "\(systemImage)@\(side)"
+        if let cached = symbolMasks[cacheKey] { return cached }
         guard let image = symbolImage(systemImage, pixels: CGFloat(side)),
               let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side,
                                       space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
@@ -439,22 +353,10 @@ enum TrophyModelScene {
         context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
         guard let data = context.data else { return [] }
         let mask = Array(UnsafeBufferPointer(start: data.assumingMemoryBound(to: UInt8.self), count: side * side))
-        symbolMasks[systemImage] = mask
+        symbolMasks[cacheKey] = mask
         return mask
     }
 
-    /// The symbol as a white mask on clear, drawn through `Icon` (so Phosphor when the app
-    /// draws Phosphor).
-    static func symbolTexture(_ systemImage: String) async -> TextureResource? {
-        if let cached = symbols[systemImage] { return cached }
-        // A glyph (under 44 pt, so no plate: build 215 drew a 204 pt icon, a tile on its plate,
-        // and the decal came out a dark disc), drawn at a scale that makes it 256 pixels.
-        guard let image = symbolPicture(systemImage),
-              let texture = try? await TextureResource(image: image, options: .init(semantic: .color))
-        else { return nil }
-        symbols[systemImage] = texture
-        return texture
-    }
 
     // MARK: - Stills
 
@@ -486,16 +388,16 @@ enum TrophyModelScene {
         return image
     }
 
-    /// A kind's meshes for the stills, built once away from the main thread.
-    private static func stillMeshes(_ kind: TrophyModel.Kind) async -> [String: TrophyMeshData] {
+    /// A kind's meshes (live and still), built once away from the main thread.
+    static func stillMeshes(_ kind: TrophyModel.Kind) async -> [String: TrophyMeshData] {
         if let task = stillParts[kind] { return await task.value }
         let task = Task.detached(priority: .userInitiated) { TrophyModelGeometry.parts(of: kind) }
         stillParts[kind] = task
         return await task.value
     }
 
-    /// The studio blurred for a roughness, built once away from the main thread.
-    private static func stillStudio(_ roughness: Float) async -> TrophyStillRenderer.Studio {
+    /// The studio blurred for a roughness (live and still), built once away from the main thread.
+    static func stillStudio(_ roughness: Float) async -> TrophyStillRenderer.Studio {
         if let task = stillStudios[roughness] { return await task.value }
         let task = Task.detached(priority: .userInitiated) {
             TrophyStillRenderer.Studio(width: TrophyStillRenderer.studioWidth, roughness: roughness)
@@ -516,7 +418,7 @@ enum TrophyModelScene {
         let supersampling = stillSupersampling
         let parts = await stillMeshes(kind)
         let studio = await stillStudio(look.roughness)
-        let bytes = await Task.detached(priority: .userInitiated) {
+        let bytes = await Task.detached(priority: .utility) {
             TrophyStillRenderer.render(kind: kind, look: look, pixels: pixels, supersampling: supersampling,
                                        parts: parts, studio: studio)
         }.value
@@ -530,13 +432,12 @@ enum TrophyModelScene {
     }
 }
 
-/// The objects' materials.
+/// The objects' colours and roughness, shared by the live and the still ones.
 @MainActor
 enum TrophyModelLook {
-    static let symbolPixels: CGFloat = 256
+    /// The symbol's glyph size in points, drawn under 44 pt so it is a glyph with no plate
+    /// (build 215 drew a 204 pt icon, a tile on its plate, and the decal came out a dark disc).
     static let symbolPoints: CGFloat = 40
-    /// The studio's brightness, as a power of two (9.9.1's 1.0 still read dark on a device).
-    static let lightExponent: Float = 1.7
 
     /// How rough the metal is: polished gold and platinum the least.
     static func roughness(_ tier: UnlockMedal.Tier) -> Float {
@@ -548,7 +449,9 @@ enum TrophyModelLook {
         }
     }
 
-    /// The live materials' colours for the CPU still, linear.
+    /// The colours, linear: the metal between the tier's light and middle tones (metal shows its
+    /// colour only in what it reflects, so the middle tone alone made it dim), the symbol the
+    /// tier's dark metal, the plinth's lacquer.
     static func still(_ tier: UnlockMedal.Tier) -> TrophyStillLook {
         func linear(_ color: Color) -> SIMD3<Float> {
             let resolved = color.resolve(in: EnvironmentValues())
@@ -560,39 +463,5 @@ enum TrophyModelLook {
 
     static func metalTone(_ tier: UnlockMedal.Tier) -> Color {
         tier.metal[0].mix(with: tier.metal[1], by: 0.45)
-    }
-
-    static func metal(_ tier: UnlockMedal.Tier) -> PhysicallyBasedMaterial {
-        var material = PhysicallyBasedMaterial()
-        // Between the metal's light and middle tones: metal shows its colour only in what it
-        // reflects, so the middle tone alone made it dim.
-        material.baseColor = .init(tint: UIColor(metalTone(tier)))
-        material.metallic = 1.0
-        material.roughness = .init(floatLiteral: roughness(tier))
-        material.faceCulling = .none
-        return material
-    }
-
-    /// The symbol struck into the metal: the tier's dark metal, a little rougher.
-    static func struck(_ tier: UnlockMedal.Tier, _ symbol: TextureResource) -> PhysicallyBasedMaterial {
-        var material = PhysicallyBasedMaterial()
-        material.baseColor = .init(tint: UIColor(tier.metal[2]), texture: .init(symbol))
-        material.metallic = 1.0
-        material.roughness = .init(floatLiteral: roughness(tier) + 0.2)
-        material.blending = .transparent(opacity: .init(scale: 1, texture: .init(symbol)))
-        material.faceCulling = .none
-        return material
-    }
-
-    /// The plinth's dark lacquer under a clear coat.
-    static func plinth() -> PhysicallyBasedMaterial {
-        var material = PhysicallyBasedMaterial()
-        material.baseColor = .init(tint: UIColor(TrophyCupMetrics.plinth[1]))
-        material.metallic = 0.0
-        material.roughness = 0.3
-        material.clearcoat = .init(floatLiteral: 1)
-        material.clearcoatRoughness = .init(floatLiteral: 0.08)
-        material.faceCulling = .none
-        return material
     }
 }
