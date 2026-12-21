@@ -97,7 +97,7 @@ private struct CardSurface: ViewModifier {
             .contentShape(Rectangle())
             .clipShape(.rect(cornerRadius: radius))
             .background {
-                if isFrosted {
+                if isFrosted || (surface == .frosted && !isNested) {
                     // Frosted (8.28.0, `.heroFoot()`): what lies behind, blurred, under the card's
                     // grey made translucent.
                     Color.clear
@@ -107,11 +107,11 @@ private struct CardSurface: ViewModifier {
                     switch surface {
                     case .glass:
                         Color.clear.glassEffect(.regular, in: .rect(cornerRadius: radius))
-                    case .fill where isNested:
+                    case .fill where isNested, .frosted where isNested:
                         // A card inside a grey card (8.31.0): the grey would merge with its
                         // parent's, so it is a step darker in light, a step lighter in dark.
                         Color.clear.background(NestedCard.fill, in: .rect(cornerRadius: radius))
-                    case .fill:
+                    case .fill, .frosted:
                         Color.clear.background(AppColors.Background.card, in: .rect(cornerRadius: radius))
                     }
                 }
@@ -133,7 +133,7 @@ private struct FilterChipSurface: ViewModifier {
                 ? .regular.tint(AppColors.accent.opacity(0.2)).interactive()
                 : .regular.interactive()
             )
-        case .fill:
+        case .fill, .frosted:
             content.background(
                 isSelected ? AnyShapeStyle(AppColors.pale(AppColors.accent)) : AnyShapeStyle(AppColors.Background.container),
                 in: Capsule()

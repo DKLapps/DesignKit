@@ -54,6 +54,8 @@ struct SurfaceStyleTests {
         #expect(Self.rgba(SurfaceStyle.glass.containerStrong, style) == Self.rgba(Color(.systemGray5), style))
         #expect(Self.rgba(SurfaceStyle.fill.container, style) == Self.rgba(Color(.tertiarySystemFill), style))
         #expect(Self.rgba(SurfaceStyle.fill.containerStrong, style) == Self.rgba(Color(.secondarySystemFill), style))
+        #expect(Self.rgba(SurfaceStyle.frosted.container, style) == Self.rgba(SurfaceStyle.fill.container, style))
+        #expect(Self.rgba(SurfaceStyle.frosted.containerStrong, style) == Self.rgba(SurfaceStyle.fill.containerStrong, style))
 
         var values = EnvironmentValues()
         values.surfaceStyle = .fill

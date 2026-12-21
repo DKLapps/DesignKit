@@ -26,6 +26,17 @@ public enum SurfaceStyle: Hashable, Sendable {
     /// `AppColors.Background.container` / `.containerStrong`. Platina's and Dalada's look. (Named
     /// `.solid` from 9.0.0, so "fill" means one thing.)
     case fill
+    /// Frosted (vNext): the grey of `.fill` made translucent over a blur of what lies behind the
+    /// card, the look `.heroFoot()` gives its card. On the plain page it reads as `.fill`; over a
+    /// picture, a gradient or an aurora the colours show through, softened. Everything inside
+    /// the card follows `.fill` (translucent containers, grey knockouts).
+    case frosted
+}
+
+public extension SurfaceStyle {
+    /// Whether the surface is a grey of its own, `.fill` or `.frosted` (vNext), rather than glass:
+    /// the containers on it turn translucent and its knockouts take the card's grey.
+    var isGrey: Bool { self != .glass }
 }
 
 public extension SurfaceStyle {
@@ -37,7 +48,7 @@ public extension SurfaceStyle {
     var container: Color {
         switch self {
         case .glass: return AppColors.Background.card
-        case .fill: return ContainerColors.onFill
+        case .fill, .frosted: return ContainerColors.onFill
         }
     }
 
@@ -47,7 +58,7 @@ public extension SurfaceStyle {
     var containerStrong: Color {
         switch self {
         case .glass: return ContainerColors.strongOnGlass
-        case .fill: return ContainerColors.strongOnFill
+        case .fill, .frosted: return ContainerColors.strongOnFill
         }
     }
 }
@@ -131,7 +142,7 @@ public extension EnvironmentValues {
     /// on the page; an app's own sheet presented from inside a card draws its knockouts on the
     /// sheet's page in the card's grey.
     var surfaceBackground: Color {
-        guard isOnCard, surfaceStyle == .fill else { return AppColors.Background.page }
+        guard isOnCard, surfaceStyle.isGrey else { return AppColors.Background.page }
         return isOnNestedCard ? NestedCard.fill : AppColors.Background.card
     }
 }

@@ -160,7 +160,7 @@ private struct BannerSurface: ViewModifier {
         switch surface {
         case .glass:
             content.glassEffect(.regular.tint(tint.opacity(0.15)).interactive())
-        case .fill:
+        case .fill, .frosted:
             content
                 .background(AppColors.pale(tint), in: .rect(cornerRadius: AppRadius.xl))
                 .background(AppColors.Background.card, in: .rect(cornerRadius: AppRadius.xl))
