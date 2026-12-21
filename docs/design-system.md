@@ -2314,25 +2314,26 @@ decal of the tier's dark metal, all lit by a studio picture made in code
 (`EnvironmentResource(equirectangular:)`). No model files: the package grows by its code alone and
 RealityKit is part of iOS.
 
-- **Live** (`TrophyModel`): one `RealityView`, shown only once its scene is built (an empty one
-  can show as a black square); the spin in starts then, so building never stalls it. The spin
-  in, a drag and a toss animate its turn through SwiftUI; the lean with the phone is applied by
-  the scene's own frame update (`SceneEvents.Update`), so SwiftUI does no work while it leans.
-  One hero at a time: each live object is a running 3D view.
+- **Live** (`TrophyModel`): one `RealityView` with nothing on it but its scene (no RealityKit
+  event subscription, no opacity on the view); the spin in starts once the scene is built, so
+  building never stalls it. The spin in, a drag and a toss animate its turn through SwiftUI; the
+  lean with the phone turns its entity from the tilt sensor's own updates (30 a second), so
+  SwiftUI does no work while it leans. Its RealityKit resources are made inside a `RealityView`
+  only. One hero at a time: each live object is a running 3D view.
 - **Still** (`isLive: false`, `TrophyStill`): a picture of the same meshes drawn once on the CPU,
   away from the main thread (`TrophyStillRenderer`: a depth buffer, the metal reflecting the same
   studio, a filmic tone curve, twice the pixels averaged down), kept in a cache of 40. A shelf
-  costs pictures, not running views, and nothing but the live object touches RealityKit (build
-  221 rendered the stills with RealityKit's off-screen renderer and the live objects came out
-  black beside it).
-- **Ahead**: `TrophyModels.prepare(systemImages:)` builds the studio, both kinds' meshes and the
-  symbols' decals. Call it on a screen that may soon show one (a game's screen before an
-  unlock); the first then only puts its scene together.
+  costs pictures, not running views, and nothing but the live object touches RealityKit.
+- **Ahead**: `TrophyModels.prepare(systemImages:)` works out on the CPU what they share (the
+  studio's pixels, both kinds' mesh points, the symbols' pictures). Call it on a screen that may
+  soon show one (a game's screen before an unlock); the first then only makes its RealityKit
+  resources.
 
 `TrophyModelStats.shared` records what the last build and the last still took (the Gallery's
 "Measure 3D" sheet reads it, with frames, CPU and memory). `TrophyRendering` and `rendering:` are
 deprecated: there is nothing to choose. Snapshot tests show the still pictures: a `RealityView`
-does not draw into a snapshot.
+does not draw into a snapshot. The Gallery's "Check 3D" sheet (the medal's page) puts bare
+`RealityView`s side by side, one thing added in each, to find on a device what turns one black.
 
 #### `TrophyShelf` *(9.6.0)*
 A collection of medals: an optional summary ("34 of 52 earned") over a `LinearProgressBar` of the

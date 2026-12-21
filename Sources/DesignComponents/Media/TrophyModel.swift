@@ -7,11 +7,12 @@
 //  metal lit by a studio picture made in code, the symbol a decal on the front. No model files:
 //  the package grows by this code alone and RealityKit is part of iOS.
 //
-//  A live object (`TrophyModel`) is a `RealityView` that turns its pivot itself, once a frame,
-//  from RealityKit's own update: SwiftUI does no work while it leans with the phone. It shows
-//  only once its scene is built. A still one (`TrophyStill`, a shelf of many) is a picture of the
-//  same meshes drawn once on the CPU (`TrophyStillRenderer`), kept in a cache: a shelf costs
-//  pictures, not running 3D views, and nothing but the live object uses RealityKit.
+//  A live object (`TrophyModel`) is a `RealityView` whose pivot the tilt sensor's updates turn:
+//  SwiftUI does no work while it leans with the phone. Its RealityKit resources (meshes, light,
+//  decals) are made inside a `RealityView` only; `TrophyModels.prepare` does the CPU work ahead.
+//  A still one (`TrophyStill`, a shelf of many) is a picture of the same meshes drawn once on
+//  the CPU (`TrophyStillRenderer`), kept in a cache: a shelf costs pictures, not running 3D
+//  views, and nothing but the live object uses RealityKit.
 //
 
 import SwiftUI
@@ -30,8 +31,8 @@ public enum TrophyRendering: String, CaseIterable, Hashable, Sendable {
 
 /// Work done ahead for the 3D medal and cup.
 public enum TrophyModels {
-    /// Builds what every medal and cup shares (the studio light, both kinds' meshes, the
-    /// symbols' decals), so the first object only puts its scene together. Call it where one may
+    /// Works out what every medal and cup shares (the studio's pixels, both kinds' mesh points,
+    /// the symbols' pictures), so the first object only makes its RealityKit resources. Call it where one may
     /// soon appear (a game's screen before an unlock, the shelf's page). Cheap when already done.
     @MainActor
     public static func prepare(systemImages: [String] = []) async {
@@ -71,7 +72,7 @@ public final class TrophyModelStats {
 
 /// The medal or the cup as a live RealityKit object at a turn. Animatable, so a spring between
 /// two turns passes every angle. While `tilt` is above 0 it leans with the phone by up to that
-/// many degrees, turned by RealityKit's own frame update.
+/// many degrees, turned by the tilt sensor's updates.
 struct TrophyModel: View, Animatable {
     enum Kind: Hashable, Sendable {
         case coin, cup
@@ -97,9 +98,6 @@ struct TrophyModel: View, Animatable {
     var onReady: (@MainActor () -> Void)?
 
     @State private var pivot = TrophyModelPivot()
-    /// The scene is built: until then the view is hidden (a `RealityView` with nothing in it yet
-    /// may show as a black square).
-    @State private var isReady = false
 
     var body: some View {
         let pivot = pivot
@@ -107,6 +105,9 @@ struct TrophyModel: View, Animatable {
         let tier = tier
         let systemImage = systemImage
         let (yaw, pitch, tilt) = (yaw, pitch, tilt)
+        let onReady = onReady
+        // Nothing but the scene in the view: no RealityKit event subscription and no opacity on
+        // the view (build 223 showed the live object as a black square with both).
         RealityView { content in
             content.camera = .virtual
             let started = ContinuousClock.now
@@ -115,18 +116,12 @@ struct TrophyModel: View, Animatable {
             pivot.kind = kind
             pivot.entity = scene.pivot
             pivot.set(yaw: yaw, pitch: pitch, tilt: tilt)
-            // The lean with the phone, once a frame, inside RealityKit.
-            pivot.subscription = content.subscribe(to: SceneEvents.Update.self) { _ in
-                MainActor.assumeIsolated { pivot.apply() }
-            }
             TrophyModelStats.shared.record(ContinuousClock.now - started, cached: scene.wasCached,
                                            triangles: scene.triangles)
-            isReady = true
             onReady?()
         } update: { _ in
             pivot.set(yaw: yaw, pitch: pitch, tilt: tilt)
         }
-        .opacity(isReady ? 1 : 0)
         // A new object when what it is changes.
         .id("\(kind)\(tier)\(systemImage ?? "")")
         .allowsHitTesting(false)
@@ -134,25 +129,42 @@ struct TrophyModel: View, Animatable {
         // is never cut at the edge; the layout keeps the object's own box.
         .frame(width: size * TrophyModelScene.canvasScale, height: size * TrophyModelScene.canvasScale)
         .frame(width: size * (kind == .cup ? TrophyCupMetrics.widthRatio : 1), height: size)
+        .onDisappear { pivot.stopFollowing() }
     }
 }
 
-/// The entity an object turns and where it is turned to, kept across updates.
+/// The entity an object turns and where it is turned to, kept across updates. While it leans
+/// with the phone, the tilt sensor's own updates turn it (30 a second, on the main thread):
+/// SwiftUI does no work while it leans.
 @MainActor
 final class TrophyModelPivot {
     var entity: Entity?
     var kind: TrophyModel.Kind = .coin
-    var subscription: EventSubscription?
     private var yaw = 0.0
     private var pitch = 0.0
     private var tilt = 0.0
     private var applied: SIMD4<Float>?
+    private var following = false
 
     func set(yaw: Double, pitch: Double, tilt: Double) {
         self.yaw = yaw
         self.pitch = pitch
         self.tilt = tilt
+        if tilt > 0, !following {
+            following = true
+            CreatureTilt.shared.observe(self) { [weak self] in
+                MainActor.assumeIsolated { self?.apply() }
+            }
+        } else if tilt == 0, following {
+            stopFollowing()
+        }
         apply()
+    }
+
+    func stopFollowing() {
+        guard following else { return }
+        following = false
+        CreatureTilt.shared.forget(self)
     }
 
     /// Turns the entity to the turn plus the phone's lean; leaves it alone when nothing moved.
@@ -325,7 +337,7 @@ enum TrophyModelScene {
             return
         }
         let task = Task { @MainActor in
-            let parts = await Task.detached(priority: .userInitiated) { TrophyModelGeometry.parts(of: kind) }.value
+            let parts = await stillMeshes(kind)
             for (key, data) in parts where meshes[key] == nil {
                 guard let mesh = await meshResource(key, data) else { continue }
                 meshes[key] = (mesh, data.triangleCount)
@@ -349,8 +361,8 @@ enum TrophyModelScene {
         if let studio { return studio }
         if let studioTask { return await studioTask.value }
         let task = Task { @MainActor () -> EnvironmentResource? in
-            let width = 512
-            let bytes = await Task.detached(priority: .userInitiated) { TrophyModelGeometry.studio(width: width) }.value
+            let width = studioWidth
+            let bytes = await studioBytes()
             guard let provider = CGDataProvider(data: Data(bytes) as CFData),
                   let image = CGImage(width: width, height: width / 2, bitsPerComponent: 8, bitsPerPixel: 32,
                                       bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
@@ -366,13 +378,38 @@ enum TrophyModelScene {
         return resource
     }
 
+    private static let studioWidth = 512
+    private static var studioBytesTask: Task<[UInt8], Never>?
+
+    /// The studio picture's pixels, worked out once away from the main thread.
+    private static func studioBytes() async -> [UInt8] {
+        if let studioBytesTask { return await studioBytesTask.value }
+        let width = studioWidth
+        let task = Task.detached(priority: .userInitiated) { TrophyModelGeometry.studio(width: width) }
+        studioBytesTask = task
+        return await task.value
+    }
+
+    /// The work ahead: only what the CPU computes (the meshes' points, the studio's pixels, the
+    /// symbols' pictures). The RealityKit resources themselves are made the first time a
+    /// `RealityView` builds its scene, never outside one.
     static func prepare(systemImages: [String]) async {
-        _ = await studioLight()
-        await buildMeshes(.coin)
-        await buildMeshes(.cup)
+        _ = await studioBytes()
+        _ = await stillMeshes(.coin)
+        _ = await stillMeshes(.cup)
         for systemImage in systemImages {
-            _ = await symbolTexture(systemImage)
+            _ = symbolPicture(systemImage)
         }
+    }
+
+    private static var symbolPictures: [String: CGImage] = [:]
+
+    /// The decal's picture, drawn once.
+    private static func symbolPicture(_ systemImage: String) -> CGImage? {
+        if let cached = symbolPictures[systemImage] { return cached }
+        let image = symbolImage(systemImage, pixels: TrophyModelLook.symbolPixels)
+        symbolPictures[systemImage] = image
+        return image
     }
 
     /// The symbol's glyph as it is drawn on the objects: white on clear, through `Icon` (so
@@ -412,7 +449,7 @@ enum TrophyModelScene {
         if let cached = symbols[systemImage] { return cached }
         // A glyph (under 44 pt, so no plate: build 215 drew a 204 pt icon, a tile on its plate,
         // and the decal came out a dark disc), drawn at a scale that makes it 256 pixels.
-        guard let image = symbolImage(systemImage, pixels: TrophyModelLook.symbolPixels),
+        guard let image = symbolPicture(systemImage),
               let texture = try? await TextureResource(image: image, options: .init(semantic: .color))
         else { return nil }
         symbols[systemImage] = texture

@@ -114,7 +114,7 @@ public struct TrophyCup: View {
     }
 
     /// The cup at its turn on its shadow: live, a 3D object that leans with the phone once it
-    /// has landed (RealityKit turns it each frame, so SwiftUI does nothing while it leans);
+    /// has landed (the tilt sensor turns its entity, so SwiftUI does nothing while it leans);
     /// still, its picture.
     @ViewBuilder private var cup: some View {
         if isLive {
