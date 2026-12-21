@@ -9,8 +9,8 @@
 //  catch the light most). Made for `MomentOverlay`'s hero slot, which dims the screen, brings the title and the
 //  button, and closes it.
 //
-//  The coin is a real 3D object (`TrophyModel`, RealityKit; 3D only since the owner's choice of
-//  2026-12-20): live it is one `RealityView` that leans with the phone inside RealityKit; still
+//  The coin is a real 3D object (`TrophyModel`; 3D only since the owner's choice of 2026-12-20):
+//  live it is drawn by DesignKit's own Metal renderer and leans with the phone; still
 //  (`isLive: false`, a shelf) it is a picture rendered once from the same object.
 //
 //  Under Reduce Motion or `.designKitMotion(false)` the medal is simply there: no spin, no rays
@@ -165,7 +165,7 @@ public struct UnlockMedal: View {
     }
 
     /// The coin at its turn: live, a 3D object that leans with the phone once it has landed
-    /// (the tilt sensor turns its entity, so SwiftUI does nothing while it leans); still, its
+    /// (the tilt sensor turns it, so SwiftUI does nothing while it leans); still, its
     /// picture.
     @ViewBuilder private var coin: some View {
         if isLive {

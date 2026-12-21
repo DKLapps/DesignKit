@@ -3,7 +3,7 @@
 //  Gallery
 //
 //  "Measure 3D" (2026-12-17; 3D only since 2026-12-20): the UnlockMedal and TrophyCup pages
-//  measure the RealityKit object on the device it runs on. The live object runs twice, alone on
+//  measure the live 3D object (Metal) on the device it runs on. The live object runs twice, alone on
 //  the stage, through its spin in (how long its scene takes to build, the first time and again,
 //  once its meshes and light are kept); then a shelf of six still pictures. Each run gives the
 //  frames the screen got and the ones it missed, the longest frame, the app's CPU and how much
@@ -76,7 +76,7 @@ struct TrophyRenderingBenchmark: View {
                     }
                 }
                 Section("Package weight") {
-                    Text("No files are added to the package. The 3D object's meshes, its metal and the studio it reflects are built in code when it first appears; RealityKit is part of iOS, so an app grows only by this code (tens of kilobytes).")
+                    Text("No files are added to the package. The 3D object's meshes, its metal and the studio it reflects are built in code when it first appears; it is drawn by DesignKit's own small Metal renderer, so an app grows only by this code and one shader (tens of kilobytes).")
                         .font(AppTypography.caption)
                 }
             }

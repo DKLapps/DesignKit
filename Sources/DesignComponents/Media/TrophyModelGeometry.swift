@@ -6,7 +6,7 @@
 //  drawn since 2026-12-20). They are built in code, so the package carries no model files: a
 //  coin turned on a lathe, the cup's outline from `TrophyCupGeometry` turned round its axis with
 //  flutes cut into the bowl, its handles swept along `TrophyCupGeometry.handleCurve`. Plain
-//  arrays here, no RealityKit, so the tests can check them; `TrophyModel` makes them meshes.
+//  arrays here, so the tests can check them; the live renderer and the still one draw them.
 //
 
 import Foundation

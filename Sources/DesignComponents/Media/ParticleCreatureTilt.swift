@@ -43,7 +43,7 @@ final class CreatureTilt {
     /// Where the eyes look, -1…1 each way; `nil` while nothing follows or there is no sensor.
     private(set) var gaze: (x: Double, y: Double)?
 
-    /// Called on the main thread after each new `gaze`, by owner (a 3D medal turns its entity
+    /// Called on the main thread after each new `gaze`, by owner (a 3D medal turns itself
     /// here, with no SwiftUI update).
     private var listeners: [ObjectIdentifier: () -> Void] = [:]
 

@@ -1214,7 +1214,6 @@ private struct UnlockMedalPage: View {
     @State private var replays = 0
     @State private var state: SpecimenState = .content
     @State private var measuring = false
-    @State private var checking = false
     /// While a moment or the measuring sheet covers the page, its live object gives way to a
     /// still picture: two running 3D views at once is what made it stall.
     @State private var covered = false
@@ -1230,7 +1229,7 @@ private struct UnlockMedalPage: View {
                 "The tier sets the metal and the light: bronze has a halo only, silver and up soft rays turning slowly.",
                 "It is a coin with an edge and a back: drag sideways to turn it, let go and it spins on and settles face up. Tap it three times quickly and it is tossed like a coin, landing on either side.",
                 "Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean, no toss; a drag still turns it; the beat stays.",
-                "The coin is a real 3D object (RealityKit): metal reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves; isLive: false is a picture rendered once from it, for a shelf. Measure 3D times it on this device.",
+                "The coin is a real 3D object drawn by DesignKit's own Metal renderer: metal reflecting a studio, built in code, no model files. It draws a frame only when it turns and leans with the phone without SwiftUI doing any work; isLive: false is a picture rendered once from it, for a shelf. Measure 3D times it on this device.",
                 "TrophyModels.prepare() builds the 3D objects' meshes, light and materials ahead: call it on a screen that may unlock something, and the first medal opens without a pause.",
             ],
             dos: [
@@ -1254,16 +1253,13 @@ private struct UnlockMedalPage: View {
                 if state == .loading {
                     UnlockMedalSkeleton()
                 } else {
-                    UnlockMedal(systemImage: symbol, tier: tier, isLive: !(covered || measuring || checking))
+                    UnlockMedal(systemImage: symbol, tier: tier, isLive: !(covered || measuring))
                         .id("\(tier)\(symbol)\(replays)")
                         .frame(maxWidth: .infinity)
                 }
             }
             .sheet(isPresented: $measuring) {
                 TrophyRenderingBenchmark(subject: .medal, tier: tier, systemImage: symbol)
-            }
-            .sheet(isPresented: $checking) {
-                TrophyRealityCheck(tier: tier, systemImage: symbol)
             }
             .task { await TrophyModels.prepare(systemImages: ["trophy.fill", "mountain.2.fill", "star.fill", "flag.fill"]) }
         } controls: {
@@ -1284,7 +1280,6 @@ private struct UnlockMedalPage: View {
                 }
             }
             ActionControl("Measure 3D", systemImage: "gauge.with.dots.needle.67percent") { measuring = true }
-            ActionControl("Check 3D", systemImage: "eye") { checking = true }
         }
     }
 
@@ -1331,7 +1326,7 @@ private struct TrophyCupPage: View {
             since: "9.8.0",
             canvas: .fill,
             notes: [
-                "A real 3D object (RealityKit): the outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves.",
+                "A real 3D object drawn by DesignKit's own Metal renderer: the outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. It draws a frame only when it turns and leans with the phone without SwiftUI doing any work.",
                 "Drag sideways to turn it; let go and it spins on with the finger and settles facing you. A tap spins it round once.",
                 "Live it spins in, glows in its tier's colour and leans with the phone; isLive: false is a picture rendered once from it, for a shelf (TrophyShelf(style: .cup)).",
                 "Under Reduce Motion the cup is simply there and a tap does not spin it; a drag still turns it.",

@@ -219,7 +219,8 @@ breathe on their own.
 
 **Ripple and its shaders.** The shader sources are `Shaders/Ripple.metal` (after Apple's WWDC24
 sample) `Shaders/EdgeGlow.metal` (2.4.0), `Shaders/Grain.metal` (2.5.0), `Shaders/Holographic.metal`
-and `Shaders/Dissolve.metal` (2.6.0). The package does not compile it: Xcode 26's Metal Toolchain is an optional ~700 MB
+and `Shaders/Dissolve.metal` (2.6.0), and `Shaders/Trophy.metal` (the live 3D medal and cup's
+vertex and fragment functions, read by `TrophyLiveRenderer` from the same library). The package does not compile it: Xcode 26's Metal Toolchain is an optional ~700 MB
 download, missing on some CI runners, and every app would need it. Instead
 `.github/workflows/shaders.yml` runs `Shaders/build.sh` on a branch where a shader changed and
 commits two libraries to `Sources/DesignComponents/Resources/Shaders`:

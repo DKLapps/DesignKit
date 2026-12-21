@@ -2,7 +2,7 @@
 //  TrophyCup.swift
 //  DesignKit
 //
-//  A trophy cup as a 3D object (the owner's ask for Platina, 2026-12-16; a real RealityKit object,
+//  A trophy cup as a 3D object (the owner's ask for Platina, 2026-12-16; a real 3D object,
 //  `TrophyModel`, and 3D only since 2026-12-20): a metal cup on a stem and a dark plinth, two
 //  handles, flutes down the bowl, a symbol struck on its front and a plaque on the plinth. A
 //  sideways drag turns it and it settles facing you; a tap spins it round once. The same tiers
@@ -114,7 +114,7 @@ public struct TrophyCup: View {
     }
 
     /// The cup at its turn on its shadow: live, a 3D object that leans with the phone once it
-    /// has landed (the tilt sensor turns its entity, so SwiftUI does nothing while it leans);
+    /// has landed (the tilt sensor turns it, so SwiftUI does nothing while it leans);
     /// still, its picture.
     @ViewBuilder private var cup: some View {
         if isLive {
