@@ -14,7 +14,7 @@ import DesignTokens
 
 public extension Image {
     /// `Image(systemName:)` in the app's symbol set, or in `set` (to show both side by side).
-    /// A name in `DesignKitSymbols.images` draws the app's own picture (vNext), in its colours.
+    /// A name in `DesignKitSymbols.images` draws the app's own picture (9.12.0), in its colours.
     nonisolated init(symbol name: String, in set: SymbolSet = DesignKitTheme.symbols) {
         if let bundle = DesignKitSymbols.images[name] {
             self.init(name, bundle: bundle)
