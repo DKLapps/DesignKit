@@ -17,6 +17,24 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.11.2 - 2026-12-21
+
+The live 3D medal and cup no longer go through anything but their own scene, to end the black square build 223 still showed on a device.
+[#181](https://github.com/DKLapps/DesignKit/pull/181)
+
+### Changed
+
+- The live medal and cup lean with the phone from the tilt sensor's own updates instead of a RealityKit frame update subscription, and their view is no longer hidden by opacity until it is built.
+- `TrophyModels.prepare(systemImages:)` works out only the CPU side ahead (the studio's pixels, the mesh points, the symbols' pictures); the RealityKit resources are made inside the first `RealityView` that needs them.
+
+### Fixed
+
+- The live `UnlockMedal` and `TrophyCup` showed as a black square on a device (builds 221 and 223).
+
+### Gallery and tooling
+
+- The UnlockMedal page has a "Check 3D" sheet: bare `RealityView`s side by side, each adding one thing the live medal does, then the medal and the cup, on a coloured ground, so a device shows which one turns black.
+
 ## 9.11.1 - 2026-12-20
 
 The live 3D medal and cup show again: 9.11.0 drew them as black squares.
