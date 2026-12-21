@@ -27,8 +27,9 @@ struct TrophyStillLook: Sendable {
 }
 
 enum TrophyStillRenderer {
-    /// The studio's brightness (two to the 1.7), for the live and the still objects.
-    static let exposure: Float = pow(2, 1.7)
+    /// The studio's brightness, for the live and the still objects: two to the 0.8 (1.7 was set
+    /// for RealityKit's darker light and burnt the highlights out in build 227).
+    static let exposure: Float = pow(2, 0.8)
     static let studioWidth = 128
 
     /// The object resting, facing the viewer, `pixels` square: premultiplied RGBA, sRGB, rows from
