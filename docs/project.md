@@ -14,7 +14,10 @@ The SwiftUI design system shared by Tenra, Dalada and Platina: tokens, component
 that shows every component, and the tooling the apps run (lint, migrations, the agent block). One
 package, no app logic. Its consumers and how each depends on it: [CLAUDE.md](../CLAUDE.md).
 
-Now: 9.0.0, Phosphor as the default icon set and the old colour names removed
-([migration-9.0.md](migration-9.0.md)); the Gallery's Patterns show thirteen whole screens.
+Now: 9.x, the wow plan released (9.5.0 to 9.8.0: a hero value chart, the unlock medal, zoom
+transitions, stories, a trophy shelf, a card stack, an elevation profile, a voice mode, a hero
+scene, a trophy cup), the medal and the cup in real 3D since 9.9.0. Next: the apps take these
+components ([adoption.md](adoption.md)). Phosphor is the default icon set since 9.0.0
+([migration-9.0.md](migration-9.0.md)).
 Releases are numbered at merge by the release bot; the apps follow by their DesignKit update
 workflows. Open work: [backlog/](backlog/).
