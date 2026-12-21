@@ -233,6 +233,45 @@ Tenra's insight series map onto this: spending / avg-daily → `.solid(destructi
 `.solid(success)`, cash flow → `.signed(success, destructive)` + `.signed`, wealth →
 `.solid(accent)` + `.signed`, line width 2.5.
 
+### The hero value under the finger *(9.5.0)*
+
+`HeroValueChart(dataPoints:series:title:valueFormat:periods:period:)` is a screen's one number
+over its line, edge to edge, like the best finance apps' home screens.
+
+- **Scrub.** Press and hold the line (0.12 s, so a swipe still scrolls), then drag: the value
+  rolls to the point under the finger (`FormattedAmountText` for `.currency`, `numericText`
+  otherwise), each new point plays `HapticCue.select`, a ruler follows, the line and fill after
+  the finger dim to 30 %, the change reads from the period's first point to that point and the
+  point's `chartTitle` shows beside it. Letting go returns to the last point.
+- **Periods.** `periods:` titles in a row of capsules under the line; the picked one slides
+  (`matchedGeometryEffect`). The app swaps `dataPoints` when `period` changes. The line is
+  resampled to 96 points (`HeroValueChartGeometry.samples`), so any period's line morphs into
+  any other's with `AppAnimation.chartUpdateAnimation`.
+- **Colour.** A `.solid` series keeps its colour; a `.signed` one takes the colour of the change,
+  green when it is good news (`ChartSeries.better`).
+- **Drawn with paths**, not Swift Charts, so the scrub keeps the display's rate. The last point
+  pulses; under Reduce Motion it does not and the line changes at once.
+- **VoiceOver.** One adjustable element: swipe up and down to step through the points, each read
+  as its title and value.
+
+### A route's height *(9.7.0)*
+
+`ElevationProfile(_:distanceText:elevationText:onScrub:)` is a route's height along its length,
+for a trip's or a hike's sheet under its map.
+
+- **Grades.** Each stretch between two points is filled by its steepness, whichever way it goes:
+  under 8 % `Status.positive`, under 15 % `Status.warning`, steeper `Status.negative`
+  (`ElevationProfileMetrics.steepGrade`, `.verySteepGrade`). Neighbouring stretches of one grade
+  join (`ElevationProfileGeometry.stretches`).
+- **Scale.** The highest and the lowest point at the side, the start and the length under it;
+  a flat route still gets 20 m of height so a few metres don't look like a mountain. Defaults
+  read metres and kilometres or feet and miles by the region (`Measurement`).
+- **Scrub.** Press and hold (0.12 s), then drag: a ruler and a dot follow, a capsule reads the
+  point's height and distance, each point plays `HapticCue.select`, and `onScrub` gives the
+  screen the point (to move a dot on the map), `nil` on letting go.
+- **VoiceOver.** One adjustable element of 20 steps along the route, each read as its distance
+  and height.
+
 ## 2026-07 charts refactor — rename map
 
 Feature-bound names replaced with reusable ones (old → new; grep for the new name):

@@ -20,6 +20,7 @@ struct MoneyCardsScreen: View {
 
     /// One page per component; the home screen counts them (ShowcaseCount).
     @ViewBuilder static var pages: some View {
+        CardStackPage()
         BalanceCardPage()
         SelectableBalanceCardPage()
         HoldingCardPage()
@@ -30,6 +31,109 @@ struct MoneyCardsScreen: View {
         RecurringPaymentCardPage()
         CalculationCardPage()
         WeightBreakdownCardPage()
+    }
+}
+
+/// A bank card for the CardStack page: its colour, the bank's name, the balance, the last digits.
+private struct GalleryBankCard: View {
+    let account: GalleryAccount
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous)
+                .fill(LinearGradient(colors: [account.color, account.color.opacity(0.7)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+            VStack(alignment: .leading) {
+                HStack {
+                    Text(account.bank)
+                        .font(AppTypography.bodyEmphasis)
+                    Spacer()
+                    FormattedAmountText(amount: account.balance, currency: "KZT", fontSize: AppTypography.bodyEmphasis,
+                                        color: AppColors.Text.primaryOnDark)
+                }
+                Spacer()
+                Text("•••• \(account.digits)")
+                    .font(AppTypography.numbers(AppTypography.body))
+            }
+            .foregroundStyle(AppColors.Text.primaryOnDark)
+            .padding(AppSpacing.lg)
+        }
+    }
+}
+
+struct GalleryAccount: Identifiable, Hashable {
+    let id: String
+    let bank: String
+    let balance: Double
+    let digits: String
+    let color: Color
+
+    static let samples = [
+        GalleryAccount(id: "kaspi", bank: "Kaspi Gold", balance: 412_300, digits: "4417", color: .red),
+        GalleryAccount(id: "halyk", bank: "Halyk", balance: 1_250_000, digits: "0932", color: .green),
+        GalleryAccount(id: "freedom", bank: "Freedom", balance: 86_500, digits: "7781", color: .indigo),
+        GalleryAccount(id: "cash", bank: "Cash", balance: 24_000, digits: "0000", color: .gray),
+    ]
+}
+
+private struct CardStackPage: View {
+    @State private var selection: String?
+    @State private var count = 4
+    @State private var peek = Double(CardStackMetrics.peek)
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "CardStack",
+            summary: "Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot.",
+            since: "9.6.0",
+            canvas: .standard,
+            notes: [
+                "The cards are the app's views, all of one height (cardHeight:).",
+                "A tap on the lifted card or on the deck puts it back. The lift plays a selection tick.",
+                "Under Reduce Motion the stack does not fan and the cards move without a bounce.",
+            ],
+            dos: [
+                "Show what the person keeps as cards: accounts, bank cards, passes.",
+                "Show the lifted card's details under the stack (its transactions, its actions).",
+            ],
+            donts: [
+                "Don't stack more than about eight: a long list of accounts is a CardList.",
+                "Don't mix card heights: the peeks stop lining up.",
+            ],
+            anatomy: [
+                "Stack: each card peek below the one before, the last one whole.",
+                "Lifted card: at the top, whole.",
+                "Deck: the other cards under it, a little lower and smaller each.",
+            ],
+            code: code
+        ) {
+            if state == .loading {
+                CardStackSkeleton(count: count, peek: peek)
+            } else {
+                CardStack(Array(GalleryAccount.samples.prefix(count)), selection: $selection, peek: peek) { account in
+                    GalleryBankCard(account: account)
+                }
+            }
+        } controls: {
+            StateControl(state: $state)
+            StepperControl("Cards", value: $count, in: 1...4)
+            SliderControl("Peek", value: $peek, in: 32...80, step: 4)
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("CardStackSkeleton", [
+                .number("count", Double(count), default: 3),
+                .number("peek", peek, default: Double(CardStackMetrics.peek)),
+            ])
+        }
+        return SwiftCode.call("CardStack", [
+            .positional("accounts"),
+            .labeled("selection", "$picked"),
+            .number("peek", peek, default: Double(CardStackMetrics.peek)),
+        ], trailing: "account in\nBankCard(account)")
     }
 }
 

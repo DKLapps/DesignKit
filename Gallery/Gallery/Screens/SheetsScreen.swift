@@ -25,6 +25,7 @@ struct SheetsScreen: View {
         OnboardingPagePage()
         OnboardingPageContainerPage()
         LoopOnboardingHeroPage()
+        StoryPlayerPage()
         ShareCardSheetPage()
         DateRangePickerSheetPage()
         AmountEntrySheetPage()
@@ -444,6 +445,127 @@ struct SampleOnboarding: View {
         withAnimation { page = all[index + 1] }
     }
 }
+
+/// The recap the StoryPlayer page plays: a trophy year in four slides.
+private struct GalleryRecap: View {
+    let index: Int
+    let tint: Color
+
+    var body: some View {
+        switch index {
+        case 0:
+            StorySlide(eyebrow: "2026", title: "Your year in trophies", message: "Tap to go on, hold to pause.", tint: tint)
+        case 1:
+            StorySlide(eyebrow: "Earned", title: "Trophies this year", message: "68 more than last year.", tint: tint) {
+                StoryNumber(value: 412)
+            }
+        case 2:
+            StorySlide(eyebrow: "Most played", title: "Your top games", tint: AppColors.Status.positive) {
+                StoryRanking([
+                    .init("Astro Bot", value: "96 h"),
+                    .init("Elden Ring", value: "71 h"),
+                    .init("Hades II", value: "38 h"),
+                ])
+            }
+        default:
+            StorySlide(eyebrow: "Rarest", title: "Platinum: Astro Bot", message: "Only 4 % of players have it.", tint: AppColors.Status.warning) {
+                UnlockMedal(systemImage: "trophy.fill", tier: .platinum, size: 140)
+            }
+        }
+    }
+}
+
+private struct StoryPlayerPage: View {
+    @State private var duration = StoryPlayerMetrics.duration
+    @State private var hasFooter = true
+    @State private var replays = 0
+    @State private var isFull = false
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "StoryPlayer",
+            summary: "A year, a month or a trip told as stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.",
+            since: "9.6.0",
+            canvas: .bleed,
+            notes: [
+                "StorySlide lays out a slide on its tint's aurora: a line over the title, the title, a hero, a line under it, rising in one after another.",
+                "StoryNumber counts up from zero; StoryRanking shows a top three; any view can be the hero (an UnlockMedal, a chart).",
+                "While VoiceOver runs the slides do not move on by themselves: swipe up or down to step. Under Reduce Motion they cross-fade.",
+            ],
+            dos: [
+                "Show it full screen (.fullScreenCover), once a year, a month or a trip is over.",
+                "One fact a slide; three to seven slides; a share button in the footer.",
+            ],
+            donts: [
+                "Don't use it for onboarding: OnboardingPager waits for the person.",
+                "Don't put a form or a list in a slide: it moves on by itself.",
+            ],
+            anatomy: [
+                "Segments: one per slide, the shown one filling with its time.",
+                "Close: top trailing.",
+                "Slide: the whole screen; the leading third steps back, the rest forward.",
+                "Footer: over the slide's bottom, a share or next button.",
+            ],
+            code: code
+        ) {
+            Group {
+                if state == .loading {
+                    StoryPlayerSkeleton(count: 4)
+                } else {
+                    player
+                }
+            }
+            .frame(height: 620)
+            .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
+            .padding(.horizontal, AppSpacing.lg)
+            .fullScreenCover(isPresented: $isFull) {
+                player
+            }
+        } controls: {
+            StateControl(state: $state)
+            SliderControl("Seconds a slide", value: $duration, in: 2...10, step: 1)
+            ToggleControl("Share button", isOn: $hasFooter)
+            ActionControl("Replay", systemImage: "arrow.counterclockwise") { replays += 1 }
+            ActionControl("Show full screen", systemImage: "arrow.up.left.and.arrow.down.right") { isFull = true }
+        }
+    }
+
+    private var player: some View {
+        StoryPlayer(count: 4, duration: duration, onClose: { isFull = false; replays += 1 }) { index in
+            GalleryRecap(index: index, tint: AppColors.accent)
+        } footer: { _ in
+            if hasFooter {
+                DSButton("Share", systemImage: "square.and.arrow.up", appearance: .secondary, fullWidth: true) {}
+            }
+        }
+        .id("\(replays)\(duration)")
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("StoryPlayerSkeleton", [.number("count", 4, default: 5)])
+        }
+        let slides = """
+        switch index {
+        case 0: StorySlide(eyebrow: "2026", title: "Your year in trophies", tint: accent)
+        case 1: StorySlide(title: "Trophies this year", tint: accent) { StoryNumber(value: 412) }
+        case 2: StorySlide(title: "Your top games", tint: green) { StoryRanking(topGames) }
+        default: StorySlide(title: "Platinum: Astro Bot", tint: orange) { UnlockMedal(systemImage: "trophy.fill", tier: .platinum) }
+        }
+        """
+        var call = SwiftCode.call("StoryPlayer", [
+            .number("count", 4),
+            .number("duration", duration, default: StoryPlayerMetrics.duration),
+            .labeled("onClose", "{ showsYear = false }"),
+        ], trailing: "index in\n" + slides)
+        if hasFooter {
+            call += " footer: { _ in\n" + SwiftCode.indent(SwiftCode.call("DSButton", [.positional("\"Share\""), .text("systemImage", "square.and.arrow.up"), .labeled("appearance", ".secondary"), .flag("fullWidth", true)], trailing: "share()")) + "\n}"
+        }
+        return call
+    }
+}
+
 
 private struct ShareCardSheetPage: View {
     @State private var isPresented = false

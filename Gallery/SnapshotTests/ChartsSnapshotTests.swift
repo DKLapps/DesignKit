@@ -180,6 +180,36 @@ extension ComponentSnapshots {
             )
         }
 
+        /// The wow plan's hero (9.5.0): a value over its line with the period picker.
+        @Test func heroValueChart() async {
+            let income = ChartSeries<ChartValuePoint>.keyed("income", name: "Income", coloring: .solid(AppColors.Status.positive))
+
+            await assertComponentSnapshot(
+                HeroValueChart(
+                    dataPoints: ChartSample.months,
+                    series: income,
+                    title: "Income",
+                    valueFormat: .currency("KZT"),
+                    periods: ["3M", "6M", "1Y", "All"],
+                    period: .constant("1Y")
+                ),
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
+        @Test func elevationProfile() async {
+            let heights: [Double] = [1240, 1262, 1290, 1335, 1392, 1440, 1468, 1475, 1470, 1452, 1460, 1488, 1530, 1584, 1622, 1640, 1631, 1598, 1550, 1500, 1462, 1430, 1405, 1380]
+            let samples = heights.enumerated().map { ElevationProfile.Sample(distance: Double($0.offset) * 250, elevation: $0.element) }
+
+            await assertComponentSnapshot(
+                VStack(spacing: AppSpacing.lg) {
+                    ElevationProfile(samples, distanceText: { "\(Int($0 / 100) / 10) km" }, elevationText: { "\(Int($0)) m" })
+                    ElevationProfileSkeleton()
+                },
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
         @Test func orbChart() async {
             await assertComponentSnapshot(
                 OrbChart(slices: ChartSample.slices, size: 240, animatesOnAppear: false)

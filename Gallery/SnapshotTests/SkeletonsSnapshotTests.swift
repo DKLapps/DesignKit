@@ -353,6 +353,30 @@ extension ComponentSnapshots {
             )
         }
 
+        /// The wow plan's first wave (9.5.0): the hero value chart and the unlock medal.
+        @Test func wowSkeletons() async {
+            await assertComponentSnapshot(
+                VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                    HeroValueChartSkeleton()
+                    UnlockMedalSkeleton(size: 90)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading),
+                appearances: [.light, .dark]
+            )
+        }
+
+        /// 9.8.0: a trophy cup's outline and a shelf of cups.
+        @Test func trophyCupSkeletons() async {
+            await assertComponentSnapshot(
+                VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                    TrophyCupSkeleton(size: 110)
+                    TrophyShelfSkeleton(count: 3, style: .cup, showsSummary: false)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading),
+                appearances: [.light, .dark]
+            )
+        }
+
         /// 8.3.0: the heatmap's banner card and grid of grey squares.
         @Test func calendarHeatmapSkeleton() async {
             await assertComponentSnapshot(

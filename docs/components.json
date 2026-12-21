@@ -1589,6 +1589,43 @@
     ]
   },
   {
+    "name": "CardStack",
+    "section": "Cards: Money",
+    "summary": "Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot.",
+    "since": "9.6.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "The cards are the app's views, all of one height (cardHeight:).",
+      "A tap on the lifted card or on the deck puts it back. The lift plays a selection tick.",
+      "Under Reduce Motion the stack does not fan and the cards move without a bounce."
+    ],
+    "dos": [
+      "Show what the person keeps as cards: accounts, bank cards, passes.",
+      "Show the lifted card's details under the stack (its transactions, its actions)."
+    ],
+    "donts": [
+      "Don't stack more than about eight: a long list of accounts is a CardList.",
+      "Don't mix card heights: the peeks stop lining up."
+    ],
+    "anatomy": [
+      "Stack: each card peek below the one before, the last one whole.",
+      "Lifted card: at the top, whole.",
+      "Deck: the other cards under it, a little lower and smaller each."
+    ],
+    "code": [
+      {
+        "name": "CardStack",
+        "file": "Sources/DesignComponents/Cards/CardStack.swift",
+        "doc": "Cards stacked by their top edges: pull down to fan them, tap one to lift it, tap again to put it back.",
+        "initialisers": [
+          "init(_ items: [Item], selection: Binding<Item.ID?>, cardHeight: CGFloat = CardStackMetrics.cardHeight, peek: CGFloat = CardStackMetrics.peek, @ViewBuilder card: @escaping (Item) -> Card)"
+        ],
+        "skeleton": "CardStackSkeleton"
+      }
+    ]
+  },
+  {
     "name": "BalanceCard",
     "section": "Cards: Money",
     "summary": "An account in a carousel: icon, name, balance on Liquid Glass.",
@@ -2523,6 +2560,82 @@
           "init(values: [Date: Double], weeks: Int = 26, color: Color = AppColors.accent, valueFormat: ChartValueFormat = .compact, today: Date = .now, calendar: Calendar = .current, emptyTitle: String = String(localized: \"chart.empty.title\"), emptyMessage: String? = String(localized: \"chart.empty.message\"))"
         ],
         "skeleton": "CalendarHeatmapSkeleton"
+      }
+    ]
+  },
+  {
+    "name": "HeroValueChart",
+    "section": "Charts",
+    "summary": "A screen's hero value over its full-width line: press and drag to read any point, pick a period below.",
+    "since": "9.5.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "Press and hold the line, then drag: the value rolls to the point under the finger, each point ticks, the line after it dims.",
+      "A new period morphs the line from the old one. Under Reduce Motion the line changes at once."
+    ],
+    "dos": [
+      "Put it at the top of a screen whose one number matters most: a balance, net worth, a trophy count.",
+      "Swap dataPoints when the period changes; keep the series."
+    ],
+    "donts": [
+      "Don't put it in a card or a list row: it bleeds to the screen's edges. Use Sparkline there.",
+      "Don't use it for several series: LineChart compares them."
+    ],
+    "anatomy": [
+      "Title: what the value is.",
+      "Value: the shown point's, rolling as it changes.",
+      "Change: from the period's first point, coloured by whether it is good news; the point's date while scrubbing.",
+      "Line: edge to edge, a fill under it, a pulsing dot on the last point.",
+      "Periods: a row of capsules; the picked one slides."
+    ],
+    "code": [
+      {
+        "name": "HeroValueChart",
+        "file": "Sources/DesignComponents/Charts/HeroValueChart.swift",
+        "doc": "A big value over its line: press and drag to read any point, pick a period below.",
+        "initialisers": [
+          "init(dataPoints: [Point], series: ChartSeries<Point>, title: String? = nil, valueFormat: ChartValueFormat = .compact, periods: [String] = [], period: Binding<String> = .constant(\"\"))"
+        ],
+        "skeleton": "HeroValueChartSkeleton"
+      }
+    ]
+  },
+  {
+    "name": "ElevationProfile",
+    "section": "Charts",
+    "summary": "A route's height along its length, each stretch coloured by how steep it is; press and drag to read any point.",
+    "since": "9.7.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "Stretches steeper than 8% turn amber, steeper than 15% red, whichever way they go.",
+      "Press and hold, then drag: a ruler follows the finger with the height and the distance, each point ticks, onScrub tells the screen which point is under it (to move a dot on the map).",
+      "Heights and distances follow the person's region: metres and kilometres, or feet and miles."
+    ],
+    "dos": [
+      "Put it under a route's map, in the route's sheet, and move a dot on the map from onScrub.",
+      "Pass the route's points in metres from its start."
+    ],
+    "donts": [
+      "Don't use it for a value over time: that is LineChart or HeroValueChart."
+    ],
+    "anatomy": [
+      "Plot: the route's outline, each stretch filled by its steepness.",
+      "Heights: the highest and the lowest point at the side.",
+      "Distances: the start and the whole length under it.",
+      "Ruler: while dragging, a line, a dot and the point's height and distance."
+    ],
+    "code": [
+      {
+        "name": "ElevationProfile",
+        "file": "Sources/DesignComponents/Charts/ElevationProfile.swift",
+        "doc": "A route's height along its length, coloured by grade; press and drag to read any point.",
+        "initialisers": [
+          "init(distance: Double, elevation: Double)",
+          "init(_ samples: [Sample], distanceText: @escaping (Double) -> String = ElevationProfile.defaultDistance, elevationText: @escaping (Double) -> String = ElevationProfile.defaultElevation, onScrub: ((Sample?) -> Void)? = nil)"
+        ],
+        "skeleton": "ElevationProfileSkeleton"
       }
     ]
   },
@@ -3936,6 +4049,45 @@
     ]
   },
   {
+    "name": "VoiceConversation",
+    "section": "Media & Identity",
+    "summary": "A spoken conversation with the assistant over the whole screen: the creature listens with its whole body, the edges glow in its mood's colours, the words appear under it.",
+    "since": "9.7.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "Listening: the creature swells and ripples with the person's voice, the glow widens with it. Thinking: it thinks, the glow breathes. Speaking: it talks, the glow follows its voice.",
+      "Each new phase plays a soft tick. Under Reduce Motion nothing moves, the words still change.",
+      "The microphone, recognition and speech stay in the app: it passes the phase, the level and the words."
+    ],
+    "dos": [
+      "Show it full screen when the person taps the microphone, and close it from onStop.",
+      "Pass the words as they are recognised, then the reply as it is spoken."
+    ],
+    "donts": [
+      "Don't use it for a dictation into a field: VoiceOrbButton and VoiceWave are for that."
+    ],
+    "anatomy": [
+      "Glow: the screen's edges in the mood's colours, over a soft aurora.",
+      "Creature: in the middle, its mood by the phase.",
+      "Words: the person's, then the reply; the phase's name while there are none.",
+      "Accessory: the app's own buttons over the orb (optional).",
+      "Stop orb: at the foot, swelling with the voice."
+    ],
+    "code": [
+      {
+        "name": "VoiceConversation",
+        "file": "Sources/DesignComponents/Media/VoiceConversation.swift",
+        "doc": "A voice conversation with the assistant, over the whole screen.",
+        "initialisers": [
+          "init(phase: Phase, level: Double? = nil, words: String = \"\", creatureAccessory: CreatureAccessory? = nil, stopLabel: String = String(localized: \"common.stop\", defaultValue: \"Stop\"), onStop: @escaping () -> Void, @ViewBuilder accessory: () -> Accessory)",
+          "init(phase: Phase, level: Double? = nil, words: String = \"\", creatureAccessory: CreatureAccessory? = nil, stopLabel: String = String(localized: \"common.stop\", defaultValue: \"Stop\"), onStop: @escaping () -> Void)"
+        ],
+        "skeleton": "VoiceConversationSkeleton"
+      }
+    ]
+  },
+  {
     "name": "ParticleCreature",
     "section": "Media & Identity",
     "summary": "A character made of light: a swarm of particles in the shape of a sphere, a rim of light round it and a soft core of its colours inside, with a glowing robot face. Its moods are shapes: a gyroscope while thinking, a beam over a globe while it searches, turning bands while it calculates, a network while it connects, a ribbon while it writes, a ring and waves of light while it answers, light filling it while it works, a coin; and faces: ^ ^, > <, hearts, slanted lids, a wink, a tear.",
@@ -4047,6 +4199,46 @@
     ]
   },
   {
+    "name": "HeroScene",
+    "section": "Media & Identity",
+    "summary": "A hero picture with depth for a first launch or a feature's welcome: an aurora far behind, symbols orbiting the subject, a big title; the layers move apart as the phone tilts or a finger drags.",
+    "since": "9.7.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "Tilt the phone or drag across the scene: the aurora moves least and the other way, the orbit more, the subject most.",
+      "The orbit's symbols pass behind the subject and in front of it, smaller and dimmer at the back.",
+      "Under Reduce Motion the scene stands still, the symbols round it on their ring."
+    ],
+    "dos": [
+      "Use it once per screen, at its top: a first launch, a feature's welcome, an empty screen that sells what it does.",
+      "Pick three to seven symbols of what the app is about."
+    ],
+    "donts": [
+      "Don't put it in a list or a card: it needs the screen's width.",
+      "Don't put controls in the subject: the scene moves under the finger."
+    ],
+    "anatomy": [
+      "Aurora: the far layer, in the tint's colours.",
+      "Orbit: symbols on a tilted ring round the subject.",
+      "Subject: the near layer, floating: a medal, the creature, the app's icon.",
+      "Title and message: in front, rising in one after another.",
+      "Footer: the screen's button (optional)."
+    ],
+    "code": [
+      {
+        "name": "HeroScene",
+        "file": "Sources/DesignComponents/Media/HeroScene.swift",
+        "doc": "A hero picture in layers that move apart with the phone's tilt and the finger.",
+        "initialisers": [
+          "init(title: String, message: String? = nil, tint: Color = AppColors.accent, orbit: [String] = [], @ViewBuilder subject: () -> Subject, @ViewBuilder footer: () -> Footer)",
+          "init(title: String, message: String? = nil, tint: Color = AppColors.accent, orbit: [String] = [], @ViewBuilder subject: () -> Subject)"
+        ],
+        "skeleton": "HeroSceneSkeleton"
+      }
+    ]
+  },
+  {
     "name": "HeroSymbol",
     "section": "Media & Identity",
     "summary": "A large SF Symbol on a disc of its tint: the picture of an onboarding page or a permission primer.",
@@ -4108,6 +4300,129 @@
           "init(items: [PackedCircleItem], maxVisible: Int = 5, containerWidth: CGFloat = 160, style: PackedCircleIconsStyle = .glossy)"
         ],
         "skeleton": "PackedCircleIconsSkeleton"
+      }
+    ]
+  },
+  {
+    "name": "UnlockMedal",
+    "section": "Media & Identity",
+    "summary": "The hero of an unlock: a metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's rays.",
+    "since": "9.5.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.",
+      "The tier sets the metal and the light: bronze has a halo only, silver and up soft rays turning slowly.",
+      "It is a coin with an edge and a back: drag sideways to turn it, let go and it spins on and settles face up. Tap it three times quickly and it is tossed like a coin, landing on either side.",
+      "Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean, no toss; a drag still turns it; the beat stays.",
+      "The coin is a real 3D object (RealityKit): metal reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves; isLive: false is a picture rendered once from it, for a shelf. Measure 3D times it on this device.",
+      "TrophyModels.prepare() builds the 3D objects' meshes, light and materials ahead: call it on a screen that may unlock something, and the first medal opens without a pause."
+    ],
+    "dos": [
+      "Show it once, for something earned: a trophy, a summit, a goal reached.",
+      "Let the tier mean something the app already counts (a trophy's grade, a goal's size)."
+    ],
+    "donts": [
+      "Don't put it in a list or a grid: AchievementMedal is the medal at rest.",
+      "Don't use platinum for everything: the rarest tier should feel rare."
+    ],
+    "anatomy": [
+      "Light: a halo in the tier's colour; from silver up, rays turning slowly.",
+      "Rim: the metal turning round the edge.",
+      "Face: polished metal reflecting a studio, the symbol struck into it.",
+      "Edge and back: the coin's milled edge when it turns, rings on the back."
+    ],
+    "code": [
+      {
+        "name": "UnlockMedal",
+        "file": "Sources/DesignComponents/Media/UnlockMedal.swift",
+        "doc": "A metal medal for the moment something is unlocked: it spins in, lands, and floats under the phone's tilt in front of its tier's light.",
+        "initialisers": [
+          "init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true)",
+          "init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true, rendering: TrophyRendering)"
+        ],
+        "skeleton": "UnlockMedalSkeleton"
+      }
+    ]
+  },
+  {
+    "name": "TrophyCup",
+    "section": "Media & Identity",
+    "summary": "A trophy cup as a 3D object: drag it to turn it round, tap to spin it; the light stays on the metal while the handles, the flutes and the symbol turn.",
+    "since": "9.8.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "A real 3D object (RealityKit): the outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves.",
+      "Drag sideways to turn it; let go and it spins on with the finger and settles facing you. A tap spins it round once.",
+      "Live it spins in, glows in its tier's colour and leans with the phone; isLive: false is a picture rendered once from it, for a shelf (TrophyShelf(style: .cup)).",
+      "Under Reduce Motion the cup is simply there and a tap does not spin it; a drag still turns it.",
+      "TrophyModels.prepare() builds the meshes, light and materials ahead, so the first cup opens without a pause. Measure 3D times it on this device."
+    ],
+    "dos": [
+      "Use it where trophies are cups: a games tracker's trophies, a season's win.",
+      "Open a cup large on a trophy's screen or in MomentOverlay, the same tier as on the shelf."
+    ],
+    "donts": [
+      "Don't make a grid of live cups: each is a running 3D view. On a shelf they are still pictures.",
+      "Don't mix cups and medals for the same kind of award."
+    ],
+    "anatomy": [
+      "Bowl: the metal of its tier, flutes down it, the symbol struck on its front, the dark inside under the rim.",
+      "Handles: two loops that pass in front of and behind the bowl as it turns.",
+      "Stem and foot: a knot under the bowl, a stepped foot.",
+      "Plinth: dark lacquer with a metal plaque on its front."
+    ],
+    "code": [
+      {
+        "name": "TrophyCup",
+        "file": "Sources/DesignComponents/Media/TrophyCup.swift",
+        "doc": "A metal trophy cup you can turn with a finger: handles, flutes and a struck symbol turn while the light stays on the metal.",
+        "initialisers": [
+          "init(systemImage: String? = nil, tier: UnlockMedal.Tier, size: CGFloat = TrophyCupMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true)",
+          "init(systemImage: String? = nil, tier: UnlockMedal.Tier, size: CGFloat = TrophyCupMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true, rendering: TrophyRendering)"
+        ],
+        "skeleton": "TrophyCupSkeleton"
+      }
+    ]
+  },
+  {
+    "name": "TrophyShelf",
+    "section": "Media & Identity",
+    "summary": "A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.",
+    "since": "9.6.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "style: .cup puts trophy cups on plinths on the shelf (TrophyCup), as a games tracker's trophies; .medal round medals.",
+      "The medals are UnlockMedals drawn still (isLive: false), so a shelf of fifty costs no more than its pictures.",
+      "The earned ones swing in one after another as the shelf appears; under Reduce Motion nothing swings.",
+      "VoiceOver reads each medal as its title, then Locked or New and its detail."
+    ],
+    "dos": [
+      "Open a medal large on a tap: an UnlockMedal in a MomentOverlay, the same tier.",
+      "Show what is left: a locked medal's detail says how far along it is."
+    ],
+    "donts": [
+      "Don't mix collections on one shelf: one game's trophies, one season's summits.",
+      "Don't mark everything New: only what was earned since the person last looked."
+    ],
+    "anatomy": [
+      "Summary: how many are earned, a bar of the share.",
+      "Medal: the metal of its tier, or a grey disc with a lock.",
+      "New: a filled badge on the medal's corner.",
+      "Title and detail: under the medal, two lines each."
+    ],
+    "code": [
+      {
+        "name": "TrophyShelf",
+        "file": "Sources/DesignComponents/Media/TrophyShelf.swift",
+        "doc": "A shelf of medals: earned ones in their metal, the rest as locked silhouettes, the newest marked New, a tap to open one.",
+        "initialisers": [
+          "init(id: String, title: String, detail: String? = nil, systemImage: String, tier: UnlockMedal.Tier, isEarned: Bool, isNew: Bool = false)",
+          "init(_ items: [Item], columns: Int = 3, style: Style = .medal, summary: String? = nil, newLabel: String = String(localized: \"trophyShelf.new\", defaultValue: \"New\"), lockedLabel: String = String(localized: \"trophyShelf.locked\", defaultValue: \"Locked\"), onOpen: ((Item) -> Void)? = nil)"
+        ],
+        "skeleton": "TrophyShelfSkeleton"
       }
     ]
   },
@@ -5210,6 +5525,45 @@
           "init(symbol: String, config: LoopOnBoardingConfig = LoopOnBoardingConfig())"
         ],
         "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": "StoryPlayer",
+    "section": "Sheets & Flows",
+    "summary": "A year, a month or a trip told as stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.",
+    "since": "9.6.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "StorySlide lays out a slide on its tint's aurora: a line over the title, the title, a hero, a line under it, rising in one after another.",
+      "StoryNumber counts up from zero; StoryRanking shows a top three; any view can be the hero (an UnlockMedal, a chart).",
+      "While VoiceOver runs the slides do not move on by themselves: swipe up or down to step. Under Reduce Motion they cross-fade."
+    ],
+    "dos": [
+      "Show it full screen (.fullScreenCover), once a year, a month or a trip is over.",
+      "One fact a slide; three to seven slides; a share button in the footer."
+    ],
+    "donts": [
+      "Don't use it for onboarding: OnboardingPager waits for the person.",
+      "Don't put a form or a list in a slide: it moves on by itself."
+    ],
+    "anatomy": [
+      "Segments: one per slide, the shown one filling with its time.",
+      "Close: top trailing.",
+      "Slide: the whole screen; the leading third steps back, the rest forward.",
+      "Footer: over the slide's bottom, a share or next button."
+    ],
+    "code": [
+      {
+        "name": "StoryPlayer",
+        "file": "Sources/DesignComponents/Sheets/StoryPlayer.swift",
+        "doc": "Full-screen stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.",
+        "initialisers": [
+          "init(count: Int, duration: Double = StoryPlayerMetrics.duration, closeTitle: String = String(localized: \"common.close\", defaultValue: \"Close\"), onFinish: (() -> Void)? = nil, onClose: @escaping () -> Void, @ViewBuilder slide: @escaping (Int) -> Slide, @ViewBuilder footer: @escaping (Int) -> Footer)",
+          "init(count: Int, duration: Double = StoryPlayerMetrics.duration, closeTitle: String = String(localized: \"common.close\", defaultValue: \"Close\"), onFinish: (() -> Void)? = nil, onClose: @escaping () -> Void, @ViewBuilder slide: @escaping (Int) -> Slide)"
+        ],
+        "skeleton": "StoryPlayerSkeleton"
       }
     ]
   },

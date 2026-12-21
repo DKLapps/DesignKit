@@ -922,6 +922,34 @@ Anatomy:
 
 ## Cards: Money
 
+### CardStack
+
+Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot.
+
+Since 9.6.0 · Apps: none yet
+
+- `CardStack` in `Sources/DesignComponents/Cards/CardStack.swift`; skeleton `CardStackSkeleton`
+  Cards stacked by their top edges: pull down to fan them, tap one to lift it, tap again to put it back.
+
+```swift
+init(_ items: [Item], selection: Binding<Item.ID?>, cardHeight: CGFloat = CardStackMetrics.cardHeight, peek: CGFloat = CardStackMetrics.peek, @ViewBuilder card: @escaping (Item) -> Card)
+```
+
+Anatomy:
+
+1. Stack: each card peek below the one before, the last one whole.
+2. Lifted card: at the top, whole.
+3. Deck: the other cards under it, a little lower and smaller each.
+
+- The cards are the app's views, all of one height (cardHeight:).
+- A tap on the lifted card or on the deck puts it back. The lift plays a selection tick.
+- Under Reduce Motion the stack does not fan and the cards move without a bounce.
+
+- Do: Show what the person keeps as cards: accounts, bank cards, passes.
+- Do: Show the lifted card's details under the stack (its transactions, its actions).
+- Don't: Don't stack more than about eight: a long list of accounts is a CardList.
+- Don't: Don't mix card heights: the peeks stop lining up.
+
 ### BalanceCard
 
 An account in a carousel: icon, name, balance on Liquid Glass.
@@ -1488,6 +1516,64 @@ init(values: [Date: Double], weeks: Int = 26, color: Color = AppColors.accent, v
 
 - Five steps from an empty grey square to the full colour, by the quartiles of the days with a value.
 - Opens on today at the trailing end; days after today are not drawn.
+
+### HeroValueChart
+
+A screen's hero value over its full-width line: press and drag to read any point, pick a period below.
+
+Since 9.5.0 · Apps: none yet
+
+- `HeroValueChart` in `Sources/DesignComponents/Charts/HeroValueChart.swift`; skeleton `HeroValueChartSkeleton`
+  A big value over its line: press and drag to read any point, pick a period below.
+
+```swift
+init(dataPoints: [Point], series: ChartSeries<Point>, title: String? = nil, valueFormat: ChartValueFormat = .compact, periods: [String] = [], period: Binding<String> = .constant(""))
+```
+
+Anatomy:
+
+1. Title: what the value is.
+2. Value: the shown point's, rolling as it changes.
+3. Change: from the period's first point, coloured by whether it is good news; the point's date while scrubbing.
+4. Line: edge to edge, a fill under it, a pulsing dot on the last point.
+5. Periods: a row of capsules; the picked one slides.
+
+- Press and hold the line, then drag: the value rolls to the point under the finger, each point ticks, the line after it dims.
+- A new period morphs the line from the old one. Under Reduce Motion the line changes at once.
+
+- Do: Put it at the top of a screen whose one number matters most: a balance, net worth, a trophy count.
+- Do: Swap dataPoints when the period changes; keep the series.
+- Don't: Don't put it in a card or a list row: it bleeds to the screen's edges. Use Sparkline there.
+- Don't: Don't use it for several series: LineChart compares them.
+
+### ElevationProfile
+
+A route's height along its length, each stretch coloured by how steep it is; press and drag to read any point.
+
+Since 9.7.0 · Apps: none yet
+
+- `ElevationProfile` in `Sources/DesignComponents/Charts/ElevationProfile.swift`; skeleton `ElevationProfileSkeleton`
+  A route's height along its length, coloured by grade; press and drag to read any point.
+
+```swift
+init(distance: Double, elevation: Double)
+init(_ samples: [Sample], distanceText: @escaping (Double) -> String = ElevationProfile.defaultDistance, elevationText: @escaping (Double) -> String = ElevationProfile.defaultElevation, onScrub: ((Sample?) -> Void)? = nil)
+```
+
+Anatomy:
+
+1. Plot: the route's outline, each stretch filled by its steepness.
+2. Heights: the highest and the lowest point at the side.
+3. Distances: the start and the whole length under it.
+4. Ruler: while dragging, a line, a dot and the point's height and distance.
+
+- Stretches steeper than 8% turn amber, steeper than 15% red, whichever way they go.
+- Press and hold, then drag: a ruler follows the finger with the height and the distance, each point ticks, onScrub tells the screen which point is under it (to move a dot on the map).
+- Heights and distances follow the person's region: metres and kilometres, or feet and miles.
+
+- Do: Put it under a route's map, in the route's sheet, and move a dot on the map from onScrub.
+- Do: Pass the route's points in metres from its start.
+- Don't: Don't use it for a value over time: that is LineChart or HeroValueChart.
 
 ### HeroSparkline
 
@@ -2275,6 +2361,36 @@ init(name: String?, image: Image? = nil, size: CGFloat = AppIconSize.xxl, tint: 
 
 - status: (8.27.0) is a dot on the lower trailing edge, ringed in the surface's colour; VoiceOver reads it. An app's own round picture takes it through .avatarStatus(_:).
 
+### VoiceConversation
+
+A spoken conversation with the assistant over the whole screen: the creature listens with its whole body, the edges glow in its mood's colours, the words appear under it.
+
+Since 9.7.0 · Apps: none yet
+
+- `VoiceConversation` in `Sources/DesignComponents/Media/VoiceConversation.swift`; skeleton `VoiceConversationSkeleton`
+  A voice conversation with the assistant, over the whole screen.
+
+```swift
+init(phase: Phase, level: Double? = nil, words: String = "", creatureAccessory: CreatureAccessory? = nil, stopLabel: String = String(localized: "common.stop", defaultValue: "Stop"), onStop: @escaping () -> Void, @ViewBuilder accessory: () -> Accessory)
+init(phase: Phase, level: Double? = nil, words: String = "", creatureAccessory: CreatureAccessory? = nil, stopLabel: String = String(localized: "common.stop", defaultValue: "Stop"), onStop: @escaping () -> Void)
+```
+
+Anatomy:
+
+1. Glow: the screen's edges in the mood's colours, over a soft aurora.
+2. Creature: in the middle, its mood by the phase.
+3. Words: the person's, then the reply; the phase's name while there are none.
+4. Accessory: the app's own buttons over the orb (optional).
+5. Stop orb: at the foot, swelling with the voice.
+
+- Listening: the creature swells and ripples with the person's voice, the glow widens with it. Thinking: it thinks, the glow breathes. Speaking: it talks, the glow follows its voice.
+- Each new phase plays a soft tick. Under Reduce Motion nothing moves, the words still change.
+- The microphone, recognition and speech stay in the app: it passes the phase, the level and the words.
+
+- Do: Show it full screen when the person taps the microphone, and close it from onStop.
+- Do: Pass the words as they are recognised, then the reply as it is spoken.
+- Don't: Don't use it for a dictation into a field: VoiceOrbButton and VoiceWave are for that.
+
 ### ParticleCreature
 
 A character made of light: a swarm of particles in the shape of a sphere, a rim of light round it and a soft core of its colours inside, with a glowing robot face. Its moods are shapes: a gyroscope while thinking, a beam over a globe while it searches, turning bands while it calculates, a network while it connects, a ribbon while it writes, a ring and waves of light while it answers, light filling it while it works, a coin; and faces: ^ ^, > <, hearts, slanted lids, a wink, a tear.
@@ -2345,6 +2461,37 @@ init(_ people: [Person], maxVisible: Int = 4, size: CGFloat = 32, accessibilityL
 - AvatarGroup(names:) draws initials. With photos (5.5.0), AvatarGroup(people) { person in … } takes the app's own avatar view, which loads the photo its way and shows the initials until then; the group cuts it to a circle of its size and rings it.
 - Here every other person has a photo, through the Gallery's DesignKitPhotoLoader.
 
+### HeroScene
+
+A hero picture with depth for a first launch or a feature's welcome: an aurora far behind, symbols orbiting the subject, a big title; the layers move apart as the phone tilts or a finger drags.
+
+Since 9.7.0 · Apps: none yet
+
+- `HeroScene` in `Sources/DesignComponents/Media/HeroScene.swift`; skeleton `HeroSceneSkeleton`
+  A hero picture in layers that move apart with the phone's tilt and the finger.
+
+```swift
+init(title: String, message: String? = nil, tint: Color = AppColors.accent, orbit: [String] = [], @ViewBuilder subject: () -> Subject, @ViewBuilder footer: () -> Footer)
+init(title: String, message: String? = nil, tint: Color = AppColors.accent, orbit: [String] = [], @ViewBuilder subject: () -> Subject)
+```
+
+Anatomy:
+
+1. Aurora: the far layer, in the tint's colours.
+2. Orbit: symbols on a tilted ring round the subject.
+3. Subject: the near layer, floating: a medal, the creature, the app's icon.
+4. Title and message: in front, rising in one after another.
+5. Footer: the screen's button (optional).
+
+- Tilt the phone or drag across the scene: the aurora moves least and the other way, the orbit more, the subject most.
+- The orbit's symbols pass behind the subject and in front of it, smaller and dimmer at the back.
+- Under Reduce Motion the scene stands still, the symbols round it on their ring.
+
+- Do: Use it once per screen, at its top: a first launch, a feature's welcome, an empty screen that sells what it does.
+- Do: Pick three to seven symbols of what the app is about.
+- Don't: Don't put it in a list or a card: it needs the screen's width.
+- Don't: Don't put controls in the subject: the scene moves under the finger.
+
 ### HeroSymbol
 
 A large SF Symbol on a disc of its tint: the picture of an onboarding page or a permission primer.
@@ -2377,6 +2524,102 @@ init(items: [PackedCircleItem], maxVisible: Int = 5, containerWidth: CGFloat = 1
 - shelf (4.4.0): app icons in a row, the largest amount on the left, each a little over the one before; every one reads. Whole 48 pt tiles, four in the default 160 pt (4.15.0; a pocket cut them off before). They come up one after another; a light runs across them every few seconds. A logo fills its tile. As tall as its row (choosing it shows it in a card at 160 pt, as on Tenra\u{2019}s home). It replaced 3.3.0\u{2019}s fan of cards (.fan, deprecated in 4.4.0, removed in 7.0.0).
 - orbit (4.7.0): a carousel of coins of one size, the largest amount in front, on a ring that turns once in 24 s; the far coins smaller and out of focus, each turning its face to its side and showing its rim. Swipe to spin it, with inertia and a tick per coin. Reads from about 240 pt wide (choosing it sets 300 pt and six). Before 4.7.0: a marble in the middle with the rest on a tilted orbit.
 - Every style is 160 pt wide by default (4.15.0; 120 pt before). Items past Visible fold into a \u{201C}+N\u{201D} circle or tile. Under Reduce Motion everything stands still.
+
+### UnlockMedal
+
+The hero of an unlock: a metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's rays.
+
+Since 9.5.0 · Apps: none yet
+
+- `UnlockMedal` in `Sources/DesignComponents/Media/UnlockMedal.swift`; skeleton `UnlockMedalSkeleton`
+  A metal medal for the moment something is unlocked: it spins in, lands, and floats under the phone's tilt in front of its tier's light.
+
+```swift
+init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true)
+init(systemImage: String, tier: Tier, size: CGFloat = UnlockMedalMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true, rendering: TrophyRendering)
+```
+
+Anatomy:
+
+1. Light: a halo in the tier's colour; from silver up, rays turning slowly.
+2. Rim: the metal turning round the edge.
+3. Face: polished metal reflecting a studio, the symbol struck into it.
+4. Edge and back: the coin's milled edge when it turns, rings on the back.
+
+- Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.
+- The tier sets the metal and the light: bronze has a halo only, silver and up soft rays turning slowly.
+- It is a coin with an edge and a back: drag sideways to turn it, let go and it spins on and settles face up. Tap it three times quickly and it is tossed like a coin, landing on either side.
+- Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean, no toss; a drag still turns it; the beat stays.
+- The coin is a real 3D object (RealityKit): metal reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves; isLive: false is a picture rendered once from it, for a shelf. Measure 3D times it on this device.
+- TrophyModels.prepare() builds the 3D objects' meshes, light and materials ahead: call it on a screen that may unlock something, and the first medal opens without a pause.
+
+- Do: Show it once, for something earned: a trophy, a summit, a goal reached.
+- Do: Let the tier mean something the app already counts (a trophy's grade, a goal's size).
+- Don't: Don't put it in a list or a grid: AchievementMedal is the medal at rest.
+- Don't: Don't use platinum for everything: the rarest tier should feel rare.
+
+### TrophyCup
+
+A trophy cup as a 3D object: drag it to turn it round, tap to spin it; the light stays on the metal while the handles, the flutes and the symbol turn.
+
+Since 9.8.0 · Apps: none yet
+
+- `TrophyCup` in `Sources/DesignComponents/Media/TrophyCup.swift`; skeleton `TrophyCupSkeleton`
+  A metal trophy cup you can turn with a finger: handles, flutes and a struck symbol turn while the light stays on the metal.
+
+```swift
+init(systemImage: String? = nil, tier: UnlockMedal.Tier, size: CGFloat = TrophyCupMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true)
+init(systemImage: String? = nil, tier: UnlockMedal.Tier, size: CGFloat = TrophyCupMetrics.size, animatesOnAppear: Bool = true, isLive: Bool = true, isInteractive: Bool = true, rendering: TrophyRendering)
+```
+
+Anatomy:
+
+1. Bowl: the metal of its tier, flutes down it, the symbol struck on its front, the dark inside under the rim.
+2. Handles: two loops that pass in front of and behind the bowl as it turns.
+3. Stem and foot: a knot under the bowl, a stepped foot.
+4. Plinth: dark lacquer with a metal plaque on its front.
+
+- A real 3D object (RealityKit): the outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves.
+- Drag sideways to turn it; let go and it spins on with the finger and settles facing you. A tap spins it round once.
+- Live it spins in, glows in its tier's colour and leans with the phone; isLive: false is a picture rendered once from it, for a shelf (TrophyShelf(style: .cup)).
+- Under Reduce Motion the cup is simply there and a tap does not spin it; a drag still turns it.
+- TrophyModels.prepare() builds the meshes, light and materials ahead, so the first cup opens without a pause. Measure 3D times it on this device.
+
+- Do: Use it where trophies are cups: a games tracker's trophies, a season's win.
+- Do: Open a cup large on a trophy's screen or in MomentOverlay, the same tier as on the shelf.
+- Don't: Don't make a grid of live cups: each is a running 3D view. On a shelf they are still pictures.
+- Don't: Don't mix cups and medals for the same kind of award.
+
+### TrophyShelf
+
+A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.
+
+Since 9.6.0 · Apps: none yet
+
+- `TrophyShelf` in `Sources/DesignComponents/Media/TrophyShelf.swift`; skeleton `TrophyShelfSkeleton`
+  A shelf of medals: earned ones in their metal, the rest as locked silhouettes, the newest marked New, a tap to open one.
+
+```swift
+init(id: String, title: String, detail: String? = nil, systemImage: String, tier: UnlockMedal.Tier, isEarned: Bool, isNew: Bool = false)
+init(_ items: [Item], columns: Int = 3, style: Style = .medal, summary: String? = nil, newLabel: String = String(localized: "trophyShelf.new", defaultValue: "New"), lockedLabel: String = String(localized: "trophyShelf.locked", defaultValue: "Locked"), onOpen: ((Item) -> Void)? = nil)
+```
+
+Anatomy:
+
+1. Summary: how many are earned, a bar of the share.
+2. Medal: the metal of its tier, or a grey disc with a lock.
+3. New: a filled badge on the medal's corner.
+4. Title and detail: under the medal, two lines each.
+
+- style: .cup puts trophy cups on plinths on the shelf (TrophyCup), as a games tracker's trophies; .medal round medals.
+- The medals are UnlockMedals drawn still (isLive: false), so a shelf of fifty costs no more than its pictures.
+- The earned ones swing in one after another as the shelf appears; under Reduce Motion nothing swings.
+- VoiceOver reads each medal as its title, then Locked or New and its detail.
+
+- Do: Open a medal large on a tap: an UnlockMedal in a MomentOverlay, the same tier.
+- Do: Show what is left: a locked medal's detail says how far along it is.
+- Don't: Don't mix collections on one shelf: one game's trophies, one season's summits.
+- Don't: Don't mark everything New: only what was earned since the person last looked.
 
 ### AchievementMedal
 
@@ -3009,6 +3252,36 @@ Apps: Tenra
 ```swift
 init(symbol: String, config: LoopOnBoardingConfig = LoopOnBoardingConfig())
 ```
+
+### StoryPlayer
+
+A year, a month or a trip told as stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.
+
+Since 9.6.0 · Apps: none yet
+
+- `StoryPlayer` in `Sources/DesignComponents/Sheets/StoryPlayer.swift`; skeleton `StoryPlayerSkeleton`
+  Full-screen stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.
+
+```swift
+init(count: Int, duration: Double = StoryPlayerMetrics.duration, closeTitle: String = String(localized: "common.close", defaultValue: "Close"), onFinish: (() -> Void)? = nil, onClose: @escaping () -> Void, @ViewBuilder slide: @escaping (Int) -> Slide, @ViewBuilder footer: @escaping (Int) -> Footer)
+init(count: Int, duration: Double = StoryPlayerMetrics.duration, closeTitle: String = String(localized: "common.close", defaultValue: "Close"), onFinish: (() -> Void)? = nil, onClose: @escaping () -> Void, @ViewBuilder slide: @escaping (Int) -> Slide)
+```
+
+Anatomy:
+
+1. Segments: one per slide, the shown one filling with its time.
+2. Close: top trailing.
+3. Slide: the whole screen; the leading third steps back, the rest forward.
+4. Footer: over the slide's bottom, a share or next button.
+
+- StorySlide lays out a slide on its tint's aurora: a line over the title, the title, a hero, a line under it, rising in one after another.
+- StoryNumber counts up from zero; StoryRanking shows a top three; any view can be the hero (an UnlockMedal, a chart).
+- While VoiceOver runs the slides do not move on by themselves: swipe up or down to step. Under Reduce Motion they cross-fade.
+
+- Do: Show it full screen (.fullScreenCover), once a year, a month or a trip is over.
+- Do: One fact a slide; three to seven slides; a share button in the footer.
+- Don't: Don't use it for onboarding: OnboardingPager waits for the person.
+- Don't: Don't put a form or a list in a slide: it moves on by itself.
 
 ### ShareCardSheet
 

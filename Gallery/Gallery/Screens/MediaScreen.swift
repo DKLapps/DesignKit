@@ -24,9 +24,14 @@ struct MediaScreen: View {
         AvatarPage()
         AvatarGroupPage()
         HeroSymbolPage()
+        HeroScenePage()
         ParticleCreaturePage()
+        VoiceConversationPage()
         CreatureGlyphPage()
         PackedCircleIconsPage()
+        UnlockMedalPage()
+        TrophyCupPage()
+        TrophyShelfPage()
         AchievementMedalPage()
         AchievementTilePage()
         AchievementProgressRowPage()
@@ -280,6 +285,137 @@ private struct AvatarPage: View {
                 name = "Marat Abenov"; size = 40; hasPhoto = false; status = 1; state = .content
             },
         ]
+    }
+}
+
+private struct VoiceConversationPage: View {
+    @State private var phase: VoiceConversation<EmptyView>.Phase = .listening
+    @State private var level = 0.5
+    @State private var hasWords = true
+    @State private var isFull = false
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "VoiceConversation",
+            summary: "A spoken conversation with the assistant over the whole screen: the creature listens with its whole body, the edges glow in its mood's colours, the words appear under it.",
+            since: "9.7.0",
+            canvas: .bleed,
+            notes: [
+                "Listening: the creature swells and ripples with the person's voice, the glow widens with it. Thinking: it thinks, the glow breathes. Speaking: it talks, the glow follows its voice.",
+                "Each new phase plays a soft tick. Under Reduce Motion nothing moves, the words still change.",
+                "The microphone, recognition and speech stay in the app: it passes the phase, the level and the words.",
+            ],
+            dos: [
+                "Show it full screen when the person taps the microphone, and close it from onStop.",
+                "Pass the words as they are recognised, then the reply as it is spoken.",
+            ],
+            donts: [
+                "Don't use it for a dictation into a field: VoiceOrbButton and VoiceWave are for that.",
+            ],
+            anatomy: [
+                "Glow: the screen's edges in the mood's colours, over a soft aurora.",
+                "Creature: in the middle, its mood by the phase.",
+                "Words: the person's, then the reply; the phase's name while there are none.",
+                "Accessory: the app's own buttons over the orb (optional).",
+                "Stop orb: at the foot, swelling with the voice.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            Group {
+                if state == .loading {
+                    VoiceConversationSkeleton()
+                } else {
+                    VoiceConversation(phase: phase, level: level, words: words) { isFull = true }
+                }
+            }
+            .frame(height: 620)
+            .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
+            .padding(.horizontal, AppSpacing.lg)
+            .fullScreenCover(isPresented: $isFull) {
+                GalleryVoiceDemo { isFull = false }
+            }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Phase", selection: $phase, options: [("Listening", .listening), ("Thinking", .thinking), ("Speaking", .speaking)])
+            SliderControl("Level", value: $level, in: 0...1, step: 0.05)
+            ToggleControl("Words", isOn: $hasWords)
+            ActionControl("Play a conversation", systemImage: "waveform") { isFull = true }
+        }
+    }
+
+    private var words: String {
+        guard hasWords else { return "" }
+        return phase == .speaking ? GalleryVoiceDemo.reply : GalleryVoiceDemo.question
+    }
+
+    /// The conversation as the controls set it; `voice` is the app's recogniser.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("VoiceConversationSkeleton")
+        }
+        let phaseName: String = switch phase {
+        case .listening: ".listening"
+        case .thinking: ".thinking"
+        case .speaking: ".speaking"
+        }
+        return SwiftCode.call("VoiceConversation", [
+            .labeled("phase", phaseName),
+            .labeled("level", "voice.level"),
+            hasWords ? .labeled("words", "voice.words") : nil,
+        ], trailing: "isTalking = false")
+    }
+
+    /// A question being asked, the app working it out, the answer read aloud.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Asking") { phase = .listening; level = 0.6; hasWords = true; state = .content },
+            SpecimenCase("Working it out") { phase = .thinking; hasWords = false; state = .content },
+            SpecimenCase("Answering") { phase = .speaking; level = 0.4; hasWords = true; state = .content },
+        ]
+    }
+}
+
+/// A conversation that plays itself: the question word by word with a voice, a pause to think,
+/// then the reply.
+private struct GalleryVoiceDemo: View {
+    static let question = "How much did I spend on coffee this month?"
+    static let reply = "12 400 ₸ on coffee in December, a third less than in November."
+
+    let onStop: () -> Void
+    @State private var phase: VoiceConversation<EmptyView>.Phase = .listening
+    @State private var words = ""
+    @State private var level = 0.0
+
+    var body: some View {
+        VoiceConversation(phase: phase, level: level, words: words, onStop: onStop)
+            .task { await play() }
+    }
+
+    private func play() async {
+        while !Task.isCancelled {
+            phase = .listening
+            words = ""
+            for word in Self.question.split(separator: " ") {
+                words += (words.isEmpty ? "" : " ") + word
+                level = Double.random(in: 0.35...0.9)
+                try? await Task.sleep(for: .milliseconds(320))
+            }
+            level = 0.1
+            try? await Task.sleep(for: .milliseconds(500))
+            phase = .thinking
+            words = ""
+            try? await Task.sleep(for: .seconds(1.6))
+            phase = .speaking
+            for word in Self.reply.split(separator: " ") {
+                words += (words.isEmpty ? "" : " ") + word
+                level = Double.random(in: 0.25...0.7)
+                try? await Task.sleep(for: .milliseconds(280))
+            }
+            level = 0
+            try? await Task.sleep(for: .seconds(2.5))
+        }
     }
 }
 
@@ -744,6 +880,134 @@ private struct AvatarGroupPage: View {
     }
 }
 
+private struct HeroScenePage: View {
+    enum SubjectKind: String, CaseIterable, Hashable { case medal, creature, symbol }
+
+    @State private var subjectKind: SubjectKind = .medal
+    @State private var orbitCount = 5
+    @State private var hasMessage = true
+    @State private var hasButton = true
+    @State private var state: SpecimenState = .content
+
+    private static let symbols = ["trophy.fill", "gamecontroller.fill", "star.fill", "flame.fill", "bolt.fill", "crown.fill", "sparkles"]
+
+    var body: some View {
+        ComponentPage(
+            name: "HeroScene",
+            summary: "A hero picture with depth for a first launch or a feature's welcome: an aurora far behind, symbols orbiting the subject, a big title; the layers move apart as the phone tilts or a finger drags.",
+            since: "9.7.0",
+            canvas: .bleed,
+            notes: [
+                "Tilt the phone or drag across the scene: the aurora moves least and the other way, the orbit more, the subject most.",
+                "The orbit's symbols pass behind the subject and in front of it, smaller and dimmer at the back.",
+                "Under Reduce Motion the scene stands still, the symbols round it on their ring.",
+            ],
+            dos: [
+                "Use it once per screen, at its top: a first launch, a feature's welcome, an empty screen that sells what it does.",
+                "Pick three to seven symbols of what the app is about.",
+            ],
+            donts: [
+                "Don't put it in a list or a card: it needs the screen's width.",
+                "Don't put controls in the subject: the scene moves under the finger.",
+            ],
+            anatomy: [
+                "Aurora: the far layer, in the tint's colours.",
+                "Orbit: symbols on a tilted ring round the subject.",
+                "Subject: the near layer, floating: a medal, the creature, the app's icon.",
+                "Title and message: in front, rising in one after another.",
+                "Footer: the screen's button (optional).",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            Group {
+                if state == .loading {
+                    HeroSceneSkeleton()
+                } else {
+                    HeroScene(
+                        title: title,
+                        message: hasMessage ? message : nil,
+                        orbit: Array(Self.symbols.prefix(orbitCount))
+                    ) {
+                        subject
+                    } footer: {
+                        if hasButton {
+                            DSButton("Get started", fullWidth: true) {}
+                        }
+                    }
+                    .id("\(subjectKind)\(orbitCount)")
+                }
+            }
+            .frame(height: 640)
+            .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
+            .padding(.horizontal, AppSpacing.lg)
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Subject", selection: $subjectKind, options: [("Medal", .medal), ("Creature", .creature), ("Symbol", .symbol)])
+            StepperControl("Symbols in orbit", value: $orbitCount, in: 0...7)
+            ToggleControl("Message", isOn: $hasMessage)
+            ToggleControl("Button", isOn: $hasButton)
+        }
+    }
+
+    private var title: String {
+        switch subjectKind {
+        case .medal: "Every trophy, in one place"
+        case .creature: "Meet Ten"
+        case .symbol: "Plan your next trip"
+        }
+    }
+
+    private var message: String {
+        switch subjectKind {
+        case .medal: "Follow your games and see what is next."
+        case .creature: "Ask about your money in your own words."
+        case .symbol: "Routes, gear and friends, ready offline."
+        }
+    }
+
+    @ViewBuilder private var subject: some View {
+        switch subjectKind {
+        case .medal:
+            UnlockMedal(systemImage: "trophy.fill", tier: .platinum, size: 150, animatesOnAppear: false)
+        case .creature:
+            ParticleCreature(mood: .happy).frame(width: 180, height: 180)
+        case .symbol:
+            HeroSymbol(systemImage: "mountain.2.fill", size: 150)
+        }
+    }
+
+    /// The scene as the controls set it.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("HeroSceneSkeleton")
+        }
+        let subjectCode: String = switch subjectKind {
+        case .medal: "UnlockMedal(systemImage: \"trophy.fill\", tier: .platinum, size: 150, animatesOnAppear: false)"
+        case .creature: "ParticleCreature(mood: .happy).frame(width: 180, height: 180)"
+        case .symbol: "HeroSymbol(systemImage: \"mountain.2.fill\", size: 150)"
+        }
+        var call = SwiftCode.call("HeroScene", [
+            .text("title", title),
+            hasMessage ? .text("message", message) : nil,
+            orbitCount > 0 ? .labeled("orbit", SwiftCode.array(Self.symbols.prefix(orbitCount).map(SwiftCode.string))) : nil,
+        ], trailing: subjectCode)
+        if hasButton {
+            call += " footer: " + SwiftCode.closure("DSButton(\"Get started\", fullWidth: true) { start() }")
+        }
+        return call
+    }
+
+    /// A trophy app's welcome, an assistant's introduction, a trip planner's first screen.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Trophies") { subjectKind = .medal; orbitCount = 5; hasMessage = true; hasButton = true; state = .content },
+            SpecimenCase("Assistant") { subjectKind = .creature; orbitCount = 0; hasMessage = true; hasButton = true; state = .content },
+            SpecimenCase("Trips") { subjectKind = .symbol; orbitCount = 3; hasMessage = true; hasButton = false; state = .content },
+        ]
+    }
+}
+
 private struct HeroSymbolPage: View {
     @State private var size = 140.0
     @State private var tint = 0
@@ -940,6 +1204,319 @@ private struct PackedCircleIconsPage: View {
             SpecimenCase("Most folded") {
                 style = .flat; showsLogos = false; inCard = true; maxVisible = 2; width = 160; state = .content
             },
+        ]
+    }
+}
+
+private struct UnlockMedalPage: View {
+    @State private var tier: UnlockMedal.Tier = .platinum
+    @State private var symbol = "trophy.fill"
+    @State private var replays = 0
+    @State private var state: SpecimenState = .content
+    @State private var measuring = false
+    @State private var checking = false
+    /// While a moment or the measuring sheet covers the page, its live object gives way to a
+    /// still picture: two running 3D views at once is what made it stall.
+    @State private var covered = false
+
+    var body: some View {
+        ComponentPage(
+            name: "UnlockMedal",
+            summary: "The hero of an unlock: a metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's rays.",
+            since: "9.5.0",
+            canvas: .fill,
+            notes: [
+                "Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.",
+                "The tier sets the metal and the light: bronze has a halo only, silver and up soft rays turning slowly.",
+                "It is a coin with an edge and a back: drag sideways to turn it, let go and it spins on and settles face up. Tap it three times quickly and it is tossed like a coin, landing on either side.",
+                "Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean, no toss; a drag still turns it; the beat stays.",
+                "The coin is a real 3D object (RealityKit): metal reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves; isLive: false is a picture rendered once from it, for a shelf. Measure 3D times it on this device.",
+                "TrophyModels.prepare() builds the 3D objects' meshes, light and materials ahead: call it on a screen that may unlock something, and the first medal opens without a pause.",
+            ],
+            dos: [
+                "Show it once, for something earned: a trophy, a summit, a goal reached.",
+                "Let the tier mean something the app already counts (a trophy's grade, a goal's size).",
+            ],
+            donts: [
+                "Don't put it in a list or a grid: AchievementMedal is the medal at rest.",
+                "Don't use platinum for everything: the rarest tier should feel rare.",
+            ],
+            anatomy: [
+                "Light: a halo in the tier's colour; from silver up, rays turning slowly.",
+                "Rim: the metal turning round the edge.",
+                "Face: polished metal reflecting a studio, the symbol struck into it.",
+                "Edge and back: the coin's milled edge when it turns, rings on the back.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            Group {
+                if state == .loading {
+                    UnlockMedalSkeleton()
+                } else {
+                    UnlockMedal(systemImage: symbol, tier: tier, isLive: !(covered || measuring || checking))
+                        .id("\(tier)\(symbol)\(replays)")
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .sheet(isPresented: $measuring) {
+                TrophyRenderingBenchmark(subject: .medal, tier: tier, systemImage: symbol)
+            }
+            .sheet(isPresented: $checking) {
+                TrophyRealityCheck(tier: tier, systemImage: symbol)
+            }
+            .task { await TrophyModels.prepare(systemImages: ["trophy.fill", "mountain.2.fill", "star.fill", "flag.fill"]) }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Tier", selection: $tier, options: [
+                ("Bronze", .bronze), ("Silver", .silver), ("Gold", .gold), ("Platinum", .platinum),
+            ])
+            ChoiceControl("Symbol", selection: $symbol, options: [
+                ("Trophy", "trophy.fill"), ("Mountain", "mountain.2.fill"), ("Star", "star.fill"), ("Flag", "flag.fill"),
+            ])
+            ActionControl("Replay", systemImage: "arrow.counterclockwise") { replays += 1 }
+            ActionControl("Show as a moment", systemImage: "rectangle.stack") {
+                covered = MomentPresenter.shared.present(onDismissed: { covered = false }) {
+                    MomentOverlay(title: "Platinum", message: "Every trophy of the game.", celebrates: true,
+                                  dismissTitle: "Close") {
+                        UnlockMedal(systemImage: symbol, tier: tier)
+                    }
+                }
+            }
+            ActionControl("Measure 3D", systemImage: "gauge.with.dots.needle.67percent") { measuring = true }
+            ActionControl("Check 3D", systemImage: "eye") { checking = true }
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("UnlockMedalSkeleton")
+        }
+        let medal = SwiftCode.call("UnlockMedal", [
+            .text("systemImage", symbol),
+            .labeled("tier", ".\(tier.rawValue)"),
+        ])
+        return SwiftCode.call("MomentOverlay", [
+            .text("title", "Platinum"),
+            .text("message", "Every trophy of the game."),
+            .flag("celebrates", true),
+            .text("dismissTitle", "Close"),
+        ], trailing: medal)
+    }
+
+    /// A game's platinum, a summit reached, a first goal.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Platinum trophy") { tier = .platinum; symbol = "trophy.fill"; state = .content; replays += 1 },
+            SpecimenCase("Summit") { tier = .gold; symbol = "mountain.2.fill"; state = .content; replays += 1 },
+            SpecimenCase("First goal") { tier = .bronze; symbol = "flag.fill"; state = .content; replays += 1 },
+        ]
+    }
+}
+
+private struct TrophyCupPage: View {
+    @State private var tier: UnlockMedal.Tier = .platinum
+    @State private var symbol: String? = "star.fill"
+    @State private var replays = 0
+    @State private var state: SpecimenState = .content
+    @State private var measuring = false
+    /// While a moment or the measuring sheet covers the page, its live object gives way to a
+    /// still picture: two running 3D views at once is what made it stall.
+    @State private var covered = false
+
+    var body: some View {
+        ComponentPage(
+            name: "TrophyCup",
+            summary: "A trophy cup as a 3D object: drag it to turn it round, tap to spin it; the light stays on the metal while the handles, the flutes and the symbol turn.",
+            since: "9.8.0",
+            canvas: .fill,
+            notes: [
+                "A real 3D object (RealityKit): the outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves.",
+                "Drag sideways to turn it; let go and it spins on with the finger and settles facing you. A tap spins it round once.",
+                "Live it spins in, glows in its tier's colour and leans with the phone; isLive: false is a picture rendered once from it, for a shelf (TrophyShelf(style: .cup)).",
+                "Under Reduce Motion the cup is simply there and a tap does not spin it; a drag still turns it.",
+                "TrophyModels.prepare() builds the meshes, light and materials ahead, so the first cup opens without a pause. Measure 3D times it on this device.",
+            ],
+            dos: [
+                "Use it where trophies are cups: a games tracker's trophies, a season's win.",
+                "Open a cup large on a trophy's screen or in MomentOverlay, the same tier as on the shelf.",
+            ],
+            donts: [
+                "Don't make a grid of live cups: each is a running 3D view. On a shelf they are still pictures.",
+                "Don't mix cups and medals for the same kind of award.",
+            ],
+            anatomy: [
+                "Bowl: the metal of its tier, flutes down it, the symbol struck on its front, the dark inside under the rim.",
+                "Handles: two loops that pass in front of and behind the bowl as it turns.",
+                "Stem and foot: a knot under the bowl, a stepped foot.",
+                "Plinth: dark lacquer with a metal plaque on its front.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            Group {
+                if state == .loading {
+                    TrophyCupSkeleton()
+                } else {
+                    TrophyCup(systemImage: symbol, tier: tier, isLive: !(covered || measuring))
+                        .id("\(tier)\(symbol ?? "")\(replays)")
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .sheet(isPresented: $measuring) {
+                TrophyRenderingBenchmark(subject: .cup, tier: tier, systemImage: symbol)
+            }
+            .task { await TrophyModels.prepare(systemImages: ["star.fill", "trophy.fill", "bolt.fill"]) }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Tier", selection: $tier, options: [
+                ("Bronze", .bronze), ("Silver", .silver), ("Gold", .gold), ("Platinum", .platinum),
+            ])
+            ChoiceControl("Symbol", selection: $symbol, options: [
+                ("Star", "star.fill"), ("Trophy", "trophy.fill"), ("Bolt", "bolt.fill"), ("None", nil),
+            ])
+            ActionControl("Replay", systemImage: "arrow.counterclockwise") { replays += 1 }
+            ActionControl("Show as a moment", systemImage: "rectangle.stack") {
+                covered = MomentPresenter.shared.present(onDismissed: { covered = false }) {
+                    MomentOverlay(title: "Platinum", message: "Every trophy of the game.", celebrates: true,
+                                  dismissTitle: "Close") {
+                        TrophyCup(systemImage: symbol, tier: tier)
+                    }
+                }
+            }
+            ActionControl("Measure 3D", systemImage: "gauge.with.dots.needle.67percent") { measuring = true }
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("TrophyCupSkeleton")
+        }
+        return SwiftCode.call("TrophyCup", [
+            symbol.map { SwiftCode.Argument.text("systemImage", $0) },
+            .labeled("tier", ".\(tier.rawValue)"),
+        ])
+    }
+
+    /// A game's platinum, a gold trophy, a plain bronze cup.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Platinum trophy") { tier = .platinum; symbol = "star.fill"; state = .content; replays += 1 },
+            SpecimenCase("Gold trophy") { tier = .gold; symbol = "bolt.fill"; state = .content; replays += 1 },
+            SpecimenCase("Plain bronze") { tier = .bronze; symbol = nil; state = .content; replays += 1 },
+        ]
+    }
+}
+
+/// A game's trophies for the TrophyShelf page.
+enum TrophySamples {
+    static let items: [TrophyShelf.Item] = [
+        .init(id: "plat", title: "Astro Bot", detail: "12 Dec", systemImage: "trophy.fill", tier: .platinum, isEarned: true, isNew: true),
+        .init(id: "g1", title: "Speedrunner", detail: "9 Dec", systemImage: "bolt.fill", tier: .gold, isEarned: true),
+        .init(id: "s1", title: "Collector", detail: "2 Dec", systemImage: "star.fill", tier: .silver, isEarned: true),
+        .init(id: "b1", title: "First steps", detail: "28 Nov", systemImage: "flag.fill", tier: .bronze, isEarned: true),
+        .init(id: "s2", title: "Explorer", detail: "7 of 10 worlds", systemImage: "map.fill", tier: .silver, isEarned: false),
+        .init(id: "g2", title: "No damage", detail: "Not started", systemImage: "shield.fill", tier: .gold, isEarned: false),
+    ]
+}
+
+private struct TrophyShelfPage: View {
+    @State private var columns = 3
+    @State private var style: TrophyShelf.Style = .medal
+    @State private var showsSummary = true
+    @State private var showsLocked = true
+    @State private var opened: TrophyShelf.Item?
+    @State private var replays = 0
+    @State private var state: SpecimenState = .content
+
+    private var items: [TrophyShelf.Item] {
+        showsLocked ? TrophySamples.items : TrophySamples.items.filter(\.isEarned)
+    }
+
+    var body: some View {
+        ComponentPage(
+            name: "TrophyShelf",
+            summary: "A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.",
+            since: "9.6.0",
+            canvas: .fill,
+            notes: [
+                "style: .cup puts trophy cups on plinths on the shelf (TrophyCup), as a games tracker's trophies; .medal round medals.",
+                "The medals are UnlockMedals drawn still (isLive: false), so a shelf of fifty costs no more than its pictures.",
+                "The earned ones swing in one after another as the shelf appears; under Reduce Motion nothing swings.",
+                "VoiceOver reads each medal as its title, then Locked or New and its detail.",
+            ],
+            styles: TrophyShelf.Style.allCases.map(\.rawValue),
+            dos: [
+                "Open a medal large on a tap: an UnlockMedal in a MomentOverlay, the same tier.",
+                "Show what is left: a locked medal's detail says how far along it is.",
+            ],
+            donts: [
+                "Don't mix collections on one shelf: one game's trophies, one season's summits.",
+                "Don't mark everything New: only what was earned since the person last looked.",
+            ],
+            anatomy: [
+                "Summary: how many are earned, a bar of the share.",
+                "Medal: the metal of its tier, or a grey disc with a lock.",
+                "New: a filled badge on the medal's corner.",
+                "Title and detail: under the medal, two lines each.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                TrophyShelfSkeleton(count: items.count, columns: columns, style: style, showsSummary: showsSummary)
+            } else {
+                TrophyShelf(items, columns: columns, style: style,
+                            summary: showsSummary ? "\(items.filter(\.isEarned).count) of \(items.count) earned" : nil) { item in
+                    if item.isEarned { opened = item }
+                }
+                .id(replays)
+            }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Style", selection: $style, options: [("Medals", .medal), ("Cups", .cup)])
+            StepperControl("Columns", value: $columns, in: 2...4)
+            ToggleControl("Summary", isOn: $showsSummary)
+            ToggleControl("Locked medals", isOn: $showsLocked)
+            ActionControl("Replay", systemImage: "arrow.counterclockwise") { replays += 1 }
+        }
+        .onChange(of: opened) { _, item in
+            guard let item else { return }
+            MomentPresenter.shared.present(onDismissed: { opened = nil }) {
+                MomentOverlay(title: item.title, message: item.detail, celebrates: item.isNew, dismissTitle: "Close") {
+                    if style == .cup {
+                        TrophyCup(systemImage: item.systemImage, tier: item.tier, animatesOnAppear: false)
+                    } else {
+                        UnlockMedal(systemImage: item.systemImage, tier: item.tier, animatesOnAppear: false)
+                    }
+                }
+            }
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("TrophyShelfSkeleton", [
+                .number("count", Double(items.count), default: 6),
+                .number("columns", Double(columns), default: 3),
+                style == .cup ? .labeled("style", ".cup") : nil,
+                .flag("showsSummary", showsSummary, default: true),
+            ])
+        }
+        return SwiftCode.call("TrophyShelf", [
+            .positional("trophies"),
+            .number("columns", Double(columns), default: 3),
+            style == .cup ? .labeled("style", ".cup") : nil,
+            showsSummary ? .text("summary", "4 of 6 earned") : nil,
+        ], trailing: "trophy in open(trophy)")
+    }
+
+    /// A game's trophies, a season's summits without the locked ones, a narrow shelf.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Game trophies") { columns = 3; style = .cup; showsSummary = true; showsLocked = true; state = .content; replays += 1 },
+            SpecimenCase("Earned only") { columns = 4; style = .medal; showsSummary = false; showsLocked = false; state = .content; replays += 1 },
+            SpecimenCase("Two columns") { columns = 2; showsSummary = true; showsLocked = true; state = .content; replays += 1 },
         ]
     }
 }

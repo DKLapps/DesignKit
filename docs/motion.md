@@ -81,9 +81,30 @@ Loops go through `AmbientMotionGate`; all of them stop under Reduce Motion and
 | `.textReveal` | glyph by glyph: rise, sharpen, fade | whole-text fade | text that arrives: an insight, an answer |
 | `.skeletonReveal` / `SkeletonReveal(isLoading:)` (2.3.0) | comes into focus from an 8 pt blur, 98 % → 100 % + fade, while the skeleton fades out | cross-fade | content replacing its skeleton; `FinanceCard`'s amount; a `RemotePhoto` after a slow load of a large photo (a quick or small one fades in over 0.15 s, 8.23.0) |
 | `.blurSlideHero` / `.blurSlideWord` | slide + blur (1.x) | — | a block of text replacing another; streaming words |
-| zoom navigation (`matchedTransitionSourceIfPresent`) | system | system | a row or card opening its detail |
+| zoom (`.zoomSource(id:in:cornerRadius:)` + `.zoomDestination(id:in:)`, 9.5.0) | the source grows into the destination keeping its corners, shrinks back following the finger | cross-fade (system) | a cover, photo, card or avatar opening its screen, sheet or full-screen cover |
 
 Insert with a spring: `withAnimation(AppAnimation.bouncy) { isShown = true }`.
+
+### Zoom: an object opens into its screen *(9.5.0)*
+
+When the next screen is about one object the person tapped, the object itself becomes the screen:
+`.zoomSource(id:in:)` on the object, `.zoomDestination(id:in:)` on what it opens (a pushed screen,
+a sheet, a full-screen cover), one `@Namespace` per screen and the item's id as the zoom's id.
+The source keeps its corners in flight (`cornerRadius:`, a card's by default). Zoom from a picture
+into a screen that starts with the same picture (`.heroBackground(picture:)`); a row of text
+opens with the ordinary push.
+
+Where each component takes it:
+
+- A whole card: `ThumbnailCard`, `StatTile`, `HoldingCard`, `PhotoTile`, `BalanceCard`: the
+  modifier on the card.
+- The picture inside a row: `ThumbnailRow`'s `picture:` and `PersonRow`'s `avatar:` are the
+  caller's views, so the modifier goes on them (`RemotePhoto(…).zoomSource(…)`,
+  `Avatar(…).zoomSource(…)`); `ItemRow`'s leading view likewise.
+- `PhotoGrid` → `PhotoViewer`: `.zoomSource(id: item.id, in: zoom)` on the grid's `photo:` view,
+  `.zoomDestination(id: opened.id, in: zoom)` on the viewer's full-screen cover.
+- `ProgressRingTile`, `AmountRow` and `TransactionRow` already take `transitionSourceID:` and
+  `transitionNamespace:` (a ring or an icon inside them is the source).
 
 ### Leaving (8.27.0)
 
@@ -175,6 +196,8 @@ and drift is for screens seen briefly (onboarding, a paywall).
 |---|---|---|---|
 | `VoiceWave(level:phase:style:)` | `.ribbons`: four ribbons of aurora light rising with each syllable, each on its own beat; `.orb`: a liquid mesh-gradient sphere whose rim ripples and glow swells. `.thinking` settles it with a light running through | one Canvas, up to 60 fps, only on screen | the picture by the microphone while a person speaks |
 | `EdgeGlow(level:)` | light along the screen's edges: aurora colours flow round the rim; the voice widens, brightens and speeds it. Replaced `SiriGlow` / `SiriWave` (removed in 3.0.0) | one Metal colour effect, no blur, 30 fps | the screen while the app listens |
+| `VoiceConversation(phase:level:words:onStop:)` *(9.7.0)* | a whole screen for talking to the assistant: `ParticleCreature` in the middle swells with the voice (up to 12 %) in its phase's mood, `EdgeGlow` and a soft `AuroraBackground` in the mood's colours (`ParticleCreature.glowColors`), the words under it, `VoiceOrbButton` at the foot; a tick on each phase | the creature's Canvas, one Metal effect, the aurora | a voice mode, full screen |
+| `HeroScene(title:message:tint:orbit:subject:footer:)` *(9.7.0)* | a hero picture in layers that part with the phone's tilt and a finger's drag (aurora 14 pt the other way, text 4, orbit 18, subject 26), symbols orbiting the subject on a tilted ring, the subject bobbing | one TimelineView, the aurora | a first launch, a feature's welcome |
 | `.borderBeam(beams:)` | a comet runs along the border itself (one speed and length on every side), a bright head with no bloom (5.2.0), a fading tail, a faint spill on the edge | one Canvas, display rate while active | a card being worked on |
 | `.thinkingShimmer(isActive:)` | a band of aurora colour runs through text | one masked gradient, 30 fps | "Listening…", "Analysing…" |
 

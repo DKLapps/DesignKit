@@ -17,6 +17,191 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.11.2 - 2026-12-21
+
+The live 3D medal and cup no longer go through anything but their own scene, to end the black square build 223 still showed on a device.
+[#181](https://github.com/DKLapps/DesignKit/pull/181)
+
+### Changed
+
+- The live medal and cup lean with the phone from the tilt sensor's own updates instead of a RealityKit frame update subscription, and their view is no longer hidden by opacity until it is built.
+- `TrophyModels.prepare(systemImages:)` works out only the CPU side ahead (the studio's pixels, the mesh points, the symbols' pictures); the RealityKit resources are made inside the first `RealityView` that needs them.
+
+### Fixed
+
+- The live `UnlockMedal` and `TrophyCup` showed as a black square on a device (builds 221 and 223).
+
+### Gallery and tooling
+
+- The UnlockMedal page has a "Check 3D" sheet: bare `RealityView`s side by side, each adding one thing the live medal does, then the medal and the cup, on a coloured ground, so a device shows which one turns black.
+
+## 9.11.1 - 2026-12-20
+
+The live 3D medal and cup show again: 9.11.0 drew them as black squares.
+[#180](https://github.com/DKLapps/DesignKit/pull/180)
+
+### Changed
+
+- `UnlockMedal` and `TrophyCup` (live): the object stays hidden until its 3D scene is built, and only then spins in, so building it no longer stalls the spin.
+- Still medals and cups (`isLive: false`, shelves) are drawn from the same meshes by a small renderer on the CPU, away from the main thread, instead of RealityKit's off-screen renderer.
+- `UnlockMedal`: the rays are Core Animation gradients turned by Core Animation, so the app does no work for them on any frame, while a page scrolls too.
+- `TrophyModels.prepare(systemImages:)` builds the studio light, both objects' meshes and the symbols' decals, and no longer renders anything.
+
+### Fixed
+
+- `UnlockMedal` and `TrophyCup`: a live object no longer shows as a black square. Build 221 ran RealityKit's off-screen renderer for the stills beside the live view; nothing but the live view uses RealityKit now.
+
+## 9.11.0 - 2026-12-20
+
+The medal and the cup are 3D only, and they no longer stall: the lean with the phone runs inside RealityKit, the rays turn without a blur, and a shelf shows pictures rendered once.
+[#179](https://github.com/DKLapps/DesignKit/pull/179)
+
+### Added
+
+- `TrophyModels.prepare(systemImages:)`: builds the 3D objects' studio light, meshes and symbol decals and renders one of each, so their materials are compiled before the first one opens.
+- `TrophyModelStats`: `stills` and `lastStill`, what the still pictures cost.
+
+### Changed
+
+- `UnlockMedal` and `TrophyCup` are always 3D: a live one is a RealityKit object, a still one (`isLive: false`, a shelf) a picture rendered once from it off screen and kept. The drawn 2D objects are gone.
+- `UnlockMedal`: the rays are one soft angular gradient turned by a repeating animation, no longer a blurred shape redrawn every frame.
+- The lean with the phone is applied by the 3D scene's own frame update, so SwiftUI no longer redraws the object 60 to 120 times a second while it leans.
+- The meshes are made by RealityKit's asynchronous initialiser, and objects that open together share one build of the meshes and the studio light.
+
+### Deprecated
+
+- `TrophyRendering` and the `rendering:` parameter of `UnlockMedal` and `TrophyCup`: there is nothing to choose. Drop `rendering:`.
+
+### Migration
+
+- Drop `rendering:` from `UnlockMedal(...)` and `TrophyCup(...)`; `.drawn` is now 3D too.
+- Call `TrophyModels.prepare()` on a screen that may soon unlock something, so the first medal or cup opens without a pause.
+
+### Gallery and tooling
+
+- The UnlockMedal and TrophyCup pages lose the Rendering control and the "in 3D" cases; "Measure 3D" times the live object twice and a shelf of six pictures. While a moment or the measuring sheet covers a page, its own object is a still picture, so two 3D views never run at once.
+- Snapshot tests show the still pictures of the medal and the cup.
+
+## 9.10.0 - 2026-12-19
+
+A softer light behind the medal and the cup, a clean entrance for the cup, and brighter 3D metal.
+[#178](https://github.com/DKLapps/DesignKit/pull/178)
+
+### Changed
+
+- `UnlockMedal`: the halo is larger and fades out with no edge; the rays are thinner, softer and fainter, and fade in from the medal and out at their ends.
+- `TrophyCup`: no band of light sweeps across the cup when it lands (it showed the square it was drawn in); its glow is larger and fades out with no edge.
+- `rendering: .model`: the metal is brighter (a lighter base tone and a brighter studio).
+
+### Fixed
+
+- `UnlockMedal` and `TrophyCup`: the object is no longer put up anew when it lands, so a 3D one is not built twice and no second copy shows for a moment.
+
+## 9.9.1 - 2026-12-17
+
+The 3D medal and cup from 9.9.0, fixed after the first look on a device.
+[#177](https://github.com/DKLapps/DesignKit/pull/177)
+
+### Fixed
+
+- `rendering: .model`: the symbol shows on the medal and the cup (it was drawn as an icon tile, so the decal came out a dark disc).
+- `rendering: .model`: the metal is bright. The studio the metal reflects is a light room with soft boxes and two dark flags for contrast; the old room was read as sRGB and lit the metal almost black.
+- `rendering: .model`: lighter. The cup is about 10 000 triangles (111 000 before) and the coin about 4 000 (33 000 before): the flutes are in the light only, not the mesh, and the curves have fewer steps. Their points and light are worked out away from the main thread.
+
+### Gallery and tooling
+
+- "Measure drawn vs 3D" also shows how long the 3D object takes to appear and the longest frame of each run, the freeze you feel.
+
+## 9.9.0 - 2026-12-17
+
+The medal and the trophy cup as real 3D objects, next to the drawn ones, to measure which is better.
+[#176](https://github.com/DKLapps/DesignKit/pull/176)
+
+### Added
+
+- `TrophyRendering` and `rendering:` on `UnlockMedal` and `TrophyCup`: `.model` makes the object a real 3D one in RealityKit, the same shapes turned on a lathe in code, physically based metal of the tier and a lacquered plinth lit by a studio made in code, the symbol a decal on the front. No model files: the package grows only by its code and RealityKit is part of iOS. Touch, spin in, toss, tilt and Reduce Motion work as on the drawn objects. `.drawn` stays the default.
+- `TrophyModelStats.shared`: how long the last 3D object took to build, whether it reused what an earlier one built, and its triangles.
+
+### Gallery and tooling
+
+- Media: the `UnlockMedal` and `TrophyCup` pages switch between drawn and 3D and have a "Measure drawn vs 3D" sheet that runs each through its spin in on the device and shows build time, frames, missed frames, CPU and memory. Unit tests of the 3D meshes.
+
+## 9.8.0 - 2026-12-16
+
+The unlock medal becomes a coin: natural light in place of the rainbow foil, a turn under the finger and a toss on quick taps.
+
+A trophy cup as a 3D object, for a games tracker's trophies: turn it with a finger, see it on the shelf.
+[#175](https://github.com/DKLapps/DesignKit/pull/175)
+
+### Added
+
+- `UnlockMedal(isInteractive:)`: a horizontal drag turns the medal (its face, its stacked edge and its back with rings) and it settles face up; three quick taps toss it up like a coin, turning over, with a tick on the catch. True by default; a still medal (`isLive: false`) takes no gestures.
+- `TrophyCup(systemImage:tier:size:animatesOnAppear:isLive:isInteractive:)`: a metal cup with handles, flutes and a struck symbol on a dark plinth with a plaque. The light stays on the metal while the cup turns; a sideways drag turns it and it settles facing you, a tap spins it round once. Live it spins in, glows in its tier's colour and leans with the phone. The tiers are `UnlockMedal.Tier`'s. `TrophyCupSilhouette` (its outline), `TrophyCupMetrics`, `TrophyCupSkeleton`.
+- `TrophyShelf(style:)` and `TrophyShelfSkeleton(style:)`: `.cup` puts trophy cups on the shelf, the locked ones as grey cup outlines; `.medal` (the default) keeps the medals.
+
+### Changed
+
+- `UnlockMedal`: the holographic foil on gold and platinum is replaced by a soft band of light that slides across the face as the medal turns, strongest on polished gold and platinum. `TrophyShelf`'s medals show the same light.
+
+### Gallery and tooling
+
+- Media: the `UnlockMedal` page says how to turn and toss the medal; unit tests of the coin's geometry (foreshortening, the edge, the back, where it settles).
+- Media: a `TrophyCup` page with its tiers and symbols and a moment to show it in; the `TrophyShelf` page switches between medals and cups. Snapshot tests of the four cups, a shelf of cups and their skeletons; unit tests of the cup's shape and turn.
+
+## 9.7.0 - 2026-12-16
+
+The third wave of the wow plan: a route's height under the finger, an assistant that listens with its whole body, a hero scene with depth.
+[#173](https://github.com/DKLapps/DesignKit/pull/173)
+
+### Added
+
+- `ElevationProfile(_:distanceText:elevationText:onScrub:)`: a route's height along its length, each stretch coloured by its grade (gentle, steep over 8 %, very steep over 15 %). Press and drag to read a point; `onScrub` hands the screen the point under the finger. `ElevationProfile.Sample`, `ElevationProfile.Grade`, `ElevationProfileMetrics`, `ElevationProfileSkeleton`.
+- `VoiceConversation(phase:level:words:creatureAccessory:stopLabel:onStop:accessory:)`: a voice mode over the whole screen. The creature listens with its whole body and swells with the voice, the screen's edges glow in its mood's colours, the words appear under it, a stop orb at the foot; each phase (listening, thinking, speaking) plays a tick. `VoiceConversationSkeleton`. Keys `voiceConversation.listening`, `voiceConversation.thinking`, `voiceConversation.speaking` and `common.stop`.
+- `HeroScene(title:message:tint:orbit:subject:footer:)`: a hero picture with depth for a first launch or a feature's welcome. An aurora far behind, symbols orbiting the subject, a big title; the layers move apart as the phone tilts or a finger drags. `HeroSceneSkeleton`.
+- `ParticleCreature.glowColors(_:)`: a mood's four colours, for a glow or an aurora around the creature.
+
+### Gallery and tooling
+
+- Charts: an `ElevationProfile` page with three routes and the point `onScrub` reports; a snapshot test in light, dark and large text with its skeleton; unit tests of its grades, stretches and plot.
+- Media: a `VoiceConversation` page with each phase, a level and a conversation that plays itself full screen; snapshot tests of asking, answering and the skeleton.
+- Media: a `HeroScene` page with a medal, the creature or a symbol in the middle; snapshot tests in light, dark and large text and of the skeleton; unit tests of the orbit.
+
+## 9.6.0 - 2026-12-16
+
+The second wave of the wow plan: a recap told as stories, a shelf of trophies and a stack of cards.
+[#172](https://github.com/DKLapps/DesignKit/pull/172)
+
+### Added
+
+- `StoryPlayer(count:duration:closeTitle:onFinish:onClose:slide:footer:)`: full-screen stories with a segment per slide across the top. Tap right or left to step, hold to pause, swipe down to close. VoiceOver steps the slides itself. `StorySlide(eyebrow:title:message:tint:hero:)` lays a slide on its tint's aurora, `StoryNumber(value:unit:fractionDigits:)` counts up from zero, `StoryRanking` shows a top three. `StoryPlayerSkeleton(count:)`.
+- `TrophyShelf(_:columns:summary:newLabel:lockedLabel:onOpen:)`: a collection of medals. The earned ones in their tier's metal swing in one after another, the rest are locked silhouettes, the newest are marked New. A summary with a bar of the earned share sits over the grid. `TrophyShelf.Item`, `TrophyShelfSkeleton(count:columns:showsSummary:)`. Keys `trophyShelf.new` and `trophyShelf.locked`.
+- `CardStack(_:selection:cardHeight:peek:card:)`: the app's cards stacked by their top edges. A pull down fans them, a tap lifts one to the top and folds the rest into a deck at its foot. `CardStackSkeleton(count:cardHeight:peek:)`.
+- `UnlockMedal(isLive:)`: `false` draws the medal alone and still, without its light or the lean, for a shelf of many.
+
+### Gallery and tooling
+
+- Media: a `TrophyShelf` page whose earned medals open as a moment; snapshot tests in light, dark and large text.
+- Money cards: a `CardStack` page of four bank cards; snapshot tests of the stack, a lifted card and the skeleton.
+- Sheets: a `StoryPlayer` page playing a trophy year in four slides, inline or full screen; snapshot tests of a number slide, a ranking slide and the skeleton.
+
+## 9.5.0 - 2026-12-16
+
+The first wave of the wow plan: a screen's hero value that lives under the finger, a medal for the moment something is unlocked, and a cover that opens into its screen.
+[#167](https://github.com/DKLapps/DesignKit/pull/167)
+
+### Added
+
+- `HeroValueChart(dataPoints:series:title:valueFormat:periods:period:)`: a big value over its full-width line. Press and hold, then drag: the value rolls to the point under the finger, each point ticks, the line after the finger dims. A period picker under it morphs the line to the new period. `HeroValueChartSkeleton(showsPeriods:)` is its placeholder.
+- `UnlockMedal(systemImage:tier:size:animatesOnAppear:)`: the hero of an unlock for `MomentOverlay`. A metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's light. `UnlockMedal.Tier` is `.bronze`, `.silver`, `.gold` or `.platinum` (rays from silver up, a holographic foil on gold and platinum). `UnlockMedalSkeleton(size:)`.
+- `.zoomSource(id:in:cornerRadius:)` and `.zoomDestination(id:in:)`: a cover, photo, card or avatar grows into the screen, sheet or full-screen cover it opens, keeping its corners in flight, and shrinks back into it following the finger. docs/motion.md says where each component takes it.
+
+### Gallery and tooling
+
+- Media: an `UnlockMedal` page with its tiers and symbols, shown on its own or as a moment; snapshot tests of the four tiers.
+- Motion: a zoom page, four covers that open into their screens over `.heroBackground(picture:)`.
+- Charts: a `HeroValueChart` page with periods, a series where less is better and its skeleton; snapshot tests in light, dark and large text.
+- docs/plans/2026-12-14-wow-ui.md: the nine directions of the wow plan and their three waves, with a task for each wave.
+
 ## 9.4.0 - 2026-12-15
 
 Larger type on an iPad and a Mac, and the assistant's tab in line with the others in a sidebar.

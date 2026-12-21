@@ -87,6 +87,33 @@ extension ComponentSnapshots {
             )
         }
 
+        /// The wow plan's stories (9.6.0): a number slide and a ranking slide, as a screen.
+        @Test func storySlides() async {
+            await assertComponentSnapshot(
+                screen {
+                    StorySlide(eyebrow: "2026", title: "Trophies this year", message: "68 more than last year.",
+                               tint: AppColors.accent) {
+                        StoryNumber(value: 412)
+                    }
+                },
+                named: "number",
+                appearances: [.light, .largeText]
+            )
+            await assertComponentSnapshot(
+                screen {
+                    StorySlide(eyebrow: "Most played", title: "Your top games", tint: AppColors.Status.positive) {
+                        StoryRanking([
+                            .init("Astro Bot", value: "96 h"),
+                            .init("Elden Ring", value: "71 h"),
+                            .init("Hades II", value: "38 h"),
+                        ])
+                    }
+                },
+                named: "ranking"
+            )
+            await assertComponentSnapshot(screen { StoryPlayerSkeleton(count: 4) }, named: "skeleton")
+        }
+
         @Test func progressOverlayHero() async {
             await assertComponentSnapshot(
                 VStack(spacing: AppSpacing.md) {

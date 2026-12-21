@@ -77,11 +77,12 @@ text, not keys. A new key goes there as well.
 | `checklist.progress %lld %lld` | ChecklistSummaryRow (under the bar; `progressText` replaces it) | `%lld of %lld` |
 | `common.cancel` | DateButtons, DateRangePickerSheet (Cancel) | `Cancel` (DateRangePickerSheet) |
 | `common.changeIcon` | EditableHero (VoiceOver on the icon) | `Change icon` |
-| `common.close` | PhotoViewer (default `closeTitle`), ShareCardSheet (the close button) | `Close` |
+| `common.close` | PhotoViewer (default `closeTitle`), ShareCardSheet (the close button), StoryPlayer (default `closeTitle`, 9.6.0) | `Close` |
 | `common.hide` | NoticeCard (the hide button's VoiceOver name, default `hideLabel`) | `Hide` |
 | `common.locked` | PickerCarousel (a closed option, VoiceOver; default `lockedLabel`) | `Locked` |
 | `common.retry` | PendingItemCard (Retry, 3.6.0), LoadMoreFooter (4.1.0), MessageBubble (a message not sent, 4.6.0) | `Retry` |
 | `common.select` | DateButtons | — |
+| `common.stop` | VoiceConversation (the stop orb's VoiceOver label, default `stopLabel`, 9.7.0) | `Stop` |
 | `composer.cancelQuote` | MessageComposer (VoiceOver on the quote's ×) | `Remove quote` |
 | `composer.send` | MessageComposer (VoiceOver on the send button) | `Send` |
 | `composer.voice` | MessageComposer (VoiceOver on the microphone, 4.8.0) | `Dictate` |
@@ -211,7 +212,12 @@ text, not keys. A new key goes there as well.
 | `timeFilter.customPeriod` | DateRangePickerSheet (default `title`) | `Custom period` |
 | `timeFilter.from` | DateRangePickerSheet (default `fromTitle`) | `From` |
 | `timeFilter.to` | DateRangePickerSheet (default `toTitle`) | `To` |
+| `trophyShelf.locked` | TrophyShelf (VoiceOver's word for a medal not earned yet, default `lockedLabel`, 9.6.0) | `Locked` |
+| `trophyShelf.new` | TrophyShelf (the mark on a new medal, default `newLabel`, 9.6.0) | `New` |
 | `typing.indicator` | TypingIndicator (VoiceOver; `accessibilityLabel` replaces it) | `Typing` |
+| `voiceConversation.listening` | VoiceConversation (the phase's name while the person speaks, 9.7.0) | `Listening` |
+| `voiceConversation.speaking` | VoiceConversation (the phase's name while the assistant answers, 9.7.0) | `Speaking` |
+| `voiceConversation.thinking` | VoiceConversation (the phase's name while it works out what was said, 9.7.0) | `Thinking` |
 
 Regenerate the table after changing components:
 

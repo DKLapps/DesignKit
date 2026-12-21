@@ -20,6 +20,8 @@ struct ChartsScreen: View {
 
     /// One page per component; the home screen counts them (ShowcaseCount).
     @ViewBuilder static var pages: some View {
+        HeroValueChartPage()
+        ElevationProfilePage()
         ChartSwitcherPage()
         LineChartPage()
         BarChartPage()
@@ -590,6 +592,214 @@ private struct CalendarHeatmapPage: View {
                 weeks = 26; tint = .spending; state = .empty
             },
         ]
+    }
+}
+
+/// A balance over four periods for `HeroValueChart`'s page: a walk upwards with dips, the same
+/// every run.
+private enum HeroValueSamples {
+    static let periods = ["1M", "3M", "1Y", "All"]
+
+    static func points(for period: String) -> [ChartValuePoint] {
+        let count: Int
+        let step: Calendar.Component
+        switch period {
+        case "1M": count = 30; step = .day
+        case "3M": count = 13; step = .weekOfYear
+        case "1Y": count = 12; step = .month
+        default: count = 36; step = .month
+        }
+        let calendar = Calendar.current
+        let now = Date()
+        let style: Date.FormatStyle = step == .month
+            ? .dateTime.month(.wide).year() : .dateTime.day().month(.wide)
+        return (0..<count).map { index in
+            // A fixed wobble: rises overall, with a dip a third of the way.
+            let t = Double(index) / Double(max(count - 1, 1))
+            let value = 4_200_000 + 1_600_000 * t + 260_000 * sin(t * 9.0) - (t > 0.3 && t < 0.45 ? 340_000 : 0)
+            let date = calendar.date(byAdding: step, value: index - count + 1, to: now) ?? now
+            return ChartValuePoint(label: "\(period)-\(index)", title: date.formatted(style),
+                                   date: date, values: ["balance": value])
+        }
+    }
+
+    static let balance = ChartSeries<ChartValuePoint>.keyed(
+        "balance", name: "Balance", coloring: .solid(AppColors.accent))
+    static let spending = ChartSeries<ChartValuePoint>.keyed(
+        "balance", name: "Spending", coloring: .signed(positive: AppColors.Status.positive, negative: AppColors.Status.negative),
+        better: .lower)
+}
+
+private struct HeroValueChartPage: View {
+    @State private var period = "1Y"
+    @State private var showsPeriods = true
+    @State private var signed = false
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "HeroValueChart",
+            summary: "A screen's hero value over its full-width line: press and drag to read any point, pick a period below.",
+            since: "9.5.0",
+            canvas: .bleed,
+            notes: [
+                "Press and hold the line, then drag: the value rolls to the point under the finger, each point ticks, the line after it dims.",
+                "A new period morphs the line from the old one. Under Reduce Motion the line changes at once.",
+            ],
+            dos: [
+                "Put it at the top of a screen whose one number matters most: a balance, net worth, a trophy count.",
+                "Swap dataPoints when the period changes; keep the series.",
+            ],
+            donts: [
+                "Don't put it in a card or a list row: it bleeds to the screen's edges. Use Sparkline there.",
+                "Don't use it for several series: LineChart compares them.",
+            ],
+            anatomy: [
+                "Title: what the value is.",
+                "Value: the shown point's, rolling as it changes.",
+                "Change: from the period's first point, coloured by whether it is good news; the point's date while scrubbing.",
+                "Line: edge to edge, a fill under it, a pulsing dot on the last point.",
+                "Periods: a row of capsules; the picked one slides.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                HeroValueChartSkeleton(showsPeriods: showsPeriods)
+            } else {
+                HeroValueChart(
+                    dataPoints: HeroValueSamples.points(for: showsPeriods ? period : "1Y"),
+                    series: signed ? HeroValueSamples.spending : HeroValueSamples.balance,
+                    title: signed ? "Spending" : "Net worth",
+                    valueFormat: .currency("KZT"),
+                    periods: showsPeriods ? HeroValueSamples.periods : [],
+                    period: $period
+                )
+            }
+        } controls: {
+            StateControl(state: $state)
+            ToggleControl("Periods", isOn: $showsPeriods)
+            ToggleControl("Less is better", isOn: $signed)
+        }
+    }
+
+    /// The chart as the controls set it; `points` and `balance` are the app's.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("HeroValueChartSkeleton", [.flag("showsPeriods", showsPeriods, default: true)])
+        }
+        return SwiftCode.call("HeroValueChart", [
+            .labeled("dataPoints", "points"),
+            .labeled("series", signed ? "spending" : "balance"),
+            .text("title", signed ? "Spending" : "Net worth"),
+            .labeled("valueFormat", ".currency(\"KZT\")"),
+            showsPeriods ? .labeled("periods", SwiftCode.array(HeroValueSamples.periods.map(SwiftCode.string))) : nil,
+            showsPeriods ? .labeled("period", "$period") : nil,
+        ])
+    }
+
+    /// A home screen's net worth, a month of spending, a value with no picker.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Net worth") { period = "1Y"; showsPeriods = true; signed = false; state = .content },
+            SpecimenCase("Spending") { period = "1M"; showsPeriods = true; signed = true; state = .content },
+            SpecimenCase("No periods") { showsPeriods = false; signed = false; state = .content },
+        ]
+    }
+}
+
+private struct ElevationProfilePage: View {
+    @State private var route: ElevationSamples.Route = .ridge
+    @State private var reading: ElevationProfile.Sample?
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "ElevationProfile",
+            summary: "A route's height along its length, each stretch coloured by how steep it is; press and drag to read any point.",
+            since: "9.7.0",
+            notes: [
+                "Stretches steeper than 8% turn amber, steeper than 15% red, whichever way they go.",
+                "Press and hold, then drag: a ruler follows the finger with the height and the distance, each point ticks, onScrub tells the screen which point is under it (to move a dot on the map).",
+                "Heights and distances follow the person's region: metres and kilometres, or feet and miles.",
+            ],
+            dos: [
+                "Put it under a route's map, in the route's sheet, and move a dot on the map from onScrub.",
+                "Pass the route's points in metres from its start.",
+            ],
+            donts: [
+                "Don't use it for a value over time: that is LineChart or HeroValueChart.",
+            ],
+            anatomy: [
+                "Plot: the route's outline, each stretch filled by its steepness.",
+                "Heights: the highest and the lowest point at the side.",
+                "Distances: the start and the whole length under it.",
+                "Ruler: while dragging, a line, a dot and the point's height and distance.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                ElevationProfileSkeleton()
+            } else {
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    ElevationProfile(ElevationSamples.points(route)) { reading = $0 }
+                    Text(reading.map { "onScrub: \(ElevationProfile.defaultDistance($0.distance)), \(ElevationProfile.defaultElevation($0.elevation))" } ?? "onScrub: nil")
+                        .font(AppTypography.caption)
+                        .foregroundStyle(AppColors.Text.secondary)
+                }
+            }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Route", selection: $route, options: ElevationSamples.Route.allCases.map { ($0.title, $0) })
+        }
+    }
+
+    /// The profile as the controls set it; `route` is the app's points.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("ElevationProfileSkeleton")
+        }
+        return SwiftCode.call("ElevationProfile", [
+            .positional("route.samples"),
+        ], trailing: "mapDot = $0")
+    }
+
+    /// A mountain day, a flat walk by a river, a steep ascent to a pass.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Ridge walk") { route = .ridge; state = .content },
+            SpecimenCase("River path") { route = .river; state = .content },
+            SpecimenCase("To the pass") { route = .pass; state = .content },
+        ]
+    }
+}
+
+/// Routes for the elevation profile: heights in metres every 250 m.
+enum ElevationSamples {
+    enum Route: String, CaseIterable, Hashable {
+        case ridge, river, pass
+
+        var title: String {
+            switch self {
+            case .ridge: "Ridge"
+            case .river: "River"
+            case .pass: "Pass"
+            }
+        }
+    }
+
+    static func points(_ route: Route) -> [ElevationProfile.Sample] {
+        let heights: [Double]
+        switch route {
+        case .ridge:
+            heights = [1240, 1262, 1290, 1335, 1392, 1440, 1468, 1475, 1470, 1452, 1460, 1488, 1530, 1584, 1622, 1640, 1631, 1598, 1550, 1500, 1462, 1430, 1405, 1380, 1352, 1330, 1310, 1290, 1270, 1255]
+        case .river:
+            heights = [612, 610, 611, 609, 606, 605, 607, 604, 601, 600, 602, 598, 596, 597, 594, 592, 593, 590, 588, 589]
+        case .pass:
+            heights = [2150, 2172, 2201, 2240, 2276, 2318, 2366, 2410, 2462, 2510, 2552, 2590, 2622, 2648, 2668, 2680, 2676, 2660, 2632, 2600]
+        }
+        return heights.enumerated().map { ElevationProfile.Sample(distance: Double($0.offset) * 250, elevation: $0.element) }
     }
 }
 

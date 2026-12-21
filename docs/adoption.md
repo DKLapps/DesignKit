@@ -52,6 +52,31 @@ dropped it since), `.textReveal`, `.staggeredEntrance`, `.hapticCue`, `ScrambleT
 (8.27.0) and `.formCardStyle()` (benchmark.md, round 5, item 37: to deprecate).
 `.scrollReveal` is Tenra's since this list was first written.
 
+## The wow plan's first wave *(9.5.0)*
+
+Places proposed for the apps (docs/archive/plans/2026-12-14-wow-ui.md):
+
+- `HeroValueChart`: Tenra's home (net worth, over its periods) and an asset's screen; Platina's
+  profile (trophies over time).
+- `UnlockMedal` in a `MomentOverlay`: Platina when a trophy is earned (the tier is the trophy's
+  grade); Dalada when a summit or a goal of a season is reached; Tenra when a goal is saved up.
+- `.zoomSource` / `.zoomDestination`: Platina's game covers (library, a friend's games) into the
+  game screen with `.heroBackground(picture:)`; Dalada's places and trip photos (`ThumbnailCard`,
+  `PhotoGrid` → `PhotoViewer`) into their screens; Tenra's asset cards into their detail.
+
+## The wow plan's second and third waves *(9.6.0, 9.7.0)*
+
+- `StoryPlayer` with `StorySlide`, `StoryNumber`, `StoryRanking` (9.6.0): Platina's year or month
+  in trophies; Tenra's month or year in money; Dalada's season or a finished trip.
+- `TrophyShelf` (9.6.0): Platina's trophies of a game and its profile's collection; Dalada's
+  achievements.
+- `CardStack` (9.6.0): Tenra's accounts on Finances.
+- `ElevationProfile` (9.7.0): Dalada's route and place screens, its `onScrub` moving the map's dot.
+- `VoiceConversation` (9.7.0): Tenra's voice input to Ten (in place of its own voice screen);
+  Platina's Plati.
+- `HeroScene` (9.7.0): each app's first launch and a feature's welcome (Platina with an
+  `UnlockMedal`, Tenra with Ten, Dalada with a `HeroSymbol`).
+
 ## 8.9.0: proposals for the new components
 
 Benchmark round 4 (docs/benchmark.md, against Meta's Astryx) added these. Where they went by

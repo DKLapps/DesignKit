@@ -42,7 +42,7 @@
 |---|---|
 | `DesignTokens` | `AppColors` (grouped `Text` / `Background` / `Status` / `Border` since 1.6.0, roles since 8.21.0, `pale(_:)`, `readable(_:)`, `Data` and `Palette` 3.7.0), `AppSpacing`, `AppRadius`, `AppIconSize`, `AppLayout` (a large screen's column and card grid, 8.13.0; its side column, 8.15.0), `AppTypography`, `AppAnimation` (+ `AppMotion`: springs by purpose, `MotionBudget`, `designKitMotion`, 2.2.0), `AppModifiers` (`cardStyle`, `formCardStyle`, `filterChipStyle`, paddings, `readableWidth` 8.13.0, `chartAppear`, `staggeredEntrance`, `softScrollEdges` 5.4.0, inline field styles), `SurfaceStyle` with `.surfaceStyle(_:)` (8.12.0, glass or a grey fill), `Background.container` / `.containerStrong` (8.21.0) and `.surfaceBackground` (8.20.0), `DSButtonStyle` (`.dsButton`, 2.0.0; `.bounce`), `AmbientMotionGate`, `DesignKitTheme` (`accent`, `surface`, `symbols`), `SymbolSet` (8.29.0), `DesignKitFonts` (Inter) |
 | `DesignSupport` | `IconSource`, `IconStyle`/`IconTint`, `Icon` (a brand logo is `Icon(source: .brandService(name))`; `BrandLogoView` was removed in 2.0.0), `Formatting`, `AmountFormatter`, `AmountDisplayConfiguration`, `AmountInputFormatting`, `ExpressionEvaluator`, `CurrencyInfo`, `RecentSearches` and `SearchMatch` (search suggestions, 3.5.0), `Formatting.relativeTime` / `elapsedTime` / `clockTime` / `dayTitle` (8.9.0), `AccessibilityAnnouncer` and `.voiceOverAnnouncement` (8.9.0), `HapticManager`, `HapticCue` (haptics by meaning, 2.3.0), `DominantColorExtractor`, the Phosphor symbol catalog with `DesignKitSymbols`, `Image(symbol:)`, `UIImage.symbol(_:)` and the `symbol:` labels (8.29.0, "Symbol sets" in §3), host hooks (`DesignKitLogoLoader`, `DesignKitPhotoLoader` (3.1.0), `DesignKitCurrencyConverter`), `amountsHidden` (1.7.0), `matchedTransitionSourceIfPresent`, `swipeActionsContainerIfAvailable` |
-| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included) |
+| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included); since 9.5.0 the wow plan's pieces: `HeroValueChart` (a hero value under the finger) and `UnlockMedal` (the hero of an unlock); since 9.6.0 `StoryPlayer` with its slides (a recap as stories), `TrophyShelf` (a collection of medals), `CardStack` (accounts as a stack of cards); since 9.7.0 `ElevationProfile` (a route's height), `VoiceConversation` (talking to the assistant), `HeroScene` (a hero picture with depth); since 9.8.0 `TrophyCup` (a trophy cup as a 3D object); since 9.9.0 the medal and the cup as real RealityKit objects (3D only and `TrophyModels.prepare` since 9.11.0) |
 
 **Names (2.0.0).** A component is named for what it is, without `View` or `App`: `SectionHeader`,
 `EmptyState`, `Avatar`, `Badge`, `Icon`, `DSButton`. The names before 2.0 were deprecated
@@ -83,7 +83,7 @@ DesignKit ships no networking, persistence or FX. A host app wires these once, i
 
 ### 0.2 Charts in DesignKit
 
-**Trend charts (0.5.0)** over the generic `ChartPoint` / `ChartSeries` model: `LineChart`, `BarChart`, `ChartSwitcher`, `HeroSparkline`, `Sparkline`, `ChartSelectionBanner`, `ChartValuePoint`, `ChartValueFormat`. `OrbChart` (+ `DonutSlice`, `DonutSlice.foldingSlivers`, `DonutSlice.opacityStepped`), `MiniDonut`, `ProportionBar`, `LinearProgressBar`, `ProgressRing` (+ `LimitProgress`, 1.5.0), `AmountComparisonBar`, `MiniProportionBar` / `HeroProportionBar`, `MiniHalfGauge` / `HeroHalfGauge`, `MiniMilestoneGauge` / `HeroMilestoneGauge`, `MiniBarPair` / `HeroBarPair`, `MiniBars` (8.3.0), `HeroChartEffects` (`chartGlow`, `materialize`, `glassBar`), `ChartZoomControls` + `ChartStyle`. Since 8.3.0 `LineChart`, `BarChart` and `ChartSwitcher` open on the current period, selected and centred in the window, with the banner always above them (`ChartSelectionBannerSkeleton`); `ChartPoint.chartIsPartial` marks a period that is not over; `ChartSeries(better:projected:comparison:rangeSummary:)`, `ChartReferenceLine`, `marksExtremes:`, `followsScroll:`, `BarChartLayout.stacked` and a long-press stretch add forecasts, a year ago, average and limit lines, records and sums; `ChartDisplayOptions` with `.chartDisplayOptions(_:)` lets the person turn them on and off in a `ChartSwitcher` menu for every chart of the app; `CalendarHeatmap` shows days as tinted squares. See [charts.md](charts.md). (`SiriGlow` and `SiriWave` became `EdgeGlow` in 2.4.0, next to `VoiceWave`: [motion.md](motion.md).)
+**Trend charts (0.5.0)** over the generic `ChartPoint` / `ChartSeries` model: `LineChart`, `BarChart`, `ChartSwitcher`, `HeroSparkline`, `Sparkline`, `ChartSelectionBanner`, `ChartValuePoint`, `ChartValueFormat`. `OrbChart` (+ `DonutSlice`, `DonutSlice.foldingSlivers`, `DonutSlice.opacityStepped`), `MiniDonut`, `ProportionBar`, `LinearProgressBar`, `ProgressRing` (+ `LimitProgress`, 1.5.0), `AmountComparisonBar`, `MiniProportionBar` / `HeroProportionBar`, `MiniHalfGauge` / `HeroHalfGauge`, `MiniMilestoneGauge` / `HeroMilestoneGauge`, `MiniBarPair` / `HeroBarPair`, `MiniBars` (8.3.0), `HeroChartEffects` (`chartGlow`, `materialize`, `glassBar`), `ChartZoomControls` + `ChartStyle`. Since 8.3.0 `LineChart`, `BarChart` and `ChartSwitcher` open on the current period, selected and centred in the window, with the banner always above them (`ChartSelectionBannerSkeleton`); `ChartPoint.chartIsPartial` marks a period that is not over; `ChartSeries(better:projected:comparison:rangeSummary:)`, `ChartReferenceLine`, `marksExtremes:`, `followsScroll:`, `BarChartLayout.stacked` and a long-press stretch add forecasts, a year ago, average and limit lines, records and sums; `ChartDisplayOptions` with `.chartDisplayOptions(_:)` lets the person turn them on and off in a `ChartSwitcher` menu for every chart of the app; `CalendarHeatmap` shows days as tinted squares. `HeroValueChart` (9.5.0) is a screen's hero: a big value over its full-width line, press and drag to read any point (the digits roll, a tick on each point, the line after the finger dims), a period picker under it whose change morphs the line. `ElevationProfile` (9.7.0) is a route's height along its length, each stretch coloured by its grade, press and drag to read a point. See [charts.md](charts.md). (`SiriGlow` and `SiriWave` became `EdgeGlow` in 2.4.0, next to `VoiceWave`: [motion.md](motion.md).)
 
 **Removed in 1.0** (retired from Tenra 2026-07, deprecated in DesignKit until then): `BudgetProgressBar` → `LinearProgressBar`, `BudgetProgressCircle` → `ProgressRing`, `ExpenseIncomeProgressBar` → `AmountComparisonBar`, `DonutChart` + `ChartDisplayMode` → `OrbChart` / `MiniDonut`.
 
@@ -1573,7 +1573,7 @@ SkeletonReveal(isLoading: balance == nil) {
 | `SearchSuggestionRow` (3.5.0), drawn by `.dsSearchSuggestions` while `isLoading` | `SearchSuggestionRowSkeleton(showsSubtitle:)` |
 | `AmountRow` (2.1.0) | `AmountRowSkeleton(style:showsRing:showsDetail:)` |
 | `NetAmountRow`, `ScheduleRow` | `…Skeleton` |
-| `LineChart`, `BarChart`, `ChartSwitcher`, `HeroSparkline`, `Sparkline`, `OrbChart` | `…Skeleton` (`series: 2` on the first three for the banner of two series, 8.3.0) |
+| `LineChart`, `BarChart`, `ChartSwitcher`, `HeroSparkline`, `HeroValueChart`, `ElevationProfile`, `Sparkline`, `OrbChart` | `…Skeleton` (`series: 2` on the first three for the banner of two series, 8.3.0) |
 | `ChartSelectionBanner` (8.3.0: always shown above `LineChart` and `BarChart`) | `ChartSelectionBannerSkeleton(values:)` |
 | `CalendarHeatmap` (8.3.0) | `CalendarHeatmapSkeleton(weeks:)` |
 | `LinearProgressBar`, `ProportionBar`, `MiniProportionBar`, `AmountComparisonBar`, `HeroProportionBar`, `ProgressRing`, `MiniDonut`, `MiniHalfGauge`, `HeroHalfGauge`, `MiniMilestoneGauge`, `HeroMilestoneGauge`, `MiniBarPair`, `HeroBarPair`, `MiniBars` | `…Skeleton`, with the component's size parameters (`HeroHalfGaugeSkeleton(style: .bleed)`, 4.2.0) |
@@ -1582,7 +1582,7 @@ SkeletonReveal(isLoading: balance == nil) {
 | `FormattedAmountText`, `ConvertedAmount`, `SpentBudgetText`, `AmountPercentage` | `FormattedAmountTextSkeleton(font:width:)`; `RedactableAmount(isLoading: true)` draws one itself |
 | `HeroSection`, `SectionHeader` (every style) | `HeroSectionSkeleton`, `SectionHeaderSkeleton(style:showsTrailing:showsIcon:)` |
 | `ExpandableText`, `ActivityTimeline`, `MonthCalendar` | `…Skeleton` |
-| `PersonRow`, `CommentRow`, `ThreadCard`, `ReviewCard`, `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`, `ChecklistRow`, `ChecklistSummaryRow`, `StatsStrip`, `StreakCard`, `ThumbnailCard`, `ThumbnailRow` (1.12.0) | `…Skeleton` (`StatsStripSkeleton(count:)`, `AchievementTileSkeleton(medalSize:)`, `ThumbnailCardSkeleton(width:)`, `PersonRowSkeleton(showsSubtitle:style:)`) |
+| `PersonRow`, `CommentRow`, `ThreadCard`, `ReviewCard`, `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`, `UnlockMedal` (9.5.0), `TrophyCup` (9.8.0), `TrophyShelf` (9.6.0), `ChecklistRow`, `ChecklistSummaryRow`, `StatsStrip`, `StreakCard`, `ThumbnailCard`, `ThumbnailRow` (1.12.0) | `…Skeleton` (`UnlockMedalSkeleton(size:)`, `TrophyCupSkeleton(size:)`, `TrophyShelfSkeleton(count:columns:style:showsSummary:)`, `StatsStripSkeleton(count:)`, `AchievementTileSkeleton(medalSize:)`, `ThumbnailCardSkeleton(width:)`, `PersonRowSkeleton(showsSubtitle:style:)`) |
 | `RemotePhoto` (3.1.0) | `RemotePhotoSkeleton()`: fills the frame; the container gives the corner |
 | `PhotoTile`, `PhotoStrip`, `PhotoGrid`, `PhotoCarousel`, `ShareCardFrame` (and `ShareCardSheet` while it loads), `LiveSessionBar`, `DownloadRow`, `ArticleBody` (2.8.0) | `…Skeleton` (`PhotoTileSkeleton(size:cornerRadius:)`, `PhotoStripSkeleton(count:size:)`, `PhotoGridSkeleton(count:columns:style:)`, `ShareCardSkeleton(format:)`, `ArticleBodySkeleton(paragraphs:)`) |
 | `TransactionRow`, `OptionCardPicker`, `StreamingText`, `SnapCardPicker` (2.9.0) | `…Skeleton` (`TransactionRowSkeleton(showsDetails:)`, `StreamingTextSkeleton(font:)`, `SnapCardPickerSkeleton { the card's skeleton }`, `OptionCardPickerSkeleton()`, 6.0.0) |
@@ -2272,6 +2272,81 @@ A control: no skeleton.
 - **Progress row:** a 32 pt medal, "Up next:" (secondary), the title, the progress text on the
   right and a 6 pt `LinearProgressBar` under them.
 
+#### `CardStack` *(9.6.0)*
+Accounts as physical cards in a stack, the app's card views all `cardHeight:` high (200). Each card
+shows `peek:` (56) over the one before it; a pull down spreads them with a give that grows (up to
+220 pt in all) and they spring back. A tap lifts a card to the top (`selection`), the others fold
+into a deck at its foot, each 10 pt lower and 4 % smaller; a tap on the lifted card or the deck
+puts it back. `HapticCue.select` on a lift. Under Reduce Motion no fan, no bounce.
+`CardStackSkeleton(count:cardHeight:peek:)`.
+
+#### `UnlockMedal` *(9.5.0)*
+The hero of an unlock, for `MomentOverlay`'s hero slot: a metal medal (a 3D coin: a rim, the face
+a step in with the symbol struck in, a milled edge, a back with rings) spins in a turn and a half
+from 30 % of its size, lands with `HapticCue.celebrate` and a `.shine` sweep, then leans up to 14°
+with the phone (the creature's tilt reading). A horizontal drag turns it (it settles face up);
+three quick taps toss it up like a coin, turning over, with a tick on the catch (`isInteractive:`,
+true; off on a still medal). Its `Tier` sets the metal and the light: `.bronze` a halo, `.silver`
+and up soft rays turning slowly (a conic Core Animation gradient under a radial fade, turned by a Core Animation rotation: no work for the app on any frame).
+Live (`isLive:`, true) it is a RealityKit object (the 3D medal and cup, below); `isLive: false` is a
+still picture of it, for a shelf. Decorative for VoiceOver (the moment's title speaks). Under
+Reduce Motion it is simply there and does not toss; a drag still turns it.
+`UnlockMedalSkeleton(size:)`.
+
+#### `TrophyCup` *(9.8.0)*
+A trophy cup as a 3D object, for a games tracker's trophies (Platina): a metal bowl with flutes
+down it and the symbol struck on its front (`systemImage:`, optional), two handles, a knotted stem
+and a stepped foot on a dark lacquer plinth with a metal plaque. Live (`isLive:`, true) it is a
+RealityKit object: it spins in two turns from 30 % with `HapticCue.celebrate`, glows in its tier's
+colour and leans with the phone; a sideways drag turns it and it settles facing you, a tap spins it
+round once (`isInteractive:`). `isLive: false` is a still picture of it, for a shelf. The tiers are
+`UnlockMedal.Tier`'s. Decorative for VoiceOver. Under Reduce Motion it is simply there, a tap does
+not spin it, a drag still turns it. `TrophyCupSilhouette` is its outline (a locked trophy);
+`TrophyCupSkeleton(size:)`.
+
+#### The 3D medal and cup *(9.9.0; 3D only since 9.11.0)*
+`UnlockMedal` and `TrophyCup` are real 3D objects: the shapes turned on a lathe in code
+(`TrophyModelGeometry`: the coin with its rim and rings, the cup's outline from `TrophyCupGeometry`
+with flutes in its normals, handles swept along one curve, the plinth and plaque; about 4k
+triangles a coin, 10k a cup, a test keeps them there), physically based metal of the tier
+(polished gold and platinum the least rough), the plinth lacquer under a clear coat, the symbol a
+decal of the tier's dark metal, all lit by a studio picture made in code
+(`EnvironmentResource(equirectangular:)`). No model files: the package grows by its code alone and
+RealityKit is part of iOS.
+
+- **Live** (`TrophyModel`): one `RealityView` with nothing on it but its scene (no RealityKit
+  event subscription, no opacity on the view); the spin in starts once the scene is built, so
+  building never stalls it. The spin in, a drag and a toss animate its turn through SwiftUI; the
+  lean with the phone turns its entity from the tilt sensor's own updates (30 a second), so
+  SwiftUI does no work while it leans. Its RealityKit resources are made inside a `RealityView`
+  only. One hero at a time: each live object is a running 3D view.
+- **Still** (`isLive: false`, `TrophyStill`): a picture of the same meshes drawn once on the CPU,
+  away from the main thread (`TrophyStillRenderer`: a depth buffer, the metal reflecting the same
+  studio, a filmic tone curve, twice the pixels averaged down), kept in a cache of 40. A shelf
+  costs pictures, not running views, and nothing but the live object touches RealityKit.
+- **Ahead**: `TrophyModels.prepare(systemImages:)` works out on the CPU what they share (the
+  studio's pixels, both kinds' mesh points, the symbols' pictures). Call it on a screen that may
+  soon show one (a game's screen before an unlock); the first then only makes its RealityKit
+  resources.
+
+`TrophyModelStats.shared` records what the last build and the last still took (the Gallery's
+"Measure 3D" sheet reads it, with frames, CPU and memory). `TrophyRendering` and `rendering:` are
+deprecated: there is nothing to choose. Snapshot tests show the still pictures: a `RealityView`
+does not draw into a snapshot. The Gallery's "Check 3D" sheet (the medal's page) puts bare
+`RealityView`s side by side, one thing added in each, to find on a device what turns one black.
+
+#### `TrophyShelf` *(9.6.0)*
+A collection of medals: an optional summary ("34 of 52 earned") over a `LinearProgressBar` of the
+earned share, then a grid (`columns:`, 3) of `UnlockMedal`s as still pictures (`isLive: false`, 76 pt,
+growing with Dynamic Type), the ones not earned yet as grey discs with a dashed ring and a lock, a
+filled `Badge` "New" on the newest. Title (caption, semibold) and detail (caption2, tertiary) under
+each. The earned medals swing in round their top one after another (none under Reduce Motion). A
+tap calls `onOpen` (`.bounce`); the app opens the medal large, an `UnlockMedal` in a
+`MomentOverlay`. VoiceOver: the title, then "Locked" or "New" and the detail. Keys:
+`trophyShelf.new`, `trophyShelf.locked`. `style: .cup` (9.8.0) puts `TrophyCup`s on the shelf
+instead (still, 1.1 × the medal's size), the ones not earned as grey cup outlines with a lock;
+they rock in on their plinths. `TrophyShelfSkeleton(count:columns:style:showsSummary:)`.
+
 #### `ChecklistRow`, `ChecklistSummaryRow`
 - **Item:** `SelectionIndicator` (success tint), the title struck through and secondary once
   ticked, an optional tertiary mark on the right (`accessorySystemImage`, `accessoryLabel`);
@@ -2376,6 +2451,18 @@ double-tap to 2.5× and back, VoiceOver's zoom gesture. `caption:` adds a dark b
 bottom (black 45%, white text) with "2 / 5" under it, and then the page dots go; `actions:` puts
 a control in the top bar (report, block), or none for a photo it returns `nil` for (your own). Present it with `.fullScreenCover`, pass the photo
 fitted (`.scaledToFit()`).
+
+#### `StoryPlayer`, `StorySlide`, `StoryNumber`, `StoryRanking` *(9.6.0)*
+A year, a month or a trip told as stories, shown full screen (`.fullScreenCover`). A segment per
+slide across the top fills with the slide's time (`duration:`, 5 s); a tap on the leading third
+goes back, anywhere else forward (`HapticCue.tap`); a press of 0.25 s holds the slide and hides the
+chrome; a swipe down or the close button calls `onClose`; past the last slide `onFinish` runs (or
+it stays). `footer:` lies over the slide's bottom (a share button). While VoiceOver runs the
+slides do not move on by themselves (an adjustable element steps them); under Reduce Motion they
+cross-fade. `StorySlide(eyebrow:title:message:tint:hero:)` is a slide on its tint's aurora, the
+text white, its parts rising in one after another (`.cascadeIn`); `StoryNumber(value:unit:)`
+counts up from zero in display type; `StoryRanking` is a top three. `StoryPlayerSkeleton(count:)`
+while the recap is computed. Key: `common.close`.
 
 #### `ShareCardFrame`, `ShareCardStat`, `ShareCard.Format`, `ShareCard.Style`
 A picture to share (`ShareCard` is a namespace, so an app's own `ShareCardFormat` does not
@@ -2832,6 +2919,27 @@ one after another and gathering into the outline in 0.9 s, then the outline and 
 old one comes off in 0.6 s, its dots scattering outward. A hat goes with the sphere when the swarm
 pours into the chart. The compact style wears hats only, a little smaller, without dots; the app
 decides what it wears and when (Tenra: holidays, a crown on a day it celebrates, a wardrobe).
+
+#### `HeroScene` *(9.7.0)*
+A screen's hero picture in layers, for a first launch, a feature's welcome or an empty screen
+that sells what it does: an `AuroraBackground` in the tint's colours far behind, `orbit:` symbols
+on a tilted ring round the subject (they pass behind it and in front, smaller and dimmer at the
+back; one turn in 18 s), the subject floating in front (any view: an `UnlockMedal`, the
+creature, a `HeroSymbol`), the title in `h1` and a message rising in with `.cascadeIn`, the
+`footer:` button under them. The phone's tilt (the creatures' shared sensor) and a finger's drag
+move the layers apart: the aurora least and the other way, the text a little, the orbit more, the
+subject most. Still under Reduce Motion and `.designKitMotion(false)`. `HeroSceneSkeleton`.
+
+#### `VoiceConversation` *(9.7.0)*
+A spoken conversation with the assistant over the whole screen, made of the creature's pieces:
+`ParticleCreature` in the middle (`.listening` with the level, `.thinking`, `.answering` by the
+`phase`) swells with the voice; `EdgeGlow` lights the screen's edges and a soft `AuroraBackground`
+fills it, both in the mood's colours (`ParticleCreature.glowColors(_:)`); the words being said
+(the person's, then the reply; the phase's name while there are none) sit under it; the app's own
+buttons (`accessory:`) and `VoiceOrbButton` close the foot. Each new phase plays
+`HapticCue.tick`. The microphone, recognition and speech stay in the app. Keys
+`voiceConversation.listening` / `.thinking` / `.speaking`, `common.stop`.
+`VoiceConversationSkeleton`.
 
 #### `CreatureGlyph` and `CreatureTabLabel` *(4.8.0)*
 `CreatureGlyph()` is the creature as a still, one-colour `Shape`: a filled core with two capsule
