@@ -1214,6 +1214,7 @@ private struct UnlockMedalPage: View {
     @State private var replays = 0
     @State private var state: SpecimenState = .content
     @State private var measuring = false
+    @State private var checking = false
     /// While a moment or the measuring sheet covers the page, its live object gives way to a
     /// still picture: two running 3D views at once is what made it stall.
     @State private var covered = false
@@ -1253,13 +1254,16 @@ private struct UnlockMedalPage: View {
                 if state == .loading {
                     UnlockMedalSkeleton()
                 } else {
-                    UnlockMedal(systemImage: symbol, tier: tier, isLive: !(covered || measuring))
+                    UnlockMedal(systemImage: symbol, tier: tier, isLive: !(covered || measuring || checking))
                         .id("\(tier)\(symbol)\(replays)")
                         .frame(maxWidth: .infinity)
                 }
             }
             .sheet(isPresented: $measuring) {
                 TrophyRenderingBenchmark(subject: .medal, tier: tier, systemImage: symbol)
+            }
+            .sheet(isPresented: $checking) {
+                TrophyRealityCheck(tier: tier, systemImage: symbol)
             }
             .task { await TrophyModels.prepare(systemImages: ["trophy.fill", "mountain.2.fill", "star.fill", "flag.fill"]) }
         } controls: {
@@ -1280,6 +1284,7 @@ private struct UnlockMedalPage: View {
                 }
             }
             ActionControl("Measure 3D", systemImage: "gauge.with.dots.needle.67percent") { measuring = true }
+            ActionControl("Check 3D", systemImage: "eye") { checking = true }
         }
     }
 

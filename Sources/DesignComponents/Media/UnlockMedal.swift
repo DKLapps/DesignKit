@@ -165,7 +165,7 @@ public struct UnlockMedal: View {
     }
 
     /// The coin at its turn: live, a 3D object that leans with the phone once it has landed
-    /// (RealityKit turns it each frame, so SwiftUI does nothing while it leans); still, its
+    /// (the tilt sensor turns its entity, so SwiftUI does nothing while it leans); still, its
     /// picture.
     @ViewBuilder private var coin: some View {
         if isLive {

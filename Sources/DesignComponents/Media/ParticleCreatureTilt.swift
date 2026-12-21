@@ -43,6 +43,18 @@ final class CreatureTilt {
     /// Where the eyes look, -1…1 each way; `nil` while nothing follows or there is no sensor.
     private(set) var gaze: (x: Double, y: Double)?
 
+    /// Called on the main thread after each new `gaze`, by owner (a 3D medal turns its entity
+    /// here, with no SwiftUI update).
+    private var listeners: [ObjectIdentifier: () -> Void] = [:]
+
+    func observe(_ owner: AnyObject, _ action: @escaping () -> Void) {
+        listeners[ObjectIdentifier(owner)] = action
+    }
+
+    func forget(_ owner: AnyObject) {
+        listeners[ObjectIdentifier(owner)] = nil
+    }
+
     func start() {
         users += 1
         guard users == 1, manager.isDeviceMotionAvailable else { return }
@@ -59,6 +71,7 @@ final class CreatureTilt {
         manager.stopDeviceMotionUpdates()
         mean = nil
         gaze = nil
+        for action in listeners.values { action() }
     }
 
     private func update(gravity: CMAcceleration) {
@@ -73,6 +86,7 @@ final class CreatureTilt {
         let last = gaze ?? (x: 0, y: 0)
         gaze = (x: last.x + (target.x - last.x) * CreatureTiltMetrics.smoothing,
                 y: last.y + (target.y - last.y) * CreatureTiltMetrics.smoothing)
+        for action in listeners.values { action() }
     }
 
     private static func clamp(_ value: Double) -> Double { min(max(value, -1), 1) }
