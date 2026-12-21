@@ -149,9 +149,8 @@ package extension View {
 
 public extension EnvironmentValues {
     /// The opaque colour of the surface a view lies on (8.20.0): the page's
-    /// (`AppColors.Background.page`), or, inside a `cardStyle()` card under `SurfaceStyle.fill`,
-    /// the card's grey (`AppColors.Background.card`, raised in a dark sheet as the card is; a
-    /// card inside a card, `NestedCard.fill`, 8.31.0).
+    /// (`AppColors.Background.page`), or, inside `cardStyle()` cards under `SurfaceStyle.fill`,
+    /// the page under as many translucent `FillLayer`s as there are cards (vNext).
     /// On a glass card it stays the page's colour, which the glass lets through.
     ///
     /// For a ring or a disc that cuts a shape out of whatever lies under it: the ring between
