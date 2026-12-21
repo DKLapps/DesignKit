@@ -2550,7 +2550,7 @@ Anatomy:
 - The tier sets the metal and the light: bronze has a halo only, silver and up soft rays turning slowly.
 - It is a coin with an edge and a back: drag sideways to turn it, let go and it spins on and settles face up. Tap it three times quickly and it is tossed like a coin, landing on either side.
 - Under Reduce Motion the medal is simply there: no spin, no turning rays, no lean, no toss; a drag still turns it; the beat stays.
-- The coin is a real 3D object (RealityKit): metal reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves; isLive: false is a picture rendered once from it, for a shelf. Measure 3D times it on this device.
+- The coin is a real 3D object drawn by DesignKit's own Metal renderer: metal reflecting a studio, built in code, no model files. It draws a frame only when it turns and leans with the phone without SwiftUI doing any work; isLive: false is a picture rendered once from it, for a shelf. Measure 3D times it on this device.
 - TrophyModels.prepare() builds the 3D objects' meshes, light and materials ahead: call it on a screen that may unlock something, and the first medal opens without a pause.
 
 - Do: Show it once, for something earned: a trophy, a summit, a goal reached.
@@ -2579,7 +2579,7 @@ Anatomy:
 3. Stem and foot: a knot under the bowl, a stepped foot.
 4. Plinth: dark lacquer with a metal plaque on its front.
 
-- A real 3D object (RealityKit): the outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. It leans with the phone inside RealityKit, so SwiftUI does no work while it moves.
+- A real 3D object drawn by DesignKit's own Metal renderer: the outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. It draws a frame only when it turns and leans with the phone without SwiftUI doing any work.
 - Drag sideways to turn it; let go and it spins on with the finger and settles facing you. A tap spins it round once.
 - Live it spins in, glows in its tier's colour and leans with the phone; isLive: false is a picture rendered once from it, for a shelf (TrophyShelf(style: .cup)).
 - Under Reduce Motion the cup is simply there and a tap does not spin it; a drag still turns it.
