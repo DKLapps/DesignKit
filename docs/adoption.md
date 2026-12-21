@@ -68,8 +68,11 @@ Places proposed for the apps (docs/archive/plans/2026-12-14-wow-ui.md):
 
 - `StoryPlayer` with `StorySlide`, `StoryNumber`, `StoryRanking` (9.6.0): Platina's year or month
   in trophies; Tenra's month or year in money; Dalada's season or a finished trip.
-- `TrophyShelf` (9.6.0): Platina's trophies of a game and its profile's collection; Dalada's
-  achievements.
+- `TrophyShelf` (9.6.0): Platina's trophies of a game and its profile's collection, with
+  `style: .cup` (9.8.0) since its trophies are cups; Dalada's achievements as medals.
+- `TrophyCup` (9.8.0, 3D since 9.9.0): Platina's trophy screen and, in a `MomentOverlay`, the
+  moment a trophy is earned (the tier is the trophy's grade); `UnlockMedal` stays for Dalada and
+  Tenra.
 - `CardStack` (9.6.0): Tenra's accounts on Finances.
 - `ElevationProfile` (9.7.0): Dalada's route and place screens, its `onScrub` moving the map's dot.
 - `VoiceConversation` (9.7.0): Tenra's voice input to Ten (in place of its own voice screen);
