@@ -199,18 +199,19 @@ struct DropFace: Equatable {
 // MARK: - Drawing
 
 enum DropFacePainter {
-    private static let inkDepth = 0.45
     private static let inkGlowCut = 0.7
 
     /// Draws `face` where `spot` puts each of its points.
     /// - Parameters:
     ///   - radius: The body's radius, points.
+    ///   - build: The skin's: how large its face is, and whether its eyes are always ink.
     ///   - hero: `false` for an avatar: no mouth, a closer glow.
     ///   - grow: A small face is drawn larger than its numbers.
-    static func draw(_ face: DropFace, in context: CGContext, radius: Double, isDark: Bool, hero: Bool = true,
+    static func draw(_ face: DropFace, in context: CGContext, radius: Double, build: DropSkin.Build, isDark: Bool, hero: Bool = true,
                      grow: Double = 1, time: Double, spot: (Double, Double) -> DropModel.Spot) {
-        let ink = isDark ? 0.0 : 1.0
-        let unit = radius / 1.2
+        let ink = isDark && build.inkDepth == nil ? 0.0 : 1.0
+        let inkDepth = build.inkDepth ?? 0.45
+        let unit = radius * Double(build.faceSize) / 1.2
         let r = unit * DropFace.scale * grow
         let blur = unit * (hero ? 0.09 : 0.06) * 2
         let glow = 1 - inkGlowCut * ink
@@ -317,7 +318,9 @@ enum DropFacePainter {
             let a = Double(k) / 40 * 2 * .pi
             let s = sin(a)
             let x = 16 * s * s * s / 32 * w
-            let up = 13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a)
+            let large: Double = 13 * cos(a) - 5 * cos(2 * a)
+            let small: Double = 2 * cos(3 * a) + cos(4 * a)
+            let up = large - small
             let p = CGPoint(x: x, y: -up / 30 * h + h * 0.05)
             if k == 0 { path.move(to: p) } else { path.addLine(to: p) }
         }

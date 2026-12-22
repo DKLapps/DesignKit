@@ -4,8 +4,9 @@
 //
 //  The glass "Drop" probe: what moves it. A soft body on springs (squash, lean, twist, a
 //  finger's dent, a tap's ripple, a hop), seven soft lights that go round inside the glass and
-//  Ten's swarm among them. Plain numbers: no Metal, no views. The world's y points up; the body
-//  is a sphere of radius 1 round `center`.
+//  Ten's swarm among them. The skins (DropSkin) move by the same springs with their own numbers;
+//  the bowl's water and fish are in DropWater. Plain numbers: no Metal, no
+//  views. The world's y points up; the body is a sphere of radius 1 round `center`.
 //
 
 import Foundation
@@ -147,7 +148,9 @@ enum DropMath {
     }
     /// Two beats and a pause.
     static func heartbeat(_ t: Float) -> Float {
-        pow(max(0, sin(t * 7)), 8) + 0.6 * pow(max(0, sin(t * 7 - 0.9)), 8)
+        let first: Float = pow(max(0, sin(t * 7)), 8)
+        let second: Float = pow(max(0, sin(t * 7 - 0.9)), 8)
+        return first + 0.6 * second
     }
 }
 
@@ -249,8 +252,10 @@ struct DropBit {
 
 final class DropModel {
     static let center: Float = 1.06
-    static let soft: Float = 1.2
-    private static let floating: Float = 0.10
+
+    /// Which body it is, and that body's numbers.
+    let skin: DropSkin
+    let build: DropSkin.Build
     private static let hopSpeed: Float = 2.6
 
     struct Coin {
@@ -260,8 +265,12 @@ final class DropModel {
         var v: Float = 0
         var spin: Float = 0
         var time: Float = 0
-        /// It became light: nothing of the metal is drawn any more.
+        /// How much of it is there yet: the slime's coin melts.
+        var size: Float = 1
+        /// It became light, or lies in the bowl: nothing of the metal is drawn any more.
         var isGone = false
+        /// The body has had it.
+        var isDone = false
     }
 
     struct Light {
@@ -279,12 +288,12 @@ final class DropModel {
         didSet { if isStill { settle() } }
     }
 
-    private(set) var squash = DropSpring(stiffness: 150, damping: 7.5)
-    private(set) var leanX = DropSpring(stiffness: 175, damping: 10.4)
-    private(set) var leanZ = DropSpring(stiffness: 175, damping: 10.4)
-    private(set) var twist = DropSpring(stiffness: 200, damping: 10.4)
-    private(set) var wobble = [DropSpring](repeating: DropSpring(stiffness: 172.5, damping: 5.625), count: 3)
-    private(set) var dent = DropSpring(stiffness: 225, damping: 11.25)
+    private(set) var squash: DropSpring
+    private(set) var leanX: DropSpring
+    private(set) var leanZ: DropSpring
+    private(set) var twist: DropSpring
+    private(set) var wobble: [DropSpring]
+    private(set) var dent: DropSpring
     private(set) var dentDirection: SIMD3<Float> = [0, 0, 1]
     private(set) var ripple: SIMD3<Float> = [0, 0, 1]
     private(set) var ripplePhase: Float = 0
@@ -311,6 +320,12 @@ final class DropModel {
     private(set) var tones: [SIMD3<Float>]
     private(set) var lights: [Light]
     private(set) var liveliness: Float = 0.012
+    /// The light in the middle of the slime and the flame.
+    private(set) var glow = DropSpring(0.55, stiffness: 60, damping: 9)
+    /// How high the flame stands.
+    private(set) var flame: Float = 0.96
+    /// What lives in the bowl.
+    var water = DropWater()
     private var turning: Float = 0
     private(set) var bits: [DropBit]
     /// When it was last tapped, for the blink.
@@ -325,9 +340,22 @@ final class DropModel {
     private var hopPower: Float = 1
     private var random = DropRandom()
 
-    init(particles: Int = 620) {
-        bits = DropBit.swarm(particles)
-        tones = DropMood.idle.tones.map { $0 / 255 }
+    /// - Parameter particles: How many the swarm has; the skin's own number when `nil`.
+    init(skin: DropSkin = .drop, particles: Int? = nil) {
+        self.skin = skin
+        let build = skin.build
+        self.build = build
+        let k = build.stiffness
+        let c = build.damping
+        squash = DropSpring(stiffness: k, damping: c)
+        // The lean and the twist are one for all skins.
+        leanX = DropSpring(stiffness: 175, damping: 10.4)
+        leanZ = DropSpring(stiffness: 175, damping: 10.4)
+        twist = DropSpring(stiffness: 200, damping: 10.4)
+        wobble = [DropSpring](repeating: DropSpring(stiffness: k * 1.15, damping: c * 0.75), count: 3)
+        dent = DropSpring(stiffness: k * 1.5, damping: c * 1.5)
+        bits = DropBit.swarm(particles ?? build.particles)
+        tones = skin.tones(.idle).map { $0 / 255 }
         lights = (0..<7).map { i in Light(p: [cos(Float(i)) * 0.4, 0, sin(Float(i)) * 0.4]) }
     }
 
@@ -374,7 +402,7 @@ final class DropModel {
     func press(_ direction: SIMD3<Float>) {
         isHeld = true
         dentDirection = direction
-        dent.to = 0.34 * Self.soft
+        dent.to = 0.34 * build.softness
         restingFor = 0
         if mood == .asleep { show(.surprised, hold: 2.2) }
     }
@@ -387,7 +415,7 @@ final class DropModel {
     func drag(_ dx: Float, _ dy: Float) {
         isHeld = true
         isDragging = true
-        dent.to = 0.12 * Self.soft
+        dent.to = 0.12 * build.softness
         yaw += dx
         yawSpeed = DropMath.mix(yawSpeed, dx * 60, 0.35)
         elevation = DropMath.clamp(elevation + dy, -0.02, 0.75)
@@ -420,8 +448,9 @@ final class DropModel {
 
     /// Drops a coin into it.
     func feed() {
-        guard coin.stage == .none else { return }
+        guard coin.stage == .none, water.sinking == nil else { return }
         if isStill {
+            if skin == .tank { water.layCoin() }
             show(.happy)
             return
         }
@@ -430,7 +459,7 @@ final class DropModel {
     }
 
     private func hop(_ power: Float) {
-        guard y <= Self.floating + 0.02 else { return }
+        guard y <= build.floating + 0.02 else { return }
         squash.v -= 3.4
         hopIn = 0.11
         hopPower = power
@@ -439,13 +468,13 @@ final class DropModel {
     private func startRipple(_ direction: SIMD3<Float>, _ height: Float) {
         ripple = direction
         ripplePhase = 0
-        rippleHeight = height * Self.soft
+        rippleHeight = height * build.softness
     }
 
     // MARK: Still
 
     private func settle() {
-        tones = mood.tones.map { $0 / 255 }
+        tones = skin.tones(mood).map { $0 / 255 }
         squash.set(mood.squash)
         leanX.set(mood.lean.x)
         leanZ.set(mood.lean.y)
@@ -453,7 +482,7 @@ final class DropModel {
         dent.set(0)
         for i in wobble.indices { wobble[i].set(0) }
         rippleHeight = 0
-        y = Self.floating
+        y = build.floating
         vy = 0
         gazeX.set(mood.look?.x ?? 0)
         gazeY.set(mood.look?.y ?? 0)
@@ -461,6 +490,10 @@ final class DropModel {
         faceBefore = nil
         liveliness = 0
         gold = .zero
+        coin = Coin()
+        glow.set(mood.glow)
+        flame = mood.flame
+        if skin == .tank { water.settle(mood) }
         moveLights(0)
         for i in bits.indices {
             bits[i].p = place(of: bits[i], at: 3)
@@ -495,7 +528,7 @@ final class DropModel {
         }
 
         let ease = 1 - exp(-dt * 5.5)
-        let target = mood.tones
+        let target = skin.tones(mood)
         for i in tones.indices { tones[i] += (target[i] / 255 - tones[i]) * ease }
 
         voice = mood == .listening || mood == .answering
@@ -522,6 +555,9 @@ final class DropModel {
         leanZ.step(dt)
         twist.step(dt)
         dent.step(dt)
+        glow.to = mood.glow
+        glow.step(dt)
+        flame += (mood.flame - flame) * (1 - exp(-dt * 2.4))
         for i in wobble.indices { wobble[i].step(dt) }
         ripplePhase += dt * 17
         rippleHeight *= exp(-dt * 3.4)
@@ -535,7 +571,20 @@ final class DropModel {
         gold = since < 2.2 ? [since * 0.75, exp(-since * 1.5) * min(1, since * 8)] : .zero
 
         moveLights(dt)
+        if skin == .tank { moveWater(dt) }
         moveBits(dt)
+    }
+
+    private func moveWater(_ dt: Float) {
+        let landed = water.step(dt, DropWater.Around(
+            time: time, mood: mood, bodyY: y, falling: vy, leanX: leanX.x, leanSpeed: leanX.v,
+            yawSpeed: yawSpeed, touch: DropMath.clamp(touch.x, 0, 1), finger: dentDirection
+        ))
+        if landed {
+            goldStart = time
+            show(.glyph)
+            happyAt = time + 2.4
+        }
     }
 
     /// The hop, the fall and the float over the ground.
@@ -547,8 +596,8 @@ final class DropModel {
                 squash.v += 4.4
             }
         }
-        var rest = Self.floating + sin(time * 1.5) * 0.035
-        if mood.squash < -0.08 { rest -= Self.floating * 0.7 }
+        var rest = build.floating > 0 ? build.floating + sin(time * 1.5) * 0.035 : 0
+        if mood.squash < -0.08 { rest -= build.floating * 0.7 }
         if vy != 0 || y > rest + 0.05 {
             vy -= 9.4 * dt
             y += vy * dt
@@ -556,7 +605,7 @@ final class DropModel {
                 let hit = -vy
                 y = rest
                 vy = 0
-                squash.v -= hit * 1.55 * Self.soft
+                squash.v -= hit * 1.55 * build.softness
                 wobble[2].v += hit * 0.5
             }
         } else {
@@ -586,7 +635,7 @@ final class DropModel {
                 elevation += (0.1 - elevation) * (1 - exp(-dt * 1.6))
             }
         }
-        twist.to = DropMath.clamp(-yawSpeed * 0.10 * Self.soft, -0.9, 0.9)
+        twist.to = DropMath.clamp(-yawSpeed * 0.10 * build.softness, -0.9, 0.9)
         twist.v += (yawSpeed - before) * -0.05
     }
 
@@ -611,8 +660,9 @@ final class DropModel {
         gazeY.step(dt)
     }
 
-    /// It falls, goes through the wall, and turns into light: a golden wave, and the swarm
-    /// draws ₸.
+    /// It falls and goes through the wall. What then is the skin's: the glass and the flame turn
+    /// it into light at once, the slime swallows and melts it, in the bowl it sinks to the sand.
+    /// The swarm draws ₸ for it.
     private func moveCoin(_ dt: Float) {
         guard coin.stage != .none else { return }
         coin.time += dt
@@ -620,36 +670,66 @@ final class DropModel {
             coin.spin += dt * 7
             coin.v -= 7.5 * dt
             coin.y += coin.v * dt
-            let top = y + (Self.center + 0.92) * (1 + squash.x)
-            if coin.y < top + 0.10 {
-                coin.stage = .inside
-                coin.time = 0
-                coin.isGone = true
-                dentDirection = [0, 1, 0]
-                dent.v += 9 * Self.soft
-                squash.v -= 3.4 * Self.soft
-                startRipple([0, 1, 0], 0.075)
-                wobble[2].v += 1.4
-                goldStart = time
-                show(.glyph)
+            let top = y + (Self.center + build.top) * (1 + squash.x)
+            if coin.y < top + 0.10 { coinMeetsBody() }
+        } else {
+            coin.spin += dt * 3.2
+            let goal = y + (Self.center - 0.36) * (1 + squash.x)
+            coin.v += ((goal - coin.y) * 9 - coin.v * 3.4) * dt
+            coin.y += coin.v * dt
+            if coin.time > 0.62 { coin.size = 1 - DropMath.smooth((coin.time - 0.62) / 0.36) }
+            if coin.time > 0.95, !coin.isDone {
+                coin.isDone = true
+                if skin == .slime {
+                    goldStart = time
+                    squash.v += 1.8
+                    glow.v += 9
+                    show(.glyph)
+                    happyAt = time + 2.6
+                } else if mood == .glyph {
+                    squash.v += 1.6
+                    glow.v += 9
+                    happyAt = time + 2.4
+                }
             }
-        } else if coin.time > 0.95, happyAt == 0, mood == .glyph {
-            squash.v += 1.6
-            happyAt = time + 2.4
         }
         if coin.stage == .inside, coin.time > 1.4 { coin = Coin() }
     }
 
+    private func coinMeetsBody() {
+        coin.stage = .inside
+        coin.time = 0
+        coin.v = -1.9
+        dentDirection = [0, 1, 0]
+        dent.v += 9 * build.softness
+        squash.v -= 3.4 * build.softness
+        startRipple([0, 1, 0], 0.075)
+        wobble[2].v += 1.4
+        switch skin {
+        case .drop, .spark:
+            coin.isGone = true
+            goldStart = time
+            show(.glyph)
+        case .slime:
+            break
+        case .tank:
+            water.take(coinAt: coin.y)
+            coin = Coin()
+        }
+    }
+
     // MARK: Inside the glass
 
-    private func point(_ x: Float, _ y: Float, _ z: Float) -> SIMD3<Float> { SIMD3(x, y, z) }
+    func point(_ x: Float, _ y: Float, _ z: Float) -> SIMD3<Float> { SIMD3(x, y, z) }
 
     private func moveLights(_ dt: Float) {
         let t = time
         let held = DropMath.clamp(touch.x, 0, 1)
-        let wave = isStill ? 0 : mood.waves(voice: voice)
+        let wave: Float = isStill ? 0 : (skin == .tank ? mood.waterWaves : mood.waves(voice: voice))
         liveliness += (wave - liveliness) * (1 - exp(-dt * 4))
         turning += dt * mood.turn
+        if skin == .slime { moveBubbles() }
+        guard skin == .drop else { return }
         let radii: [Float] = [0.40, 0.33, 0.29, 0.25, 0.22, 0.17, 0.12]
         let towards: [Float] = [0.70, 0.62, 0.46]
         for i in lights.indices {
@@ -708,30 +788,68 @@ final class DropModel {
         }
     }
 
+    /// The slime's bubbles: up slowly through the jelly, gone by its crown.
+    private func moveBubbles() {
+        let sizes: [Float] = [0.115, 0.075, 0.095, 0.05, 0.065, 0.085, 0.045]
+        let pace: Float
+        switch mood {
+        case .sad, .asleep: pace = 0.02
+        case .celebrating: pace = 0.22
+        case .thinking: pace = 0.12
+        default: pace = 0.055
+        }
+        for i in lights.indices {
+            let n = Double(i)
+            let own: Float = 0.6 + 0.8 * DropMath.hash(n * 9.1)
+            let f = DropMath.fraction(DropMath.hash(n * 3.7 + 1) + time * pace * own)
+            let a: Float = Float(i) * 2.4 + 0.4 * sin(time * 0.6 + Float(i))
+            let reach: Float = (0.30 + 0.38 * DropMath.hash(n * 5.3)) * (1 - 0.45 * f)
+            lights[i].p = point(cos(a) * reach, 1.16 * f - 0.88, sin(a) * reach * 0.85)
+            lights[i].radius = sizes[i] * DropMath.smooth(f / 0.12) * DropMath.smooth((1 - f) / 0.15)
+        }
+    }
+
     private func moveBits(_ dt: Float) {
         let isThinking = mood == .thinking
-        let drag: Float = isThinking ? 20 : 8.5
+        let isFree = skin == .spark || skin == .tank
+        let drag: Float = isFree ? 18 : (isThinking ? 20 : 8.5)
         let held = touch.x
         let since = time - poke
         let tapped = since >= 0 && since < 0.12
-        let limit: Float = mood == .answering || mood == .celebrating ? 1.35 : 0.95
+        let isWide = mood == .answering || mood == .celebrating
+        let limit: Float = isWide ? (skin == .tank ? 0.93 : 1.35) : 0.95
         for i in bits.indices {
             var bit = bits[i]
             let goal = place(of: bit, at: time)
-            bit.v += ((goal - bit.p) * (isThinking ? 190 : bit.pull) - bit.v * drag) * dt
-            if held > 0.02 {
+            if isFree, bit.p.y - goal.y > 0.7 {
+                // It went out at the top and starts again below.
+                bit.p = goal
+                bit.v = .zero
+            }
+            let pull: Float = isFree ? 160 : (isThinking ? 190 : bit.pull)
+            bit.v += ((goal - bit.p) * pull - bit.v * drag) * dt
+            if held > 0.02, skin == .spark {
+                // The sparks gather under the finger.
                 let away = bit.p - dentDirection * 0.84
                 let l = simd_length_squared(away)
-                bit.v += away * (held * dt * 34 * exp(-l * 4) / (l.squareRoot() + 0.05))
+                let way: Float = l.squareRoot() > 0.11 ? -1 : 1.2
+                let force: Float = held * dt * 150 * exp(-l * 1.5) * way
+                bit.v += away * force
+            } else if held > 0.02 {
+                let away = bit.p - dentDirection * 0.84
+                let l = simd_length_squared(away)
+                let force: Float = held * dt * 34 * exp(-l * 4) / (l.squareRoot() + 0.05)
+                bit.v += away * force
             }
             if tapped {
                 let away = bit.p - dentDirection * 0.8
                 let l = simd_length_squared(away)
-                bit.v += away * (dt * 160 * exp(-l * 2.4) / (l.squareRoot() + 0.15))
+                let force: Float = dt * 160 * exp(-l * 2.4) / (l.squareRoot() + 0.15)
+                bit.v += away * force
             }
             bit.p += bit.v * dt
             let r = simd_length(bit.p)
-            if r > limit { bit.p *= limit / r }
+            if r > limit, skin != .spark { bit.p *= limit / r }
             bits[i] = bit
         }
     }
@@ -744,6 +862,24 @@ final class DropModel {
     private static let ringSpin: [Float] = [1.6, -1.25, 1.0]
     private static let ringTurn: [Float] = [0.55, 0.8, -0.45]
 
+    /// ₸ for the skins: its bars further apart, two rows of larger points.
+    private static let largeTenge: [SIMD2<Float>] = {
+        var points: [SIMD2<Float>] = []
+        func bar(_ a: SIMD2<Float>, _ b: SIMD2<Float>, _ count: Int) {
+            for i in 0..<count {
+                let middle = a + (b - a) * (Float(i) / Float(count - 1))
+                for off: Float in [-0.022, 0.022] {
+                    let shift = a.x == b.x ? SIMD2<Float>(off, 0) : SIMD2<Float>(0, off)
+                    points.append(middle + shift)
+                }
+            }
+        }
+        bar([-0.30, 0.23], [0.30, 0.23], 12)
+        bar([-0.30, -0.02], [0.30, -0.02], 12)
+        bar([0, -0.09], [0, -0.52], 9)
+        return points
+    }()
+
     /// ₸ in points, shares of the radius.
     private static let tenge: [SIMD2<Float>] = {
         var points: [SIMD2<Float>] = []
@@ -752,7 +888,8 @@ final class DropModel {
                 let middle = a + (b - a) * (Float(i) / Float(count - 1))
                 for row in -1...1 {
                     let off = Float(row) * 0.035
-                    points.append(a.x == b.x ? middle + [off, 0] : middle + [0, off])
+                    let shift = a.x == b.x ? SIMD2<Float>(off, 0) : SIMD2<Float>(0, off)
+                    points.append(middle + shift)
                 }
             }
         }
@@ -766,11 +903,25 @@ final class DropModel {
     private func place(of bit: DropBit, at t: Float) -> SIMD3<Float> {
         let i = bit.index
         let unit = bit.unit
+        if mood != .glyph {
+            if skin == .spark { return spark(bit, t) }
+            if skin == .tank { return bubble(bit, t) }
+        }
         switch mood {
         case .glyph:
             if isSign(i) {
-                let count = Self.tenge.count
-                let q = Self.tenge[min(Int(DropMath.fraction(Float(i) * 0.618034) * Float(count)), count - 1)]
+                let q: SIMD2<Float>
+                if skin == .drop {
+                    let count = Self.tenge.count
+                    let share: Float = DropMath.fraction(Float(i) * 0.618034)
+                    q = Self.tenge[min(Int(share * Float(count)), count - 1)]
+                } else {
+                    // A thinner swarm spreads over the whole sign.
+                    let count = Self.largeTenge.count
+                    let signs = (bits.count + 2) / 3
+                    let k = i / 3
+                    q = Self.largeTenge[signs >= count ? k % count : k * count / signs]
+                }
                 let near: Float = 0.42 + 0.05 * sin(t * 2 + bit.phase * 6)
                 return point(q.x * 1.15, q.y - 0.10, near)
             }
@@ -829,6 +980,43 @@ final class DropModel {
         default:
             return onSphere(bit, t)
         }
+    }
+
+    /// The flame's sparks: up through the fire, off its tip.
+    private func spark(_ bit: DropBit, _ t: Float) -> SIMD3<Float> {
+        let pace: Float
+        let rise: Float
+        switch mood {
+        case .asleep: (pace, rise) = (0.10, 1.1)
+        case .sad: (pace, rise) = (0.14, 1.5)
+        case .celebrating: (pace, rise) = (0.62, 3.0)
+        case .happy: (pace, rise) = (0.42, 2.8)
+        case .worried: (pace, rise) = (0.5, 2.5)
+        default: (pace, rise) = (0.27, 2.5)
+        }
+        let f = DropMath.fraction(bit.u + t * pace * (0.6 + 0.8 * bit.q))
+        let h: Float = rise * f - 0.85
+        let narrows: Float = h < 0 ? 1 : 1 + 1.1 * h + 0.5 * h * h
+        var reach: Float = 0.74 / narrows * DropMath.fraction(bit.phase * 7.3).squareRoot()
+        if h > 1 { reach += (h - 1) * 0.30 }
+        let a: Float = bit.angle + t * (0.8 + bit.q) + h * 1.8
+        let sway: Float = 0.07 * sin(t * 2.6 - h * 2.4) * max(h, 0)
+        return point(cos(a) * reach + sway, h - 0.22, sin(a) * reach)
+    }
+
+    /// The bowl's bubbles: two threads from the sand to the surface, and motes in the water.
+    private func bubble(_ bit: DropBit, _ t: Float) -> SIMD3<Float> {
+        if bit.index % 3 == 0 {
+            let f = DropMath.fraction(bit.u + t * (0.16 + 0.10 * bit.q))
+            let from: SIMD2<Float> = bit.index % 2 == 1 ? [0.52, -0.12] : [-0.48, 0.10]
+            let sway: Float = 0.05 * sin(f * 22 + bit.phase * 6)
+            return point(from.x + sway + 0.10 * (bit.phase - 0.5), f * 1.02 - 0.60,
+                         from.y + 0.12 * (bit.q - 0.5))
+        }
+        let a = bit.angle + t * 0.10
+        let reach: Float = 0.84 * bit.u.squareRoot()
+        let height: Float = 0.92 * bit.q + 0.03 * sin(t + bit.phase * 6) - 0.55
+        return point(cos(a) * reach, height, sin(a) * reach)
     }
 
     /// Turned round the upright axis.
@@ -904,7 +1092,25 @@ final class DropModel {
     func uniforms(width: Float, height: Float, isDark: Bool, rays: Int) -> DropUniforms {
         func four(_ v: SIMD3<Float>, _ w: Float = 0) -> SIMD4<Float> { SIMD4(v, w) }
         func lamp(_ i: Int) -> SIMD4<Float> { four(lights[i].p, max(lights[i].radius, 0)) }
-        let metal: Float = coin.stage == .none || coin.isGone ? 0 : 1
+        let inside = skin == .tank ? water.contents(mood, isStill: isStill) : (0..<7).map(lamp)
+        let there: Float = coin.stage == .none || coin.isGone ? 0 : coin.size
+        var metal: SIMD4<Float> = [0, coin.y, 0, there]
+        var facing = coinFacing
+        var press = DropMath.clamp(dent.x, -0.25, 0.45)
+        var light = max(glow.x, 0)
+        if skin == .tank {
+            press *= 0.25
+            metal.w *= 0.62
+            if let sinking = water.sinking {
+                let rock: Float = 0.05 * sin(sinking.time * 5)
+                metal = [rock, sinking.y, 0.10, 0.62]
+                facing = sinking.facing
+            }
+        }
+        if skin == .spark {
+            let flicker: Float = isStill ? 1 : 1 + 0.05 * sin(time * 7.1) * sin(time * 4.3)
+            light = mood.fire * flicker
+        }
         return DropUniforms(
             view: [width, height, time, Self.fieldOfView],
             camera: four(cameraPlace),
@@ -917,21 +1123,26 @@ final class DropModel {
             tone3: four(tones[3]),
             base: [0, y, 0, yaw],
             shape: [squash.x, twist.x, leanX.x, leanZ.x],
-            wobble: [wobble[0].x * Self.soft, wobble[1].x * Self.soft, wobble[2].x * Self.soft, liveliness],
-            dent: four(dentDirection, DropMath.clamp(dent.x, -0.25, 0.45)),
+            wobble: four(point(wobble[0].x, wobble[1].x, wobble[2].x) * build.softness, liveliness),
+            dent: four(dentDirection, press),
             ripple: four(ripple, ripplePhase),
-            coin: [0, coin.y, 0, metal],
-            coinNormal: four(coinFacing),
+            coin: metal,
+            coinNormal: four(facing),
             touch: four(dentDirection, DropMath.clamp(touch.x, 0, 1.2)),
             gold: [gold.x, gold.y, rippleHeight, mood == .glyph ? 0.12 : 1],
-            options: [isDark ? 1 : 0, Float(rays), 0, 0],
-            lights: (lamp(0), lamp(1), lamp(2), lamp(3), lamp(4), lamp(5), lamp(6))
+            options: [isDark ? 1 : 0, Float(rays), flame, light],
+            lights: (inside[0], inside[1], inside[2], inside[3], inside[4], inside[5], inside[6])
         )
     }
 
     /// The swarm as the glass shows it: what is far is larger, what is by the wall is pressed
     /// and drawn out along it, what runs leaves a stroke.
     func write(particles out: UnsafeMutableBufferPointer<DropParticle>, isDark: Bool) {
+        if skin == .slime || skin == .spark {
+            writeOpen(particles: out, isDark: isDark)
+            return
+        }
+        let isTank = skin == .tank
         let isGlyph = mood == .glyph
         let isThinking = mood == .thinking
         let dim: Float = mood == .asleep ? 0.55 : 1
@@ -944,7 +1155,10 @@ final class DropModel {
         let goldInk = SIMD3<Float>(0.72, 0.46, 0.02)
         for i in 0..<min(bits.count, out.count) {
             let bit = bits[i]
-            let p = bit.p
+            var p = bit.p
+            let sign = isGlyph && isSign(i)
+            // Over the sand, under the face.
+            if isTank, sign { p = point(p.x * 0.76, p.y * 0.64 - 0.13, 0.90) }
             let distance = simd_length(p)
             var w = toWorld(p + [0, Self.center, 0])
             let dx = w.x - cx
@@ -967,7 +1181,12 @@ final class DropModel {
             let near = DropMath.clamp((w.z + 0.95) / 1.9, 0, 1)
             var size: Float = 0.0085 + 0.0095 * near * near + 0.007 * pow(bit.q, 4) * near
             var alpha: Float = 0.30 + 0.70 * near * near
-            if isThinking {
+            if isTank {
+                let isBubble = i % 3 == 0
+                let light: Float = isBubble ? 0.75 : 0.32
+                size = isBubble ? 0.012 + 0.014 * bit.q * bit.q : 0.0055
+                alpha = bit.p.y > 0.42 ? 0 : light * (0.4 + 0.6 * near)
+            } else if isThinking {
                 if let comet = bit.comet {
                     size = 0.024 - 0.004 * Float(comet.place)
                     alpha = 1 - Float(comet.place) * 0.18
@@ -975,29 +1194,29 @@ final class DropModel {
                     alpha *= 0.55
                 }
             }
-            if mood == .celebrating {
+            if mood == .celebrating, !isTank {
                 size = size * 1.5 + 0.003
                 alpha = min(1, alpha * 1.4)
             }
-            let sign = isGlyph && isSign(i)
             if sign {
-                size = 0.0165
+                size = isTank ? 0.0215 : 0.0165
                 alpha = DropMath.smooth((0.36 - p.y) / 0.08)
             } else if !isGlyph, p.z > 0 {
                 // Clear in front of the eyes.
-                let left = simd_length(SIMD2<Float>((p.x + 0.27) / 0.24, (p.y - 0.05) / 0.27))
-                let right = simd_length(SIMD2<Float>((p.x - 0.27) / 0.24, (p.y - 0.05) / 0.27))
-                alpha *= DropMath.smooth((min(left, right) - 0.8) / 0.35)
+                alpha *= clearOfEyes(p)
             }
             let up = w.y - y - Self.center
             if distance > 1, w.z < 0, w.x * w.x + up * up < 1 { alpha = 0 }
             size *= 1.18 / (1 + 0.22 * simd_length(stretch))
-            if isDark, !isGlyph { alpha = min(1, alpha * 1.15) }
+            if isDark || isTank, !isGlyph { alpha = min(1, alpha * 1.15) }
             alpha *= rim
 
             let tone = tones[toneOf[i % 10]]
             var colour = sign ? gold : tone
-            if !isDark {
+            if isTank {
+                // Bubbles are white on any page.
+                colour = sign ? (isDark ? gold : (goldInk - 0.45) / 0.55) : .one
+            } else if !isDark {
                 // Ink on white, as today's Ten; the shader lightens it back by as much.
                 let ink = sign ? goldInk : tone * SIMD3<Float>(0.70, 0.60, 0.80)
                 colour = (ink - 0.45) / 0.55
@@ -1008,6 +1227,71 @@ final class DropModel {
                 stretch: [stretch.x, stretch.y, 0, 0]
             )
         }
+    }
+
+    /// The swarm in a body one cannot see through: small lights by its skin, and the sign large.
+    private func writeOpen(particles out: UnsafeMutableBufferPointer<DropParticle>, isDark: Bool) {
+        let isGlyph = mood == .glyph
+        let isSpark = skin == .spark
+        let dim: Float = mood == .asleep ? 0.55 : 1
+        let toneOf = [0, 1, 3, 1, 3, 2, 0, 1, 3, 1]
+        // Gold in the jelly; in a golden flame the sign is burnt dark.
+        let ink: SIMD3<Float> = isSpark ? [0.40, 0.12, 0.02] : [1.0, 0.86, 0.42]
+        for i in 0..<min(bits.count, out.count) {
+            let bit = bits[i]
+            var p = bit.p
+            let distance = simd_length(p)
+            let sign = isGlyph && isSign(i)
+            if sign {
+                p = point(p.x * (isSpark ? 0.78 : 0.80), p.y * 0.72 - (isSpark ? 0.34 : 0.30), 0.80)
+            } else if !isSpark {
+                // Into the dome: no wider than the jelly is.
+                let m = min(1, 0.80 / (distance + 0.0001))
+                p = point(p.x * 0.78 * m, p.y * 0.62 * m - 0.42, p.z * 0.72 * m)
+            }
+            let w = toWorld(p + [0, Self.center, 0])
+            let near = DropMath.clamp((w.z + 0.95) / 1.9, 0, 1)
+            var size: Float
+            var alpha: Float
+            if isSpark {
+                let h = bit.p.y + 0.22
+                size = 0.008 + 0.017 * pow(bit.q, 4)
+                let fades: Float = DropMath.smooth((h + 0.8) / 0.3) * DropMath.smooth((2.3 - h) / 0.8)
+                alpha = (0.55 + 0.45 * near) * fades
+            } else {
+                size = 0.006 + 0.008 * bit.q * bit.q * bit.q
+                alpha = 0.35 + 0.5 * near
+                if mood == .celebrating {
+                    size = size * 1.5 + 0.003
+                    alpha = min(1, alpha * 1.4)
+                }
+            }
+            if sign {
+                size = 0.0215
+                alpha = DropMath.smooth((0.36 - p.y) / 0.08)
+            } else if isGlyph {
+                alpha *= 0.35
+            } else if bit.p.z > 0 {
+                alpha *= clearOfEyes(p)
+            }
+            let up = w.y - y - Self.center
+            if !isSpark, distance > 1, w.z < 0, w.x * w.x + up * up < 1 { alpha = 0 }
+            var colour = tones[toneOf[i % 10]]
+            if sign { colour = isDark ? (ink - 0.2) / 0.8 : (ink - 0.45) / 0.55 }
+            out[i] = DropParticle(
+                place: SIMD4(w, size),
+                colour: SIMD4(colour, DropMath.clamp(alpha * dim, 0, 1)),
+                stretch: .zero
+            )
+        }
+    }
+
+    /// 0 in front of an eye, 1 beside it.
+    private func clearOfEyes(_ p: SIMD3<Float>) -> Float {
+        let high = (p.y - 0.05 - build.faceLift) / 0.27
+        let left = simd_length(SIMD2<Float>((p.x + 0.27) / 0.24, high))
+        let right = simd_length(SIMD2<Float>((p.x - 0.27) / 0.24, high))
+        return DropMath.smooth((min(left, right) - 0.8) / 0.35)
     }
 
     // MARK: Touch
@@ -1043,7 +1327,9 @@ final class DropModel {
         let since = time - moodStart
         guard let faceBefore, since < 0.52 else { return face }
         let m = DropMath.clamp(since / 0.32, 0, 1) - 1
-        return DropFace.blend(faceBefore, face, Double(1 + 2.4 * m * m * m + 1.4 * m * m))
+        let cube: Float = 2.4 * m * m * m
+        let square: Float = 1.4 * m * m
+        return DropFace.blend(faceBefore, face, Double(1 + cube + square))
     }
 
     /// The face as it is this moment: the gaze, blinks and beats added.
@@ -1077,12 +1363,16 @@ final class DropModel {
 
     func spot(_ x: Double, _ v: Double, in size: CGSize) -> Spot {
         let unit = Self.radius(in: size.height) / 1.012
-        let radius = Float(unit * 1.012)
+        let radius = Float(unit * 1.012) * build.faceSize
+        let rise = Self.center + build.faceLift
         let sy = 1 + squash.x
         let sx = 1 / sy.squareRoot()
-        let middle = Self.center * sy
-        let cx = Float(size.width / 2) + leanX.x * 0.32 * middle * middle * Float(unit)
-        let cy = Float(size.height / 2) - (y + middle - Self.center) * cos(elevation) * Float(unit)
+        let middle = rise * sy
+        let scale = Float(unit)
+        let halfWidth = Float(size.width / 2)
+        let halfHeight = Float(size.height / 2)
+        let cx: Float = halfWidth + leanX.x * 0.32 * middle * middle * scale
+        let cy: Float = halfHeight - (y + middle - Self.center) * cos(elevation) * scale
         let turn = yaw + twist.x * 0.75
         let c = cos(turn)
         let s = sin(turn)
@@ -1092,13 +1382,13 @@ final class DropModel {
         let w: Float = 0.04 / 1.2 - Float(v) * fit + drift
         let z = max(0.05, 1 - u * u - w * w).squareRoot()
         let facing = -s * u + c * z
-        let up = (Self.center + w) * sy
+        let up = (rise + w * build.faceSize) * sy
         let lean = leanX.x * 0.32 * (up * up - middle * middle)
         let tall = 1 + squash.x * 0.35
-        let across: Float = (c * u + s * z) * sx + lean
+        let across: Float = (c * u + s * z) * sx * radius + lean * scale
         let wide: Float = DropMath.clamp(facing / z, 0, 1.05) / tall.squareRoot()
         return Spot(
-            point: CGPoint(x: CGFloat(cx + across * radius), y: CGFloat(cy - w * sy * radius)),
+            point: CGPoint(x: CGFloat(cx + across), y: CGFloat(cy - w * sy * radius)),
             scale: CGSize(width: CGFloat(wide), height: CGFloat(tall)),
             skew: CGFloat(-leanX.x * 0.10),
             opacity: CGFloat(DropMath.smooth((facing - 0.12) / 0.3))

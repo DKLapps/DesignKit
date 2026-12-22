@@ -2,15 +2,28 @@
 //  DropShader.swift
 //  DesignKit Gallery
 //
-//  The glass "Drop" probe: the Metal source of its body and of the particles inside it. The
-//  source is compiled on the device when the screen opens (`makeLibrary(source:)`): this is an
+//  The glass "Drop" probe: the Metal source its bodies share, the glass of the Drop, and the
+//  particles inside. A skin's own part is in TankShader, SlimeShader or SparkShader. The source
+//  is compiled on the device when the screen opens (`makeLibrary(source:)`): this is an
 //  experiment of the Gallery's alone, so nothing of it goes into the .metallib the apps get. A
 //  body that becomes a component moves to Shaders/ and is compiled by CI like the others.
 //
 
 enum DropShader {
-    /// `DropUniforms` and `DropParticle` here match the Swift structs in DropRenderer.swift.
-    static let source = #"""
+    /// The whole source for one body. `DropUniforms` and `DropParticle` here match the Swift
+    /// structs in DropRenderer.swift.
+    static func source(for skin: DropSkin) -> String {
+        let body: String
+        switch skin {
+        case .drop: body = glass
+        case .tank: body = TankShader.body
+        case .slime: body = SlimeShader.body
+        case .spark: body = SparkShader.body
+        }
+        return "#define BODY \(skin.shaderNumber)\n" + head + body + tail
+    }
+
+    private static let head = #"""
     #include <metal_stdlib>
     using namespace metal;
 
@@ -33,11 +46,24 @@ enum DropShader {
         float4 coinNormal;
         float4 touch;       // xyz: direction; w: strength
         float4 gold;        // the coin's wave: radius, strength; z: ripple's height; w: highlight
-        float4 options;     // x: dark; y: rays of light (3: a rainbow edge, 1: none)
-        float4 lights[7];   // xyz: a soft light inside; w: radius
+        float4 options;     // x: dark; y: rays of light (3: a rainbow edge, 1: none); z: the
+                            // flame's height; w: the light in the middle
+        float4 lights[7];   // xyz: a soft light or a bubble inside; w: radius. The bowl: TankShader
     };
 
     constant float CENTER = 1.06;
+
+    struct DropLook {
+        float ndv;
+        float e;            // 0 facing the viewer, 1 at the edge
+        float2 sn;          // the normal on the screen
+        float cr;
+        float3 q;           // the point in the body's own space
+        float3 dir;
+        float chord;        // how far the ray goes on to the body's middle
+        float b2;           // how near it passes it, squared
+        float touch;
+    };
 
     struct DropBody {
         constant DropUniforms &u;
@@ -78,12 +104,6 @@ enum DropShader {
                 + 0.6 * sin(n.z * 3.1 + n.y * 1.7 + time * 1.1));
             d += u.gold.z * sin(l * 13.0 - u.ripple.w) * exp(-l * 0.75);
             return d;
-        }
-
-        float distanceTo(float3 p) {
-            float3 q = toBody(p);
-            float r = length(q);
-            return r - 1.0 - softness(q / max(r, 0.0001));
         }
 
         float3 normalAt(float3 p) {
@@ -162,6 +182,93 @@ enum DropShader {
             return 0.22 + 0.78 * c * c * c;
         }
 
+        // What every body's `shade` starts from.
+        DropLook lookAt(float3 p, float3 n, float3 rd) {
+            DropLook k;
+            k.ndv = unit(dot(n, -rd));
+            k.e = 1.0 - k.ndv;
+            k.sn = float2(dot(n, u.cameraX.xyz), dot(n, u.cameraY.xyz));
+            k.cr = crest(k.sn);
+            k.q = toBody(p);
+            k.dir = normalize(k.q);
+            float3 oc = middle() - p;
+            k.chord = max(dot(oc, rd), 0.0);
+            float3 closest = oc - rd * k.chord;
+            k.b2 = dot(closest, closest);
+            float3 away = k.dir - u.touch.xyz;
+            k.touch = u.touch.w * exp(-dot(away, away) * 7.0);
+            return k;
+        }
+
+        float3 middle() {
+            return float3(u.base.x + u.shape.z * 0.36, u.base.y + CENTER * (1.0 + u.shape.x),
+                          u.base.z + u.shape.w * 0.36);
+        }
+
+        float square(float x) { return x * x; }
+
+        float3 screenBlend(float3 c, float3 k) {
+            float3 white = float3(1.0, 1.0, 1.0);
+            return white - (white - min(c, white)) * (white - min(k, white * 0.92));
+        }
+
+        // Over the glass of the drop and the bowl: a coin inside, the highlight, the edge.
+        float4 glaze(float3 c, float3 p, float3 n, float3 rd, DropLook k) {
+            float dark = u.options.x;
+            float3 tone0 = u.tone0.xyz;
+            float3 tone1 = u.tone1.xyz;
+            float3 white = float3(1.0, 1.0, 1.0);
+            float e = k.e;
+            float cr = k.cr;
+            float2 sn = k.sn;
+            float chord = k.chord;
+
+            // The coin inside.
+            float4 ch = coinHit(p, rd, 0.27);
+            if (ch.x < chord * 2.0) {
+                c = mix(c, coinShade(ch.yzw, rd), exp(-ch.x * 0.30) * 0.95);
+                alpha = max(alpha, 0.96);
+            }
+
+            // The highlight: a window above, a thin strip at the side.
+            float3 r = reflect(rd, n);
+            float h1 = softbox(r, sun(), 0.20, 0.11, 0.05) * 0.88
+                + softbox(r, normalize(float3(-0.80, 0.10, 0.35)), 0.05, 0.42, 0.06) * 0.22;
+            h1 = min(h1, 0.92) * u.gold.w;
+            c = (white * h1 + c * (alpha * (1.0 - h1))) / max(h1 + alpha * (1.0 - h1), 0.001);
+            alpha = h1 + alpha * (1.0 - h1);
+
+            // The edge: thin and coloured on white, light on black.
+            float3 rim = mix(tone1, white, 0.40);
+            float3 hot = mix(rim, white, 0.60);
+            float3 onWhite = mix(tone0, tone1, 0.5 + 0.5 * dot(sn, float2(0.6, 0.8))) * 0.92;
+            float3 edge = mix(onWhite, mix(rim, hot, cr), max(dark, cr * 0.35));
+            float la = ease(0.74, 0.90, e) * mix(0.62, 0.35 + 0.65 * cr, dark) + pow(e, 2.6) * 0.22;
+            la = min(la, 1.0);
+            c = (edge * la + c * (alpha * (1.0 - la))) / max(la + alpha * (1.0 - la), 0.001);
+            return float4(c, la + alpha * (1.0 - la));
+        }
+
+        // `src` (straight colour, opacity) over a premultiplied `dst`.
+        float4 over(float4 dst, float3 src, float a) {
+            return float4(dst.xyz * (1.0 - a) + src * a, dst.w * (1.0 - a) + a);
+        }
+
+
+    """#
+
+    // MARK: The Drop
+
+    private static let glass = #"""
+    #define REACH 1.62
+    #define STEPS 30
+
+        float distanceTo(float3 p) {
+            float3 q = toBody(p);
+            float r = length(q);
+            return r - 1.0 - softness(q / max(r, 0.0001));
+        }
+
         // The glass at `p`: straight colour and opacity.
         float4 shade(float3 p, float3 n, float3 rd) {
             float dark = u.options.x;
@@ -171,18 +278,12 @@ enum DropShader {
             float3 tone2 = u.tone2.xyz;
             float3 tone3 = u.tone3.xyz;
             float3 white = float3(1.0, 1.0, 1.0);
-            float e = 1.0 - unit(dot(n, -rd));
-            float2 sn = float2(dot(n, u.cameraX.xyz), dot(n, u.cameraY.xyz));
-            float cr = crest(sn);
-            float3 q = toBody(p);
-            float3 dir = normalize(q);
-
-            float3 middle = float3(u.base.x + u.shape.z * 0.36, u.base.y + CENTER * (1.0 + u.shape.x),
-                                   u.base.z + u.shape.w * 0.36);
-            float3 oc = middle - p;
-            float chord = max(dot(oc, rd), 0.0);
-            float3 closest = oc - rd * chord;
-            float b2 = dot(closest, closest);
+            DropLook k0 = lookAt(p, n, rd);
+            float e = k0.e;
+            float2 sn = k0.sn;
+            float3 q = k0.q;
+            float3 dir = k0.dir;
+            float b2 = k0.b2;
 
             // Three rays behind each pixel: red, green and blue bend by their own amount, hence
             // the rainbow edge. Clear glass: the colour lives only in the lights inside.
@@ -267,37 +368,14 @@ enum DropShader {
             A = lb + A * (1.0 - lb);
             alpha = A;
 
-            // The coin inside.
-            float4 ch = coinHit(p, rd, 0.27);
-            if (ch.x < chord * 2.0) {
-                c = mix(c, coinShade(ch.yzw, rd), exp(-ch.x * 0.30) * 0.95);
-                alpha = max(alpha, 0.96);
-            }
-
-            // The highlight: a window above, a thin strip at the side.
-            float3 r = reflect(rd, n);
-            float h1 = softbox(r, sun(), 0.20, 0.11, 0.05) * 0.88
-                + softbox(r, normalize(float3(-0.80, 0.10, 0.35)), 0.05, 0.42, 0.06) * 0.22;
-            h1 = min(h1, 0.92) * u.gold.w;
-            c = (white * h1 + c * (alpha * (1.0 - h1))) / max(h1 + alpha * (1.0 - h1), 0.001);
-            alpha = h1 + alpha * (1.0 - h1);
-
-            // The edge: thin and coloured on white, light on black.
-            float3 rim = mix(tone1, white, 0.40);
-            float3 hot = mix(rim, white, 0.60);
-            float3 onWhite = mix(tone0, tone1, 0.5 + 0.5 * dot(sn, float2(0.6, 0.8))) * 0.92;
-            float3 edge = mix(onWhite, mix(rim, hot, cr), max(dark, cr * 0.35));
-            float la = ease(0.74, 0.90, e) * mix(0.62, 0.35 + 0.65 * cr, dark) + pow(e, 2.6) * 0.22;
-            la = min(la, 1.0);
-            c = (edge * la + c * (alpha * (1.0 - la))) / max(la + alpha * (1.0 - la), 0.001);
-            return float4(c, la + alpha * (1.0 - la));
+            return glaze(c, p, n, rd, k0);
         }
 
-        // `src` (straight colour, opacity) over a premultiplied `dst`.
-        float4 over(float4 dst, float3 src, float a) {
-            return float4(dst.xyz * (1.0 - a) + src * a, dst.w * (1.0 - a) + a);
-        }
+    """#
 
+    // MARK: The picture
+
+    private static let tail = #"""
         // A pixel of the picture, premultiplied; `at` runs from the bottom left.
         float4 pixel(float2 at) {
             float dark = u.options.x;
@@ -318,22 +396,31 @@ enum DropShader {
                 float up = max(u.base.y, 0.0);
                 float k = 1.0 / (1.0 + up * 1.6);
                 float r2 = dot(o, o) / (1.0 + max(-u.shape.x, 0.0));
+    #if BODY == 2
+                // The slime's foot is wider than a sphere's: its light and shadow come out from under it.
+                r2 = r2 / 1.9;
+                float fade = ease(2.30, 1.0, length(o));
+                float pool = 1.5;
+    #else
                 float fade = ease(1.75, 0.7, length(o));
+                float pool = 5.0;
+    #endif
                 float sh = (exp(-r2 * 2.1 * k) * 0.26 + exp(-r2 * 6.0) * 0.16 * exp(-up * 6.0)) * k * fade;
+    #if BODY == 2
+                sh += 0.24 * exp(-max(length(o) * sqrt(1.0 + u.shape.x) - 1.06, 0.0) * 13.0) * k;
+    #endif
                 col = float4(tone0 * (0.30 * (1.0 - dark) * sh), sh);
                 float li = exp(-r2 * 1.9) * mix(0.16, 0.34, dark) * k * fade;
                 col = over(col, mix(tone0, tone1, 0.35), li);
                 float2 oc = o - float2(0.10, 0.10);
-                float ca = exp(-dot(oc, oc) * 5.0) * mix(0.55, 0.42, dark) * k * fade;
+                float ca = exp(-dot(oc, oc) * pool) * mix(0.55, 0.42, dark) * k * fade;
                 col = over(col, mix(tone1, white, mix(0.35, 0.05, dark)), ca);
             }
 
             float4 coin = coinHit(ro, rd, 0.27);
-            float3 middle = float3(u.base.x + u.shape.z * 0.36, u.base.y + CENTER * (1.0 + u.shape.x),
-                                   u.base.z + u.shape.w * 0.36);
-            float3 oc = ro - middle;
+            float3 oc = ro - middle();
             float bq = dot(oc, rd);
-            float dq = bq * bq - dot(oc, oc) + 1.62 * 1.62;
+            float dq = bq * bq - dot(oc, oc) + REACH * REACH;
             float hit = 1000.0;
             float near = 10.0;
             float nearAt = 0.0;
@@ -341,7 +428,7 @@ enum DropShader {
                 float s = sqrt(dq);
                 float t = max(-bq - s, 0.0);
                 float end = -bq + s;
-                for (int i = 0; i < 30; i++) {
+                for (int i = 0; i < STEPS; i++) {
                     float d = distanceTo(ro + rd * t);
                     if (d < near) {
                         near = d;
@@ -358,13 +445,38 @@ enum DropShader {
             }
 
             // The rim's light, spilling out.
+    #if BODY == 3
+            if (near < 1.0) {
+                near = hit < 999.0 ? 0.0 : max(near, 0.0);
+    #else
             if (near > 0.0012 && near < 1.0) {
-                float3 pn = ro + rd * nearAt - middle;
+    #endif
+                float3 pn = ro + rd * nearAt - middle();
                 float cr = crest(float2(dot(pn, u.cameraX.xyz), dot(pn, u.cameraY.xyz)));
                 float3 rim = mix(tone1, white, 0.35 + 0.35 * cr);
                 float g1 = (exp(-near * 34.0) * 0.55 + exp(-near * 11.0) * 0.55) * cr * mix(0.42, 0.90, dark);
-                float g2 = exp(-near * 4.2) * mix(0.13, 0.17, dark) * mix(1.6, 1.4, dark);
+                float g2 = exp(-near * 4.2) * mix(0.13, 0.17, dark);
+    #if BODY == 0
+                g2 *= mix(1.6, 1.4, dark);
+    #elif BODY == 1
+                g1 *= 0.35;
+                g2 *= mix(1.1, 1.0, dark);
+    #elif BODY == 2
+                g1 *= 0.25;
+                g2 *= mix(1.0, 1.9, dark);
+    #else
+                // A flame lights the air round it.
+                near = near / 0.80;
+                g1 = exp(-near * 9.0) * mix(0.34, 0.60, dark);
+                g2 = exp(-near * 2.6) * mix(0.26, 0.42, dark) * (0.7 + 0.3 * u.options.w);
+                rim = mix(tone0, tone1, 0.35);
+    #endif
                 float a = min(g1 + g2, 0.9) * ease(0.62, 0.30, near);
+    #if BODY == 2
+                a *= ease(1.62, 1.12, length(pn));
+    #elif BODY != 0
+                a *= ease(1.85, 1.35, length(pn));
+    #endif
                 col = over(col, mix(tone0, rim, g1 / max(g1 + g2, 0.0001)), a);
             }
 

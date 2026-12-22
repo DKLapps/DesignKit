@@ -2,7 +2,7 @@
 //  DropView.swift
 //  DesignKit Gallery
 //
-//  The glass "Drop" probe on screen: a Metal layer for the glass and the swarm, a layer of
+//  The glass "Drop" probe and its skins on screen: a Metal layer for the glass and the swarm, a layer of
 //  vectors over it for the face, the finger, and the still picture small sizes and Reduce Motion
 //  use.
 //
@@ -16,18 +16,22 @@ struct DropQuality: Hashable {
     var resolution: Double = 2
     /// The rainbow edge: three rays behind each pixel, or one.
     var splitsLight = true
-    var particles = 620
+    /// How much of the skin's swarm there is.
+    var swarm = 1.0
     /// Half the frames while nothing is going on.
     var restsAt30 = false
 
-    var summary: String {
-        var parts = ["\(resolution.formatted())x", splitsLight ? "3 rays" : "1 ray", "\(particles) particles"]
+    func summary(for skin: DropSkin) -> String {
+        var parts = ["\(resolution.formatted())x"]
+        if skin == .drop { parts.append(splitsLight ? "3 rays" : "1 ray") }
+        parts.append("\(Int((swarm * 100).rounded())) % of the swarm")
         if restsAt30 { parts.append("30 fps at rest") }
         return parts.joined(separator: ", ")
     }
 }
 
 struct DropView: UIViewRepresentable {
+    var skin = DropSkin.drop
     let mood: DropMood
     /// A new number drops a coin in.
     var coins = 0
@@ -38,7 +42,7 @@ struct DropView: UIViewRepresentable {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeUIView(context: Context) -> DropBodyView {
-        let view = DropBodyView()
+        let view = DropBodyView(skin: skin)
         view.coins = coins
         return view
     }
@@ -60,7 +64,7 @@ struct DropView: UIViewRepresentable {
 
 /// The Metal view with its frame loop, the face over it, and the touches of both.
 final class DropBodyView: UIView {
-    let model = DropModel()
+    let model: DropModel
     var coins = 0
     var isDark = false
     var quality = DropQuality()
@@ -79,8 +83,18 @@ final class DropBodyView: UIView {
     private var lastTouch: CFTimeInterval = 0
     private var lastChange: CFTimeInterval = 0
 
-    init() {
-        renderer = try? DropRenderer.shared.get()
+    init(skin: DropSkin) {
+        model = DropModel(skin: skin)
+        var renderer: DropRenderer?
+        var problem = ""
+        do {
+            let shared = try DropRenderer.shared.get()
+            _ = try shared.body(of: skin)
+            renderer = shared
+        } catch {
+            problem = String(describing: error)
+        }
+        self.renderer = renderer
         super.init(frame: .zero)
         isMultipleTouchEnabled = false
         backgroundColor = .clear
@@ -99,7 +113,7 @@ final class DropBodyView: UIView {
             self.glass = glass
             addSubview(glass)
         } else {
-            if case .failure(let reason) = DropRenderer.shared { failure.text = String(describing: reason) }
+            failure.text = problem
             failure.numberOfLines = 0
             failure.font = .preferredFont(forTextStyle: .footnote)
             addSubview(failure)
@@ -140,7 +154,7 @@ final class DropBodyView: UIView {
 
     /// The loop, the resolution and the swarm as the settings have them.
     func refresh() {
-        model.particles = quality.particles
+        model.particles = max(60, Int(Double(model.build.particles) * quality.swarm))
         guard let glass, bounds.width > 0, bounds.height > 0 else { return }
         let size = CGSize(width: (bounds.width * quality.resolution).rounded(),
                           height: (bounds.height * quality.resolution).rounded())
@@ -161,8 +175,10 @@ final class DropBodyView: UIView {
         faceView.setNeedsDisplay()
         guard let glass, !model.isStill else { return }
         let now = CACurrentMediaTime()
-        let isBusy = model.isHeld || model.coin.stage != .none || now - lastTouch < 3 || now - lastChange < 3
-            || [.celebrating, .thinking, .listening, .answering, .glyph, .dizzy].contains(model.mood)
+        let lively: Set<DropMood> = [.celebrating, .thinking, .listening, .answering, .glyph, .dizzy]
+        let isRecent = min(now - lastTouch, now - lastChange) < 3
+        let hasCoin = model.coin.stage != .none || model.water.sinking != nil
+        let isBusy = model.isHeld || hasCoin || isRecent || lively.contains(model.mood)
         let wanted = quality.restsAt30 && !isBusy ? 30 : 60
         if glass.preferredFramesPerSecond != wanted { glass.preferredFramesPerSecond = wanted }
     }
@@ -297,7 +313,7 @@ private final class DropFaceView: UIView {
         guard let model, let context = UIGraphicsGetCurrentContext() else { return }
         let size = bounds.size
         DropFacePainter.draw(model.livingFace, in: context, radius: Double(DropModel.radius(in: size.height)),
-                             isDark: isDark, time: Double(model.time)) { x, y in
+                             build: model.build, isDark: isDark, time: Double(model.time)) { x, y in
             model.spot(x, y, in: size)
         }
     }
@@ -308,6 +324,7 @@ private final class DropFaceView: UIView {
 /// The Drop as an avatar: a still picture of the glass with the face, cut to a circle that
 /// fades at its edge.
 struct DropAvatar: View {
+    var skin = DropSkin.drop
     let mood: DropMood
     let side: CGFloat
 
@@ -315,7 +332,7 @@ struct DropAvatar: View {
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
-        if let image = DropAvatarPictures.image(mood: mood, side: side, scale: displayScale,
+        if let image = DropAvatarPictures.image(skin: skin, mood: mood, side: side, scale: displayScale,
                                                 isDark: colorScheme == .dark) {
             Image(uiImage: image)
                 .resizable()
@@ -328,6 +345,7 @@ struct DropAvatar: View {
 @MainActor
 enum DropAvatarPictures {
     private struct Key: Hashable {
+        let skin: DropSkin
         let mood: DropMood
         let side: CGFloat
         let scale: CGFloat
@@ -336,19 +354,21 @@ enum DropAvatarPictures {
 
     private static var made: [Key: UIImage] = [:]
 
-    static func image(mood: DropMood, side: CGFloat, scale: CGFloat, isDark: Bool) -> UIImage? {
-        let key = Key(mood: mood, side: side, scale: scale, isDark: isDark)
+    static func image(skin: DropSkin, mood: DropMood, side: CGFloat, scale: CGFloat, isDark: Bool) -> UIImage? {
+        let key = Key(skin: skin, mood: mood, side: side, scale: scale, isDark: isDark)
         if let image = made[key] { return image }
         guard let renderer = try? DropRenderer.shared.get() else { return nil }
-        let model = DropModel(particles: 260)
+        let model = DropModel(skin: skin, particles: min(260, skin.build.particles))
         model.isStill = true
         model.show(mood)
         // The body takes 0.404 of the side, as today's avatar does.
-        let height = (side * 0.404 / (DropModel.radius(in: 1))).rounded()
+        let build = model.build
+        let height = (side * 0.404 / DropModel.radius(in: 1) / CGFloat(build.avatarRoom)).rounded()
         let grow = side > 50 ? 1 : (side > 30 ? 1.12 : 1.3)
         guard let whole = renderer.image(model, size: CGSize(width: height, height: height), scale: scale,
                                          isDark: isDark, hero: false, grow: grow) else { return nil }
-        let lift = CGFloat(model.y) * DropModel.radius(in: height)
+        var lift: CGFloat = CGFloat(model.y) * DropModel.radius(in: height)
+        if skin != .drop { lift = -height * CGFloat(build.avatarDrop) }
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
         format.opaque = false
@@ -365,11 +385,11 @@ enum DropAvatarPictures {
         return picture
     }
 
-    /// The Drop in `mood` as a still picture, for the snapshot tests.
-    static func portrait(mood: DropMood, side: CGFloat, scale: CGFloat, isDark: Bool,
+    /// A skin in `mood` as a still picture, for the snapshot tests.
+    static func portrait(skin: DropSkin = .drop, mood: DropMood, side: CGFloat, scale: CGFloat, isDark: Bool,
                          after prepare: (DropModel) -> Void = { _ in }) -> UIImage? {
         guard let renderer = try? DropRenderer.shared.get() else { return nil }
-        let model = DropModel()
+        let model = DropModel(skin: skin)
         model.isStill = true
         model.show(mood)
         prepare(model)

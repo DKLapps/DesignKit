@@ -2,7 +2,8 @@
 //  DropScreen.swift
 //  DesignKit Gallery
 //
-//  An experiment, not a component: Ten as a drop of glass with today's eyes, drawn in Metal. Here
+//  An experiment, not a component: Ten as a drop of glass with today's eyes, drawn in Metal, and
+//  its skins: an aquarium, a slime, a flame. Here
 //  to be looked at and touched on a phone beside today's `ParticleCreature`, and to measure what
 //  it costs before anything of it goes into DesignKit. Nothing here is in the package.
 //
@@ -20,6 +21,7 @@ struct DropScreen: View {
 
     @Environment(\.colorScheme) private var systemScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var skin = DropSkin.drop
     @State private var subject = Subject.drop
     @State private var page = Page.system
     @State private var mood = DropMood.idle
@@ -85,9 +87,10 @@ struct DropScreen: View {
     private var stage: some View {
         HStack(spacing: 0) {
             if subject != .today {
-                DropView(mood: shownMood, coins: shownCoins, quality: quality, meter: watch.meter)
+                DropView(skin: skin, mood: shownMood, coins: shownCoins, quality: quality, meter: watch.meter)
+                    .id(skin)
                     .frame(height: figureHeight)
-                    .accessibilityLabel("Glass Ten, \(shownMood.title)")
+                    .accessibilityLabel("\(skin.title), \(shownMood.title)")
             }
             if subject != .drop {
                 // The same sphere: it takes 0.336 of today's square, 0.29 of the glass's height.
@@ -108,8 +111,9 @@ struct DropScreen: View {
 
     private var controls: some View {
         VStack(spacing: AppSpacing.lg) {
+            SegmentedPicker(title: "Body", selection: $skin, options: DropSkin.allCases.map { (label: $0.title, value: $0) })
             SegmentedPicker(title: "What to show", selection: $subject, options: [
-                (label: "Glass", value: Subject.drop),
+                (label: "New", value: Subject.drop),
                 (label: "Both", value: Subject.both),
                 (label: "Today", value: Subject.today),
             ])
@@ -123,7 +127,7 @@ struct DropScreen: View {
                     (label: "Dark", value: Page.dark),
                 ]))
                 if reduceMotion {
-                    UniversalRow("Reduce Motion is on", icon: "figure.walk", hint: "The glass stands still.")
+                    UniversalRow("Reduce Motion is on", icon: "figure.walk", hint: "The body stands still.")
                 }
             }
         }
@@ -155,14 +159,14 @@ struct DropScreen: View {
     }
 
     private var costNote: String {
-        "A frame has 16.7 ms at 60 a second. The run shows every mood in turn: unplug the phone, start it for the glass, then for today's Ten, and compare. iOS tells the battery in coarse steps, so only a long run shows it."
+        "A frame has 16.7 ms at 60 a second. The run shows every mood in turn: unplug the phone, start it for a body, then for today's Ten, and compare. iOS tells the battery in coarse steps, so only a long run shows it."
     }
 
     private func startRun() {
         if subject == .both { subject = .drop }
         let isGlass = subject == .drop
-        watch.run(minutes: minutes, subject: isGlass ? "Glass Ten" : "Today's Ten",
-                  settings: isGlass ? quality.summary : "")
+        watch.run(minutes: minutes, subject: isGlass ? skin.title : "Today's Ten",
+                  settings: isGlass ? quality.summary(for: skin) : "")
     }
 
     private var running: some View {
@@ -195,8 +199,8 @@ struct DropScreen: View {
             SectionHeader("In the app's sizes")
             VStack(alignment: .leading, spacing: AppSpacing.lg) {
                 HStack(spacing: AppSpacing.lg) {
-                    ForEach([64, 48, 24], id: \.self) { DropAvatar(mood: mood, side: CGFloat($0)) }
-                    Text("Glass").font(AppTypography.bodySmall)
+                    ForEach([64, 48, 24], id: \.self) { DropAvatar(skin: skin, mood: mood, side: CGFloat($0)) }
+                    Text(skin.title).font(AppTypography.bodySmall)
                 }
                 HStack(spacing: AppSpacing.lg) {
                     ForEach([64, 48, 24], id: \.self) {
@@ -211,7 +215,7 @@ struct DropScreen: View {
             .padding(AppSpacing.lg)
             .background(AppColors.Background.page)
             .environment(\.colorScheme, scheme)
-            Text("Small, the glass is a still picture: it costs nothing while it stands there.")
+            Text("Small, the body is a still picture: it costs nothing while it stands there.")
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.Text.secondary)
         }
@@ -221,13 +225,15 @@ struct DropScreen: View {
 
     private var savings: some View {
         FormSection(header: "Make it cheaper", footer: "Look whether you see the difference. The eyes stay sharp at any resolution.") {
-            UniversalRow("Resolution of the glass", accessory: .menu($quality.resolution, options: [
+            UniversalRow("Resolution of the body", accessory: .menu($quality.resolution, options: [
                 (label: "3x, the screen's", value: 3.0), (label: "2x", value: 2.0), (label: "1.5x", value: 1.5),
                 (label: "1x", value: 1.0),
             ]))
-            UniversalRow("Rainbow edge", accessory: .toggle($quality.splitsLight))
-            UniversalRow("Particles", accessory: .menu($quality.particles, options: [
-                (label: "620", value: 620), (label: "310", value: 310), (label: "160", value: 160),
+            if skin == .drop {
+                UniversalRow("Rainbow edge", accessory: .toggle($quality.splitsLight))
+            }
+            UniversalRow("Swarm", accessory: .menu($quality.swarm, options: [
+                (label: "Whole", value: 1.0), (label: "Half", value: 0.5), (label: "A quarter", value: 0.25),
             ]))
             UniversalRow("30 frames at rest", accessory: .toggle($quality.restsAt30))
         }

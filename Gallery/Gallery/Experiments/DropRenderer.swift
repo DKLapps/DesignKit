@@ -2,8 +2,8 @@
 //  DropRenderer.swift
 //  DesignKit Gallery
 //
-//  The glass "Drop" probe: its Metal side. One device, one queue and two pipelines (the glass,
-//  the particles over it), made once from `DropShader.source`. It draws a frame into a view or
+//  The glass "Drop" probe: its Metal side. One device, one queue, and for each skin two
+//  pipelines (the body, the particles over it), made at its first use from its own source. It draws a frame into a view or
 //  into a picture, and says how long the GPU worked on it.
 //
 
@@ -73,17 +73,29 @@ final class DropRenderer {
 
     let device: MTLDevice
     let queue: MTLCommandQueue
-    /// How long the shader took to compile on this device.
-    let compileTime: Double
-    private let glass: MTLRenderPipelineState
-    private let sparks: MTLRenderPipelineState
+
+    /// What draws one skin.
+    struct Body {
+        let glass: MTLRenderPipelineState
+        let sparks: MTLRenderPipelineState
+        /// How long its shader took to compile on this device, seconds.
+        let compileTime: Double
+    }
+
+    private var bodies: [DropSkin: Body] = [:]
 
     private init() throws {
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else {
             throw Failure.noDevice
         }
+        self.device = device
+        self.queue = queue
+    }
+
+    func body(of skin: DropSkin) throws -> Body {
+        if let body = bodies[skin] { return body }
         let start = CACurrentMediaTime()
-        let library = try device.makeLibrary(source: DropShader.source, options: nil)
+        let library = try device.makeLibrary(source: DropShader.source(for: skin), options: nil)
         func pipeline(_ vertex: String, _ fragment: String) throws -> MTLRenderPipelineState {
             let descriptor = MTLRenderPipelineDescriptor()
             descriptor.vertexFunction = library.makeFunction(name: vertex)
@@ -98,30 +110,31 @@ final class DropRenderer {
             colour.destinationAlphaBlendFactor = .oneMinusSourceAlpha
             return try device.makeRenderPipelineState(descriptor: descriptor)
         }
-        glass = try pipeline("dropVertex", "dropFragment")
-        sparks = try pipeline("sparkVertex", "sparkFragment")
-        compileTime = CACurrentMediaTime() - start
-        self.device = device
-        self.queue = queue
+        let body = Body(glass: try pipeline("dropVertex", "dropFragment"),
+                        sparks: try pipeline("sparkVertex", "sparkFragment"),
+                        compileTime: CACurrentMediaTime() - start)
+        bodies[skin] = body
+        return body
     }
 
     func makeParticleBuffer() -> MTLBuffer? {
         device.makeBuffer(length: Self.mostParticles * MemoryLayout<DropParticle>.stride, options: .storageModeShared)
     }
 
-    /// The glass, then the swarm over it.
+    /// The body, then the swarm over it. Nothing when the skin's shader does not compile.
     func encode(_ model: DropModel, width: Int, height: Int, isDark: Bool, rays: Int, particles: MTLBuffer,
                 into encoder: MTLRenderCommandEncoder) {
+        guard let body = try? body(of: model.skin) else { return }
         var uniforms = model.uniforms(width: Float(width), height: Float(height), isDark: isDark, rays: rays)
         let size = MemoryLayout<DropUniforms>.stride
-        encoder.setRenderPipelineState(glass)
+        encoder.setRenderPipelineState(body.glass)
         encoder.setFragmentBytes(&uniforms, length: size, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
 
         let count = min(model.particles, Self.mostParticles)
         let room = particles.contents().bindMemory(to: DropParticle.self, capacity: count)
         model.write(particles: UnsafeMutableBufferPointer(start: room, count: count), isDark: isDark)
-        encoder.setRenderPipelineState(sparks)
+        encoder.setRenderPipelineState(body.sparks)
         encoder.setVertexBuffer(particles, offset: 0, index: 0)
         encoder.setVertexBytes(&uniforms, length: size, index: 1)
         encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: count)
@@ -132,22 +145,22 @@ final class DropRenderer {
     /// The Drop as a still picture of `size` points, its face over it.
     func image(_ model: DropModel, size: CGSize, scale: CGFloat, isDark: Bool, rays: Int = 3, hero: Bool = true,
                grow: Double = 1) -> UIImage? {
-        guard let body = body(model, size: size, scale: scale, isDark: isDark, rays: rays) else { return nil }
+        guard let picture = picture(model, size: size, scale: scale, isDark: isDark, rays: rays) else { return nil }
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
         format.opaque = false
         format.preferredRange = .standard
         return UIGraphicsImageRenderer(size: size, format: format).image { drawing in
-            UIImage(cgImage: body).draw(in: CGRect(origin: .zero, size: size))
+            UIImage(cgImage: picture).draw(in: CGRect(origin: .zero, size: size))
             DropFacePainter.draw(model.livingFace, in: drawing.cgContext,
-                                 radius: Double(DropModel.radius(in: size.height)), isDark: isDark, hero: hero,
-                                 grow: grow, time: Double(model.time)) { x, y in
+                                 radius: Double(DropModel.radius(in: size.height)), build: model.build,
+                                 isDark: isDark, hero: hero, grow: grow, time: Double(model.time)) { x, y in
                 model.spot(x, y, in: size)
             }
         }
     }
 
-    private func body(_ model: DropModel, size: CGSize, scale: CGFloat, isDark: Bool, rays: Int) -> CGImage? {
+    private func picture(_ model: DropModel, size: CGSize, scale: CGFloat, isDark: Bool, rays: Int) -> CGImage? {
         let width = Int((size.width * scale).rounded())
         let height = Int((size.height * scale).rounded())
         guard width > 0, height > 0 else { return nil }

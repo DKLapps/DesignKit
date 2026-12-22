@@ -16,7 +16,13 @@ rainbow, the swarm runs behind the glass, larger where it is far and pressed at 
 dents it and the lights come to the finger, a tap sends a ripple, a coin falls in and the swarm
 draws ₸.
 
-The owner chose it on 2026-12-22 among four bodies, then among two kinds of glass, on a web page.
+The owner chose it on 2026-12-22 among four bodies, then among two kinds of glass, on a web page,
+and the same day three skins on the same base, each clearly another thing:
+
+- **Aquarium**: a round bowl with Ten's face on the glass. The water sloshes, a goldfish swims
+  under the face, comes to a finger and chases the coin down; up to four coins stay on the sand.
+- **Slime**: a heavy dome of jelly that has run over the floor. The coin sinks in and melts.
+- **Spark**: a living flame with no glass. Its height is the mood's; the coin burns.
 
 ## How the probe is built
 
@@ -25,7 +31,10 @@ The owner chose it on 2026-12-22 among four bodies, then among two kinds of glas
 - `DropShader`: the Metal source. One pass for the glass (a sphere marched as a soft distance
   field, up to 30 steps, three refracted rays, seven lights), one draw of point sprites for the
   swarm. Compiled on the device, so the apps' `.metallib` stays as it is.
-- `DropModel`: the springs, the moods, the swarm; the same numbers as the web page.
+- `TankShader`, `SlimeShader`, `SparkShader`: a skin's own shape and material; everything else of
+  the source is shared, and each skin compiles by itself at its first use.
+- `DropModel`: the springs, the moods, the swarm; the same numbers as the web page. `DropSkin`:
+  what differs between the bodies. `DropWater`: the bowl's water, fish and coins.
 - `DropFace`: today's face, copied from `ParticleCreatureFace` because it is internal, drawn as
   vectors over the glass so it is sharp at any resolution of the body.
 - `DropRenderer`, `DropView`: an `MTKView` with a clear layer, as the trophies have.
@@ -49,13 +58,16 @@ few milliseconds at a steady 60 are not a warning by themselves; more than 8 ms 
 Cheaper, in this order: the glass at 1.5x, 30 frames at rest, one ray instead of three, half the
 swarm.
 
+The skins are measured the same way. By a count of the work a pixel takes, against the Drop: the
+Aquarium about 1.2, the Spark 1.6, the Slime 1.9.
+
 ## After
 
 If it goes: a component with a skin (`ParticleCreature`'s moods and API, the drop as its body),
-the shader in `Shaders/`, the original face, and the sizes of the app as still pictures. The owner
-wants more skins on the same base (2026-12-22): a spark that is clearly another thing, a jelly
-slime, a round aquarium with a fish.
+the shader in `Shaders/`, the original face, and the sizes of the app as still pictures. The skins
+that pass follow it, the Aquarium first.
 
 ## Open questions
 
-- The owner's numbers and impression from the phone.
+- The owner's numbers and impression from the phone, for each body.
+- How the Aquarium goes with a savings goal, and what it shows without one.
