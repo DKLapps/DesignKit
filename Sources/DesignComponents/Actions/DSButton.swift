@@ -27,7 +27,7 @@ import DesignSupport
 /// - `role`: `.normal` (the accent), `.destructive` (red), `.neutral` (primary text colour).
 /// - `size`: `.large`, `.medium`, `.small` (the system `controlSize`).
 /// - `iconPlacement: .top` draws a tile: the symbol in a Liquid Glass circle with a two-line
-///   title under it, in the width it is given (actions under a detail screen's hero; vNext).
+///   title under it, in the width it is given (actions under a detail screen's hero; 9.16.0).
 /// - `isLoading` swaps the label for a spinner in the same width and blocks taps.
 ///
 /// The label takes the font around it, like a SwiftUI `Button`. A press plays a light haptic,
@@ -163,7 +163,7 @@ public struct DSButton: View {
 
     // MARK: - Tile
 
-    /// A Liquid Glass circle with the symbol and the title under it (vNext; a rounded tile with
+    /// A Liquid Glass circle with the symbol and the title under it (9.16.0; a rounded tile with
     /// the title inside before): the actions under a detail screen's hero.
     private var tile: some View {
         VStack(spacing: AppSpacing.xs) {
@@ -243,7 +243,7 @@ private struct DSButtonShapeModifier: ViewModifier {
     }
 }
 
-/// The tile's circle (vNext).
+/// The tile's circle (9.16.0).
 public enum DSButtonMetrics {
     /// The diameter of a `.top` button's glass circle.
     public static let tileCircle: CGFloat = AppIconSize.Tile.xl

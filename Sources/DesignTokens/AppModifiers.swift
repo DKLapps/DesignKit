@@ -79,7 +79,7 @@ public extension View {
 }
 
 /// The card behind `cardStyle()`: Liquid Glass, or the translucent layer of `SurfaceStyle.fill`
-/// (vNext; an opaque grey from 8.12.0), or that layer over a blur under `.frosted`.
+/// (9.16.0; an opaque grey from 8.12.0), or that layer over a blur under `.frosted`.
 private struct CardSurface: ViewModifier {
     let radius: CGFloat
     @Environment(\.surfaceStyle) private var surface
@@ -91,7 +91,7 @@ private struct CardSurface: ViewModifier {
         content
             // The content lies on the card: its knockouts take the card's colour (8.20.0).
             .environment(\.isOnCard, true)
-            // One layer more under the content, for its knockouts (vNext).
+            // One layer more under the content, for its knockouts (9.16.0).
             .environment(\.cardDepth, depth + 1)
             // A card inside a frosted one is drawn as usual (8.28.0).
             .environment(\.isCardFrosted, false)
@@ -109,7 +109,7 @@ private struct CardSurface: ViewModifier {
                     case .glass:
                         Color.clear.glassEffect(.regular, in: .rect(cornerRadius: radius))
                     case .fill, .frosted:
-                        // A translucent layer (vNext): a card in a card is a step further from
+                        // A translucent layer (9.16.0): a card in a card is a step further from
                         // the page on its own, in light and in dark, in a sheet too.
                         Color.clear.background(FillLayer.color, in: .rect(cornerRadius: radius))
                     }

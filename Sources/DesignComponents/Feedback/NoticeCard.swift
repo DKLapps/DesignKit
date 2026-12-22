@@ -112,7 +112,7 @@ public struct NoticeCard<Leading: View>: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let onHide {
-                    // A small cross (vNext) in a tap area of its own size.
+                    // A small cross (9.16.0) in a tap area of its own size.
                     Button(action: onHide) {
                         Icon("xmark", size: AppIconSize.xs, scalesWithText: false)
                             .fontWeight(.semibold)
@@ -136,7 +136,7 @@ public struct NoticeCard<Leading: View>: View {
     @ViewBuilder
     private var primaryButton: some View {
         if let actionTitle, let action {
-            // A small capsule button (vNext; a flat one before).
+            // A small capsule button (9.16.0; a flat one before).
             DSButton(actionTitle, systemImage: actionSystemImage, appearance: .primary, size: .small, shape: .capsule, action: action)
         }
     }

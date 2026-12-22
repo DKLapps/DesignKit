@@ -26,7 +26,7 @@ public enum SurfaceStyle: Hashable, Sendable {
     /// `AppColors.Background.container` / `.containerStrong`. Platina's and Dalada's look. (Named
     /// `.solid` from 9.0.0, so "fill" means one thing.)
     case fill
-    /// Frosted (vNext): the grey of `.fill` made translucent over a blur of what lies behind the
+    /// Frosted (9.16.0): the grey of `.fill` made translucent over a blur of what lies behind the
     /// card, the look `.heroFoot()` gives its card. On the plain page it reads as `.fill`; over a
     /// picture, a gradient or an aurora the colours show through, softened. Everything inside
     /// the card follows `.fill` (translucent containers, grey knockouts).
@@ -34,7 +34,7 @@ public enum SurfaceStyle: Hashable, Sendable {
 }
 
 public extension SurfaceStyle {
-    /// Whether the surface is a grey of its own, `.fill` or `.frosted` (vNext), rather than glass:
+    /// Whether the surface is a grey of its own, `.fill` or `.frosted` (9.16.0), rather than glass:
     /// the containers on it turn translucent and its knockouts take the card's grey.
     var isGrey: Bool { self != .glass }
 }
@@ -95,12 +95,12 @@ extension EnvironmentValues {
     /// over a blur of what lies behind it (`CardFrost`), whatever the app's `SurfaceStyle`. The
     /// card clears it for its own content, so a card inside it is drawn as usual.
     @Entry package var isCardFrosted = false
-    /// How many `cardStyle()` cards lie under the view (vNext): under `.fill` each is a
+    /// How many `cardStyle()` cards lie under the view (9.16.0): under `.fill` each is a
     /// translucent layer (`FillLayer`), and a knockout takes the page with that many layers on it.
     @Entry package var cardDepth = 0
 }
 
-/// The card of `SurfaceStyle.fill` (vNext): a translucent layer, darker than what it lies on in
+/// The card of `SurfaceStyle.fill` (9.16.0): a translucent layer, darker than what it lies on in
 /// light and lighter in dark, so every level reads on the one under it: a card on the page, a
 /// card in a card, a card in a sheet. On the white page it reads `#F1F1F2`, on black `#1C1C1F`.
 package enum FillLayer {
@@ -150,7 +150,7 @@ package extension View {
 public extension EnvironmentValues {
     /// The opaque colour of the surface a view lies on (8.20.0): the page's
     /// (`AppColors.Background.page`), or, inside `cardStyle()` cards under `SurfaceStyle.fill`,
-    /// the page under as many translucent `FillLayer`s as there are cards (vNext).
+    /// the page under as many translucent `FillLayer`s as there are cards (9.16.0).
     /// On a glass card it stays the page's colour, which the glass lets through.
     ///
     /// For a ring or a disc that cuts a shape out of whatever lies under it: the ring between
