@@ -56,4 +56,18 @@ public enum DesignKitTheme {
     /// }
     /// ```
     nonisolated(unsafe) public static var symbols: SymbolSet = .phosphor
+
+    /// How much larger every `AppTypography` style is on a Mac running the iPad app (vNext):
+    /// `1` (the default) keeps a phone's sizes, which the Mac draws at 77 %, so an 18 pt body
+    /// reads as 14 pt; `1.25` gives a body of about 17 pt on the Mac's screen. A phone and an
+    /// iPad never read it (an iPad grows by `.largeScreenTypeSize()`).
+    ///
+    /// Set it once, next to the accent:
+    /// ```swift
+    /// init() {
+    ///     DesignKitTheme.accent = .teal
+    ///     DesignKitTheme.macTextScale = 1.25
+    /// }
+    /// ```
+    nonisolated(unsafe) public static var macTextScale: CGFloat = 1
 }
