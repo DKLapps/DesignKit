@@ -41,11 +41,20 @@ struct TrophyModelGeometryTests {
         }
     }
 
+    @Test func theOrbIsWellFormedAndFitsItsBox() {
+        for mesh in [TrophyModelGeometry.orbMetal(), TrophyModelGeometry.orbGlass(), TrophyModelGeometry.orbSymbol()] {
+            checkWellFormed(mesh)
+            #expect(fitsTheBox(mesh))
+        }
+    }
+
     /// The owner's limit (2026-12-17): about 10 000 triangles a cup, 3 000 to 5 000 a coin.
     @Test func theObjectsAreLight() {
         let cup = TrophyModelGeometry.parts(of: .cup).values.map(\.triangleCount).reduce(0, +)
         let coin = TrophyModelGeometry.parts(of: .coin).values.map(\.triangleCount).reduce(0, +)
+        let orb = TrophyModelGeometry.parts(of: .orb).values.map(\.triangleCount).reduce(0, +)
         #expect(cup <= 12_000)
+        #expect(orb <= 10_000)
         #expect(coin <= 5_000)
     }
 
@@ -102,7 +111,7 @@ struct TrophyModelGeometryTests {
 
     /// The still pictures (`TrophyStillRenderer`): the object in the middle, clear round it,
     /// lit metal rather than black.
-    @Test(arguments: [TrophyModel.Kind.coin, .cup])
+    @Test(arguments: [TrophyModel.Kind.coin, .cup, .orb])
     func aStillShowsTheObjectOnClear(kind: TrophyModel.Kind) {
         let look = TrophyStillLook(metal: [0.9, 0.65, 0.2], struck: [0.3, 0.2, 0.05], lacquer: [0.03, 0.03, 0.04],
                                    roughness: 0.2)

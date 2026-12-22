@@ -78,7 +78,7 @@ struct ShaderLibraryTests {
         try await shader.compile(as: .layerEffect)
     }
 
-    @Test("The live 3D medal and cup draw on a clear background", arguments: [TrophyModel.Kind.coin, .cup])
+    @Test("The live 3D medal and cup draw on a clear background", arguments: [TrophyModel.Kind.coin, .cup, .orb])
     func trophyDrawsOnClear(kind: TrophyModel.Kind) async throws {
         let renderer = try #require(TrophyLiveRenderer.shared)
         let scene = try #require(await TrophyModelScene.live(kind: kind, tier: .gold, systemImage: "star.fill"))

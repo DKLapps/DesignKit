@@ -3,8 +3,8 @@
 //  DesignKit
 //
 //  The hero of an unlock (the wow plan's third direction, docs/plans/2026-12-14-wow-ui.md; like
-//  QUITTR, Numo and Finch): a metal medal that spins in from the depth, lands with a beat and a
-//  sweep of light, then floats under the phone's tilt in front of slowly turning rays. Its tier
+//  QUITTR, Numo and Finch): a metal medal that spins in from the depth, lands with a beat, then
+//  floats under the phone's tilt in front of slowly turning rays. Its tier
 //  sets the metal and the light: bronze, silver, gold, platinum (polished gold and platinum
 //  catch the light most). Made for `MomentOverlay`'s hero slot, which dims the screen, brings the title and the
 //  button, and closes it.
@@ -145,7 +145,6 @@ public struct UnlockMedal: View {
                 .scaleEffect(isLanded ? 1 : UnlockMedalMetrics.startScale)
                 .opacity(isLanded ? 1 : 0)
                 .offset(y: lift)
-                .shine(trigger: landed, in: Circle())
         }
         .frame(width: size * (isLive ? UnlockMedalMetrics.lightScale : 1),
                height: size * (isLive ? UnlockMedalMetrics.lightScale : 1))
