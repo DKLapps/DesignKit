@@ -17,6 +17,19 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.16.2 - 2026-12-22
+
+An experiment in the Gallery: Ten as a drop of glass and three skins, to look at, touch and measure
+on a phone.
+The package is as it was.
+[#192](https://github.com/DKLapps/DesignKit/pull/192)
+
+### Gallery and tooling
+
+- Glass Ten, a new Experiments section on the home screen: a drop of clear glass with soft lights and Ten's swarm inside and today's eyes, drawn in Metal, with the moods, a touch, a turn and a coin; beside today's `ParticleCreature`, on a light and a dark page, and at 64, 48 and 24 pt.
+- Its skins: an aquarium with a goldfish that comes to a finger and coins that stay on the sand, a slime that swallows the coin, a flame as high as the mood. One face, moods and touch for all.
+- It shows what each body costs: frames a second, the GPU's time a frame, the processor, heat and battery, live and over a run of 1 to 10 minutes whose numbers can be copied, with switches that make it cheaper.
+
 ## 9.16.1 - 2026-12-22
 
 The buttons of `cardListToolbar` read as words in an app whose catalog lacks their keys.
