@@ -170,7 +170,7 @@ private struct PaymentCardPage: View {
             ],
             anatomy: [
                 "Title: the card's or account's name, top left (`title:`)",
-                "State badge, optional: “Frozen” or “Locked”, top right (`state:`)",
+                "State: frost and a “Frozen” badge, or a lock over a dimmed card (`state:`)",
                 "Chip: the contact plate",
                 "Digits: “•••• 4417” (`lastDigits:`)",
                 "Network, optional: bottom right (`network:`)",

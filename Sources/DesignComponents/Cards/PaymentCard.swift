@@ -3,8 +3,8 @@
 //  DesignKit
 //
 //  A bank card drawn as the object itself (vNext): its art, a chip, the last digits and the
-//  network, a light band that slides as the phone tilts, and its states: frozen (frost over a
-//  paler card, a snowflake), locked (dimmed, a lock) and revealed (it turns over to its
+//  network, a light band that slides as the phone tilts, and its states: frozen (frost ferns grow
+//  in from the edges of a paler card), locked (dimmed, a lock) and revealed (it turns over to its
 //  number, expiry and code). What the card's buttons do (freeze, reveal after Face ID) stays
 //  in the app; the card only shows the state it is given.
 //
@@ -17,7 +17,7 @@ import DesignSupport
 public enum PaymentCardState: Hashable, Sendable {
     /// In use.
     case active
-    /// Frozen for a while: frost over a paler card and a snowflake.
+    /// Frozen for a while: frost from the edges of a paler card and a "Frozen" badge.
     case frozen
     /// Blocked: the card dimmed under a lock.
     case locked
@@ -128,14 +128,19 @@ public struct PaymentCard<Art: View>: View {
                 .saturation(state == .frozen ? PaymentCardMetrics.frozenSaturation : 1)
             PaymentCardSheen(isEnabled: followsTilt && allowsMotion)
                 .clipShape(shape)
+            // Under the text: a frozen card is still read.
+            if state == .frozen {
+                PaymentCardFrost()
+                    .transition(allowsMotion ? AnyTransition(PaymentCardFrostGrowth(shape: shape)) : .opacity)
+            }
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
                     Text(title)
                         .font(AppTypography.bodyEmphasis)
                         .lineLimit(1)
                     Spacer(minLength: AppSpacing.sm)
-                    if state != .active {
-                        stateBadge
+                    if state == .frozen {
+                        frozenBadge
                             .transition(.opacity.combined(with: .scale(scale: 0.8)))
                     }
                 }
@@ -156,12 +161,9 @@ public struct PaymentCard<Art: View>: View {
                 }
             }
             .foregroundStyle(AppColors.Text.primaryOnDark)
+            .shadow(color: .black.opacity(state == .frozen ? PaymentCardMetrics.frozenTextShadow : 0), radius: 2)
             .padding(AppSpacing.lg)
 
-            if state == .frozen {
-                PaymentCardFrost(shape: shape)
-                    .transition(.opacity.combined(with: .scale(scale: PaymentCardMetrics.frostEntryScale)))
-            }
             if state == .locked {
                 PaymentCardLock(shape: shape)
                     .transition(.opacity)
@@ -184,11 +186,11 @@ public struct PaymentCard<Art: View>: View {
         }
     }
 
-    private var stateBadge: some View {
+    private var frozenBadge: some View {
         HStack(spacing: AppSpacing.xs) {
-            Icon(state == .frozen ? "snowflake" : "lock.fill", size: AppIconSize.sm,
+            Icon("snowflake", size: AppIconSize.sm,
                  tint: .monochrome(AppColors.Text.primaryOnDark))
-            Text(state == .frozen ? Self.frozenText : Self.lockedText)
+            Text(Self.frozenText)
                 .font(AppTypography.caption)
         }
         .padding(.horizontal, AppSpacing.sm)
@@ -228,6 +230,7 @@ public struct PaymentCard<Art: View>: View {
             .foregroundStyle(AppColors.Text.primaryOnDark)
             .padding(AppSpacing.lg)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .privacySensitive()
         }
         .clipShape(shape)
         .overlay(shape.strokeBorder(AppColors.Border.onDark, lineWidth: 1))
@@ -296,8 +299,12 @@ public enum PaymentCardMetrics {
     static let shadowRadius: CGFloat = 16
     static let shadowY: CGFloat = 8
     static let gradientDarkening: Double = 0.35
-    static let frozenSaturation: Double = 0.3
-    static let frostEntryScale: CGFloat = 1.06
+    static let frozenSaturation: Double = 0.5
+    static let frozenTextShadow: Double = 0.35
+    /// How long the frost takes to grow in from the edges.
+    static let frostGrowth: Double = 0.8
+    /// The width the frost is drawn for; it scales with the card.
+    static let frostWidth: CGFloat = 360
     static let chipSize = CGSize(width: 40, height: 30)
     static let sheenOpacity: Double = 0.22
     /// How far the light band travels at full tilt, as a share of the card's width.
@@ -458,51 +465,112 @@ final class PaymentCardTiltModel: ObservableObject {
     }
 }
 
-/// Frost from the card's edges and a snowflake in the middle.
-private struct PaymentCardFrost<S: Shape>: View {
-    let shape: S
-
+/// Frost on the card: a pale rim and ice ferns growing in from the edges.
+private struct PaymentCardFrost: View {
     var body: some View {
-        ZStack {
-            Rectangle().fill(.ultraThinMaterial)
-                .opacity(0.55)
-            RadialGradient(colors: [.white.opacity(0.05), .white.opacity(0.5)],
-                           center: .center, startRadius: 20, endRadius: 260)
-            Canvas { context, size in
-                // A scatter of ice crystals, the same each time.
-                var seed: UInt64 = 0x9E37_79B9
-                for _ in 0..<70 {
-                    seed = seed &* 6364136223846793005 &+ 1442695040888963407
-                    let x = CGFloat(seed >> 40 & 0xFFFF) / 65535 * size.width
-                    seed = seed &* 6364136223846793005 &+ 1442695040888963407
-                    let y = CGFloat(seed >> 40 & 0xFFFF) / 65535 * size.height
-                    seed = seed &* 6364136223846793005 &+ 1442695040888963407
-                    let length = 3 + CGFloat(seed >> 40 & 0xFF) / 255 * 7
-                    var star = Path()
-                    for spoke in 0..<3 {
-                        let angle = Double(spoke) * .pi / 3
-                        let dx = CGFloat(cos(angle)) * length
-                        let dy = CGFloat(sin(angle)) * length
-                        star.move(to: CGPoint(x: x - dx, y: y - dy))
-                        star.addLine(to: CGPoint(x: x + dx, y: y + dy))
-                    }
-                    // Fainter towards the middle, where the snowflake sits.
-                    let dx = (x - size.width / 2) / size.width
-                    let dy = (y - size.height / 2) / size.height
-                    let edge = min(1, sqrt(dx * dx + dy * dy) * 2.2)
-                    context.stroke(star, with: .color(.white.opacity(0.15 + 0.45 * edge)), lineWidth: 1)
-                }
+        Canvas { context, size in
+            let ice = Color(.sRGB, red: 0.92, green: 0.96, blue: 1)
+            let scale = size.width / PaymentCardMetrics.frostWidth
+            let ferns = PaymentCardFrostGeometry.ferns(in: size)
+            context.drawLayer { rim in
+                rim.addFilter(.blur(radius: 16 * scale))
+                rim.stroke(Path(CGRect(origin: .zero, size: size)), with: .color(ice.opacity(0.4)),
+                           lineWidth: 40 * scale)
             }
-            Circle()
-                .fill(.ultraThinMaterial)
-                .frame(width: PaymentCardMetrics.badgeDiameter, height: PaymentCardMetrics.badgeDiameter)
-                .overlay {
-                    Icon("snowflake", size: AppIconSize.lg, tint: .monochrome(.white), scalesWithText: false)
-                }
+            context.drawLayer { glow in
+                glow.addFilter(.blur(radius: 2.5 * scale))
+                glow.stroke(ferns.twigs, with: .color(ice.opacity(0.4)), lineWidth: 1.2 * scale)
+            }
+            context.stroke(ferns.twigs, with: .color(.white.opacity(0.26)), lineWidth: 0.5 * scale)
+            context.stroke(ferns.stems, with: .color(.white.opacity(0.42)), lineWidth: 0.75 * scale)
         }
-        .clipShape(shape)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// The frost grows in from the card's edges, and melts back to them.
+private struct PaymentCardFrostGrowth<S: Shape>: Transition {
+    let shape: S
+
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content
+            .mask {
+                GeometryReader { proxy in
+                    // Centred on the edge: half of the width reaches inwards, past the middle.
+                    shape
+                        .stroke(.black, lineWidth: phase.isIdentity ? proxy.size.height * 1.3 : 0)
+                        .blur(radius: 8)
+                }
+            }
+            .opacity(phase.isIdentity ? 1 : 0)
+            .animation(.easeOut(duration: PaymentCardMetrics.frostGrowth), value: phase.isIdentity)
+    }
+}
+
+/// Ice ferns from a rectangle's edges: a bending stem, branches at 60° each side that shorten
+/// towards its tip, twigs along the longer branches. The same each time.
+enum PaymentCardFrostGeometry {
+    static let count = 64
+
+    static func ferns(in size: CGSize) -> (stems: Path, twigs: Path) {
+        var stems = Path()
+        var twigs = Path()
+        guard size.width > 0, size.height > 0 else { return (stems, twigs) }
+        var state: UInt64 = 0x9E37_79B9_7F4A_7C15
+        func random(_ low: CGFloat, _ high: CGFloat) -> CGFloat {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return low + (high - low) * CGFloat((state >> 40) & 0xFFFF) / 65_535
+        }
+        func moved(_ point: CGPoint, _ angle: CGFloat, _ length: CGFloat) -> CGPoint {
+            CGPoint(x: point.x + cos(angle) * length, y: point.y + sin(angle) * length)
+        }
+        let (width, height) = (size.width, size.height)
+        let scale = width / PaymentCardMetrics.frostWidth
+        let step = 3.4 * scale
+        for index in 0..<count {
+            let distance = (CGFloat(index) + random(0.1, 0.9)) / CGFloat(count) * 2 * (width + height)
+            var point: CGPoint
+            var angle: CGFloat
+            if distance < width {
+                point = CGPoint(x: distance, y: 0)
+                angle = .pi / 2
+            } else if distance < width + height {
+                point = CGPoint(x: width, y: distance - width)
+                angle = .pi
+            } else if distance < 2 * width + height {
+                point = CGPoint(x: 2 * width + height - distance, y: height)
+                angle = -.pi / 2
+            } else {
+                point = CGPoint(x: 0, y: 2 * (width + height) - distance)
+                angle = 0
+            }
+            angle += random(-0.9, 0.9)
+            let length = (14 + 82 * pow(random(0, 1), 1.8)) * scale
+            let bend = random(-0.012, 0.012)
+            var grown: CGFloat = 0
+            stems.move(to: point)
+            while grown < length {
+                point = moved(point, angle, step)
+                stems.addLine(to: point)
+                let reach = (1 - grown / length) * length * 0.3
+                for side in [CGFloat(-1), 1] {
+                    let branchAngle = angle + side * .pi / 3
+                    let branch = reach * random(0.65, 1)
+                    twigs.move(to: point)
+                    twigs.addLine(to: moved(point, branchAngle, branch))
+                    guard branch > 7 * scale else { continue }
+                    for share in [CGFloat(0.4), 0.68] {
+                        let fork = moved(point, branchAngle, branch * share)
+                        twigs.move(to: fork)
+                        twigs.addLine(to: moved(fork, angle, branch * (1 - share) * 0.5))
+                    }
+                }
+                angle += bend
+                grown += step
+            }
+        }
+        return (stems, twigs)
     }
 }
 
@@ -535,7 +603,7 @@ public struct PaymentCardSkeleton: View {
 
     public var body: some View {
         RoundedRectangle(cornerRadius: PaymentCardMetrics.cornerRadius, style: .continuous)
-            .fill(Skeleton.fill)
+            .fill(AppColors.Background.card)
             .overlay(alignment: .topLeading) {
                 VStack(alignment: .leading, spacing: 0) {
                     SkeletonText(AppTypography.bodyEmphasis, width: 120)

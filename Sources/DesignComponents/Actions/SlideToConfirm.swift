@@ -34,7 +34,8 @@ public struct SlideToConfirm: View {
     @Environment(\.layoutDirection) private var layoutDirection
     /// How far the handle is pulled, 0…1.
     @State private var progress: CGFloat = 0
-    @State private var isDragging = false
+    /// Goes back to false by itself, also when a scroll takes the touch away.
+    @GestureState private var isDragging = false
     @State private var width: CGFloat = 0
 
     /// - Parameters:
@@ -65,7 +66,7 @@ public struct SlideToConfirm: View {
     public var body: some View {
         ZStack(alignment: .leading) {
             Capsule()
-                .fill(AppColors.Background.fillOnLight)
+                .fill(AppColors.Background.container)
                 .overlay(Capsule().strokeBorder(AppColors.Border.normal, lineWidth: 1))
 
             // The filled part behind the handle.
@@ -93,6 +94,10 @@ public struct SlideToConfirm: View {
         .opacity(isEnabled ? 1 : SlideToConfirmMetrics.disabledOpacity)
         .hapticCue(.tap, trigger: isDragging) { _, dragging in dragging }
         .hapticCue(.confirm, trigger: isConfirmed) { _, confirmed in confirmed }
+        .onChange(of: isDragging) { _, dragging in
+            guard !dragging, !isConfirmed else { return }
+            withAnimation(AppAnimation.motion(AppAnimation.bouncy, reduceMotion: !allowsMotion)) { progress = 0 }
+        }
         .onChange(of: isConfirmed) { _, confirmed in
             if !confirmed {
                 withAnimation(AppAnimation.motion(AppAnimation.smooth, reduceMotion: !allowsMotion)) { progress = 0 }
@@ -130,29 +135,30 @@ public struct SlideToConfirm: View {
                     .contentTransition(.symbolEffect(.replace))
             }
             .scaleEffect(isDragging ? SlideToConfirmMetrics.pressedScale : 1)
+            .animation(AppAnimation.snappy, value: isDragging)
             .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
     }
 
     private var drag: some Gesture {
-        DragGesture(minimumDistance: 0)
+        DragGesture(minimumDistance: 0, coordinateSpace: .global)
+            .updating($isDragging) { _, dragging, _ in dragging = true }
             .onChanged { value in
-                guard isEnabled, !isConfirmed, travel > 0 else { return }
-                if !isDragging {
-                    withAnimation(AppAnimation.snappy) { isDragging = true }
-                }
-                progress = min(max(value.translation.width / travel, 0), 1)
+                guard isEnabled, !isConfirmed else { return }
+                progress = pulled(value.translation)
             }
             .onEnded { value in
-                guard isEnabled, !isConfirmed, travel > 0 else { return }
-                withAnimation(AppAnimation.snappy) { isDragging = false }
-                // A quick flick that would carry past the end counts too.
-                let projected = value.predictedEndTranslation.width / travel
-                if progress >= SlideToConfirmMetrics.threshold || projected >= 1.2 {
+                guard isEnabled, !isConfirmed else { return }
+                // A quick flick that would carry past the end counts too. Let go early, the
+                // handle goes back as `isDragging` falls.
+                if pulled(value.translation) >= SlideToConfirmMetrics.threshold
+                    || value.predictedEndTranslation.width >= travel * SlideToConfirmMetrics.flick, travel > 0 {
                     confirm()
-                } else {
-                    withAnimation(AppAnimation.motion(AppAnimation.bouncy, reduceMotion: !allowsMotion)) { progress = 0 }
                 }
             }
+    }
+
+    private func pulled(_ translation: CGSize) -> CGFloat {
+        travel > 0 ? min(max(translation.width / travel, 0), 1) : 0
     }
 
     private func confirm() {
@@ -169,6 +175,8 @@ public enum SlideToConfirmMetrics {
     static let inset: CGFloat = (height - handle) / 2
     /// How far the handle must be pulled to confirm on release.
     static let threshold: CGFloat = 0.9
+    /// How far past the track a flick must be heading to confirm.
+    static let flick: CGFloat = 1.2
     static let fillOpacity: Double = 0.18
     static let fadeRate: CGFloat = 1.6
     static let pressedScale: CGFloat = 0.94

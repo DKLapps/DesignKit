@@ -6,7 +6,7 @@
 //
 
 import Testing
-import CoreGraphics
+import SwiftUI
 @testable import DesignComponents
 
 @Suite("SpendPace")
@@ -77,5 +77,29 @@ struct PaymentCardFormatTests {
         #expect(PaymentCardFormat.grouped("4400 4302-1234 4417") == "4400 4302 1234 4417")
         #expect(PaymentCardFormat.grouped("374245455400126") == "3742 4545 5400 126")
         #expect(PaymentCardFormat.grouped("—") == "—")
+    }
+}
+
+@Suite("PaymentCard frost")
+struct PaymentCardFrostTests {
+    @Test func theFrostIsTheSameEachTimeAndLeavesTheMiddleClear() {
+        let size = CGSize(width: 360, height: 227)
+        let first = PaymentCardFrostGeometry.ferns(in: size)
+        #expect(first.stems == PaymentCardFrostGeometry.ferns(in: size).stems)
+        #expect(!first.stems.isEmpty && !first.twigs.isEmpty)
+        // The middle of the card, where nothing is written, stays clear of stems.
+        let middle = CGRect(x: 150, y: 95, width: 60, height: 36)
+        var points: [CGPoint] = []
+        first.stems.forEach { element in
+            switch element {
+            case .move(let point), .line(let point): points.append(point)
+            default: break
+            }
+        }
+        #expect(!points.contains { middle.contains($0) })
+    }
+
+    @Test func aCardWithNoSizeHasNoFrost() {
+        #expect(PaymentCardFrostGeometry.ferns(in: .zero).stems.isEmpty)
     }
 }

@@ -2292,9 +2292,9 @@ A bank card drawn as the object itself, ID-1 proportions (85.6 × 54), `AppRadiu
 of `tint:` (darker to the lower right) under DesignKit's soft arcs, or the app's `art:`; the title
 top left, a contact chip, "•••• 4417" and the network (`network:`, set in italic) at the bottom. A
 band of light slides across it as the phone tilts (the creatures' shared motion reading,
-`followsTilt:`; still under Reduce Motion). `state:` `.frozen` pales the card and lays frost over
-it from the edges with a snowflake in the middle and a "Frozen" badge; `.locked` dims it under a
-lock with a "Locked" badge; each change plays `HapticCue.tick`. With `details:` and `isRevealed:`
+`followsTilt:`; still under Reduce Motion). `state:` `.frozen` pales the card, frost ferns
+grow in from its edges under the text (0.8 s; a fade under Reduce Motion) and a "Frozen" badge
+shows; `.locked` dims it under a lock; each change plays `HapticCue.tick`. With `details:` and `isRevealed:`
 the card turns over about its vertical axis (`AppAnimation.expressive`) to the number in groups of
 four, the expiry and the code, all selectable; no turn under Reduce Motion. The app decides when:
 after Face ID, and back when the screen goes. One VoiceOver element: the title, "Card ending in

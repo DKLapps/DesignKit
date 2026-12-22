@@ -111,6 +111,11 @@ public struct SpendPaceChart: View {
 
     private var allowsMotion: Bool { !reduceMotion && designKitMotion }
 
+    /// Left a day without the cents once they no longer matter, rounded down: never more than is left.
+    private var perDay: Double {
+        pace.perDay >= SpendPaceMetrics.wholeAmounts ? pace.perDay.rounded(.down) : pace.perDay
+    }
+
     private var lineColor: Color {
         switch pace.status {
         case .onTrack: DesignKitTheme.accent
@@ -155,7 +160,7 @@ public struct SpendPaceChart: View {
                     .font(AppTypography.bodySmall)
                     .foregroundStyle(AppColors.Text.secondary)
             }
-            HStack(spacing: AppSpacing.xxs) {
+            HStack(spacing: AppSpacing.xs) {
                 Text(Self.ofLimitText)
                 FormattedAmountText(amount: pace.limit, currency: currency, fontSize: AppTypography.caption,
                                     fontWeight: .regular, color: AppColors.Text.secondary)
@@ -215,14 +220,14 @@ public struct SpendPaceChart: View {
             if pace.status == .over {
                 Text(Self.overLimitText)
             } else {
-                HStack(spacing: AppSpacing.xxs) {
-                    FormattedAmountText(amount: pace.perDay, currency: currency, fontSize: AppTypography.caption,
+                HStack(spacing: AppSpacing.xs) {
+                    FormattedAmountText(amount: perDay, currency: currency, fontSize: AppTypography.caption,
                                         color: AppColors.Text.primary)
                     Text(Self.perDayText)
                 }
             }
             Spacer(minLength: AppSpacing.sm)
-            Text(String(format: Self.daysLeftText, pace.daysLeft))
+            Text(Self.daysLeftText(pace.daysLeft))
         }
         .font(AppTypography.caption)
         .foregroundStyle(AppColors.Text.secondary)
@@ -239,9 +244,9 @@ public struct SpendPaceChart: View {
         case .over: parts.append(Self.overLimitText)
         }
         if pace.status != .over {
-            parts.append("\(Formatting.formatCurrency(pace.perDay, currency: currency)) \(Self.perDayText)")
+            parts.append("\(Formatting.formatCurrency(perDay, currency: currency)) \(Self.perDayText)")
         }
-        parts.append(String(format: Self.daysLeftText, pace.daysLeft))
+        parts.append(Self.daysLeftText(pace.daysLeft))
         return parts.joined(separator: ", ")
     }
 
@@ -249,7 +254,9 @@ public struct SpendPaceChart: View {
     static var overText: String { String(localized: "spendPace.over", defaultValue: "over") }
     static var ofLimitText: String { String(localized: "spendPace.ofLimit", defaultValue: "of") }
     static var perDayText: String { String(localized: "spendPace.perDay", defaultValue: "a day") }
-    static var daysLeftText: String { String(localized: "spendPace.daysLeft", defaultValue: "%lld days left") }
+    static func daysLeftText(_ days: Int) -> String {
+        String(localized: "spendPace.daysLeft \(days)", defaultValue: "\(days) days left")
+    }
     static var onTrackText: String { String(localized: "spendPace.onTrack", defaultValue: "On track") }
     static var tooFastText: String { String(localized: "spendPace.tooFast", defaultValue: "Spending too fast") }
     static var overLimitText: String { String(localized: "spendPace.overLimit", defaultValue: "Over the limit") }
@@ -257,6 +264,8 @@ public struct SpendPaceChart: View {
 
 public enum SpendPaceMetrics {
     public static let chartHeight: CGFloat = 140
+    /// From this amount a day's share shows no cents.
+    static let wholeAmounts: Double = 100
     static let lineWidth: CGFloat = 2.5
     static let idealWidth: CGFloat = 1.5
     static let dash: [CGFloat] = [4, 4]
