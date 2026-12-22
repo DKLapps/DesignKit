@@ -301,49 +301,104 @@ private struct OnboardingPagePage: View {
 
 private struct OnboardingPageContainerPage: View {
     @State private var isPresented = false
+    @State private var content: OnboardingStepSample.Content = .list
 
     var body: some View {
         ComponentPage(
             name: "OnboardingPageContainer",
             summary: "Tenra's onboarding step: the step indicator, a title, content, Continue and Skip.",
             apps: [.tenra],
-            code: stepCode
+            notes: [
+                "Put it in a NavigationStack: the step indicator and Skip are toolbar items.",
+                "The content sits at the top of the screen and pads itself; a long one scrolls under the title.",
+            ],
+            code: stepCode,
+            cases: stepCases
         ) {
             PresentButton(title: "Show a step") { isPresented = true }
                 .fullScreenCover(isPresented: $isPresented) {
-                    OnboardingPageContainer(
-                        progressStep: 1,
-                        title: "Main currency",
-                        subtitle: "Totals and charts are shown in it. You can change it later.",
-                        primaryButtonTitle: "Continue",
-                        onPrimaryTap: { isPresented = false },
-                        onSkip: { isPresented = false }
-                    ) {
-                        FlowLayout {
-                            ForEach(["KZT", "USD", "EUR", "RUB"], id: \.self) {
-                                Badge($0, color: AppColors.accent)
-                            }
-                        }
-                    }
+                    OnboardingStepSample(content: content) { isPresented = false }
                 }
+        } controls: {
+            ChoiceControl("Content", selection: $content, options: [("List", .list), ("Chips", .chips)])
         }
     }
 
     /// The step in its cover; `next()` and `skip()` are the app's flow.
     private var stepCode: String {
-        let badge = SwiftCode.indent("Badge($0, color: AppColors.accent)")
-        let badges: String = "ForEach([\"KZT\", \"USD\", \"EUR\", \"RUB\"], id: \\.self) {\n" + badge + "\n}"
-        let chips: String = "FlowLayout {\n" + SwiftCode.indent(badges) + "\n}"
         let step = SwiftCode.call("OnboardingPageContainer", [
             .labeled("progressStep", "1"),
-            .text("title", "Main currency"),
-            .text("subtitle", "Totals and charts are shown in it. You can change it later."),
+            .text("title", OnboardingStepSample.title),
+            .text("subtitle", OnboardingStepSample.subtitle),
             .text("primaryButtonTitle", "Continue"),
             .labeled("onPrimaryTap", "{ next() }"),
             .labeled("onSkip", "{ skip() }"),
-        ], trailing: chips)
+        ], trailing: contentCode)
         let button = "Button(" + SwiftCode.string("Show a step") + ") { isPresented = true }"
-        return SwiftCode.modifier(button, "fullScreenCover", [.labeled("isPresented", "$isPresented")], trailing: step)
+        let stack = "NavigationStack {\n" + SwiftCode.indent(step) + "\n}"
+        return SwiftCode.modifier(button, "fullScreenCover", [.labeled("isPresented", "$isPresented")], trailing: stack)
+    }
+
+    private var contentCode: String {
+        switch content {
+        case .list:
+            return SwiftCode.call("CurrencyList", [.labeled("selection", "currency")], trailing: "currency = $0")
+        case .chips:
+            let badge = SwiftCode.indent("Badge($0, color: AppColors.accent)")
+            let badges: String = "ForEach([\"KZT\", \"USD\", \"EUR\", \"RUB\"], id: \\.self) {\n" + badge + "\n}"
+            let chips: String = "FlowLayout(alignment: .center) {\n" + SwiftCode.indent(badges) + "\n}"
+            return SwiftCode.modifier(chips, "screenPadding")
+        }
+    }
+
+    /// A list that scrolls under the title, and content shorter than the screen.
+    private var stepCases: [SpecimenCase] {
+        [
+            SpecimenCase("A long list") { content = .list },
+            SpecimenCase("A few chips") { content = .chips },
+        ]
+    }
+}
+
+/// The step OnboardingPageContainer's page presents (also GalleryPagesSnapshotTests).
+struct OnboardingStepSample: View {
+    enum Content: Hashable { case list, chips }
+
+    static let title = "Main currency"
+    static let subtitle = "Totals and charts are shown in it. You can change it later."
+
+    let content: Content
+    let onFinish: () -> Void
+    @State private var currency = "KZT"
+
+    init(content: Content, onFinish: @escaping () -> Void) {
+        self.content = content
+        self.onFinish = onFinish
+    }
+
+    var body: some View {
+        NavigationStack {
+            OnboardingPageContainer(
+                progressStep: 1,
+                title: Self.title,
+                subtitle: Self.subtitle,
+                primaryButtonTitle: "Continue",
+                onPrimaryTap: onFinish,
+                onSkip: onFinish
+            ) {
+                switch content {
+                case .list:
+                    CurrencyList(selection: currency) { currency = $0 }
+                case .chips:
+                    FlowLayout(alignment: .center) {
+                        ForEach(["KZT", "USD", "EUR", "RUB"], id: \.self) {
+                            Badge($0, color: AppColors.accent)
+                        }
+                    }
+                    .screenPadding()
+                }
+            }
+        }
     }
 }
 

@@ -12,6 +12,18 @@ import SwiftUI
 import DesignTokens
 import DesignSupport
 
+/// One step of a data-collection onboarding. Put it in a `NavigationStack`: the step indicator
+/// and Skip are toolbar items. The content sits at the top and brings its own horizontal
+/// padding (`.screenPadding()`); a long one brings its own `ScrollView`.
+///
+/// ```swift
+/// NavigationStack {
+///     OnboardingPageContainer(progressStep: 1, title: "Main currency",
+///                             primaryButtonTitle: "Continue", onPrimaryTap: next) {
+///         CurrencyList(selection: currency) { currency = $0 }
+///     }
+/// }
+/// ```
 public struct OnboardingPageContainer<Content: View>: View {
     let progressStep: Int            // 1-based, one of stepSymbols
     let title: String
@@ -41,6 +53,9 @@ public struct OnboardingPageContainer<Content: View>: View {
 
     public var body: some View {
         content()
+            // The step fills the screen whatever its content's height: a few chips sit at the
+            // top and the title and button stay at the bottom, not under the chips (vNext).
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 bottomChrome
             }
