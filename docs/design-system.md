@@ -72,6 +72,7 @@ DesignKit ships no networking, persistence or FX. A host app wires these once, i
 | `DesignKitTheme.accent` | `.indigo` | Brand accent behind `AppColors.accent`. Also set the asset-catalog `AccentColor` to the same colour (system chrome never reads `AppColors`). |
 | `DesignKitTheme.surface` *(8.12.0)* | `.glass` | How the surfaces draw: Liquid Glass, or `.fill`, an opaque grey (`Background.card`) on the white page with no glass. Reaches `cardStyle()` and all built on it, filter chips, `ProgressRingTile`, an `Icon`'s glass plate, `OnboardingStepIndicator`, `MessageBanner`; `.surfaceStyle(_:)` changes a subtree. See "Surfaces" under Colors. |
 | `DesignKitFonts.registerIfNeeded()` | — | Call once; registers the bundled Inter variable fonts. |
+| `DesignKitSymbols.images` *(9.12.0)* | empty | The app's own pictures drawn in place of a symbol of the same name: `[name: bundle]`, an asset of that name in that bundle, in its own colours (Platina's trophy cups). Every component that takes a `systemImage:` draws it through `Icon`. Set it in each extension that shows one too. |
 | `DesignKitLogoLoader.loader` | `nil` → fallback icon | Brand-logo images for `IconSource.brandService` (`Icon`, `heroAccentGlow`). |
 | `DesignKitIconPhotos.save` / `.isPhoto` *(8.5.0)* | `nil` → no Photo tab in `IconPicker` | Keeps a square the person cropped and returns the `IconSource` that shows it (Tenra: `.brandService("photo:<id>")` its logo loader reads from a file); `isPhoto` tells such an icon apart. `@MainActor`. |
 | `DesignKitPhotoLoader.loader` / `.cached` *(3.1.0)* | `nil` → `RemotePhoto` downloads the URL itself and keeps nothing; nothing held | Photos `RemotePhoto` shows by key and URL: `loader` loads (the app's cache, then the network), `cached` returns a photo the app already holds, so it shows at once with no skeleton. `@MainActor`. Dalada: its `PhotoCache`, keyed by storage path. |
@@ -1012,6 +1013,11 @@ debug build logs that once.
   `role:`, a `Menu` with a `primaryAction:`, a `Toggle` with `sources:`, a `Picker` and a
   `ControlGroup` take `Label(_:symbol:)` in their label closure. Siri and App Shortcuts
   (`systemImageName:`) keep Apple's symbols.
+- **An app's own pictures** *(9.12.0)*: a name in `DesignKitSymbols.images` draws the app's
+  asset of that name, in its own colours, wherever a symbol is asked for (`Image(symbol:)`,
+  `UIImage.symbol(_:)`, `Icon` and every component's `systemImage:`). For a mark that is a
+  picture and has no glyph, such as a trophy cup in its metal; `Icon` makes it resizable, a bare
+  `Image(symbol:)` draws it at the asset's size.
 - **The catalog**: `Sources/DesignKitPhosphor/Resources/Symbols.xcassets`, the
   `DesignKitPhosphor` product, written with
   `DesignKitSymbols+Table.swift` by `scripts/build_symbols.py` from the SVG sources in
@@ -1661,7 +1667,7 @@ the page passes. The content sits in the middle of the page's height in a readab
 the pager's buttons keep to the same column; a page at least `AppLayout.readableWidth` wide and
 three quarters of it tall (an iPad, a Mac window) draws a 200 pt hero, an `h1` title and an
 `h4` message (9.1.0); a phone keeps 140 pt, `h3` and `body`. A data-collection flow inside a `NavigationStack` (Tenra) keeps
-`OnboardingPageContainer` + `OnboardingStepIndicator` (`symbols:` since 0.7.0).
+`OnboardingPageContainer` + `OnboardingStepIndicator` (`symbols:` since 0.7.0). Its title, message and button sit on an opaque plate of the page colour, with a 32 pt fade above it, and no glow under them (9.13.0): the content scrolling behind never reaches the text.
 
 #### `StatusIndicatorBadge`
 Entity lifecycle status icon.

@@ -48,6 +48,14 @@ public enum DesignKitSymbols {
 
     static let catalogName = "DesignKit_DesignKitPhosphor.bundle"
 
+    /// The app's own pictures, drawn where a symbol of the same name is asked for (9.12.0): a
+    /// name here draws the image of that name in its bundle (an asset catalog's), in its own
+    /// colours, at the size the symbol would take (`Icon` and every component make it
+    /// resizable). For a mark that is a picture, not a glyph: Platina's trophy cups. Set once
+    /// in `App.init()`, and in each extension that shows it:
+    /// `DesignKitSymbols.images["trophy.gold"] = .main`.
+    nonisolated(unsafe) public static var images: [String: Bundle] = [:]
+
     private final class Marker {}
 
     /// Logged once in a debug build: `.phosphor` is set but the catalog is not linked.

@@ -5,7 +5,7 @@
 //  Shared layout for onboarding data-collection steps. Mirrors the welcome
 //  screen's vertical rhythm: content lives at the top under the toolbar step
 //  indicator, then title + subtitle sit just above the primary CTA at the
-//  bottom. No forced page background — the accent-glow background shows through.
+//  bottom, on an opaque plate of the page colour that fades out the content above it.
 //
 
 import SwiftUI
@@ -96,37 +96,22 @@ public struct OnboardingPageContainer<Content: View>: View {
         .padding(.top, AppSpacing.xl)
         .padding(.bottom, AppSpacing.sm)
         .background {
-            // Frosted-glass backdrop that fades in from clear at the top so the
-            // accent-glow stays visible and the title/button don't visually
-            // collide with the scroll content above. Material alone (без opaque
-            // overlay) пропускает свечение снизу.
-            Rectangle()
-                .fill(AppColors.Background.page)
-                .mask(
-                    LinearGradient(
-                        stops: [
-                            .init(color: .clear, location: 0),
-                            .init(color: .black, location: 0.3),
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
+            // An opaque plate under the title, subtitle and button, so the content scrolling
+            // behind never shows through the text; a strip above it fades the content out.
+            // No glow under the text: grey text on the accent loses contrast (9.13.0).
+            VStack(spacing: 0) {
+                LinearGradient(
+                    colors: [AppColors.Background.page.opacity(0), AppColors.Background.page],
+                    startPoint: .top,
+                    endPoint: .bottom
                 )
-                .overlay {
-                    // Accent-glow поверх rectangle, но под title/button
-                    // (background-слой рисуется ниже content).
-                    Circle()
-                        .fill(AppColors.accent.gradient)
-                        .visualEffect { content, proxy in
-                            content.offset(y: proxy.size.height * 0.5)
-                        }
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                        .blur(radius: 120)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-                .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
+                .frame(height: AppSpacing.xxxl)
+                AppColors.Background.page
+            }
+            .padding(.top, -AppSpacing.xxxl)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 }

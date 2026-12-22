@@ -17,6 +17,37 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.13.0 - 2026-12-22
+
+Onboarding steps keep their text clear of the content and of the accent.
+[#185](https://github.com/DKLapps/DesignKit/pull/185)
+
+### Changed
+
+- `OnboardingPageContainer`: the title, message and button sit on an opaque plate of the page colour, with a 32 pt fade above it, so the list scrolling behind no longer shows through the text. The blurred accent circle under the text is gone: grey text on the accent read poorly, and its size followed the text block, so the glow differed from step to step.
+
+## 9.12.1 - 2026-12-22
+
+The 3D medal and cup are lit less brightly, so their metal keeps its colour and highlights.
+[#187](https://github.com/DKLapps/DesignKit/pull/187)
+
+### Changed
+
+- The studio light of the live and still `UnlockMedal` and `TrophyCup` is about half as bright (exposure two to the 0.8 instead of 1.7, which was set for RealityKit's darker light): the metal no longer burns out to white.
+
+## 9.12.0 - 2026-12-21
+
+An app's own pictures in place of symbols: a trophy cup drawn as the app's picture in every component that takes a symbol.
+[#184](https://github.com/DKLapps/DesignKit/pull/184)
+
+### Added
+
+- `DesignKitSymbols.images`: a host hook, `[name: bundle]`. A name in it draws the app's asset of that name, in its own colours, wherever a symbol is asked for: `Image(symbol:)`, `UIImage.symbol(_:)`, `Icon`, and every component's `systemImage:` (`MetaItem.label`, `TimelineMarker`, `Badge`, `SearchablePickerOption`, `AchievementProgressRow`). Set it in `App.init()` and in each extension that shows one.
+
+### Migration
+
+- Nothing changes until an app sets it. To draw a picture of its own where a component takes a symbol: `DesignKitSymbols.images["trophy.gold"] = .main`, then pass `"trophy.gold"` as the symbol.
+
 ## 9.11.3 - 2026-12-21
 
 The live 3D medal and cup are drawn by DesignKit's own small Metal renderer instead of RealityKit, whose view stayed an opaque black square on a device.
