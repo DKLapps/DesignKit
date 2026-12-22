@@ -7,6 +7,7 @@
 //  (`TrophyStillRenderer.shade`): the metal reflecting a studio picture blurred for its
 //  roughness, Fresnel at grazing angles, the plinth a lacquer under a clear coat, the symbol a
 //  decal of darker metal (the platinum cup: a glass orb lit from inside, its symbol glowing),
+//  the medal's metal with a fine grain that turns with it,
 //  then a filmic tone curve and sRGB. The output is premultiplied, on a
 //  clear background.
 //
@@ -27,7 +28,7 @@ struct TrophyUniforms {
     float exposure;
     int surface;      // 0 metal, 1 struck symbol, 2 lacquer, 3 glowing orb, 4 symbol glowing on it
     int hasSymbol;
-    float padding;
+    float grain;      // the medal's grain, 0 for polished metal
 };
 
 struct TrophyVertexOut {
@@ -35,6 +36,7 @@ struct TrophyVertexOut {
     float3 point;
     float3 normal;
     float2 uv;
+    float3 local;     // the point in the model's own frame, for the grain
 };
 
 vertex TrophyVertexOut trophyVertex(
@@ -49,6 +51,7 @@ vertex TrophyVertexOut trophyVertex(
     out.point = point.xyz;
     out.normal = (u.model * float4(normals[id], 0.0)).xyz;
     out.uv = uvs[id];
+    out.local = positions[id];
     out.position = u.projection * point;
     return out;
 }
@@ -78,6 +81,27 @@ static float trophyStudio(texture2d<float, access::read> map, float3 direction) 
     float c = map.read(uint2(ix0, iy1)).r;
     float e = map.read(uint2(ix1, iy1)).r;
     return mix(mix(a, b, fx), mix(c, e, fx), fy);
+}
+
+/// A whole number's hash, 0 up to 1: as `TrophyStillRenderer.hash`.
+static float trophyHash(int3 c) {
+    uint h = (as_type<uint>(c.x) * 73856093u) ^ (as_type<uint>(c.y) * 19349663u) ^ (as_type<uint>(c.z) * 83492791u);
+    h = (h ^ (h >> 13)) * 1274126177u;
+    h ^= h >> 16;
+    return float(h & 0xFFFFFFu) / 16777216.0;
+}
+
+/// Smooth value noise, 0 up to 1, one cell per unit: as `TrophyStillRenderer.noise`.
+static float trophyNoise(float3 p) {
+    float3 cell = floor(p);
+    float3 f = p - cell;
+    f = f * f * (3.0 - 2.0 * f);
+    int3 c = int3(cell);
+    float x00 = mix(trophyHash(c), trophyHash(c + int3(1, 0, 0)), f.x);
+    float x10 = mix(trophyHash(c + int3(0, 1, 0)), trophyHash(c + int3(1, 1, 0)), f.x);
+    float x01 = mix(trophyHash(c + int3(0, 0, 1)), trophyHash(c + int3(1, 0, 1)), f.x);
+    float x11 = mix(trophyHash(c + int3(0, 1, 1)), trophyHash(c + int3(1, 1, 1)), f.x);
+    return mix(mix(x00, x10, f.y), mix(x01, x11, f.y), f.z);
 }
 
 /// ACES filmic curve (Narkowicz's fit), then sRGB: as `TrophyStillRenderer.display`.
@@ -145,6 +169,10 @@ fragment float4 trophyFragment(
         float3 tint = u.surface == 0 ? u.metal.xyz : u.struck.xyz;
         float3 f = tint + (1.0 - tint) * fresnel;
         float level = u.surface == 0 ? trophyStudio(glossy, reflected) : trophyStudio(rough, reflected);
+        if (u.surface == 0 && u.grain > 0.0) {
+            // The medal's grain: 240 grains across it (TrophyStillRenderer.grainScale).
+            level *= 1.0 + u.grain * (trophyNoise(in.local * 240.0) - 0.5) * 2.0;
+        }
         light = f * level * u.exposure;
     }
     return float4(trophyDisplay(light) * coverage, coverage);

@@ -26,7 +26,8 @@ struct TrophyLiveUniforms {
     var exposure: Float
     var surface: Int32
     var hasSymbol: Int32
-    var padding: Float = 0
+    /// The medal's grain (`TrophyStillRenderer.grain(for:)`); 0: polished.
+    var grain: Float = 0
 }
 
 /// One object's GPU side: its meshes, the studio maps of its roughness, its symbol, its colours.
@@ -244,7 +245,8 @@ final class TrophyLiveRenderer {
             lacquer: SIMD4(scene.look.lacquer, 1),
             exposure: TrophyStillRenderer.exposure,
             surface: 0,
-            hasSymbol: scene.symbol == nil ? 0 : 1
+            hasSymbol: scene.symbol == nil ? 0 : 1,
+            grain: TrophyStillRenderer.grain(for: scene.kind)
         )
         encoder.setCullMode(.none)
         for (index, texture) in scene.studio.enumerated() {

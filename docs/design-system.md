@@ -2289,7 +2289,7 @@ puts it back. `HapticCue.select` on a lift. Under Reduce Motion no fan, no bounc
 #### `UnlockMedal` *(9.5.0)*
 The hero of an unlock, for `MomentOverlay`'s hero slot: a metal medal (a 3D coin: a rim, the face
 a step in with the symbol struck in, a milled edge, a back with rings) spins in a turn and a half
-from 30 % of its size, lands with `HapticCue.celebrate` and a `.shine` sweep, then leans up to 14°
+from 30 % of its size, lands with `HapticCue.celebrate` (no sweep of light: the metal's own light is the shine), then leans up to 14°
 with the phone (the creature's tilt reading). A horizontal drag turns it (it settles face up);
 three quick taps toss it up like a coin, turning over, with a tick on the catch (`isInteractive:`,
 true; off on a still medal). Its `Tier` sets the metal and the light: `.bronze` a halo, `.silver`
@@ -2317,7 +2317,10 @@ not spin it, a drag still turns it. `TrophyCupSilhouette` is its outline (a lock
 (`TrophyModelGeometry`: the coin with its rim and rings, the cup's outline from `TrophyCupGeometry`
 with flutes in its normals, handles swept along one curve, the plinth and plaque; about 4k
 triangles a coin, 10k a cup, a test keeps them there), metal of the tier reflecting a studio
-picture made in code and blurred for its roughness (polished gold and platinum the least rough),
+picture made in code and blurred for its roughness (polished gold and platinum the least rough;
+a soft light behind the camera, bright up left and dark down right, so a face turned to the viewer
+goes from light to shade across it as Apple Fitness's medals do; the medal's metal has a fine
+grain that turns with it, ±12 % of its light over 240 grains across, the cup stays polished),
 Fresnel at grazing angles, the plinth lacquer under a clear coat, the symbol a decal of the tier's
 dark metal, a filmic tone curve. No model files and no 3D framework: the package grows by its code
 and one shader.

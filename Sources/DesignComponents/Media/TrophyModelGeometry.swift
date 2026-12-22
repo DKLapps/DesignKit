@@ -457,7 +457,10 @@ enum TrophyModelGeometry {
 
     /// A photo studio as an equirectangular picture (`width` × `width / 2`, RGBA bytes, sRGB): a
     /// light grey room, a big soft box up front-left, strip lights at the sides and behind, a
-    /// bright ceiling, two dark flags that give the metal its contrast. The metal reflects it, so
+    /// bright ceiling, two dark flags that give the metal its contrast, and behind the camera a
+    /// soft light that falls from the upper left to a shade at the lower right, so a face that
+    /// looks at the viewer goes from bright to dark across it (as Apple Fitness's medals do)
+    /// instead of one flat grey. The metal reflects it, so
     /// it is what the medal and the cup shine with. The room is light because the picture is
     /// read as sRGB: a mid grey is a dark light (build 215's room of 0.3 left the metal black).
     static func studio(width: Int) -> [UInt8] {
@@ -481,6 +484,14 @@ enum TrophyModelGeometry {
             for column in 0..<width {
                 let u = (Float(column) + 0.5) / Float(width)
                 var level = room
+                // The light behind the camera: within about 50 degrees of straight back (+z),
+                // bright up and left, dark down and right.
+                let theta = (u - 0.5) * 2 * .pi, phi = v * .pi
+                let x = sin(phi) * sin(theta), y = cos(phi), z = -sin(phi) * cos(theta)
+                var behind = min(1, max(0, (z - 0.55) / 0.3))
+                behind = behind * behind * (3 - 2 * behind)
+                let slope = min(1, max(0, 0.55 - 2.2 * x + 2.2 * y))
+                level += (0.22 + 0.73 * slope - level) * behind
                 for panel in panels {
                     let dx = max(0, abs(u - panel.u) - panel.w / 2)
                     let dy = max(0, abs(v - panel.v) - panel.h / 2)

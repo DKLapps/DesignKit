@@ -31,6 +31,13 @@ enum TrophyStillRenderer {
     /// for RealityKit's darker light and burnt the highlights out in build 227).
     static let exposure: Float = pow(2, 0.8)
     static let studioWidth = 128
+    /// The medal's grain: how much its metal's light varies, grain to grain (±12%), and how many
+    /// grains fit across the medal (240): a fine sandblasted satin, seen up close. The cup's
+    /// metal stays polished.
+    static let grain: Float = 0.12
+    static let grainScale: Float = 240
+
+    static func grain(for kind: TrophyModel.Kind) -> Float { kind == .coin ? grain : 0 }
 
     /// The object resting, facing the viewer, `pixels` square: premultiplied RGBA, sRGB, rows from
     /// the top. Drawn at `supersampling` times the size and averaged down, for smooth edges.
@@ -50,6 +57,7 @@ enum TrophyStillRenderer {
         var canvas = Canvas(side: side)
         let parts = parts ?? TrophyModelGeometry.parts(of: kind)
         let transform = Transform(kind: kind)
+        let grain = Self.grain(for: kind)
 
         // Opaque parts first, then the decal over them.
         let opaque: [(String, Surface)]
@@ -67,12 +75,13 @@ enum TrophyStillRenderer {
         }
         for (key, surface) in opaque {
             guard let mesh = parts[key] else { continue }
-            canvas.draw(mesh, transform: transform) { normal, view, _ in
-                (shade(surface, normal: normal, view: view, look: look, studio: studio), 1)
+            canvas.draw(mesh, transform: transform) { normal, view, _, local in
+                (shade(surface, normal: normal, view: view, look: look, studio: studio,
+                       grain: grain, local: local), 1)
             }
         }
         if look.symbolSide > 0, let mesh = parts[decal.key] {
-            canvas.draw(mesh, transform: transform, blends: true) { normal, view, uv in
+            canvas.draw(mesh, transform: transform, blends: true) { normal, view, uv, _ in
                 let coverage = sampleSymbol(look, uv: uv)
                 guard coverage > 0.004 else { return nil }
                 return (shade(decal.surface, normal: normal, view: view, look: look, studio: studio), coverage)
@@ -98,8 +107,10 @@ enum TrophyStillRenderer {
     static func fract(_ x: Float) -> Float { x - floor(x) }
 
     /// Light off a surface at `normal`, seen along `view` (towards the eye), before tone mapping.
+    /// `grain` and `local` (the point in the model's own frame, so the grain turns with it): the
+    /// medal's grain, as the shader's.
     static func shade(_ surface: Surface, normal: SIMD3<Float>, view: SIMD3<Float>, look: TrophyStillLook,
-                      studio: Studio) -> SIMD3<Float> {
+                      studio: Studio, grain: Float = 0, local: SIMD3<Float> = .zero) -> SIMD3<Float> {
         var n = normal
         if simd_dot(n, view) < 0 { n = -n }
         let cosine = max(simd_dot(n, view), 0)
@@ -110,7 +121,11 @@ enum TrophyStillRenderer {
             let tint = surface == .metal ? look.metal : look.struck
             let rough = surface == .metal ? studio.glossy : studio.rough
             let f = tint + (SIMD3<Float>(repeating: 1) - tint) * fresnel
-            return f * studio.sample(rough, direction: reflected) * exposure
+            var level = studio.sample(rough, direction: reflected)
+            if grain > 0 && surface == .metal {
+                level *= 1 + grain * (noise(local * grainScale) - 0.5) * 2
+            }
+            return f * level * exposure
         case .lacquer:
             let diffuse = look.lacquer * studio.sample(studio.diffuse, direction: n) * exposure
             let coat = (0.04 + 0.96 * fresnel) * studio.sample(studio.sharp, direction: reflected) * exposure
@@ -130,6 +145,31 @@ enum TrophyStillRenderer {
         case .glow:
             return orbGlow * 3
         }
+    }
+
+    /// A whole number's hash, 0 up to 1: as the shader's `trophyHash`.
+    static func hash(_ x: Int32, _ y: Int32, _ z: Int32) -> Float {
+        var h = UInt32(bitPattern: x) &* 73_856_093 ^ UInt32(bitPattern: y) &* 19_349_663
+            ^ UInt32(bitPattern: z) &* 83_492_791
+        h = (h ^ (h >> 13)) &* 1_274_126_177
+        h ^= h >> 16
+        return Float(h & 0xFF_FFFF) / 16_777_216
+    }
+
+    /// Smooth value noise, 0 up to 1, one cell per unit: as the shader's `trophyNoise`.
+    static func noise(_ p: SIMD3<Float>) -> Float {
+        let cell = SIMD3<Float>(floor(p.x), floor(p.y), floor(p.z))
+        var f = p - cell
+        f = f * f * (SIMD3<Float>(repeating: 3) - 2 * f)
+        let x = Int32(cell.x), y = Int32(cell.y), z = Int32(cell.z)
+        func corner(_ a: Int32, _ b: Int32, _ c: Int32) -> Float { hash(x + a, y + b, z + c) }
+        let x00 = corner(0, 0, 0) + (corner(1, 0, 0) - corner(0, 0, 0)) * f.x
+        let x10 = corner(0, 1, 0) + (corner(1, 1, 0) - corner(0, 1, 0)) * f.x
+        let x01 = corner(0, 0, 1) + (corner(1, 0, 1) - corner(0, 0, 1)) * f.x
+        let x11 = corner(0, 1, 1) + (corner(1, 1, 1) - corner(0, 1, 1)) * f.x
+        let y0 = x00 + (x10 - x00) * f.y
+        let y1 = x01 + (x11 - x01) * f.y
+        return y0 + (y1 - y0) * f.z
     }
 
     static func sampleSymbol(_ look: TrophyStillLook, uv: SIMD2<Float>) -> Float {
@@ -199,9 +239,17 @@ enum TrophyStillRenderer {
             let d = simd_normalize(direction)
             let u = 0.5 + atan2(d.x, -d.z) / (2 * .pi)
             let v = acos(min(max(d.y, -1), 1)) / .pi
-            let x = min(max(Int(u * Float(width)), 0), width - 1)
-            let y = min(max(Int(v * Float(height)), 0), height - 1)
-            return map[y * width + x]
+            // Between the four nearest pixels, as the shader reads it: the light behind the
+            // camera changes within a few pixels, and the nearest one alone showed as squares.
+            let x = u * Float(width) - 0.5
+            let y = min(max(v * Float(height) - 0.5, 0), Float(height - 1))
+            let x0 = floor(x), y0 = floor(y)
+            let fx = x - x0, fy = y - y0
+            let ix0 = (Int(x0) % width + width) % width, ix1 = (ix0 + 1) % width
+            let iy0 = Int(y0), iy1 = min(iy0 + 1, height - 1)
+            let top = map[iy0 * width + ix0] * (1 - fx) + map[iy0 * width + ix1] * fx
+            let bottom = map[iy1 * width + ix0] * (1 - fx) + map[iy1 * width + ix1] * fx
+            return top * (1 - fy) + bottom * fy
         }
 
         /// Three box blurs (close to a Gaussian), wrapping round the sides, clamped at the poles.
@@ -245,13 +293,13 @@ enum TrophyStillRenderer {
         }
 
         /// Draws `mesh`; `shade` gives a pixel's light and coverage from its normal, the way to
-        /// the eye and its texture coordinates, or nothing. `blends`: over what is there, without
+        /// the eye, its texture coordinates and its point in the mesh's own frame, or nothing. `blends`: over what is there, without
         /// writing depth (a decal).
         mutating func draw(
             _ mesh: TrophyMeshData,
             transform: Transform,
             blends: Bool = false,
-            shade: (SIMD3<Float>, SIMD3<Float>, SIMD2<Float>) -> (SIMD3<Float>, Float)?
+            shade: (SIMD3<Float>, SIMD3<Float>, SIMD2<Float>, SIMD3<Float>) -> (SIMD3<Float>, Float)?
         ) {
             let size = Float(side)
             let positions = mesh.positions.map { transform.rotation.act($0) + transform.offset }
@@ -292,7 +340,8 @@ enum TrophyStillRenderer {
                         let point = w0 * positions[i0] + w1 * positions[i1] + w2 * positions[i2]
                         let normal = simd_normalize(w0 * normals[i0] + w1 * normals[i1] + w2 * normals[i2])
                         let uv = w0 * mesh.uvs[i0] + w1 * mesh.uvs[i1] + w2 * mesh.uvs[i2]
-                        guard let shaded = shade(normal, simd_normalize(-point), uv) else { continue }
+                        let local = w0 * mesh.positions[i0] + w1 * mesh.positions[i1] + w2 * mesh.positions[i2]
+                        guard let shaded = shade(normal, simd_normalize(-point), uv, local) else { continue }
                         let (light, coverage) = shaded
                         let shown = SIMD4(TrophyStillRenderer.display(light.x), TrophyStillRenderer.display(light.y),
                                           TrophyStillRenderer.display(light.z), 1)
