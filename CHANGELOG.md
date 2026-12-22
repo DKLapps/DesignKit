@@ -17,6 +17,15 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.13.0 - 2026-12-22
+
+Onboarding steps keep their text clear of the content and of the accent.
+[#185](https://github.com/DKLapps/DesignKit/pull/185)
+
+### Changed
+
+- `OnboardingPageContainer`: the title, message and button sit on an opaque plate of the page colour, with a 32 pt fade above it, so the list scrolling behind no longer shows through the text. The blurred accent circle under the text is gone: grey text on the accent read poorly, and its size followed the text block, so the glow differed from step to step.
+
 ## 9.12.1 - 2026-12-22
 
 The 3D medal and cup are lit less brightly, so their metal keeps its colour and highlights.

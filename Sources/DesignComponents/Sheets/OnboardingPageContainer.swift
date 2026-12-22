@@ -98,7 +98,7 @@ public struct OnboardingPageContainer<Content: View>: View {
         .background {
             // An opaque plate under the title, subtitle and button, so the content scrolling
             // behind never shows through the text; a strip above it fades the content out.
-            // No glow under the text: grey text on the accent loses contrast (vNext).
+            // No glow under the text: grey text on the accent loses contrast (9.13.0).
             VStack(spacing: 0) {
                 LinearGradient(
                     colors: [AppColors.Background.page.opacity(0), AppColors.Background.page],
