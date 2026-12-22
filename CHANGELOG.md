@@ -17,6 +17,15 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.16.1 - 2026-12-22
+
+The buttons of `cardListToolbar` read as words in an app whose catalog lacks their keys.
+[#191](https://github.com/DKLapps/DesignKit/pull/191)
+
+### Fixed
+
+- `CardList`, `cardListToolbar`: the `bulk.*` strings pass their English default value, as docs/localization-keys.md says; an app without the keys showed `bulk.selectAll` and `bulk.done` on the buttons.
+
 ## 9.16.0 - 2026-12-22
 
 A translucent `.fill` that stays visible at every level, and a third surface, `SurfaceStyle.frosted`: the grey made translucent over a blur of what lies behind, for cards that lie on a picture, a gradient or an aurora.
