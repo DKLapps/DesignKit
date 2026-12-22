@@ -367,11 +367,100 @@ enum TrophyModelGeometry {
                       top: modelY(y - halfHeight), bottom: modelY(y + halfHeight)) { _ in Float(r) + 0.003 }
     }
 
+    // MARK: Orb (the platinum cup)
+
+    /// The platinum cup: a glowing glass orb held by four curved blades on a round stepped base
+    /// (the owner's ask of 2026-12-22, after the trophies of game consoles: platinum should not
+    /// look like silver). DesignKit's own shape.
+    static let orbCentre: Float = 0.13
+    static let orbRadius: Float = 0.29
+    static let orbSegments = 48
+    /// The blades' turns round the axis: two in front, two behind.
+    static let orbBladeAngles: [Float] = [50, -50, 130, -130].map { $0 * .pi / 180 }
+
+    static func orbBase() -> [[SIMD2<Float>]] {
+        [
+            [SIMD2(0, -0.33), SIMD2(0.13, -0.33)],
+            [SIMD2(0.13, -0.33), SIMD2(0.15, -0.345)],
+            [SIMD2(0.15, -0.345), SIMD2(0.15, -0.37)],
+            [SIMD2(0.15, -0.37), SIMD2(0.2, -0.38)],
+            [SIMD2(0.2, -0.38), SIMD2(0.21, -0.395), SIMD2(0.21, -0.44), SIMD2(0.2, -0.455)],
+            [SIMD2(0.2, -0.455), SIMD2(0, -0.455)],
+            // The collar the orb sits in, and its stem.
+            [SIMD2(0, -0.125), SIMD2(0.10, -0.125)],
+            [SIMD2(0.10, -0.125), SIMD2(0.12, -0.14), SIMD2(0.085, -0.19), SIMD2(0.062, -0.25),
+             SIMD2(0.07, -0.30), SIMD2(0.095, -0.33)],
+        ]
+    }
+
+    /// One blade: a flat, tapering ribbon of elliptic section, rising from the collar, bulging out
+    /// round the orb and curling in above its middle, at `angle` round the axis.
+    static func orbBlade(angle: Float) -> TrophyMeshData {
+        let rows = 24
+        let sides = 10
+        let p0 = SIMD2<Float>(0.09, -0.29), p1 = SIMD2<Float>(0.37, -0.22)
+        let p2 = SIMD2<Float>(0.40, 0.14), p3 = SIMD2<Float>(0.235, 0.33)
+        func curve(_ t: Float) -> SIMD2<Float> {
+            let u = 1 - t
+            return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3
+        }
+        func slope(_ t: Float) -> SIMD2<Float> {
+            let u = 1 - t
+            return simd_normalize(3 * u * u * (p1 - p0) + 6 * u * t * (p2 - p1) + 3 * t * t * (p3 - p2))
+        }
+        let out = SIMD3<Float>(sin(angle), 0, cos(angle))
+        let across = SIMD3<Float>(cos(angle), 0, -sin(angle))
+        return .grid(rows: rows, columns: sides + 1, wraps: true) { i, j in
+            let t = Float(i) / Float(rows - 1)
+            let c = curve(t)
+            let tangent = slope(t)
+            // Square to the curve in the blade's plane (away from the orb).
+            let side = tangent.y * out + SIMD3(0, -tangent.x, 0)
+            let width = 0.17 * pow(1 - t, 1.5) + 0.01
+            let thickness = 0.03 * (1 - 0.6 * t) + 0.004
+            let phi = 2 * Float.pi * Float(j) / Float(sides)
+            return c.x * out + SIMD3(0, c.y, 0) + cos(phi) * width / 2 * across + sin(phi) * thickness / 2 * side
+        }
+    }
+
+    static func orbMetal() -> TrophyMeshData {
+        var mesh = TrophyMeshData()
+        for section in orbBase() {
+            mesh.append(.lathe(section, segments: orbSegments))
+        }
+        for angle in orbBladeAngles {
+            mesh.append(orbBlade(angle: angle))
+        }
+        return mesh
+    }
+
+    /// The orb, from its top down round its front.
+    static func orbGlass() -> TrophyMeshData {
+        let rows = 32
+        let profile: [SIMD2<Float>] = (0..<rows).map { i in
+            let a = Float.pi * Float(i) / Float(rows - 1)
+            return SIMD2(orbRadius * sin(a), orbCentre + orbRadius * cos(a))
+        }
+        return .lathe(profile, segments: orbSegments)
+    }
+
+    /// The symbol glowing on the orb's front, just off the glass.
+    static func orbSymbol() -> TrophyMeshData {
+        let half = Float(TrophyCupMetrics.orbSymbolScale) / 2
+        return .patch(rows: 8, columns: 8, halfAngle: half / orbRadius,
+                      top: orbCentre + half, bottom: orbCentre - half) { y in
+            (orbRadius * orbRadius - (y - orbCentre) * (y - orbCentre)).squareRoot() + 0.004
+        }
+    }
+
     // MARK: Light
 
     /// A photo studio as an equirectangular picture (`width` × `width / 2`, RGBA bytes, sRGB): a
     /// light grey room, a big soft box up front-left, strip lights at the sides and behind, a
-    /// bright ceiling, two dark flags that give the metal its contrast. The metal reflects it, so
+    /// bright ceiling, two dark flags that give the metal its contrast, and behind the camera a
+    /// soft light that falls from the upper left to a shade at the lower right, so a face that
+    /// looks at the viewer goes from bright to dark across it (as Apple Fitness's medals do)
+    /// instead of one flat grey. The metal reflects it, so
     /// it is what the medal and the cup shine with. The room is light because the picture is
     /// read as sRGB: a mid grey is a dark light (build 215's room of 0.3 left the metal black).
     static func studio(width: Int) -> [UInt8] {
@@ -395,6 +484,14 @@ enum TrophyModelGeometry {
             for column in 0..<width {
                 let u = (Float(column) + 0.5) / Float(width)
                 var level = room
+                // The light behind the camera: within about 50 degrees of straight back (+z),
+                // bright up and left, dark down and right.
+                let theta = (u - 0.5) * 2 * .pi, phi = v * .pi
+                let x = sin(phi) * sin(theta), y = cos(phi), z = -sin(phi) * cos(theta)
+                var behind = min(1, max(0, (z - 0.55) / 0.3))
+                behind = behind * behind * (3 - 2 * behind)
+                let slope = min(1, max(0, 0.55 - 2.2 * x + 2.2 * y))
+                level += (0.22 + 0.73 * slope - level) * behind
                 for panel in panels {
                     let dx = max(0, abs(u - panel.u) - panel.w / 2)
                     let dy = max(0, abs(v - panel.v) - panel.h / 2)
@@ -419,6 +516,8 @@ enum TrophyModelGeometry {
             return ["coin": coin(), "coin.symbol": coinSymbol()]
         case .cup:
             return ["cup.metal": cupMetal(), "cup.plinth": cupPlinth(), "cup.plaque": cupPlaque(), "cup.symbol": cupSymbol()]
+        case .orb:
+            return ["orb.metal": orbMetal(), "orb.glass": orbGlass(), "orb.symbol": orbSymbol()]
         }
     }
 }
