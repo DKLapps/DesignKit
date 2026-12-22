@@ -17,6 +17,15 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.12.1 - 2026-12-22
+
+The 3D medal and cup are lit less brightly, so their metal keeps its colour and highlights.
+[#187](https://github.com/DKLapps/DesignKit/pull/187)
+
+### Changed
+
+- The studio light of the live and still `UnlockMedal` and `TrophyCup` is about half as bright (exposure two to the 0.8 instead of 1.7, which was set for RealityKit's darker light): the metal no longer burns out to white.
+
 ## 9.12.0 - 2026-12-21
 
 An app's own pictures in place of symbols: a trophy cup drawn as the app's picture in every component that takes a symbol.
