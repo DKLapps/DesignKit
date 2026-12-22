@@ -255,7 +255,7 @@ public struct SpendPaceChart: View {
     static var ofLimitText: String { String(localized: "spendPace.ofLimit", defaultValue: "of") }
     static var perDayText: String { String(localized: "spendPace.perDay", defaultValue: "a day") }
     static func daysLeftText(_ days: Int) -> String {
-        String(localized: "spendPace.daysLeft \(days)", defaultValue: "\(days) days left")
+        String(localized: "spendPace.daysLeft", defaultValue: "\(days) days left")
     }
     static var onTrackText: String { String(localized: "spendPace.onTrack", defaultValue: "On track") }
     static var tooFastText: String { String(localized: "spendPace.tooFast", defaultValue: "Spending too fast") }

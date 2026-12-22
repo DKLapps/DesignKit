@@ -199,7 +199,7 @@ text, not keys. A new key goes there as well.
 | `share.send` | ShareCardSheet (the share button) | `Share` |
 | `share.title` | ShareCardSheet (default `title`) | `Picture for Stories` |
 | `skeleton.loading` | `.skeleton(isLoading:)`, `.skeletonLoadingLabel()`, every component skeleton (`…Skeleton`, 1.10.0), `RedactableAmount` while loading, `DSButton` while loading, `CashFlowCard`'s default `loadingLabel` (VoiceOver) | `Loading` |
-| `spendPace.daysLeft %lld` | SpendPaceChart (the footer, days after today; give it plural forms, vNext) | `%lld days left` |
+| `spendPace.daysLeft` | SpendPaceChart (the footer, `%lld` days after today; give it plural forms, vNext) | `%lld days left` |
 | `spendPace.left` | SpendPaceChart (after the amount left, vNext) | `left` |
 | `spendPace.ofLimit` | SpendPaceChart (before the limit, vNext) | `of` |
 | `spendPace.onTrack` | SpendPaceChart (VoiceOver, on the even pace or under, vNext) | `On track` |

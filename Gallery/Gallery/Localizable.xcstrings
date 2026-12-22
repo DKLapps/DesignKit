@@ -2003,7 +2003,7 @@
         }
       }
     },
-    "spendPace.daysLeft %lld" : {
+    "spendPace.daysLeft" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
