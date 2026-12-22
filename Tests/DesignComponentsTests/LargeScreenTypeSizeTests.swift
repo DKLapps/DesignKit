@@ -21,7 +21,7 @@ struct LargeScreenTypeSizeTests {
     }
 }
 
-/// `DesignKitTheme.macTextScale` (vNext): a phone and an iPad keep a style's size.
+/// `DesignKitTheme.macTextScale` (9.14.0): a phone and an iPad keep a style's size.
 @Suite("Text on a Mac")
 struct MacTextScaleTests {
     @Test func onlyAMacReadsTheScale() {

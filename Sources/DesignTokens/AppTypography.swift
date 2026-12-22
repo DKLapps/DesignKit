@@ -91,7 +91,7 @@ public enum AppTypography {
     }
 
     /// A style's size in points on this device: × `DesignKitTheme.macTextScale` on a Mac
-    /// (vNext), as it is elsewhere.
+    /// (9.14.0), as it is elsewhere.
     public static func scaled(_ points: CGFloat) -> CGFloat {
         LargeScreenTypeSize.isOnMac ? points * DesignKitTheme.macTextScale : points
     }
@@ -107,12 +107,12 @@ public enum AppTypography {
 /// length, and a Mac draws an iPad app at 77 %, so its body is about 14 pt in a large window.
 /// On a Mac running the iPad app the steps did not reach the text (Platina 1.3 drew its
 /// styles at a phone's sizes), so on a Mac the styles grow by `DesignKitTheme.macTextScale`
-/// instead (vNext).
+/// instead (9.14.0).
 public enum LargeScreenTypeSize {
     /// On a page regular in both directions: an iPad in full screen or a wide split.
     public static let padSteps = 1
     /// On a Mac running the iPad app ("Designed for iPad") or a Mac Catalyst app: none, since
-    /// Dynamic Type does not reach the text there; `DesignKitTheme.macTextScale` does (vNext).
+    /// Dynamic Type does not reach the text there; `DesignKitTheme.macTextScale` does (9.14.0).
     public static let macSteps = 0
 
     /// `base` moved up by `steps`, at most to the largest accessibility size.
@@ -131,7 +131,7 @@ public extension View {
     /// Larger type on an iPad (9.4.0): one step of Dynamic Type more on a page that is regular in
     /// both directions; a phone, a narrow split and Slide Over keep the person's size. Every
     /// `AppTypography` style scales with it, so the whole app grows. A Mac's text grows by
-    /// `DesignKitTheme.macTextScale` (vNext).
+    /// `DesignKitTheme.macTextScale` (9.14.0).
     ///
     /// Apply once, at the root of the app's main screens (the `TabView`), so its sheets and
     /// pushed screens get it too; applied twice it adds twice.
