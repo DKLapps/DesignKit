@@ -75,7 +75,7 @@ public extension AppColors {
     enum Background {
         /// The screen: white in light, black in dark, raised in a sheet (8.21.0; `base` before).
         public nonisolated static let page = Color(.systemBackground)
-        /// An opaque grey surface on the page (8.21.0): the card of `SurfaceStyle.fill`, a
+        /// An opaque grey surface on the page (8.21.0): a
         /// banner's base over content, an app's panel over a map or a photo. `#F2F2F7` in
         /// light, `#1C1C1E` in dark, `#2C2C2E` in a dark sheet.
         public nonisolated static let card = Color(.secondarySystemBackground)

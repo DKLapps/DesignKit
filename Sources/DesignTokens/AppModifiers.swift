@@ -78,26 +78,27 @@ public extension View {
     }
 }
 
-/// The card behind `cardStyle()`: Liquid Glass, or the grey of `SurfaceStyle.fill` (8.12.0).
+/// The card behind `cardStyle()`: Liquid Glass, or the translucent layer of `SurfaceStyle.fill`
+/// (vNext; an opaque grey from 8.12.0), or that layer over a blur under `.frosted`.
 private struct CardSurface: ViewModifier {
     let radius: CGFloat
     @Environment(\.surfaceStyle) private var surface
     @Environment(\.isCardFrosted) private var isFrosted
-    /// Whether this card lies inside another one (8.31.0): under `.fill` it is then a step darker.
-    @Environment(\.isOnCard) private var isNested
+    /// How many cards lie under this one: 0 on the page.
+    @Environment(\.cardDepth) private var depth
 
     func body(content: Content) -> some View {
         content
             // The content lies on the card: its knockouts take the card's colour (8.20.0).
             .environment(\.isOnCard, true)
-            // A card inside a card says so, for the knockouts on it (8.31.0).
-            .environment(\.isOnNestedCard, isNested)
+            // One layer more under the content, for its knockouts (vNext).
+            .environment(\.cardDepth, depth + 1)
             // A card inside a frosted one is drawn as usual (8.28.0).
             .environment(\.isCardFrosted, false)
             .contentShape(Rectangle())
             .clipShape(.rect(cornerRadius: radius))
             .background {
-                if isFrosted {
+                if isFrosted || (surface == .frosted && depth == 0) {
                     // Frosted (8.28.0, `.heroFoot()`): what lies behind, blurred, under the card's
                     // grey made translucent.
                     Color.clear
@@ -107,12 +108,10 @@ private struct CardSurface: ViewModifier {
                     switch surface {
                     case .glass:
                         Color.clear.glassEffect(.regular, in: .rect(cornerRadius: radius))
-                    case .fill where isNested:
-                        // A card inside a grey card (8.31.0): the grey would merge with its
-                        // parent's, so it is a step darker in light, a step lighter in dark.
-                        Color.clear.background(NestedCard.fill, in: .rect(cornerRadius: radius))
-                    case .fill:
-                        Color.clear.background(AppColors.Background.card, in: .rect(cornerRadius: radius))
+                    case .fill, .frosted:
+                        // A translucent layer (vNext): a card in a card is a step further from
+                        // the page on its own, in light and in dark, in a sheet too.
+                        Color.clear.background(FillLayer.color, in: .rect(cornerRadius: radius))
                     }
                 }
             }
@@ -133,7 +132,7 @@ private struct FilterChipSurface: ViewModifier {
                 ? .regular.tint(AppColors.accent.opacity(0.2)).interactive()
                 : .regular.interactive()
             )
-        case .fill:
+        case .fill, .frosted:
             content.background(
                 isSelected ? AnyShapeStyle(AppColors.pale(AppColors.accent)) : AnyShapeStyle(AppColors.Background.container),
                 in: Capsule()

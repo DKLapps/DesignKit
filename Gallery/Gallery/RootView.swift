@@ -213,6 +213,7 @@ struct RootView: View {
                                                       set: { settings.setCustomSurface($0) })) {
                     Text("Glass").tag(SurfaceStyle.glass)
                     Text("Fill").tag(SurfaceStyle.fill)
+                    Text("Frosted").tag(SurfaceStyle.frosted)
                 }
             }
             .navigationTitle("Custom accent")
@@ -230,7 +231,7 @@ struct RootView: View {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
-        return "DesignKit \(version) (\(build)) · \(settings.theme.rawValue) preset · \(settings.surface == .glass ? "glass" : "fill") surfaces"
+        return "DesignKit \(version) (\(build)) · \(settings.theme.rawValue) preset · \(String(describing: settings.surface)) surfaces"
     }
 
     private func row(

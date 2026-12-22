@@ -151,7 +151,7 @@ public struct Icon: View {
     /// given as `SurfaceStyle.glass.container` / `.containerStrong`) as the surface draws them;
     /// any other colour as it is.
     private func onSurface(_ color: Color) -> Color {
-        guard surface == .fill else { return color }
+        guard surface.isGrey else { return color }
         if color == SurfaceStyle.glass.container { return surface.container }
         if color == SurfaceStyle.glass.containerStrong { return surface.containerStrong }
         return color

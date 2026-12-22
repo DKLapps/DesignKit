@@ -116,7 +116,7 @@ private struct TileCircleSurface: ViewModifier {
                     : .regular.interactive(),
                 in: .circle
             )
-        case .fill:
+        case .fill, .frosted:
             content.background(
                 isSelected ? AnyShapeStyle(AppColors.pale(color)) : AnyShapeStyle(AppColors.Background.container),
                 in: Circle()

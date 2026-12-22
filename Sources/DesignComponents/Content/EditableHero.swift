@@ -121,6 +121,8 @@ public struct EditableHero: View {
             }
         }
         .buttonStyle(.plain)
+        // A hero's icon is glass whatever the app's surface (vNext).
+        .surfaceStyle(.glass)
         .accessibilityLabel(String(localized: "common.changeIcon", defaultValue: "Change icon"))
     }
 
