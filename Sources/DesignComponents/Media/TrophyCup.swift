@@ -116,16 +116,19 @@ public struct TrophyCup: View {
     /// The cup at its turn on its shadow: live, a 3D object that leans with the phone once it
     /// has landed (the tilt sensor turns it, so SwiftUI does nothing while it leans);
     /// still, its picture.
+    /// Platinum is a glowing orb held by blades; the other tiers the fluted cup.
+    private var kind: TrophyModel.Kind { tier == .platinum ? .orb : .cup }
+
     @ViewBuilder private var cup: some View {
         if isLive {
             let follows = allowsMotion && isLanded
-            TrophyModel(kind: .cup, yaw: yaw, pitch: 0, tilt: follows ? TrophyCupMetrics.tiltDegrees : 0,
+            TrophyModel(kind: kind, yaw: yaw, pitch: 0, tilt: follows ? TrophyCupMetrics.tiltDegrees : 0,
                         systemImage: systemImage, tier: tier, size: size, onReady: land)
                 .background { TrophyCupFloorShadow(size: size) }
                 .onChange(of: follows, initial: true) { _, on in follow(on) }
                 .onDisappear { follow(false) }
         } else {
-            TrophyStill(kind: .cup, systemImage: systemImage, tier: tier, size: size)
+            TrophyStill(kind: kind, systemImage: systemImage, tier: tier, size: size)
                 .background { TrophyCupFloorShadow(size: size) }
         }
     }
@@ -146,10 +149,11 @@ public struct TrophyCup: View {
         if on { CreatureTilt.shared.start() } else { CreatureTilt.shared.stop() }
     }
 
-    /// A soft glow of the tier's metal behind the cup, wider than the cup's box and fading out
-    /// with no edge (`UnlockGlow`).
+    /// A soft glow of the tier's metal behind the cup (platinum: the orb's blue, stronger), wider
+    /// than the cup's box and fading out with no edge (`UnlockGlow`).
     private var glow: some View {
-        UnlockGlow(color: tier.metal[1], radius: size * TrophyCupMetrics.glowRadius, strength: 0.4)
+        UnlockGlow(color: tier == .platinum ? TrophyCupMetrics.orbGlow : tier.metal[1],
+                   radius: size * TrophyCupMetrics.glowRadius, strength: tier == .platinum ? 0.55 : 0.4)
             .offset(y: -size * 0.06)
             .opacity(isLanded ? 1 : 0)
             .scaleEffect(isLanded ? 1 : 0.6)
@@ -325,6 +329,10 @@ public enum TrophyCupMetrics {
     static let glowRadius: CGFloat = 1.1
     static let startScale: CGFloat = 0.3
     static let symbolScale: CGFloat = 0.2
+    /// The symbol's size on the platinum cup's orb, against the cup's height.
+    static let orbSymbolScale: CGFloat = 0.26
+    /// The platinum cup's glow: the orb's light.
+    static let orbGlow = Color(red: 0.35, green: 0.7, blue: 1.0)
     static let symbolY: Double = 0.27
     static let innerRatio: CGFloat = 0.9
     static let flutes = 14

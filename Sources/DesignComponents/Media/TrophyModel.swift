@@ -78,7 +78,8 @@ public final class TrophyModelStats {
 /// degrees, turned by the tilt sensor's updates. Where Metal is not there, its still picture.
 struct TrophyModel: View, Animatable {
     enum Kind: Hashable, Sendable {
-        case coin, cup
+        /// The medal; the cup; the platinum cup, an orb held by blades.
+        case coin, cup, orb
     }
 
     let kind: Kind
@@ -136,7 +137,7 @@ struct TrophyModel: View, Animatable {
             onReady?()
         }
         .onDisappear { pivot.stopFollowing() }
-        .frame(width: size * (kind == .cup ? TrophyCupMetrics.widthRatio : 1), height: size)
+        .frame(width: size * (kind == .coin ? 1 : TrophyCupMetrics.widthRatio), height: size)
     }
 }
 
@@ -259,7 +260,7 @@ struct TrophyStill: View {
             }
         }
         .allowsHitTesting(false)
-        .frame(width: size * (kind == .cup ? TrophyCupMetrics.widthRatio : 1), height: size)
+        .frame(width: size * (kind == .coin ? 1 : TrophyCupMetrics.widthRatio), height: size)
     }
 }
 
@@ -318,6 +319,7 @@ enum TrophyModelScene {
     static func prepare(systemImages: [String]) async {
         _ = await stillMeshes(.coin)
         _ = await stillMeshes(.cup)
+        _ = await stillMeshes(.orb)
         for tier in [UnlockMedal.Tier.bronze, .silver, .gold, .platinum] {
             _ = await stillStudio(TrophyModelLook.roughness(tier))
         }

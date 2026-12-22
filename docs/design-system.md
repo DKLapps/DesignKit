@@ -2302,7 +2302,9 @@ Reduce Motion it is simply there and does not toss; a drag still turns it.
 #### `TrophyCup` *(9.8.0)*
 A trophy cup as a 3D object, for a games tracker's trophies (Platina): a metal bowl with flutes
 down it and the symbol struck on its front (`systemImage:`, optional), two handles, a knotted stem
-and a stepped foot on a dark lacquer plinth with a metal plaque. Live (`isLive:`, true) it is a
+and a stepped foot on a dark lacquer plinth with a metal plaque. Platinum is its own shape: a glass orb lit from
+inside (deep blue at its edge, bright cyan in its middle, a slow nebula and stars, a white rim, the
+symbol glowing on its front) held by four curved blades on a round stepped base, with a blue glow. Live (`isLive:`, true) it is a
 3D object drawn with Metal: it spins in two turns from 30 % with `HapticCue.celebrate`, glows in its tier's
 colour and leans with the phone; a sideways drag turns it and it settles facing you, a tap spins it
 round once (`isInteractive:`). `isLive: false` is a still picture of it, for a shelf. The tiers are

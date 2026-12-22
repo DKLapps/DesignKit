@@ -52,20 +52,30 @@ enum TrophyStillRenderer {
         let transform = Transform(kind: kind)
 
         // Opaque parts first, then the decal over them.
-        let opaque: [(String, Surface)] = kind == .coin
-            ? [("coin", .metal)]
-            : [("cup.metal", .metal), ("cup.plinth", .lacquer), ("cup.plaque", .metal)]
+        let opaque: [(String, Surface)]
+        let decal: (key: String, surface: Surface)
+        switch kind {
+        case .coin:
+            opaque = [("coin", .metal)]
+            decal = ("coin.symbol", .struck)
+        case .cup:
+            opaque = [("cup.metal", .metal), ("cup.plinth", .lacquer), ("cup.plaque", .metal)]
+            decal = ("cup.symbol", .struck)
+        case .orb:
+            opaque = [("orb.metal", .metal), ("orb.glass", .glass)]
+            decal = ("orb.symbol", .glow)
+        }
         for (key, surface) in opaque {
             guard let mesh = parts[key] else { continue }
             canvas.draw(mesh, transform: transform) { normal, view, _ in
                 (shade(surface, normal: normal, view: view, look: look, studio: studio), 1)
             }
         }
-        if look.symbolSide > 0, let mesh = parts[kind == .coin ? "coin.symbol" : "cup.symbol"] {
+        if look.symbolSide > 0, let mesh = parts[decal.key] {
             canvas.draw(mesh, transform: transform, blends: true) { normal, view, uv in
                 let coverage = sampleSymbol(look, uv: uv)
                 guard coverage > 0.004 else { return nil }
-                return (shade(.struck, normal: normal, view: view, look: look, studio: studio), coverage)
+                return (shade(decal.surface, normal: normal, view: view, look: look, studio: studio), coverage)
             }
         }
         return canvas.output(pixels: pixels, supersampling: supersampling)
@@ -73,7 +83,19 @@ enum TrophyStillRenderer {
 
     enum Surface {
         case metal, struck, lacquer
+        /// The platinum cup's orb: glass lit from inside, blue at its edge, bright in its middle,
+        /// with stars; and the symbol glowing on it.
+        case glass, glow
     }
+
+    /// The orb's light, as the shader's: a deep blue edge, a bright cyan middle, a white rim.
+    static let orbDeep = SIMD3<Float>(0.004, 0.03, 0.22)
+    static let orbCore = SIMD3<Float>(0.3, 0.72, 1.0)
+    static let orbRim = SIMD3<Float>(0.55, 0.85, 1.0)
+    static let orbGlow = SIMD3<Float>(0.85, 0.95, 1.0)
+    static let orbStars: Float = 26
+
+    static func fract(_ x: Float) -> Float { x - floor(x) }
 
     /// Light off a surface at `normal`, seen along `view` (towards the eye), before tone mapping.
     static func shade(_ surface: Surface, normal: SIMD3<Float>, view: SIMD3<Float>, look: TrophyStillLook,
@@ -93,6 +115,20 @@ enum TrophyStillRenderer {
             let diffuse = look.lacquer * studio.sample(studio.diffuse, direction: n) * exposure
             let coat = (0.04 + 0.96 * fresnel) * studio.sample(studio.sharp, direction: reflected) * exposure
             return diffuse + SIMD3<Float>(repeating: coat)
+        case .glass:
+            // A slow nebula in the glass.
+            let nebula = 0.5 + 0.5 * sin(n.x * 7 + sin(n.y * 5) * 2) * sin(n.y * 6 + n.z * 4)
+            let inner = (orbDeep + (orbCore - orbDeep) * pow(cosine, 2.2)) * (0.75 + 0.5 * nebula)
+            let cell = n * orbStars
+            let floored = SIMD3<Float>(floor(cell.x), floor(cell.y), floor(cell.z))
+            let hash = fract(sin(simd_dot(floored, SIMD3<Float>(12.9898, 78.233, 37.719))) * 43758.5453)
+            let offset = cell - floored - SIMD3<Float>(repeating: 0.5)
+            let star: Float = hash > 0.965 ? max(0, 1 - simd_length(offset) * 4) : 0
+            let rim = orbRim * (pow(1 - cosine, 4) * 3)
+            let gloss = (0.04 + 0.96 * fresnel) * studio.sample(studio.sharp, direction: reflected) * exposure * 0.35
+            return inner * 0.85 + SIMD3<Float>(repeating: star * 3 + gloss) + rim
+        case .glow:
+            return orbGlow * 3
         }
     }
 
@@ -130,7 +166,7 @@ enum TrophyStillRenderer {
             offset = SIMD3(0, 0, -canvas / 2 * focal)
             switch kind {
             case .coin: rotation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
-            case .cup: rotation = simd_quatf(angle: asin(0.16), axis: [1, 0, 0])
+            case .cup, .orb: rotation = simd_quatf(angle: asin(0.16), axis: [1, 0, 0])
             }
         }
     }

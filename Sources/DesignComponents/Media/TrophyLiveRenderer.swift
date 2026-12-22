@@ -38,7 +38,8 @@ final class TrophyLiveScene {
         let uvs: MTLBuffer
         let indices: MTLBuffer
         let indexCount: Int
-        /// 0 metal, 1 the struck symbol, 2 lacquer (the shader's `surface`).
+        /// 0 metal, 1 the struck symbol, 2 lacquer, 3 the glowing orb, 4 the symbol glowing on it
+        /// (the shader's `surface`); 1 and 4 are decals.
         let surface: Int32
     }
 
@@ -163,9 +164,12 @@ final class TrophyLiveRenderer {
             symbols[symbolName] = symbol
         }
 
-        let order: [String] = kind == .coin
-            ? ["coin", "coin.symbol"]
-            : ["cup.metal", "cup.plinth", "cup.plaque", "cup.symbol"]
+        let order: [String]
+        switch kind {
+        case .coin: order = ["coin", "coin.symbol"]
+        case .cup: order = ["cup.metal", "cup.plinth", "cup.plaque", "cup.symbol"]
+        case .orb: order = ["orb.metal", "orb.glass", "orb.symbol"]
+        }
         let ordered = order.compactMap { kindMeshes[$0] }
         let triangles = ordered.reduce(0) { $0 + $1.indexCount / 3 }
         return TrophyLiveScene(kind: kind, meshes: ordered, studio: maps, symbol: symbol, look: look,
@@ -175,7 +179,10 @@ final class TrophyLiveRenderer {
     private func makeMeshes(_ parts: [String: TrophyMeshData]) -> [String: TrophyLiveScene.Mesh] {
         var made: [String: TrophyLiveScene.Mesh] = [:]
         for (key, data) in parts where !data.indices.isEmpty {
-            let surface: Int32 = key.hasSuffix("symbol") ? 1 : (key == "cup.plinth" ? 2 : 0)
+            let surface: Int32 = key == "orb.symbol" ? 4
+                : key.hasSuffix("symbol") ? 1
+                : key == "cup.plinth" ? 2
+                : key == "orb.glass" ? 3 : 0
             guard let positions = buffer(data.positions),
                   let normals = buffer(data.normals),
                   let uvs = buffer(data.uvs),
@@ -248,7 +255,7 @@ final class TrophyLiveRenderer {
         for decals in [false, true] {
             encoder.setRenderPipelineState(decals ? decal : opaque)
             encoder.setDepthStencilState(decals ? readsDepth : writesDepth)
-            for mesh in scene.meshes where (mesh.surface == 1) == decals {
+            for mesh in scene.meshes where (mesh.surface == 1 || mesh.surface == 4) == decals {
                 if decals && scene.symbol == nil { continue }
                 uniforms.surface = mesh.surface
                 encoder.setVertexBuffer(mesh.positions, offset: 0, index: 0)
@@ -269,7 +276,7 @@ final class TrophyLiveRenderer {
         let distance = Float(TrophyModelScene.canvasScale) / 2 * focal
         var translation = matrix_identity_float4x4
         translation.columns.3 = SIMD4(0, 0, -distance, 1)
-        let stand = kind == .cup
+        let stand = kind != .coin
             ? simd_quatf(angle: TrophyModelScene.cupElevation, axis: [1, 0, 0])
             : simd_quatf(angle: 0, axis: [0, 1, 0])
         // The coin is turned on its own axis (y); stood up, it faces the viewer.
