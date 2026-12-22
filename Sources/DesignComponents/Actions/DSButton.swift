@@ -26,8 +26,8 @@ import DesignSupport
 ///   `.flat` (text, no container).
 /// - `role`: `.normal` (the accent), `.destructive` (red), `.neutral` (primary text colour).
 /// - `size`: `.large`, `.medium`, `.small` (the system `controlSize`).
-/// - `iconPlacement: .top` draws a tile: the symbol above a two-line title in a rounded
-///   rectangle that fills the width it is given (actions under a detail screen's hero).
+/// - `iconPlacement: .top` draws a tile: the symbol in a Liquid Glass circle with a two-line
+///   title under it, in the width it is given (actions under a detail screen's hero; 9.16.0).
 /// - `isLoading` swaps the label for a spinner in the same width and blocks taps.
 ///
 /// The label takes the font around it, like a SwiftUI `Button`. A press plays a light haptic,
@@ -163,35 +163,51 @@ public struct DSButton: View {
 
     // MARK: - Tile
 
-    /// The symbol above a two-line title: the layout of the action tiles under a detail
-    /// screen's hero (Tenra's EntityActionButton before 2.0).
+    /// A Liquid Glass circle with the symbol and the title under it (9.16.0; a rounded tile with
+    /// the title inside before): the actions under a detail screen's hero.
     private var tile: some View {
-        Button(role: buttonRole, action: tap) {
-            VStack(spacing: AppSpacing.xs) {
-                if isLoading {
-                    ProgressView()
-                        .controlSize(.small)
-                        .frame(width: AppIconSize.lg, height: AppIconSize.lg)
-                } else if let systemImage {
-                    Icon(systemImage, size: AppIconSize.lg, scalesWithText: false)
-                        .fontWeight(.semibold)
-                        .symbolCue(.bounce, trigger: presses)
-                        .frame(width: AppIconSize.lg, height: AppIconSize.lg)
+        VStack(spacing: AppSpacing.xs) {
+            Button(role: buttonRole, action: tap) {
+                ZStack {
+                    if isLoading {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else if let systemImage {
+                        Icon(systemImage, size: AppIconSize.lg, scalesWithText: false)
+                            .fontWeight(.semibold)
+                            .symbolCue(.bounce, trigger: presses)
+                    }
                 }
-                Text(verbatim: title)
-                    .font(AppTypography.bodySmall)
-                    .fontWeight(.medium)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(tileSymbolColor)
+                .frame(width: DSButtonMetrics.tileCircle, height: DSButtonMetrics.tileCircle)
+                .modifier(TileCircleGlass(appearance: appearance, tint: dsButtonTint(appearance, role: role)))
+                .contentShape(Circle())
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .padding(.vertical, AppSpacing.md)
-            .padding(.horizontal, AppSpacing.sm)
+            .buttonStyle(.plain)
+            .disabled(isDisabled || isLoading)
+            .opacity(isDisabled ? DSButtonMetrics.disabledOpacity : 1)
+            .accessibilityLabel(Text(verbatim: title))
+            Text(verbatim: title)
+                .font(AppTypography.caption)
+                .fontWeight(.medium)
+                .foregroundStyle(AppColors.Text.primary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
         }
-        .dsButton(appearance, role: role, size: .medium, disabled: isDisabled || isLoading)
-        .modifier(DSButtonShapeModifier(shape: shape == .automatic ? .roundedRectangle : shape))
-        .accessibilityLabel(Text(verbatim: title))
+        .frame(maxWidth: .infinity, alignment: .top)
+    }
+
+    /// The symbol's colour in the circle: white on a filled one, the role's colour otherwise.
+    private var tileSymbolColor: Color {
+        switch appearance {
+        case .primary: return AppColors.Text.onAccent
+        case .secondary, .flat:
+            return role == .normal
+                ? AppColors.readable(AppColors.accent)
+                : (dsButtonTint(appearance, role: role) ?? AppColors.Text.primary)
+        }
     }
 
     // MARK: - Action
@@ -223,6 +239,32 @@ private struct DSButtonShapeModifier: ViewModifier {
             content.buttonBorderShape(.capsule)
         case .roundedRectangle:
             content.buttonBorderShape(.roundedRectangle(radius: AppRadius.lg))
+        }
+    }
+}
+
+/// The tile's circle (9.16.0).
+public enum DSButtonMetrics {
+    /// The diameter of a `.top` button's glass circle.
+    public static let tileCircle: CGFloat = AppIconSize.Tile.xl
+    /// A disabled tile's opacity.
+    static let disabledOpacity: Double = 0.4
+}
+
+/// The glass of a tile's circle: filled with the role's colour for `.primary`, clear for
+/// `.secondary`, none for `.flat`.
+private struct TileCircleGlass: ViewModifier {
+    let appearance: DSButtonAppearance
+    let tint: Color?
+
+    func body(content: Content) -> some View {
+        switch appearance {
+        case .primary:
+            content.glassEffect(.regular.tint(tint ?? AppColors.accentFill).interactive(), in: Circle())
+        case .secondary:
+            content.glassEffect(.regular.interactive(), in: Circle())
+        case .flat:
+            content
         }
     }
 }

@@ -105,22 +105,24 @@ public struct NoticeCard<Leading: View>: View {
                             }
                         }
                         .padding(.top, AppSpacing.xs)
-                    } else if let actionTitle, let action {
-                        DSButton(actionTitle, systemImage: actionSystemImage, appearance: .flat, size: .small, action: action)
+                    } else if actionTitle != nil, action != nil {
+                        primaryButton
                             .padding(.top, AppSpacing.xs)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let onHide {
-                    DSButton(
-                        hideLabel,
-                        systemImage: "xmark",
-                        iconPlacement: .only,
-                        appearance: .flat,
-                        role: .neutral,
-                        size: .small,
-                        action: onHide
-                    )
+                    // A small cross (9.16.0) in a tap area of its own size.
+                    Button(action: onHide) {
+                        Icon("xmark", size: AppIconSize.xs, scalesWithText: false)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(AppColors.Text.secondary)
+                            .frame(width: AppIconSize.Tile.sm, height: AppIconSize.Tile.sm)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(-AppSpacing.md)
+                    .accessibilityLabel(Text(hideLabel))
                 }
             }
         }
@@ -134,12 +136,13 @@ public struct NoticeCard<Leading: View>: View {
     @ViewBuilder
     private var primaryButton: some View {
         if let actionTitle, let action {
-            DSButton(actionTitle, systemImage: actionSystemImage, appearance: .flat, size: .small, action: action)
+            // A small capsule button (9.16.0; a flat one before).
+            DSButton(actionTitle, systemImage: actionSystemImage, appearance: .primary, size: .small, shape: .capsule, action: action)
         }
     }
 
     private func secondaryButton(_ title: String, _ action: @escaping () -> Void) -> some View {
-        DSButton(title, systemImage: secondaryActionSystemImage, appearance: .flat, role: .neutral, size: .small, action: action)
+        DSButton(title, systemImage: secondaryActionSystemImage, appearance: .secondary, role: .neutral, size: .small, shape: .capsule, action: action)
     }
 }
 

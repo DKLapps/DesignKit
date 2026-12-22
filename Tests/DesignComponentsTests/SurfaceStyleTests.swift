@@ -54,6 +54,8 @@ struct SurfaceStyleTests {
         #expect(Self.rgba(SurfaceStyle.glass.containerStrong, style) == Self.rgba(Color(.systemGray5), style))
         #expect(Self.rgba(SurfaceStyle.fill.container, style) == Self.rgba(Color(.tertiarySystemFill), style))
         #expect(Self.rgba(SurfaceStyle.fill.containerStrong, style) == Self.rgba(Color(.secondarySystemFill), style))
+        #expect(Self.rgba(SurfaceStyle.frosted.container, style) == Self.rgba(SurfaceStyle.fill.container, style))
+        #expect(Self.rgba(SurfaceStyle.frosted.containerStrong, style) == Self.rgba(SurfaceStyle.fill.containerStrong, style))
 
         var values = EnvironmentValues()
         values.surfaceStyle = .fill
@@ -73,12 +75,19 @@ struct SurfaceStyleTests {
         #expect(values.surfaceBackground == AppColors.Background.page)
     }
 
-    @Test("On a grey card a knockout is the card's grey")
+    @Test("On a grey card a knockout is the page under the card's layers")
     func surfaceBackgroundFollowsCard() {
         var values = EnvironmentValues()
         values.surfaceStyle = .fill
         values.isOnCard = true
-        #expect(values.surfaceBackground == AppColors.Background.card)
+        values.cardDepth = 1
+        // One layer on white: #F1F1F2; on black: #1C1C1F.
+        #expect(Self.rgba(values.surfaceBackground, .light) == [241, 241, 242, 255])
+        #expect(Self.rgba(values.surfaceBackground, .dark) == [28, 28, 31, 255])
+        // A card in a card is a step further from the page.
+        values.cardDepth = 2
+        #expect(Self.rgba(values.surfaceBackground, .light)[0] < 241)
+        #expect(Self.rgba(values.surfaceBackground, .dark)[0] > 28)
     }
 
     @Test("On a glass card a knockout stays the page's colour")

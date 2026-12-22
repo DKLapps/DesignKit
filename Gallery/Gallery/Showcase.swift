@@ -706,7 +706,7 @@ private struct PreviewCanvas<Content: View>: View {
     /// Grey, so glass shows; the page itself (white, black) under grey cards (8.12.0), which
     /// would melt into the grey.
     private var canvasFill: Color {
-        if surface == .fill { return effectiveScheme == .dark ? .black : .white }
+        if surface.isGrey { return effectiveScheme == .dark ? .black : .white }
         return effectiveScheme == .dark ? Color(white: 0.11) : Color(white: 0.95)
     }
 }

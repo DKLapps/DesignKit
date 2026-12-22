@@ -26,6 +26,17 @@ public enum SurfaceStyle: Hashable, Sendable {
     /// `AppColors.Background.container` / `.containerStrong`. Platina's and Dalada's look. (Named
     /// `.solid` from 9.0.0, so "fill" means one thing.)
     case fill
+    /// Frosted (9.16.0): the grey of `.fill` made translucent over a blur of what lies behind the
+    /// card, the look `.heroFoot()` gives its card. On the plain page it reads as `.fill`; over a
+    /// picture, a gradient or an aurora the colours show through, softened. Everything inside
+    /// the card follows `.fill` (translucent containers, grey knockouts).
+    case frosted
+}
+
+public extension SurfaceStyle {
+    /// Whether the surface is a grey of its own, `.fill` or `.frosted` (9.16.0), rather than glass:
+    /// the containers on it turn translucent and its knockouts take the card's grey.
+    var isGrey: Bool { self != .glass }
 }
 
 public extension SurfaceStyle {
@@ -37,7 +48,7 @@ public extension SurfaceStyle {
     var container: Color {
         switch self {
         case .glass: return AppColors.Background.card
-        case .fill: return ContainerColors.onFill
+        case .fill, .frosted: return ContainerColors.onFill
         }
     }
 
@@ -47,7 +58,7 @@ public extension SurfaceStyle {
     var containerStrong: Color {
         switch self {
         case .glass: return ContainerColors.strongOnGlass
-        case .fill: return ContainerColors.strongOnFill
+        case .fill, .frosted: return ContainerColors.strongOnFill
         }
     }
 }
@@ -84,17 +95,37 @@ extension EnvironmentValues {
     /// over a blur of what lies behind it (`CardFrost`), whatever the app's `SurfaceStyle`. The
     /// card clears it for its own content, so a card inside it is drawn as usual.
     @Entry package var isCardFrosted = false
-    /// Set by `cardStyle()` on its content when the card lies inside another one (8.31.0): under
-    /// `.fill` that card is `NestedCard.fill`, and the knockouts on it take that grey.
-    @Entry package var isOnNestedCard = false
+    /// How many `cardStyle()` cards lie under the view (9.16.0): under `.fill` each is a
+    /// translucent layer (`FillLayer`), and a knockout takes the page with that many layers on it.
+    @Entry package var cardDepth = 0
 }
 
-/// A card inside a grey card (8.31.0, `SurfaceStyle.fill`): the card's grey would merge with its
-/// parent's, so it is opaque `systemGray5`, a step darker than the card in light (`#E5E5EA` on
-/// `#F2F2F7`) and a step lighter in dark (`#2C2C2E` on `#1C1C1E`). Opaque, so a knockout on it
-/// (`surfaceBackground`) can take the same colour.
-package enum NestedCard {
-    package static let fill = Color(.systemGray5)
+/// The card of `SurfaceStyle.fill` (9.16.0): a translucent layer, darker than what it lies on in
+/// light and lighter in dark, so every level reads on the one under it: a card on the page, a
+/// card in a card, a card in a sheet. On the white page it reads `#F1F1F2`, on black `#1C1C1F`.
+package enum FillLayer {
+    package static let uiColor = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 118 / 255, green: 118 / 255, blue: 128 / 255, alpha: 0.24)
+            : UIColor(red: 116 / 255, green: 116 / 255, blue: 128 / 255, alpha: 0.1)
+    }
+    package static let color = Color(uiColor)
+
+    /// The opaque colour of the page under `depth` layers, for a knockout.
+    package static func composite(depth: Int) -> Color {
+        Color(UIColor { traits in
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            UIColor.systemBackground.resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+            var lr: CGFloat = 0, lg: CGFloat = 0, lb: CGFloat = 0, la: CGFloat = 0
+            uiColor.resolvedColor(with: traits).getRed(&lr, green: &lg, blue: &lb, alpha: &la)
+            for _ in 0..<max(depth, 0) {
+                r += (lr - r) * la
+                g += (lg - g) * la
+                b += (lb - b) * la
+            }
+            return UIColor(red: r, green: g, blue: b, alpha: 1)
+        })
+    }
 }
 
 /// A frosted card (8.28.0, `.heroFoot()`): the hero's last card, across the foot of a picture
@@ -112,14 +143,14 @@ package extension View {
     /// knockouts take the sheet's colour, not the card's.
     func startsOnPage() -> some View {
         environment(\.isOnCard, false)
+            .environment(\.cardDepth, 0)
     }
 }
 
 public extension EnvironmentValues {
     /// The opaque colour of the surface a view lies on (8.20.0): the page's
-    /// (`AppColors.Background.page`), or, inside a `cardStyle()` card under `SurfaceStyle.fill`,
-    /// the card's grey (`AppColors.Background.card`, raised in a dark sheet as the card is; a
-    /// card inside a card, `NestedCard.fill`, 8.31.0).
+    /// (`AppColors.Background.page`), or, inside `cardStyle()` cards under `SurfaceStyle.fill`,
+    /// the page under as many translucent `FillLayer`s as there are cards (9.16.0).
     /// On a glass card it stays the page's colour, which the glass lets through.
     ///
     /// For a ring or a disc that cuts a shape out of whatever lies under it: the ring between
@@ -131,8 +162,8 @@ public extension EnvironmentValues {
     /// on the page; an app's own sheet presented from inside a card draws its knockouts on the
     /// sheet's page in the card's grey.
     var surfaceBackground: Color {
-        guard isOnCard, surfaceStyle == .fill else { return AppColors.Background.page }
-        return isOnNestedCard ? NestedCard.fill : AppColors.Background.card
+        guard isOnCard, surfaceStyle.isGrey else { return AppColors.Background.page }
+        return FillLayer.composite(depth: max(cardDepth, 1))
     }
 }
 
