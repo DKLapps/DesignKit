@@ -31,7 +31,7 @@ text, not keys. A new key goes there as well.
 | `avatar.status.offline` | `AvatarStatus.offline` (VoiceOver, with the avatar, 8.27.0) | `Offline` |
 | `avatar.status.online` | `AvatarStatus.online` (VoiceOver, with the avatar, 8.27.0) | `Online` |
 | `bulk.add` | `cardListToolbar` (the add button's VoiceOver name when no `addLabel` is given, 8.0.0) | `Add` |
-| `bulk.deleteCount` | `cardListToolbar`'s "Delete N" under a list (8.0.0; the apps' bulk-delete `DSButton` title before, BulkDeleteButton's until 3.0.0) | — |
+| `bulk.deleteCount` | `cardListToolbar`'s "Delete N" under a list (8.0.0; the apps' bulk-delete `DSButton` title before, BulkDeleteButton's until 3.0.0) | `Delete (%d)` |
 | `bulk.deselectAll` | `cardListToolbar` (selecting, everything picked, 8.0.0) | `Deselect All` |
 | `bulk.done` | `cardListToolbar` (leaving selecting or reordering, 8.0.0) | `Done` |
 | `bulk.moveDown` | `CardList` (VoiceOver action while reordering, 8.0.0) | `Move down` |

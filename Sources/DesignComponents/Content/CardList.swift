@@ -364,11 +364,11 @@ private struct CardReorderModifier<ID: Hashable>: ViewModifier {
                     isEnabled: !usesSystemReorder, id: id, index: index, ids: ids,
                     dragging: $dragging, onMove: onMove
                 ))
-                .accessibilityAction(named: Text(String(localized: "bulk.moveUp"))) {
+                .accessibilityAction(named: Text(String(localized: "bulk.moveUp", defaultValue: "Move up"))) {
                     guard index > 0 else { return }
                     onMove(IndexSet(integer: index), index - 1)
                 }
-                .accessibilityAction(named: Text(String(localized: "bulk.moveDown"))) {
+                .accessibilityAction(named: Text(String(localized: "bulk.moveDown", defaultValue: "Move down"))) {
                     guard index < ids.count - 1 else { return }
                     onMove(IndexSet(integer: index), index + 2)
                 }
@@ -491,7 +491,7 @@ private struct CardListToolbar<ID: Hashable>: ViewModifier {
                             } label: {
                                 Image(symbol: "checkmark.circle")
                             }
-                            .accessibilityLabel(String(localized: "bulk.select"))
+                            .accessibilityLabel(String(localized: "bulk.select", defaultValue: "Select"))
                         }
                     }
                     if canReorder && allIDs.count > 1 {
@@ -501,7 +501,7 @@ private struct CardListToolbar<ID: Hashable>: ViewModifier {
                             } label: {
                                 Image(symbol: "arrow.up.arrow.down")
                             }
-                            .accessibilityLabel(String(localized: "bulk.reorder"))
+                            .accessibilityLabel(String(localized: "bulk.reorder", defaultValue: "Change order"))
                         }
                     }
                     if let onAdd {
@@ -514,7 +514,7 @@ private struct CardListToolbar<ID: Hashable>: ViewModifier {
                                 Image(symbol: "plus")
                             }
                             .dsButton()
-                            .accessibilityLabel(addLabel ?? String(localized: "bulk.add"))
+                            .accessibilityLabel(addLabel ?? String(localized: "bulk.add", defaultValue: "Add"))
                         }
                     }
                 } else if mode == .selecting {
@@ -528,15 +528,15 @@ private struct CardListToolbar<ID: Hashable>: ViewModifier {
                             }
                         } label: {
                             Text(selection.count == allIDs.count
-                                 ? String(localized: "bulk.deselectAll")
-                                 : String(localized: "bulk.selectAll"))
+                                 ? String(localized: "bulk.deselectAll", defaultValue: "Deselect All")
+                                 : String(localized: "bulk.selectAll", defaultValue: "Select All"))
                         }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             switchMode(.browsing)
                         } label: {
-                            Text(String(localized: "bulk.done"))
+                            Text(String(localized: "bulk.done", defaultValue: "Done"))
                         }
                         .dsButton()
                     }
@@ -548,14 +548,14 @@ private struct CardListToolbar<ID: Hashable>: ViewModifier {
                             Image(symbol: "checkmark")
                         }
                         .dsButton()
-                        .accessibilityLabel(String(localized: "bulk.done"))
+                        .accessibilityLabel(String(localized: "bulk.done", defaultValue: "Done"))
                     }
                 }
             }
             .safeAreaInset(edge: .bottom) {
                 if mode == .selecting && !selection.isEmpty {
                     DSButton(
-                        String(format: String(localized: "bulk.deleteCount"), selection.count),
+                        String(format: String(localized: "bulk.deleteCount", defaultValue: "Delete (%d)"), selection.count),
                         role: .destructive,
                         shape: .capsule,
                         fullWidth: true,
