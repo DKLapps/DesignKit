@@ -106,6 +106,8 @@ public struct HeroSection<Accessory: View>: View {
                         )
                     }
                     Icon(source: icon, style: .glassHero(tint: iconTint ?? .original))
+                        // A hero's icon is glass whatever the app's surface (vNext).
+                        .surfaceStyle(.glass)
                 }
                 .scaleEffect(iconScale)
                 .opacity(iconOpacity)

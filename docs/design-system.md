@@ -1269,9 +1269,10 @@ HStack(spacing: AppSpacing.md) {
 }
 ```
 
-- `iconPlacement: .top` draws a tile: the symbol (24 pt) over a two-line `bodySmall` medium
-  title, padded `md` / `sm`, a rounded rectangle (`AppRadius.lg`) that fills the width it is
-  given (EntityActionButton before 2.0, the same pixels).
+- `iconPlacement: .top` draws a tile: the symbol (24 pt) in a Liquid Glass circle
+  (`DSButtonMetrics.tileCircle`, 64 pt; filled with the role's colour for `.primary`, clear for
+  `.secondary`, whatever the app's surface) with a two-line `caption` medium title under it,
+  centred in the width it is given (vNext).
 - `.only` shows the symbol alone; the title is its VoiceOver label.
 - The label takes the font around it, like a SwiftUI `Button`.
 - Replaced `LoadingButtonLabel`, `BulkDeleteButton` and `EntityActionButton` (removed in 3.0.0).
@@ -2694,11 +2695,11 @@ A message the app writes to the person, on a card that pads it (its own `cardSty
 `ListCard` in 4.14.0): the `leading` picture at its own size
 (a mascot, an icon: `NoticeCardMetrics.leadingSize`, 48 pt, since 5.2.0; hide it from VoiceOver
 when it says nothing), the title (`bodyEmphasis`) and the message (`bodySmall`, secondary), the ✕
-hide button on the trailing edge (`DSButton`, icon only, flat, neutral, small; `hideLabel` for
+hide button on the trailing edge (a 12 pt secondary cross in a 44 pt tap area, vNext; `hideLabel` for
 VoiceOver, `common.hide` by default; none without `onHide`) and the action under the message in
-the text's column, so it starts where the text does (`DSButton`, flat, small; none without
-`action`; 5.2.0, under the picture before), and a second action after it in the neutral colour
-(`secondaryActionTitle`, `secondaryAction`; 8.11.0), under the first when the two do not fit in a
+the text's column, so it starts where the text does (`DSButton`, primary, small, a capsule, vNext;
+none without `action`; 5.2.0, under the picture before), and a second action after it, a
+secondary neutral small capsule (`secondaryActionTitle`, `secondaryAction`; 8.11.0), under the first when the two do not fit in a
 line. What the
 message is, when it shows and what the actions do stay in the app. Tenra: "Ten writes" on Home.
 Skeleton: `NoticeCardSkeleton(leadingSize:showsAction:)`.
