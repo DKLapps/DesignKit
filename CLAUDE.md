@@ -77,7 +77,8 @@ Gallery/SnapshotTests/ snapshot tests hosted in the Gallery app; references in _
 scripts/               snapshot-tests.sh (CI and local runs of the snapshot tests); for the apps
                        (8.9.0): designkit_lint.py (their design and section-rows lint, run from
                        the pinned version), migrate.py + migrations/ (rewrites and TODOs for a
-                       major), sync_agents_block.py (docs/agents.md into an app's CLAUDE.md)
+                       major), sync_agents_block.py (docs/agents.md into an app's CLAUDE.md),
+                       designkit_strings.py (DesignKit's string keys an app's catalogue lacks)
                        build_symbols.py: Icons/phosphor → DesignKitPhosphor's custom symbols and
                        their table (8.29.0; --import, --unmapped, --check)
                        build_pilot_icons.py: Icons/pilot → the Gallery's own-style pilot
@@ -122,7 +123,7 @@ second product, `DesignKitPhosphor`, is the icon catalog, linked only by the tar
 | Dalada | `ios/Packages/DaladaKit/Package.swift`, `exact: "X.Y.Z"` | Swift 6, iOS 26; green accent via `DesignKitTheme.accent`; uses tokens, `cardStyle`, buttons, `EmptyState`, `SectionHeader`, `RecommendationBox`, since 1.12.0 `MessageComposer` and the community and progress components (people, comments, threads, reviews, reactions, achievements, checklists, stats, streak, thumbnails), since 2.7.0 effects (`.holographic`, `.interactiveTilt`, `.celebration`, `.completionMoment`, `AuroraBackground`; `.dissolve` and `PlusTabLabel` it has dropped since), and since 2.8.0 its photos (`PhotoTile`, `PhotoStrip`, `PhotoGrid`, `PhotoCarousel`, `PhotoViewer`), share pictures (`ShareCardSheet`, `ShareCardFrame`), `LiveSessionBar`, `DownloadRow`, `ArticleBody`, `ChipPicker(allTitle:)` and `PersonRow(style: .card)`, since 3.0.0 its forms (`EditSheetContainer`, `FormSection`, the form rows), and since 3.1.0 its photo loading (`RemotePhoto` over its `PhotoCache` through `DesignKitPhotoLoader`), `ChipPicker(inset:)` in form cards and a row label for its photo pickers (a `UniversalRow` since 7.0.0, as are all its form rows), since 3.5.0 search suggestions (`.dsSearchSuggestions` in places and people search), since 5.3.0 (its 0919342, docs/adoption.md) `StatusBanner` on offline maps, `.spotlight` over the map's buttons, `StepTracker` for a new place, `HeroSymbol` in its placeholders, `OnboardingStepIndicator` after the first sign-in, `AvatarGroup` for a trip's members, `TagInput` and `FlowLayout` for gear tags, and `.skeletonReveal` wherever a skeleton gives way, with thin adapters over its models (its `ShareCard.Style.dalada`). From 8.9.0's proposals (its #80, docs/adoption.md) `SearchablePicker` for a packing list's gear, `.infoTip` on a place's pressure and `AppColors.Status.*Text` for its own status text; `MessageBubble` and `ConversationDivider` declined (its threads are `CommentRow`s). Since 8.32.0 (its #91) Phosphor icons (`DesignKitTheme.symbols = .phosphor` in its `AppEnvironment` and its Live Activity), `DesignKitPhosphor` linked in the app and its extensions. Its guide to DesignKit: `CLAUDE.md`, «Компоненты интерфейса» (a table from what a screen needs to the components) |
 | Tenra | `Tenra.xcodeproj` package reference, exact version | Reference look. `Tenra/Utils/DesignKitBridge.swift` re-exports the three modules, wires the host hooks and keeps the Tenra-model adapters (custom category colours, logo registry, breakdown → `DonutSlice`, the stat-card sparkline). Since 2.9.0 its transaction rows (`TransactionRow` under `TransactionCardView`), account and category card pickers (`SnapCardPicker`), live transcript (`StreamingText`), custom period sheet (`DateRangePickerSheet`), background options (`OptionCardPicker`), voice cards (`.cascadeIn`), period pagers (`PagerArrows`) and backup overlay (`.progressOverlay`) are DesignKit's too, as thin adapters over its models. Its Finances cards use `PackedCircleIcons(style: .shelf)` (4.5.0; whole 48 pt tiles in a 160 pt row since 4.15.0, 36 pt in a pocket from 4.5.1, the rest in "+N"; 4.4.0's shelf replaced 3.3.0's `.fan`). Since 3.5.0 search suggestions (`.dsSearchSuggestions`: History with its categories and subcategories, link payments, subcategory search). Since 4.6.0 the pieces of its AI assistant: `ParticleCreature` (the mascot), `MessageBubble`, `SuggestionChips`; since 4.8.0 its tab (`CreatureTabLabel` over `CreatureGlyph`) and its field's attach menu and microphone (`MessageComposer(leading:onVoice:)`). Since 4.10.0 Ten speaks in words of light and gestures (`speech:`, `.creatureGesture`), since 4.11.0 it lives on its own and thinks pictures (`.creatureAmbience`, `CreatureSpeech(symbol:label:)`), since 4.12.0 it wears accessories (`accessory:`: holidays, a crown, its wardrobe), since 4.13.0 it stands in its empty lists (`EmptyState(…) { artwork }`, a line and a point at the button). Since 4.14.0 the last generic views it drew itself: `AmountEntrySheet` (money towards a goal or a debt), `ListCard` (its assistant's cards; `FormSection(style: .glass)` since 5.0.0), `NoticeCard` ("Ten writes"), `VoiceOrbButton` (the voice stop orb), `PickerCarousel` (Ten's wardrobe) and `NavigationPickerRow(style: .list)` (Settings' voice language; since 7.0.0 every form and settings row of it is a `UniversalRow`). Since 5.3.0 (its #79, docs/adoption.md) every mood, emotion and gesture of Ten (`.working(progress:)` while a statement is read, gesture haptics on reactions, `.creatureFollowsTilt()` on Home, `ParticleCreature.image` on notifications), `MessageBubbleTransition` in the chat (its step in words under `.thinkingShimmer` while Ten thinks, in place of 5.3.0's `TypingIndicator`), `OptionCardPicker` for Home's background (a carousel of previews only since 6.0.0), and `StatusBanner`, `HeroSymbol`, `StepTracker`, `.spotlight` (its first-launch hints), `LiveAmountText`, `SpentBudgetText`, `.sparkleBurst`. Since 8.2.0 its assets are `HoldingCard`s (`AssetCard`, its #105). From 8.9.0's list (2026-11-25, docs/adoption.md) its subcategory picker is `SearchablePicker`, Ten's chat has day lines (`ConversationDivider`), saves and a statement's import are spoken (`AccessibilityAnnouncer`) and Ten's reply text is read by `ArticleBody.Block.parse(markdown:)`; `InfoTip` and `MessageBubble(markdown:)` for replies it declined. Since 8.32.0 (its #183) Phosphor icons (`DesignKitTheme.symbols = .phosphor` in `DesignKitBridge` and its widgets), `DesignKitPhosphor` linked in the app and its extensions; its Control Center control keeps Apple's symbol (Control Center draws it in another process). Its guide: `docs/design-system.md` (the bridge, every adapter and the component under it, screen patterns, amount rules) |
 
-**Platina** (2026-11, a PlayStation trophy tracker, in development) is the third consumer:
+**Platina** (2026-11, a PlayStation trophy tracker, in the App Store) is the third consumer:
 `ios/project.yml` (XcodeGen), `exactVersion: "X.Y.Z"`, moved by its own DesignKit update workflow
 since 2026-11-25 (on the Xcode 27 image; its CI lints at the pinned version, and the bump runs
 `sync_agents_block.py`). Swift 6, iOS 26, iPhone and iPad (a Mac runs
@@ -145,7 +146,9 @@ on GitHub's Xcode 27 image, as its own CI does (since 8.17.4), and the Gallery's
 since 8.17.1 (CI's `Gallery badges` job checks it out with Tenra and Dalada).
 
 **Dalada since 8.12.0** (its #77, version 1.0.4) draws its surfaces as a grey fill too
-(`DesignKitTheme.surface = .fill` in its `AppEnvironment`); Tenra keeps Liquid Glass.
+(`DesignKitTheme.surface = .fill` in its `AppEnvironment`), and Tenra since 9.16.0 (its #245,
+version 1.13; in `DesignKitBridge`): its Home over a gradient or a wallpaper and its year in review
+keep glass cards.
 
 A consumer sees a DesignKit change when its pin moves. Each app's **DesignKit update** workflow
 (`.github/workflows/designkit.yml` in the app) checks for a newer release tag daily, bumps the
@@ -156,7 +159,7 @@ checkout, so a change that would break one fails here first (manual runs take `d
 
 ## Source of Truth & Sync
 
-- **Since 2026-10 (DesignKit 0.3.0):** both apps consume DesignKit, and it is the only place
+- **Since 2026-10 (DesignKit 0.3.0):** the apps consume DesignKit, and it is the only place
   design-system code lives. Apps add or change components by PR here (develop with Xcode's
   local package override: drag the local DesignKit folder into the app's project), or ask for one
   with the issue template "Component request" (`.github/ISSUE_TEMPLATE/`), CI builds
@@ -245,12 +248,13 @@ rather than importing an app type.
    from life), 8.22.3. Add a snapshot test in `Gallery/SnapshotTests` (the skeleton's in
    `SkeletonsSnapshotTests`; one Liquid Glass card per snapshot; `named:` tells them apart),
    then record it with a manual CI run, `record_snapshots: missing` (docs/snapshots.md).
-5. Add any new `String(localized:)` key to `docs/localization-keys.md` and its English value
-   to `Gallery/Gallery/Localizable.xcstrings`.
+5. Add any new `String(localized:)` key to `docs/localization-keys.md` (a test fails without it)
+   and its English value to `Gallery/Gallery/Localizable.xcstrings`.
 6. Update `docs/design-system.md` (§0 inventory + the component's section), and add the
    component under `### Added` in the PR's note in `.changes/` (with the app view it replaces
    under `### Migration`).
-7. Push; CI must be green on the package, Gallery, snapshot, Dalada and Tenra jobs.
+7. Push; CI must be green on every job: the package, the Gallery, snapshots, and Dalada, Tenra
+   and Platina against this checkout.
 
 ## API Stability & Versioning
 
@@ -261,8 +265,8 @@ rather than importing an app type.
   and writes the token `vNext` wherever it would name its version. It never edits `VERSION`,
   the `## X.Y.Z` headings of CHANGELOG.md or docs/components.md(.json). On merge, the release
   bot (`.github/workflows/release.yml`, `.github/scripts/release.py run`) gives the notes the
-  next number, writes the CHANGELOG section with the PR link, `VERSION` and the component
-  reference, replaces the token, commits `Release X.Y.Z`, tags it and creates the GitHub Release
+  next number, writes the CHANGELOG section with the PR link, `VERSION`, the version in
+  README.md and the component reference, replaces the token, commits `Release X.Y.Z`, tags it and creates the GitHub Release
   whose notes are that section (tags are created by Actions; the Claude session's git proxy
   only pushes branches), then starts TestFlight's Gallery build on the tag, with the section as
   "What to Test"; the Gallery's Updates screen shows it. CI's `Changelog` job checks the branch
@@ -288,7 +292,7 @@ rather than importing an app type.
 - Must compile with **Xcode 26 and Xcode 27**: iOS 27 SDK APIs go behind
   `#if compiler(>=6.4)` **and** `#available(iOS 27, *)`. CI's `Package on Xcode 27` job builds
   the package and the Gallery with Xcode 27 on GitHub's Xcode 27 image (`runs-on: xcode-27`),
-  the other jobs with Xcode 26; the Gallery's TestFlight build is made with Xcode 27 (REL-7).
+  and its `platina` job builds Platina there; the other jobs use Xcode 26; the Gallery's TestFlight build is made with Xcode 27 (REL-7).
 - Tokens that nonisolated app code reads are `nonisolated`.
 
 ## Open Work
