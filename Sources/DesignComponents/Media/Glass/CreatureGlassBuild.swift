@@ -60,9 +60,15 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
         var avatarRoom: Double = 1
         /// The hero's middle under the picture's, a share of its height.
         var heroDrop: Double = 0
-        /// A hat: its size, and how far down it sits, against a hat on a ball.
-        var hatSize: Double = 1
-        var hatDrop: Double = 0
+        /// A hat: its size, and how far down it sits, against a hat on a ball; headphones go
+        /// round the widest part instead.
+        var hat = Fit()
+        var headphones = Fit()
+    }
+
+    struct Fit {
+        var size: Double = 1
+        var drop: Double = 0
     }
 
     var build: Build {
@@ -72,15 +78,15 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
         case .aquarium:
             return Build(stiffness: 240, damping: 13, softness: 0.5, floating: 0, particles: 200, top: 0.86,
                          faceLift: 0.12, faceSize: 0.92, avatarDrop: 0.025, avatarRoom: 1.02,
-                         hatSize: 0.86, hatDrop: 0.02)
+                         hat: Fit(size: 1.02, drop: 0.06), headphones: Fit(size: 0.94, drop: 0.02))
         case .slime:
             return Build(stiffness: 105, damping: 5.2, softness: 1.25, floating: 0, particles: 260, top: 0.50,
                          faceLift: -0.36, faceSize: 0.90, inkDepth: 0.80, avatarDrop: 0.11, avatarRoom: 1.12,
-                         heroDrop: 0.05, hatSize: 0.92, hatDrop: 0.36)
+                         heroDrop: 0.05, hat: Fit(size: 0.92, drop: 0.36), headphones: Fit(size: 0.92, drop: 0.36))
         case .spark:
             return Build(stiffness: 130, damping: 9, softness: 0.8, particles: 420, top: 1.30,
                          faceLift: -0.36, faceSize: 0.84, inkDepth: 0.82, avatarDrop: -0.03, avatarRoom: 1.06,
-                         heroDrop: -0.03, hatSize: 0.72, hatDrop: 0.12)
+                         heroDrop: -0.03, hat: Fit(size: 0.66, drop: -0.14), headphones: Fit(size: 0.86, drop: 0.18))
         }
     }
 
@@ -143,6 +149,8 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
             return [[38, 140, 62], [140, 220, 90], [214, 240, 110], [214, 250, 180]]
         case .sleepy:
             return [[84, 140, 104], [150, 200, 150], [196, 220, 160], [214, 236, 206]]
+        case .asleep:
+            return [[82, 126, 112], [142, 184, 158], [178, 204, 170], [204, 226, 208]]
         case .happy:
             return [[104, 190, 40], [226, 244, 90], [255, 250, 140], [246, 255, 205]]
         case .celebrating:
@@ -170,6 +178,11 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
             return [[240, 130, 30], [255, 226, 120], [170, 80, 240], [255, 250, 220]]
         case .glyph:
             return [[255, 138, 28], [255, 214, 84], [255, 98, 66], [255, 248, 205]]
+        case .sad:
+            // An ember: the light in it stays warm.
+            return [[96, 104, 196], [156, 160, 236], [130, 112, 206], [255, 214, 176]]
+        case .sleepy, .asleep:
+            return [[126, 98, 186], [190, 160, 230], [150, 104, 190], [255, 206, 160]]
         default:
             return dropTones(pose)
         }
@@ -294,9 +307,9 @@ extension CreaturePose {
     /// How high the flame stands.
     var flame: Float {
         switch self {
-        case .asleep: return 0.42
-        case .sad: return 0.58
-        case .sleepy: return 0.62
+        case .asleep: return 0.62
+        case .sad: return 0.70
+        case .sleepy: return 0.74
         case .worried, .surprised: return 0.84
         case .listening: return 0.92
         case .proud: return 0.98
@@ -310,8 +323,8 @@ extension CreaturePose {
     /// How hot its middle is.
     var fire: Float {
         switch self {
-        case .asleep: return 0.55
-        case .sad, .sleepy: return 0.68
+        case .asleep: return 0.66
+        case .sad, .sleepy: return 0.76
         case .glyph: return 0.80
         case .happy: return 1.05
         case .celebrating, .determined: return 1.12

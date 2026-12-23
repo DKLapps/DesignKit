@@ -1129,6 +1129,8 @@ final class ParticleCreatureEngine {
         onLight: Bool,
         placed: ((CGPoint) -> CGPoint)? = nil
     ) {
+        // On a body of glass it is solid (vNext): what is behind a hat does not show through it.
+        let isSolid = placed != nil
         let drawing = CreatureAccessoryDrawing.of(accessory, face: face)
         // On a body of glass each point goes where the body carries it.
         let place: ([CGPoint]) -> [CGPoint] = { points in
@@ -1141,15 +1143,18 @@ final class ParticleCreatureEngine {
             return path
         }
         let lineTone = onLight ? deepen(palette[0], CreatureInk.depth) : whiten(palette[1], 0.35)
-        let fillTone = onLight ? deepen(palette[0], CreatureCore.depth) : palette[0]
-        let solidTone = onLight ? deepen(palette[2], 0.3) : whiten(palette[2], 0.15)
+        let clear = onLight ? deepen(palette[0], CreatureCore.depth) : palette[0]
+        let fillTone = isSolid ? cloth(palette, onLight: onLight) : clear
+        let solidTone = onLight ? deepen(palette[2], isSolid ? 0.1 : 0.3) : whiten(palette[2], 0.15)
         let formed = (on.map { smoothStep(($0 - 0.45) / 0.35) } ?? 1) * (off.map { 1 - smoothStep($0 / 0.35) } ?? 1) * strength
         let filled = (on.map { smoothStep(($0 - 0.6) / 0.4) } ?? 1) * (off.map { 1 - smoothStep($0 / 0.3) } ?? 1) * strength
         let lineWidth = hero ? max(1, 1.5 * geo.scale) : max(0.7, geo.radius / 22)
 
         var light = context
-        if !onLight { light.blendMode = .plusLighter }
-        if filled > 0.01 {
+        if !onLight, !isSolid { light.blendMode = .plusLighter }
+        // Glasses are clear on any body.
+        let isCloth = isSolid && accessory.isOnHead
+        if filled > 0.01, !isCloth {
             var fill = light
             fill.opacity = (onLight ? CreatureAccessoryMetrics.inkFill : CreatureAccessoryMetrics.lightFill) * filled
             for shape in drawing.shapes { fill.fill(path(shape, closed: true), with: .color(color(fillTone, 1))) }
@@ -1158,6 +1163,12 @@ final class ParticleCreatureEngine {
             var line = light
             line.opacity = (onLight ? CreatureGlow.inkRimPeak : CreatureGlow.rimPeak) * formed
             for shape in drawing.shapes {
+                if isCloth, filled > 0.01 {
+                    // Piece over piece: the band of a cap covers its dome's edge.
+                    var fill = context
+                    fill.opacity = CreatureAccessoryMetrics.clothFill * filled
+                    fill.fill(path(shape, closed: true), with: .color(color(fillTone, 1)))
+                }
                 line.stroke(path(shape, closed: true), with: .color(color(lineTone, 1)), lineWidth: lineWidth)
             }
             for stroke in drawing.lines {
@@ -1178,7 +1189,8 @@ final class ParticleCreatureEngine {
                     solid.stroke(path(piece, closed: true), with: .color(color(lineTone, 1)), lineWidth: lineWidth)
                 }
             } else {
-                solid.opacity = (onLight ? CreatureAccessoryMetrics.inkSolid : CreatureAccessoryMetrics.lightSolid) * filled
+                let part = onLight ? CreatureAccessoryMetrics.inkSolid : CreatureAccessoryMetrics.lightSolid
+                solid.opacity = (isSolid ? CreatureAccessoryMetrics.clothFill : part) * filled
                 for piece in drawing.solids { solid.fill(path(piece, closed: true), with: .color(color(solidTone, 1))) }
             }
             var mark = context
@@ -1221,7 +1233,8 @@ final class ParticleCreatureEngine {
                 point = CGPoint(x: spot.x + dx / d * push, y: spot.y + dy / d * push + off * off * geo.radius * 0.2)
                 alpha *= 1 - off
             }
-            dots.opacity = alpha * strength
+            // On cloth the stitches are faint once it is on.
+            dots.opacity = alpha * strength * (isCloth ? 1 - 0.65 * filled : 1)
             dots.fill(Path(ellipseIn: CGRect(x: point.x - size, y: point.y - size, width: size * 2, height: size * 2)),
                       with: .color(color(dotTone, 1)))
         }
@@ -2097,19 +2110,22 @@ final class ParticleCreatureEngine {
         radius r0: Double,
         palette: [RGB],
         lineWidth: Double,
-        onLight: Bool
+        onLight: Bool,
+        isSolid: Bool = false
     ) {
         let formed = smoothStep((hand.reach - 0.35) / 0.65)
         guard formed > 0.01 else { return }
         let pieces = hand.paths(center: center, radius: r0)
-        let fillTone = onLight ? deepen(palette[0], CreatureCore.depth) : palette[0]
+        let light = onLight ? deepen(palette[0], CreatureCore.depth) : palette[0]
+        let fillTone = isSolid ? cloth(palette, onLight: onLight) : light
         let lineTone = onLight ? deepen(palette[0], CreatureInk.depth) : whiten(palette[1], 0.35)
         var layer = context
-        if !onLight { layer.blendMode = .plusLighter }
+        if !onLight, !isSolid { layer.blendMode = .plusLighter }
         // Each in a layer of its own at full strength, faded as a whole: where the pieces
         // overlap the fill is no denser, and the outline runs round the outside only.
         var fill = layer
-        fill.opacity = (onLight ? CreatureHandMetrics.inkFill : CreatureHandMetrics.lightFill) * formed
+        let clear = onLight ? CreatureHandMetrics.inkFill : CreatureHandMetrics.lightFill
+        fill.opacity = (isSolid ? CreatureAccessoryMetrics.clothFill : clear) * formed
         fill.drawLayer { shape in
             for piece in pieces { shape.fill(piece, with: .color(color(fillTone, 1))) }
         }
@@ -2167,10 +2183,20 @@ final class ParticleCreatureEngine {
         )
     }
 
+    /// The colour of a hat or a hand beside a body of glass: solid, light on a light page and
+    /// deep on a dark one, so the line round it shows.
+    private func cloth(_ palette: [RGB], onLight: Bool) -> RGB {
+        onLight ? whiten(palette[0], 0.62) : deepen(palette[0], 0.42)
+    }
+
     /// The z's, hearts, sparkles and question mark beside the sphere: in ink on a light page.
-    func drawExtras(in context: inout GraphicsContext, geo: CreatureGeometry, t: Double, cy: Double, onLight: Bool) {
-        let s = geo.scale
-        let shellRadius = geo.radius * 1.2
+    /// - Parameters:
+    ///   - away: How much further out they are than beside the sphere of particles.
+    ///   - grow: How much larger.
+    func drawExtras(in context: inout GraphicsContext, geo: CreatureGeometry, t: Double, cy: Double, onLight: Bool,
+                    away: Double = 1, grow: Double = 1) {
+        let s = geo.scale * grow
+        let shellRadius = geo.radius * 1.2 * (pose == .answering ? 1 : away)
         let cx = geo.cx
         var extras = context
         switch pose {
@@ -2181,14 +2207,14 @@ final class ParticleCreatureEngine {
             for k in 0..<3 {
                 let ph = (t * 0.4 + Double(k) / 3).truncatingRemainder(dividingBy: 1)
                 extras.opacity = sin(ph * .pi)
-                extras.draw(letter, at: CGPoint(x: cx + shellRadius * 0.72 + ph * 30 * s, y: cy - shellRadius * 0.72 - ph * 60 * s), anchor: .bottomLeading)
+                extras.draw(letter, at: CGPoint(x: cx + shellRadius * 0.72 + ph * 30 * s, y: cy - shellRadius * 0.72 - ph * 60 * geo.scale), anchor: .bottomLeading)
             }
         case .love:
             for k in 0..<3 {
                 let ph = (t * 0.35 + Double(k) / 3).truncatingRemainder(dividingBy: 1)
                 extras.opacity = sin(ph * .pi) * 0.85
                 let heart = Self.heart(
-                    at: CGPoint(x: cx + shellRadius * (0.7 + 0.15 * sin(ph * 6 + Double(k))), y: cy - shellRadius * 0.5 - ph * 90 * s),
+                    at: CGPoint(x: cx + shellRadius * (0.7 + 0.15 * sin(ph * 6 + Double(k))), y: cy - shellRadius * 0.5 - ph * 90 * geo.scale),
                     scale: (0.45 + 0.15 * Double(k)) * s
                 )
                 extras.fill(heart, with: .color(color(onLight ? CreatureInk.heart : CreaturePalette.heart, 1)))

@@ -140,6 +140,10 @@ struct CreatureGlassTests {
             puppet.run(0.15)
         }
         #expect(puppet.model.pose == .dizzy)
+        // Once round, and its spiral eyes face the person while it is still dizzy.
+        puppet.run(1.3)
+        #expect(puppet.model.pose == .dizzy)
+        #expect(cos(Double(puppet.model.stance.yaw)) > 0.8)
         puppet.run(6)
         #expect(puppet.model.pose == .idle)
         // It has turned back to face the person.

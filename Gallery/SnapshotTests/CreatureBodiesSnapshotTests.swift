@@ -274,6 +274,8 @@ private struct Take {
 private final class Stagehand {
     static let side = 180.0
     let engine = ParticleCreatureEngine()
+    /// Its pictures are its own in the renderer's cache.
+    private let id = UUID()
     let kind: CreatureGlassKind
     let ambience: CreatureAmbience
     var mood = ParticleCreature.Mood.idle
@@ -314,7 +316,7 @@ private final class Stagehand {
     func picture(isDark: Bool, name: String) -> UIImage? {
         guard let stage, let renderer = CreatureGlassRenderer.shared else { return nil }
         let side = stage.placement.side
-        let key = CreatureGlassRenderer.PictureKey([ObjectIdentifier(self), name])
+        let key = CreatureGlassRenderer.PictureKey([id, name])
         guard let body = renderer.picture(stage.model, side: side, scale: 2, isDark: isDark, key: key) else { return nil }
         let engine = engine
         let whole = ImageRenderer(content:

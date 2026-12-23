@@ -16,6 +16,8 @@ stay; what it is made of is the app's choice, and by default it is now a drop of
 - `.glyph(_:)` in the hero starts with a coin that falls in, and the sign follows.
 - At rest it is drawn 30 times a second, 60 for a moment after a touch, a mood or a gesture, less in Low Power Mode or when the phone is hot. Under Increase Contrast the bodies have a wide, deep edge and darker eyes.
 - Its words and `VoiceConversation`'s light take the colours of the body.
+- While it works, counts or writes its eyes are wider open, in every body; `.point(.down)` holds the hand beside its lower side.
+- On a body of glass hats and hands are solid, dark glasses and the mask cover the eyes whole, and the hearts, the z's and the question mark stand clear of it, larger.
 
 ### Migration
 - To keep the sphere of particles: `DesignKitTheme.creature = .particles` in the app's `init`, before the first view.

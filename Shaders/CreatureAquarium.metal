@@ -262,6 +262,9 @@
             r = float4(mix(r.xyz, mix(tone1, white, 0.80), sh), r.w + (1.0 - r.w) * sh * 0.8);
         }
         float line = ease(0.030, 0.006, abs(lv));
+        // Fainter behind the eyes, at any height of the water.
+        float2 eyes = float2(q.x / 0.56, (q.y - 0.14) / 0.24);
+        line *= 1.0 - 0.80 * ease(1.25, 0.70, length(eyes)) * step(0.0, q.z);
         r = float4(mix(r.xyz, white, line * 0.85), r.w + (1.0 - r.w) * line * 0.85);
         return r;
     }
@@ -304,7 +307,8 @@
         A = A + gwv * (1.0 - A);
         c = mix(c, hotc, touch * 0.25);
         // The wall: pearl, thicker towards the edge.
-        float wall = mix(0.05, 0.08, dark) + mix(0.34, 0.26, dark) * ease(0.35, 0.92, e);
+        float air = ease(0.0, 0.10, q.y - u.lights[2].x) * dark * 0.10;
+        float wall = air + mix(0.05, 0.08, dark) + mix(0.34, 0.26, dark) * ease(0.35, 0.92, e);
         float3 pearl = mix(mix(tone1, tone0, 0.35), white, mix(0.45, 0.25, dark));
         c = (pearl * wall + c * A * (1.0 - wall)) / max(wall + A * (1.0 - wall), 0.001);
         A = wall + A * (1.0 - wall);

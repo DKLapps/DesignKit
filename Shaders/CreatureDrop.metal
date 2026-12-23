@@ -98,10 +98,11 @@
         float ang = atan2(sn.y, sn.x);
         float3 film = white * 0.5 + cos((float3(0.02, 0.36, 0.68)
             + white * (e * 0.85 + 0.12 * sin(ang * 2.0 + time * 0.35))) * 6.2832) * 0.5;
-        float3 pearl = mix(mix(tone0, tone1, 0.5 + 0.5 * sn.y), film, mix(0.42, 0.14, dark));
+        float3 pearl = mix(mix(tone0, tone1, 0.5 + 0.5 * sn.y), film, mix(0.42 * ease(0.15, 0.85, e), 0.14, dark));
         pearl = mix(pearl, tone2, ease(0.2, 0.9, dot(sn, float2(-0.8, -0.2))) * 0.45);
-        pearl = mix(pearl, white, mix(0.35, 0.10, dark));
-        float wa = mix(0.10, 0.13, dark) + mix(0.40, 0.30, dark) * ease(0.20, 0.85, e);
+        // On a light page the glass is tinted through, so the mood is told by colour too.
+        pearl = mix(pearl, white, mix(0.22, 0.10, dark));
+        float wa = mix(0.17, 0.13, dark) + mix(0.36, 0.30, dark) * ease(0.20, 0.85, e);
         c = c * (1.0 - wa * 0.75) + pearl * (wa * 0.75);
         c = (c * A + pearl * (wa * (1.0 - A))) / max(A + wa * (1.0 - A), 0.001);
         A = A + wa * (1.0 - A);

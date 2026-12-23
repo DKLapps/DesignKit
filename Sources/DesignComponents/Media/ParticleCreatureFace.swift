@@ -86,20 +86,21 @@ struct CreatureFace: Equatable {
             // Talking to the person (5.3.0): open, friendly eyes; the mouth talks on its own.
             return pair(CreatureEye(width: 0.26, height: 0.3, cheek: 0.3), mouth: CreatureMouth(form: .open, width: CreatureFace.talkWidth))
         case .working:
-            // On the work (5.3.0): calm, lids a little lowered and level (slanted, they read cross).
-            return pair(CreatureEye(width: 0.27, height: 0.28, roundness: 0.6, lid: 0.2))
+            // On the work (5.3.0): awake and intent, the lids just lowered (vNext; lower, they
+            // read bored).
+            return pair(CreatureEye(width: 0.26, height: 0.29, roundness: 0.6, lid: 0.1, lidAngle: 0.1))
         case .searching:
             // Looking (8.22.0): wide, round eyes after the beam.
             return pair(CreatureEye(width: 0.27, height: 0.31, roundness: 0.7, lid: 0.06))
         case .calculating:
-            // Counting (8.22.0): level lids a little lowered, on the band that turns.
-            return pair(CreatureEye(width: 0.26, height: 0.27, roundness: 0.55, lid: 0.24))
+            // Counting (8.22.0): the eyes a little narrowed from below, on the band that turns.
+            return pair(CreatureEye(width: 0.27, height: 0.28, roundness: 0.55, cheek: 0.16))
         case .connecting:
             // Watching a pulse go (8.22.0): open and round.
             return pair(CreatureEye(width: 0.25, height: 0.29, roundness: 0.75, lid: 0.04))
         case .writing:
-            // On the pen (8.22.0): lids lowered, looking down at the line.
-            return pair(CreatureEye(y: 0.02, width: 0.27, height: 0.26, roundness: 0.6, lid: 0.3, lidAngle: 0.05))
+            // On the pen (8.22.0): lids a little lowered, looking down at the line.
+            return pair(CreatureEye(y: 0.04, width: 0.27, height: 0.27, roundness: 0.6, lid: 0.18, lidAngle: 0.08))
         case .glyph:
             return pair(CreatureEye(form: .arc, x: 0.2, width: 0.16, height: 0.12))
         case .happy:
@@ -233,6 +234,7 @@ enum CreatureFaceRenderer {
     /// - Parameters:
     ///   - radius: The sphere's of the face's own numbers: 1 / 1.2 of the body's.
     ///   - grow: A small face is drawn larger than its numbers.
+    ///   - eyes: How far the eyes show: 0 under dark glasses or a mask.
     ///   - ink: How far the colours are deepened: 0 light on a dark page, `CreatureInk.faceDepth`
     ///     on a light one, more on a body that glows by itself.
     static func draw(
@@ -243,6 +245,7 @@ enum CreatureFaceRenderer {
         time: Double,
         ink: Double,
         grow: Double,
+        eyes: Double = 1,
         spot: Placing
     ) {
         let glow = ink > 0 ? 1 - CreatureInk.faceGlowCut : 1
@@ -260,12 +263,15 @@ enum CreatureFaceRenderer {
                 draw(&glowing)
             }
         }
-        for (eye, isRight) in [(face.left, false), (face.right, true)] where eye.height > 0.001 && eye.width > 0.001 {
+        for (eye, isRight) in [(face.left, false), (face.right, true)]
+        where eye.height > 0.001 && eye.width > 0.001 && eyes > 0.02 {
             var centred = eye
             centred.color = eye.color * (1 - ink)
             centred.x = 0
             centred.y = 0
-            layer(at: spot(eye.x * grow, eye.y * grow), light: color(centred.color, 0.9 * glow), radius: glowRadius) {
+            var place = spot(eye.x * grow, eye.y * grow)
+            place.opacity *= eyes
+            layer(at: place, light: color(centred.color, 0.9 * glow), radius: glowRadius) {
                 drawEye(centred, isRight: isRight, anchor: .zero, radius: r, time: time, in: &$0)
             }
         }

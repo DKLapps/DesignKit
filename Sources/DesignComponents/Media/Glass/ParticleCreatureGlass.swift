@@ -60,6 +60,9 @@ enum CreatureGlassMetrics {
         return max(90, Int(Double(build.particles) * share))
     }
 
+    /// The z's, the hearts and the question mark: clear of the body, large enough to read.
+    static let signsAway: Double = 1.25
+    static let signsGrow: Double = 1.6
     /// How far the eyes are deepened on a light page under Increase Contrast.
     static let strongFace: Double = 0.62
     /// Room round the creature's square for what jumps out of it, a hat most of all, a share of
@@ -221,8 +224,11 @@ extension ParticleCreatureEngine {
         if hero, let hand = moment.motion.hand, hand.reach > 0.02 {
             // Beside the body as it stands, without its lean.
             let middle = model.silhouette(0, 0, side: side)
+            var hand = hand
+            hand.x *= CreatureHandMetrics.clear
+            hand.y *= CreatureHandMetrics.clear
             drawHand(hand, in: body, center: middle, radius: radius / 1.2, palette: palette,
-                     lineWidth: max(1, 1.5 * geo.scale), onLight: onLight)
+                     lineWidth: max(1, 1.5 * geo.scale), onLight: onLight, isSolid: true)
             drawHandDots(hand, in: body, center: middle, radius: radius / 1.2, tone: palette[1], onLight: onLight)
         }
 
@@ -230,13 +236,16 @@ extension ParticleCreatureEngine {
         // The avatar's hat is a little smaller, its brim still on the top of the head.
         let small = hero ? 1 : CreatureAccessoryMetrics.compactHat
         let brim = CreatureAccessoryMetrics.brim * (1 - small)
+        let sway = model.crownSway
         for piece in pieces where piece.accessory.isOnHead {
+            let fit = piece.accessory == .headphones ? build.headphones : build.hat
+            let aside = piece.accessory == .headphones ? 0 : sway
             drawAccessory(
-                piece.accessory, on: piece.on, off: piece.off, in: body, origin: .zero, unit: radius * build.hatSize * small,
+                piece.accessory, on: piece.on, off: piece.off, in: body, origin: .zero, unit: radius * fit.size * small,
                 sphere: model.silhouette(0, 0, side: side), geo: geo, face: moment.face, palette: palette, hero: hero,
                 strength: 1, t: moment.t, onLight: onLight
             ) { p in
-                model.silhouette(p.x * small * build.hatSize, (p.y * small - brim) * build.hatSize + build.hatDrop, side: side)
+                model.silhouette(p.x * small * fit.size + aside, (p.y * small - brim) * fit.size + fit.drop, side: side)
             }
         }
 
@@ -249,8 +258,15 @@ extension ParticleCreatureEngine {
         let isStrong = moment.ink == .increased
         let faceDepth = isStrong ? CreatureGlassMetrics.strongFace : CreatureInk.faceDepth
         let ink = build.inkDepth ?? (onLight ? faceDepth : 0)
+        // Dark glasses and a mask cover the eyes: nothing of them looks out round the edge.
+        let covered = !hero ? 0 : pieces.filter { $0.accessory == .sunglasses || $0.accessory == .sleepMask }
+            .map { piece in
+                let on = piece.on.map { CreatureBusyMath.smooth(($0 - 0.6) / 0.4) } ?? 1
+                let off = piece.off.map { 1 - CreatureBusyMath.smooth($0 / 0.3) } ?? 1
+                return on * off
+            }.max() ?? 0
         CreatureFaceRenderer.draw(moment.face, in: body, radius: radius * Double(build.faceSize) / 1.2, hero: hero,
-                                  time: moment.t, ink: ink, grow: grow, spot: spot)
+                                  time: moment.t, ink: ink, grow: grow, eyes: 1 - covered, spot: spot)
         if let tear = moment.tear {
             let eye = moment.face.left
             let place = spot(eye.x, eye.y + eye.height / 2 + tear * 0.45)
@@ -274,15 +290,18 @@ extension ParticleCreatureEngine {
 
         let middle = model.silhouette(0, 0, side: side)
         if pose != .answering || model.kind == .drop || model.kind == .aquarium {
-            drawExtras(in: &context, geo: geo, t: moment.t, cy: origin.y + middle.y, onLight: onLight)
+            drawExtras(in: &context, geo: geo, t: moment.t, cy: origin.y + middle.y, onLight: onLight,
+                       away: CreatureGlassMetrics.signsAway, grow: CreatureGlassMetrics.signsGrow)
         }
     }
 
     /// A connection's lines between its nodes, the far ones fainter.
     private func drawLinks(in context: GraphicsContext, model: CreatureGlassModel, side: CGFloat, palette: [RGB], onLight: Bool) {
         var layer = context
-        if !onLight { layer.blendMode = .plusLighter }
-        let tone = onLight ? palette[0] * 0.7 : palette[1] + (RGB(repeating: 255) - palette[1]) * 0.35
+        // In a body one cannot see through they are light on any page.
+        let isInk = onLight && (model.kind == .drop || model.kind == .aquarium)
+        if !isInk { layer.blendMode = .plusLighter }
+        let tone = isInk ? palette[0] * 0.7 : palette[1] + (RGB(repeating: 255) - palette[1]) * 0.35
         let width = max(0.6, side / 260)
         for link in network.links {
             guard let a = model.screen(of: network.particle(ofNode: link.a), side: side),
@@ -292,7 +311,7 @@ extension ParticleCreatureEngine {
             var path = Path()
             path.move(to: a.point)
             path.addLine(to: b.point)
-            let alpha = (0.25 + 0.75 * link.strength) * (onLight ? CreatureNetworkInk.ink : CreatureNetworkInk.light)
+            let alpha = (0.25 + 0.75 * link.strength) * (isInk ? CreatureNetworkInk.ink : CreatureNetworkInk.light)
             layer.stroke(path, with: .color(CreatureFaceRenderer.color(tone, alpha * near * linksShown)), lineWidth: width)
         }
     }

@@ -125,7 +125,7 @@ struct CreatureGlassWater {
         case .asleep: return SIMD3(0.30, 0.015 * sin(t * 1.2) - 0.47, 0.34)
         case .glyph:
             let y: Float = 0.05 * sin(t * 2) - 0.16
-            return SIMD3(0.64, y, 0.10 * cos(t * 1.6) - 0.10)
+            return SIMD3(0.50, y, 0.10 * cos(t * 1.6) - 0.10)
         default: return round
         }
     }
@@ -194,7 +194,8 @@ struct CreatureGlassWater {
     /// The seven vectors CreatureAquarium.metal reads.
     /// - Parameter work: The work done, 0…1, while it works: the water stands that high.
     func contents(_ mood: CreaturePose, work: Float?, isStill: Bool) -> [SIMD4<Float>] {
-        var level: Float = mood == .sad ? 0.34 : 0.44
+        // Over the eyes when they make room for a coin's sign.
+        var level: Float = mood == .sad ? 0.34 : (mood == .glyph ? 0.60 : 0.44)
         if let work { level = Self.level(work) }
         var all: [SIMD4<Float>] = [
             SIMD4(fish, 0.62),

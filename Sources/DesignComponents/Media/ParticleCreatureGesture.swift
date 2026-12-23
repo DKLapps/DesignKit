@@ -241,6 +241,19 @@ struct CreatureMotion {
             case .up: vy = -1
             case .down: vy = 1
             }
+            if direction == .down {
+                // Beside the lower side, the finger down and a little in, to what is under it: a
+                // finger from under the middle reads as a tail.
+                let reachDown = 0.06 * sin(2 * .pi * 2 * u) * sin(.pi * u)
+                m.hand = CreatureHand(shape: .pointing, x: 0.68 * trailing, y: 0.92 + reachDown,
+                                      angle: .pi + 0.4 * trailing, reach: reach, mirrored: isRTL)
+                m.tilt = 0.03 * reach * trailing
+                m.gazeX = 0.25 * trailing
+                m.gazeY = 0.9
+                m.gazeWeight = reach
+                m.pitch = 0.6 * reach
+                return m
+            }
             // Close to the rim (the fist overlaps it a little), so the finger stays inside the
             // creature's square: it has less room above the sphere than beside or below it.
             let distance = (direction == .up ? 1.02 : 1.15) + poke
@@ -252,7 +265,7 @@ struct CreatureMotion {
             m.gazeX = 0.9 * vx
             m.gazeY = 0.9 * vy
             m.gazeWeight = reach
-            m.turn = 0.6 * reach * vx
+            m.turn = 0.35 * reach * vx
             m.pitch = 0.6 * reach * vy
         }
         return m
@@ -269,6 +282,8 @@ struct CreatureMotion {
 enum CreatureHandMetrics {
     /// About this many particles leave the sphere for the hand.
     static let particles = 32
+    /// How much further out it is beside a body of glass, whose edge the eyes come nearer to.
+    static let clear: Double = 1.2
     /// The hand's fill once formed: colour on a light page, light in the dark.
     static let inkFill: Double = 0.3
     static let lightFill: Double = 0.18
@@ -303,7 +318,7 @@ struct CreatureHand {
             // middle of the fist reads as another gesture.
             return [
                 CreatureHandPart(cx: 0, cy: 0.07, rx: 0.2, ry: 0.18, exponent: 2.6, turn: 0),
-                CreatureHandPart(cx: -0.09, cy: -0.27, rx: 0.066, ry: 0.24, exponent: 2.2, turn: 0),
+                CreatureHandPart(cx: -0.08, cy: -0.24, rx: 0.08, ry: 0.22, exponent: 2.2, turn: 0),
                 CreatureHandPart(cx: -0.2, cy: 0.06, rx: 0.072, ry: 0.1, exponent: 2, turn: -0.6),
             ]
         }
