@@ -13,6 +13,7 @@
 
 import Foundation
 import simd
+import UIKit
 
 // MARK: - Small numbers
 
@@ -840,7 +841,8 @@ final class CreatureGlassModel {
             let all = Self.largeTenge((bits.count + 2) / 3)
             sign = (0..<(bits.count + 2) / 3).map { all[$0 % all.count] }
         } else {
-            let all: [SIMD2<Float>] = GlyphSampler.points(for: text).map { q in
+            let weight: UIFont.Weight = bits.count > 400 ? .heavy : .regular
+            let all: [SIMD2<Float>] = GlyphSampler.points(for: text, weight: weight).map { q in
                 SIMD2<Float>(Float(q.x) * 1.09, Float(q.y) * -1.25 - 0.06)
             }
             let spread = Self.spread(all, over: (bits.count + 2) / 3)
@@ -1276,7 +1278,8 @@ final class CreatureGlassModel {
                 alpha = GlassMath.smooth((0.36 - p.y) / 0.08)
             } else if !isGlyph, p.z > 0 {
                 // Clear in front of the eyes, and of the whole face in the glass.
-                alpha *= isLit || isTank ? clearOfEyes(p) : clearOfFace(p)
+                let isOpen = (isLit && pose != .working) || isTank
+                alpha *= isOpen ? clearOfEyes(p) : clearOfFace(p)
             } else if !isGlyph, !isLit, !isTank {
                 // What is behind the face shows through between its features.
                 alpha *= 0.3 + 0.7 * clearOfFace(p)

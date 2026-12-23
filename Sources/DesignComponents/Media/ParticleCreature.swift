@@ -2687,13 +2687,14 @@ enum CreaturePalette {
 /// The points of a character for `.glyph`, sampled once from a 160 pt rendering, as offsets
 /// from the centre in units of its size.
 enum GlyphSampler {
-    static func points(for text: String) -> [CGPoint] {
+    /// - Parameter weight: Lighter for a few points: they cannot fill a heavy stroke.
+    static func points(for text: String, weight: UIFont.Weight = .heavy) -> [CGPoint] {
         let side = 160
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = false
         let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
-            let font = UIFont.systemFont(ofSize: 128, weight: .heavy)
+            let font = UIFont.systemFont(ofSize: 128, weight: weight)
             let string = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: UIColor.white])
             let bounds = string.size()
             string.draw(at: CGPoint(x: (Double(side) - bounds.width) / 2, y: (Double(side) - bounds.height) / 2 + 6))
