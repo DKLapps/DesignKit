@@ -80,8 +80,8 @@ extension ComponentSnapshots {
                                 .frame(width: 88, height: 88)
                         }
                     }
-                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(44), spacing: 0), count: 8), spacing: AppSpacing.md) {
-                        ForEach([40, 24], id: \.self) { side in
+                    ForEach([40, 24], id: \.self) { side in
+                        HStack(spacing: CGFloat(44 - side)) {
                             ForEach(CreatureAccessory.allCases, id: \.self) { accessory in
                                 ParticleCreature(mood: .happy, style: .compact, accessory: accessory)
                                     .frame(width: CGFloat(side), height: CGFloat(side))

@@ -386,11 +386,15 @@ struct CreatureGlassTests {
             let puppet = Puppet(kind)
             puppet.frame()
             var highest = CGFloat.infinity
+            var out: Float = 0
             func look() {
                 guard let wear = puppet.stage?.wear.first else { return }
                 let head = SIMD3<Float>(0, wear.head.y + top * wear.head.w + wear.sway.z, 0)
                 let place = puppet.model.toWorld(head + [0, CreatureGlassModel.center, 0])
                 highest = min(highest, puppet.model.flat(place, side: 100).y)
+                // The shader draws nothing outside this ball.
+                let ball = SIMD3(wear.bound.x, wear.bound.y, wear.bound.z)
+                out = max(out, simd_distance(place, ball) / wear.bound.w)
             }
             puppet.accessory = accessory
             puppet.run(1.5, each: look)
@@ -403,6 +407,7 @@ struct CreatureGlassTests {
             puppet.run(2, each: look)
             let room = (CreatureWearMetrics.room - 1) / 2 * 100
             #expect(highest > -room, "\(kind) \(accessory): \(highest)")
+            #expect(out < 1, "\(kind) \(accessory) is out of its ball: \(out)")
         }
     }
 
@@ -422,6 +427,7 @@ struct CreatureGlassTests {
             let at = SIMD2((wear.eyes.x + wear.eyes.z) / 2, (wear.eyes.y + wear.eyes.w) / 2)
             let out = SIMD3(at.x * fit.side, at.y, (1 - at.x * at.x - at.y * at.y).squareRoot() * fit.front)
             let place = model.toWorld(out * kind.build.faceSize + [0, CreatureGlassModel.center + kind.build.faceLift, 0])
+            #expect(simd_distance(place, SIMD3(wear.bound.x, wear.bound.y, wear.bound.z)) < wear.bound.w)
             let shown = model.flat(place, side: 200)
             let face = puppet.stage!.moment.face
             let geo = puppet.stage!.moment.geo

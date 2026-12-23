@@ -146,7 +146,7 @@ extension CreatureGlassModel {
             eyes: look,
             face: [build.faceLift, build.faceSize, fit.front, fit.side],
             sway: [wearSwing.x * loose.x, wearSwing.y * loose.x, lift, fit.cone.z],
-            bound: SIMD4(toWorld(middle), reach)
+            bound: SIMD4(toWorld(middle + [0, Self.center, 0]), reach)
         )
     }
 
