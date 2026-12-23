@@ -134,7 +134,9 @@ package enum FillLayer {
 package enum CardFrost {
     /// The grey of a `SurfaceStyle.frosted` card (vNext, 70% before): 40% in light, 50% in dark.
     /// Less in light, where the blur itself is close to white and lets less colour through; more
-    /// in dark, where a white photo behind the card would leave secondary text under 3:1.
+    /// in dark, where a thinner card turns a mid grey over a white photo. Text on it reads as on
+    /// `.fill` over a gradient of the page's own brightness; over a photo against the theme (a
+    /// night photo in light, snow in dark) small grey text drops to 2.1:1 and 2.8:1.
     package static let surface = Color(UIColor { traits in
         UIColor.secondarySystemBackground.resolvedColor(with: traits)
             .withAlphaComponent(traits.userInterfaceStyle == .dark ? 0.5 : 0.4)
