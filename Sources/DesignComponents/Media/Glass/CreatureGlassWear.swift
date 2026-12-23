@@ -2,7 +2,7 @@
 //  CreatureGlassWear.swift
 //  DesignKit
 //
-//  What a body of glass wears (9.19.0): a solid thing of its own material, drawn in Metal over the
+//  What a body of glass wears (vNext): a solid thing of its own material, drawn in Metal over the
 //  body and its face (Shaders/CreatureWear.h). Here is where it sits on each body, how it is put on
 //  and taken off, and how it lags behind a body that hops, leans or turns.
 //

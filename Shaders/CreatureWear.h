@@ -2,7 +2,7 @@
 //  CreatureWear.h
 //  DesignKit
 //
-//  What a body of glass wears (9.19.0): a party hat, a crown, a beanie, a taqiya, headphones,
+//  What a body of glass wears (vNext): a party hat, a crown, a beanie, a taqiya, headphones,
 //  glasses, sunglasses, a sleep mask. Solid things of their own materials, drawn over the body and
 //  its swarm in the body's own space: they turn, lean and squash with it, its near side hides what
 //  is behind it, and they drop their shadow on it. Included by CreatureGlassTail.h, so each body
