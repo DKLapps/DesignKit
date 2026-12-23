@@ -297,18 +297,18 @@ final class CreatureGlassRenderer {
         return true
     }
 
-    /// What it wears, in a picture `CreatureWearMetrics.room` larger than the body's.
+    /// What it wears, in a picture `room` larger than the body's.
     @discardableResult
     func encodeWear(_ pieces: [CreatureWearUniforms], on model: CreatureGlassModel, width: Int, height: Int, isDark: Bool,
-                    isStrong: Bool, into encoder: MTLRenderCommandEncoder) -> Bool {
+                    isStrong: Bool, room: CGFloat, into encoder: MTLRenderCommandEncoder) -> Bool {
         guard let body = pipelines[model.kind] else { return false }
         var uniforms = model.uniforms(width: Float(width), height: Float(height), isDark: isDark, isStrong: isStrong,
-                                      rays: 1, room: Float(CreatureWearMetrics.room))
+                                      rays: 1, room: Float(room))
         encoder.setRenderPipelineState(body.wear)
         encoder.setFragmentBytes(&uniforms, length: MemoryLayout<CreatureGlassUniforms>.stride, index: 0)
         for var piece in pieces {
             // Only the square it is in: the rest of the picture costs nothing.
-            let frame = model.square(round: piece.bound, side: CGFloat(width), room: CreatureWearMetrics.room)
+            let frame = model.square(round: piece.bound, side: CGFloat(width), room: room)
                 .intersection(CGRect(x: 0, y: 0, width: width, height: height)).integral
             guard frame.width >= 1, frame.height >= 1 else { continue }
             encoder.setScissorRect(MTLScissorRect(x: Int(frame.minX), y: Int(frame.minY), width: Int(frame.width),
@@ -367,7 +367,8 @@ final class CreatureGlassRenderer {
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return nil }
         if let wear {
-            encodeWear(wear, on: model, width: side, height: side, isDark: isDark, isStrong: isStrong, into: encoder)
+            encodeWear(wear, on: model, width: side, height: side, isDark: isDark, isStrong: isStrong,
+                       room: CreatureWearMetrics.room, into: encoder)
         } else {
             encode(model, width: side, height: side, isDark: isDark, isStrong: isStrong, rays: 3, particles: particles,
                    into: encoder)

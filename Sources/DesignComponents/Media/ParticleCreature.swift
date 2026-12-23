@@ -349,7 +349,7 @@ public struct ParticleCreature: View {
                     .modifier(CreatureAvatarEdge(isOn: style == .compact))
                 overGlass(stage)
                 if !stage.wear.isEmpty {
-                    let room = side * CreatureWearMetrics.room
+                    let room = side * CreatureWearMetrics.liveRoom
                     CreatureGlassLayer(model: stage.model, frame: stage.number, isDark: colorScheme == .dark, isStrong: isStrong,
                                        quality: CreatureGlassQuality(resolution: CreatureWearMetrics.resolution(load: load), rays: 1),
                                        wear: stage.wear)

@@ -121,7 +121,7 @@ final class CreatureGlassUIView: UIView {
         let isBody = wear == nil
         if let wear {
             renderer.encodeWear(wear, on: model, width: Int(width), height: Int(height), isDark: isDark, isStrong: isStrong,
-                                into: encoder)
+                                room: CreatureWearMetrics.liveRoom, into: encoder)
         } else {
             renderer.encode(model, width: Int(width), height: Int(height), isDark: isDark, isStrong: isStrong,
                             rays: quality.rays, particles: buffers[turn], into: encoder)

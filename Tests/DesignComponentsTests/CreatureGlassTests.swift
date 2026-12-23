@@ -405,7 +405,7 @@ struct CreatureGlassTests {
             puppet.mood = .idle
             puppet.tap()
             puppet.run(2, each: look)
-            let room = (CreatureWearMetrics.room - 1) / 2 * 100
+            let room = (CreatureWearMetrics.liveRoom - 1) / 2 * 100
             #expect(highest > -room, "\(kind) \(accessory): \(highest)")
             #expect(out < 1, "\(kind) \(accessory) is out of its ball: \(out)")
         }
