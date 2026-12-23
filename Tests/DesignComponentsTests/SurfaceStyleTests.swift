@@ -81,13 +81,23 @@ struct SurfaceStyleTests {
         values.surfaceStyle = .fill
         values.isOnCard = true
         values.cardDepth = 1
-        // One layer on white: #F1F1F2; on black: #1C1C1F.
-        #expect(Self.rgba(values.surfaceBackground, .light) == [241, 241, 242, 255])
-        #expect(Self.rgba(values.surfaceBackground, .dark) == [28, 28, 31, 255])
+        // One layer on white: #F4F4F5; on black: #18181A.
+        #expect(Self.rgba(values.surfaceBackground, .light) == [244, 244, 245, 255])
+        #expect(Self.rgba(values.surfaceBackground, .dark) == [24, 24, 26, 255])
         // A card in a card is a step further from the page.
         values.cardDepth = 2
-        #expect(Self.rgba(values.surfaceBackground, .light)[0] < 241)
-        #expect(Self.rgba(values.surfaceBackground, .dark)[0] > 28)
+        #expect(Self.rgba(values.surfaceBackground, .light)[0] < 244)
+        #expect(Self.rgba(values.surfaceBackground, .dark)[0] > 24)
+    }
+
+    /// 9.20.0: a frosted card lets more of what lies behind it through than a hero's foot does.
+    @Test("The frosted card's grey is translucent, thinner than the hero foot's")
+    func frostedTint() {
+        #expect(Self.rgba(CardFrost.surface, .light) == [242, 242, 247, 102])
+        #expect(Self.rgba(CardFrost.surface, .dark) == [28, 28, 30, 128])
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            #expect(Self.rgba(CardFrost.surface, style)[3] < Self.rgba(CardFrost.heroFoot, style)[3])
+        }
     }
 
     @Test("On a glass card a knockout stays the page's colour")
