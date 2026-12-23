@@ -308,6 +308,17 @@ jobs:
           path: ${{ runner.temp }}/snapshot-artifacts
           if-no-files-found: ignore
 
+      # Shaders that changed on the branch, compiled here too, so a recording does not wait for a
+      # second Mac first (shaders.yml does the same on its own).
+      - name: Compile shaders
+        if: env.RECORD != 'never'
+        run: |
+          if ! xcrun --sdk iphoneos metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+            xcrun --sdk iphoneos metal --version
+          fi
+          Shaders/build.sh
+
       - name: Record references (${{ env.RECORD }})
         if: env.RECORD != 'never'
         env:
@@ -327,7 +338,7 @@ jobs:
       - name: Commit references
         if: env.RECORD != 'never'
         run: |
-          git add Gallery/SnapshotTests/__Snapshots__
+          git add Gallery/SnapshotTests/__Snapshots__ Sources/DesignComponents/Resources/Shaders
           if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0

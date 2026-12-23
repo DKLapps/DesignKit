@@ -4,6 +4,7 @@ type: research
 priority: 2
 size: l
 created: 2026-12-22
+pr: 197
 updated: 2026-12-23
 branch: claude/project-thread-61linf
 plan: plans/2026-12-22-glass-ten-probe.md
