@@ -134,7 +134,7 @@ extension ParticleCreatureEngine {
         let before = model.input
         let new = input(for: moment, level: level)
         let pieces = wardrobe(at: moment.t)
-        model.press = Self.press(of: pieces)
+        model.flamePress = Self.press(of: pieces)
         model.follow(new, runs: runs)
         let changed = before.pose != new.pose || before.work != new.work || model.pose != new.pose
         if isStill || isNew || (!runs && changed) {

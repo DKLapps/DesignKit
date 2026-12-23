@@ -17,7 +17,7 @@ struct WearUniforms {
     float4 eyes;        // the left and the right eye on the face's ball
     float4 face;        // the ball's height; its size; how far the body stands out of it in front
                         // and at the side
-    float4 sway;        // tilt aside, tilt ahead, how far it is lifted, w: its size
+    float4 sway;        // tilt aside, tilt ahead, how far it is lifted; w: how askew the cone sits
     float4 bound;       // xyz: a ball round it in the world; w: its radius
 };
 
@@ -111,20 +111,18 @@ struct GlassWear {
     float3 toHead(float3 q) {
         float3 p = (q - w.head.xyz) / w.head.w;
         p.y -= w.sway.z;
-        // It gives less than the body does, and tilts about the crown of the head.
-        p.y = (p.y - 0.88) * sqrt(1.0 + u.shape.x);
+        // It gives less than the body does, and slides on the head as it tilts, so its edge stays
+        // on it all round.
+        p.y = (p.y - 0.88) * sqrt(1.0 + u.shape.x) + 0.88;
         p.xy = turned(p.xy, w.sway.x);
         p.yz = turned(p.yz, -w.sway.y);
-        p /= w.sway.w;
-        p.y += 0.88;
         return p;
     }
 
     // The cone's own axis: askew, a little to the side.
     float3 toCone(float3 p) {
+        p.xy = turned(p.xy, -w.sway.w);
         p.y -= 0.89;
-        p.xy = turned(p.xy, -0.22);
-        p.x += 0.03;
         return p;
     }
 
@@ -182,7 +180,7 @@ struct GlassWear {
     WearPoint beanie(float3 p) {
         WearPoint k = {1000.0, 0};
         // Pulled down at the back.
-        p.yz = turned(p.yz - float2(0.40, 0.0), 0.20) + float2(0.40, 0.0);
+        p.yz = turned(p.yz, 0.17);
         float r = length(p.xz);
         float a = atan2(p.z, p.x);
         float rib = abs(sin(a * 17.0));
@@ -199,19 +197,18 @@ struct GlassWear {
 
     WearPoint taqiya(float3 p) {
         WearPoint k = {1000.0, 0};
-        p.yz = turned(p.yz - float2(0.80, 0.0), 0.10) + float2(0.80, 0.0);
+        p.yz = turned(p.yz, 0.10);
         float r = length(p.xz);
-        // A low cap: a straight wall, a shallow crown, both softly rounded.
+        // A low cap: a wall that leans in, a round crown, one soft edge between them.
         float2 c = float2(r, p.y);
-        float wall = 0.690 - 0.20 * (p.y - 0.75);
-        float cap = max(r - wall, 0.745 - p.y);
-        float top = oval(c - float2(0.0, 0.86), float2(0.78, 0.36));
-        float d = -join(-cap, -top, 0.10);
+        float wall = 0.690 - 0.24 * (p.y - 0.74);
+        float cap = max(r - wall, 0.735 - p.y);
+        float top = oval(c - float2(0.0, 0.74), float2(0.80, 0.46));
+        float d = -join(-cap, -top, 0.16);
         k = nearer(k, d * 0.9, 0);
-        // Its edge and the seam round the crown, in cord.
-        k = nearer(k, length(float2(r - 0.695, p.y - 0.755)) - 0.032, 1);
-        k = nearer(k, length(float2(r - 0.590, p.y - 1.075)) - 0.018, 1);
-        k = nearer(k, length(p - float3(0.0, 1.225, 0.0)) - 0.036, 1);
+        // Its edge in cord, and a button on the crown.
+        k = nearer(k, length(float2(r - 0.690, p.y - 0.745)) - 0.021, 1);
+        k = nearer(k, length(p - float3(0.0, 1.195, 0.0)) - 0.034, 1);
         return k;
     }
 
@@ -230,11 +227,15 @@ struct GlassWear {
         float wide = 0.080 + 0.045 * body.ease(0.2, 1.0, p.y / arch.y);
         float band = length(max(float2(abs(ring) - 0.012, abs(z) - wide + 0.02), float2(0.0, 0.0))) - 0.022;
         k = nearer(k, max(band, under), 0);
-        float pad = length(max(float2(abs(ring + 0.045) - 0.004, abs(z) - wide), float2(0.0, 0.0))) - 0.028;
-        k = nearer(k, max(pad, 0.62 * arch.y - p.y), 1);
+        // The pad's ends are round.
+        float past = max(0.70 * arch.y - p.y, 0.0);
+        float pad = length(float3(max(abs(ring + 0.045) - 0.004, 0.0), max(abs(z) - wide, 0.0), past)) - 0.028;
+        k = nearer(k, pad, 1);
         // A cup on each side: a cushion on the glass, a shell, a ring of light in it.
         float s = w.ears.w;
-        float3 c = float3(abs(p.x) - w.ears.x, p.y, z) / s;
+        // They keep their shape while the body squashes.
+        float sx = rsqrt(1.0 + u.shape.x);
+        float3 c = float3((abs(p.x) - w.ears.x) * sx, p.y * (1.0 + u.shape.x), z * sx) / s;
         c.xy = turned(c.xy, -0.10);
         float r = length(c.yz * float2(0.88, 1.0));
         float cushion = length(max(float2(r - 0.215, abs(c.x - 0.015) - 0.025), float2(0.0, 0.0))) - 0.058;
@@ -276,9 +277,9 @@ struct GlassWear {
         return length(float3(abs(l.x), l.y, l.z) - e) - thin;
     }
 
-    // One lens's own plane: x and y in it, z through it.
-    float3 toLens(float3 l, float span, float wrap) {
-        float3 c = float3(abs(l.x) - span * 1.07, l.y, l.z - w.face.z - 0.030);
+    // One lens's own plane: x and y in it, z through it; `aside` is how far it is from the nose.
+    float3 toLens(float3 l, float aside, float wrap) {
+        float3 c = float3(abs(l.x) - aside, l.y, l.z - w.face.z - 0.030);
         c.xz = turned(c.xz, wrap);
         // Frames keep their shape while the body squashes.
         return float3(c.x * rsqrt(1.0 + u.shape.x), c.y * (1.0 + u.shape.x), c.z);
@@ -290,15 +291,18 @@ struct GlassWear {
         float3 l = toFace(q, span);
         float thin = 0.021 * w.what.z;
         float R = span * 0.94;
-        float3 c = toLens(l, span, 0.20);
+        // Stretched thin, the body leaves the lenses less room: they do not run into each other.
+        float across = R * sqrt(1.0 + u.shape.x);
+        float aside = max(span * 1.07, across + thin * 1.3);
+        float3 c = toLens(l, aside, 0.20);
         float r = length(c.xy);
         k = nearer(k, length(float2(r - R, c.z)) - thin, 0);
         // The bridge.
-        float gap = span * 1.07 - R * sqrt(1.0 + u.shape.x);
+        float gap = max(aside - across, 0.012);
         float bow = 0.035 * (1.0 - body.unit(l.x * l.x / (gap * gap)));
         float3 b = float3(max(abs(l.x) - gap, 0.0), l.y - 0.030 - bow, l.z - w.face.z - 0.060);
         k = nearer(k, length(b) - thin * 0.9, 0);
-        float from = asin(min((span * 1.05 + R) / (w.face.w + 0.022), 0.98));
+        float from = asin(min((aside + across - 0.01) / (w.face.w + 0.022), 0.98));
         k = nearer(k, arms(l, from, thin * 0.8), 0);
         k = nearer(k, max(r - R, abs(c.z) - 0.004), 1);
         return k;
@@ -308,7 +312,9 @@ struct GlassWear {
         WearPoint k = {1000.0, 0};
         float span;
         float3 l = toFace(q, span);
-        float3 c = toLens(l, span, 0.24);
+        float across = span * 1.02 * sqrt(1.0 + u.shape.x);
+        float aside = max(span * 1.09, across + 0.02);
+        float3 c = toLens(l, aside, 0.24);
         // Wide above, narrower below.
         float2 s = float2(span * 0.98, span * 0.80);
         float2 f = c.xy - float2(0.012, -0.02);
@@ -316,12 +322,13 @@ struct GlassWear {
         float flat = box(f, s, span * 0.40);
         float lens = max(flat + 0.03, abs(c.z) - 0.014);
         k = nearer(k, lens * 0.9, 1);
-        float rim = length(float2(max(abs(flat + 0.010) - 0.010, 0.0), max(abs(c.z) - 0.018, 0.0))) - 0.018 * w.what.z;
+        // One round profile, a little flat: no creases to sparkle.
+        float rim = length(float2(flat + 0.012, c.z * 0.72)) - 0.027 * (0.6 + 0.4 * w.what.z);
         k = nearer(k, rim * 0.9, 0);
         float gap = span * 0.16;
         float3 b = float3(max(abs(l.x) - gap, 0.0), l.y - 0.055, l.z - w.face.z - 0.058);
         k = nearer(k, length(b * float3(1.0, 0.72, 1.0)) - 0.034, 0);
-        float from = asin(min(span * 1.98 / (w.face.w + 0.022), 0.98));
+        float from = asin(min((aside + across * 0.92) / (w.face.w + 0.022), 0.98));
         float arm = arms(float3(l.x, (l.y - 0.035) * 0.62 + 0.035, l.z), from, 0.026);
         k = nearer(k, arm, 0);
         return k;
@@ -344,11 +351,15 @@ struct GlassWear {
         float r = length(p);
         float2 a = float2(atan2(p.x, p.z), asin(clamp(p.y / max(r, 0.0001), -1.0, 1.0)));
         float flat = maskShape(a, span);
-        float puff = 0.030 * body.unit(-flat * 7.0);
+#if BODY == 3
+        // The flame swells over the eyes: it lies further out there.
+        r -= 0.045 * body.ease(1.5, 0.3, abs(a.x));
+#endif
+        float puff = 0.034 * body.ease(0.0, -span * 0.8, flat);
         float sheet = max(abs(r - 1.018) - 0.018 - puff, flat);
         k = nearer(k, sheet * 0.75 - 0.012, 0);
         // Its piping, and the band round the head.
-        k = nearer(k, (length(float2(flat, r - 1.030)) - 0.022) * 0.75, 1);
+        k = nearer(k, (length(float2(flat, r - 1.030)) - 0.024) * 0.75, 1);
         float strap = length(max(float2(abs(a.y) - 0.045, abs(r - 1.020) - 0.004), float2(0.0, 0.0))) - 0.012;
         k = nearer(k, strap * 0.75, 1);
         return k;
@@ -363,7 +374,7 @@ struct GlassWear {
         if (what == WEAR_SLEEP_MASK) { return sleepMask(q); }
         if (what == WEAR_HEADPHONES) { return headphones(q); }
         float3 p = toHead(q);
-        WearPoint k;
+        WearPoint k = {1000.0, 0};
         if (what == WEAR_PARTY_HAT) {
             k = partyHat(p);
         } else if (what == WEAR_CROWN) {
@@ -373,12 +384,18 @@ struct GlassWear {
         } else {
             k = taqiya(p);
         }
-        k.d *= w.head.w * w.sway.w;
+        k.d *= w.head.w;
         return k;
     }
 
-    // In the world: a squashed body's space is squashed too.
-    float distanceTo(float3 p) { return at(body.toBody(p)).d * 0.88; }
+    // In the world: the face's things are in the size of its ball, and a squashed body's space is
+    // squashed too, so a step is never longer than the way.
+    float distanceTo(float3 p) {
+        int what = int(w.what.x + 0.5);
+        float sy = 1.0 + u.shape.x;
+        float size = what >= WEAR_GLASSES ? w.face.y : 1.0;
+        return at(body.toBody(p)).d * (0.90 * size * min(min(sy, rsqrt(sy)), 1.0));
+    }
 
     float3 normalAt(float3 p) {
         float e = 0.004;
@@ -392,18 +409,22 @@ struct GlassWear {
 
     // MARK: Materials
 
-    // A ram's horn of the Kazakh ornament and its mirror, in a cell from -1 to 1: under 0 inside.
-    float horn(float2 p) {
+    // The ram's horns of the Kazakh ornament (koshkar-muiz): a stem that parts in two, each half
+    // curling out, down and in. `p` from -1 to 1 over its height; under 0 inside.
+    float horns(float2 p) {
         p.x = abs(p.x);
-        float2 c = p - float2(0.44, 0.18);
+        float2 c = p - float2(0.56, 0.16);
         float r = length(c);
-        float a = atan2(c.y, c.x);
-        // The curl: a ring open towards the stem, ending in a dot.
-        float curl = abs(r - 0.32) - 0.095;
-        if (a < -0.55 && a > -1.75) { curl = 0.2; }
-        float stem = capsule(p, float2(0.0, -0.85), float2(0.16, 0.05), 0.095);
-        float eye = r - 0.10;
-        return min(min(curl, stem), eye);
+        // How far along the curl, from the stem over the top.
+        float t = 2.75 - atan2(c.y, c.x);
+        t -= 6.2832 * floor(t / 6.2832);
+        float curl = 1.0;
+        for (int i = 0; i < 2; i++) {
+            float s = t + 6.2832 * float(i);
+            if (s < 8.8) { curl = min(curl, abs(r - (0.55 - 0.054 * s)) - mix(0.125, 0.075, s / 8.8)); }
+        }
+        float stem = capsule(p, float2(0.0, -0.80), float2(0.04, 0.34), 0.115);
+        return min(curl, stem);
     }
 
     WearLook lookOf(float3 q, int part) {
@@ -442,22 +463,30 @@ struct GlassWear {
             k.cloth = 1.0;
         } else if (what == WEAR_TAQIYA) {
             float3 p = toHead(q);
-            p.yz = turned(p.yz - float2(0.80, 0.0), 0.10) + float2(0.80, 0.0);
+            p.yz = turned(p.yz, 0.10);
             float r = length(p.xz);
             float a = atan2(p.z, p.x);
             k.colour = float3(0.56, 0.06, 0.20);
             k.gloss = 0.12;
             k.cloth = 0.7;
             float inlay = 1.0;
-            if (part == 0 && p.y < 1.07 && p.y > 0.76) {
-                // Horns round the wall, one pair in front.
-                float n = 9.0;
-                float f = fract((a - 1.5708) * n / 6.2832 + 0.5) * 2.0 - 1.0;
-                inlay = horn(float2(f * 1.12, (p.y - 0.925) / 0.150));
-            } else if (part == 0 && r < 0.55) {
-                float n = 8.0;
-                float f = fract((a - 1.5708) * n / 6.2832 + 0.5) - 0.5;
-                inlay = oval(float2(f * r * 6.2832 / n, r - 0.33), float2(0.050, 0.13)) / 0.1;
+            if (part == 0 && p.y > 0.750) {
+                // Up the wall and over its edge, as the cloth goes.
+                float up = (p.y - 0.74) + max(0.655 - r, 0.0) * 0.75;
+                if (up < 0.36) {
+                    // Horns all round, a pair in front, a lozenge between two pairs, a line under
+                    // and over them.
+                    float n = 9.0;
+                    float f = (fract((a - 1.5708) * n / 6.2832 + 0.5) - 0.5) * 6.2832 * 0.655 / n;
+                    float2 c = float2(f, up - 0.185) / 0.118;
+                    float2 z = float2(abs(c.x) - 3.1416 * 0.655 / n / 0.118, c.y);
+                    inlay = min(horns(c), (abs(z.x) * 1.6 + abs(z.y)) * 0.5 - 0.27);
+                    inlay = min(inlay, min(abs(up - 0.042), abs(up - 0.330)) / 0.118 - 0.075);
+                } else {
+                    float n = 9.0;
+                    float f = fract((a - 1.5708) * n / 6.2832 + 0.5) - 0.5;
+                    inlay = oval(float2(f * r * 6.2832 / n, r - 0.225), float2(0.038, 0.105)) / 0.1;
+                }
             }
             float cord = max(body.ease(0.05, -0.03, inlay), part == 1 ? 1.0 : 0.0);
             k.colour = mix(k.colour, gold, cord);
@@ -500,16 +529,17 @@ struct GlassWear {
             k.cloth = 0.5;
             if (part == 0) {
                 // Closed eyes with lashes, sewn on it.
-                float2 e = float2(abs(a.x) - span * 0.94, a.y + span * 0.02);
-                float line = span * 0.075;
-                float R = span * 0.50;
-                float lid = abs(length(e - float2(0.0, R * 0.55)) - R) - line;
-                lid = max(lid, e.y - R * 0.12);
-                float sewn = lid;
+                float2 e = float2(abs(a.x) - span * 0.98, a.y + span * 0.06);
+                float line = span * 0.080;
+                float R = span * 0.56;
+                float2 c = float2(0.0, R * 0.62);
+                // An arc with round ends.
+                float2 o = e - c;
+                float t0 = clamp(atan2(o.x, -o.y), -1.05, 1.05);
+                float sewn = length(o - float2(sin(t0), -cos(t0)) * R) - line;
                 for (int i = -1; i < 2; i++) {
-                    float t = float(i) * 0.62;
+                    float t = float(i) * 0.66;
                     float2 way = float2(sin(t), -cos(t));
-                    float2 c = float2(0.0, R * 0.55);
                     sewn = min(sewn, capsule(e, c + way * R, c + way * (R * 1.42), line * 0.8));
                 }
                 k.colour = mix(k.colour, float3(0.96, 0.92, 1.0), body.ease(line * 0.35, -line * 0.35, sewn));
@@ -542,7 +572,8 @@ struct GlassWear {
         float3 shine = mix(white, min(k.colour * 1.25 + white * 0.25, white), k.metal);
         // Metal has a sky and a ground in it.
         float band = body.ease(-0.15, 0.25, r.y) * 0.55 + body.ease(0.35, 0.85, r.y) * 0.45;
-        c = mix(c, k.colour * (0.42 + 0.78 * band) * open + k.colour * k.colour * 0.10, k.metal * 0.75);
+        float front = body.softbox(r, normalize(float3(-0.25, 0.10, 0.95)), 0.55, 0.30, 0.35);
+        c = mix(c, min(k.colour * (0.66 + 0.56 * band + 0.42 * front) * open + k.colour * k.colour * 0.08, white), k.metal * 0.80);
         c = mix(c, shine, min(window * 0.85 + strip * 0.30, 0.92) * k.gloss);
         // A soft edge of light: wool's, and the air's.
         float edge = pow(1.0 - ndv, 3.0);
@@ -608,7 +639,7 @@ struct GlassWear {
         }
 
         float4 col = none;
-        if (wall < 999.0 && wall < hit) {
+        if (wall < 999.0 && (wall < hit || cover < 1.0)) {
             // Its shadow on the body: close under it, and away from the sun.
             float3 p = ro + rd * wall;
             float d = max(distanceTo(p), 0.0);

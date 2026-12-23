@@ -378,6 +378,34 @@ struct CreatureGlassTests {
         #expect(puppet.stage!.wear.isEmpty)
     }
 
+    @Test("No hat is cut off by its picture: put on, through a celebration, a hop, a tap", arguments: CreatureGlassKind.allCases)
+    func hatsFit(kind: CreatureGlassKind) {
+        /// The top of each on a head of radius 1.
+        let tops: [CreatureAccessory: Float] = [.partyHat: 1.60, .crown: 1.36, .beanie: 1.52, .taqiya: 1.24]
+        for (accessory, top) in tops {
+            let puppet = Puppet(kind)
+            puppet.frame()
+            var highest = CGFloat.infinity
+            func look() {
+                guard let wear = puppet.stage?.wear.first else { return }
+                let head = SIMD3<Float>(0, wear.head.y + top * wear.head.w + wear.sway.z, 0)
+                let place = puppet.model.toWorld(head + [0, CreatureGlassModel.center, 0])
+                highest = min(highest, puppet.model.flat(place, side: 100).y)
+            }
+            puppet.accessory = accessory
+            puppet.run(1.5, each: look)
+            puppet.mood = .celebrating
+            puppet.run(3, each: look)
+            puppet.engine.perform(.hop, date: puppet.date)
+            puppet.run(1, each: look)
+            puppet.mood = .idle
+            puppet.tap()
+            puppet.run(2, each: look)
+            let room = (CreatureWearMetrics.room - 1) / 2 * 100
+            #expect(highest > -room, "\(kind) \(accessory): \(highest)")
+        }
+    }
+
     /// The frames of the glasses are in the round and the eyes are drawn flat: they must meet.
     @Test("The glasses stand round the eyes: straight, squashed, leaning, looking aside", arguments: CreatureGlassKind.allCases)
     func glassesOnEyes(kind: CreatureGlassKind) {

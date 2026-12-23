@@ -235,7 +235,7 @@ final class CreatureGlassModel {
     private var headWas: SIMD3<Float>?
     var wearSwing: SIMD3<Float> { [swing[0].x, swing[1].x, max(swing[2].x, 0)] }
     /// How far a hat presses the flame's tongue down, and keeps it to the middle.
-    var press: SIMD2<Float> = .zero
+    var flamePress: SIMD2<Float> = .zero
     private var voice: Float = 0
     private var touch = GlassSpring(stiffness: 90, damping: 14)
     private(set) var coin = Coin()
@@ -427,6 +427,8 @@ final class CreatureGlassModel {
         flame = wantedFlame
         if kind == .aquarium { water.settle(pose) }
         if kind == .drop || kind == .slime { moveLights(0) }
+        for i in swing.indices { swing[i].set(0) }
+        headWas = nil
         for i in bits.indices {
             let (p, shine) = place(of: bits[i], at: isStill ? 3 : 0)
             bits[i].p = p
@@ -1220,8 +1222,8 @@ final class CreatureGlassModel {
             cameraX: [1, 0, 0, isStrong ? 1 : 0],
             cameraY: four(cameraUp),
             cameraZ: four(cameraBack),
-            tone0: four(tones[0], press.x),
-            tone1: four(tones[1], press.y),
+            tone0: four(tones[0], flamePress.x),
+            tone1: four(tones[1], flamePress.y),
             tone2: four(tones[2]),
             tone3: four(tones[3]),
             base: [s.x, s.y, 0, s.yaw],

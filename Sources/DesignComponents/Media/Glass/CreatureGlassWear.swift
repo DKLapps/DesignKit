@@ -24,7 +24,7 @@ struct CreatureWearUniforms: Equatable {
 enum CreatureWearMetrics {
     /// The picture of what it wears is this much larger than the body's: a hat on a body that hops
     /// goes over its edge.
-    static let room: CGFloat = 1.3
+    static let room: CGFloat = 1.6
     /// It drops from here, in the radius, meets the body at `landing` of the way, and bounces.
     static let fall: Float = 0.8
     static let landing: Float = 0.5
@@ -36,7 +36,7 @@ enum CreatureWearMetrics {
     static func bold(_ side: CGFloat) -> Float { side < 90 ? 1.5 : (side < 150 ? 1.2 : 1) }
 
     /// How finely: the edges of a solid thing need more than the glass does.
-    static func resolution(load: Int) -> CGFloat { load == 0 ? 3 : 2 }
+    static func resolution(load: Int) -> CGFloat { load == 0 ? 3 : (load == 1 ? 2 : 1.5) }
 
     /// How far it is lifted and how much of it is there: `on` and `off` as `wardrobe(at:)` has them.
     static func placing(on: Double?, off: Double?) -> (lift: Float, there: Float) {
@@ -109,8 +109,13 @@ extension CreatureGlassModel {
         let placing = CreatureWearMetrics.placing(on: on, off: off)
         let loose = accessory.looseness
         let lift = placing.lift + wearSwing.z * loose.y
-        let stands = accessory == .partyHat || accessory == .crown
-        let ball = stands ? fit.top : fit.cap
+        let ball: SIMD2<Float>
+        switch accessory {
+        case .partyHat: ball = [fit.cone.x, fit.cone.y]
+        case .crown: ball = fit.crown
+        case .taqiya: ball = fit.skullcap
+        default: ball = fit.cap
+        }
         let look = eyesOnBall(eyes, apart: apart)
 
         // A ball round all of it, so a pixel beside it costs nothing.
@@ -140,9 +145,22 @@ extension CreatureGlassModel {
             ears: fit.ears,
             eyes: look,
             face: [build.faceLift, build.faceSize, fit.front, fit.side],
-            sway: [wearSwing.x * loose.x, wearSwing.y * loose.x, lift, 1],
+            sway: [wearSwing.x * loose.x, wearSwing.y * loose.x, lift, fit.cone.z],
             bound: SIMD4(toWorld(middle), reach)
         )
+    }
+
+    /// The square of a picture `side` points wide, `room` larger than the body's, that holds a ball
+    /// of the world.
+    func square(round ball: SIMD4<Float>, side: CGFloat, room: CGFloat) -> CGRect {
+        let middle = SIMD3<Float>(ball.x, ball.y, ball.z)
+        let own = side / room
+        let at = flat(middle, side: own)
+        // Nearer than its middle by its radius, it is that much larger.
+        let away = max(Self.distance - middle.z - ball.w, 1)
+        let half = CGFloat(ball.w / (away * Self.fieldOfView)) * own / 2 + 2
+        let shift = (side - own) / 2
+        return CGRect(x: at.x + shift - half, y: at.y + shift - half, width: half * 2, height: half * 2)
     }
 
     /// The eyes on the face's ball, so that frames in the round stand where the flat eyes are

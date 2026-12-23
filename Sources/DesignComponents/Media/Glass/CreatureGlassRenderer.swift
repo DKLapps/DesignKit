@@ -307,6 +307,12 @@ final class CreatureGlassRenderer {
         encoder.setRenderPipelineState(body.wear)
         encoder.setFragmentBytes(&uniforms, length: MemoryLayout<CreatureGlassUniforms>.stride, index: 0)
         for var piece in pieces {
+            // Only the square it is in: the rest of the picture costs nothing.
+            let frame = model.square(round: piece.bound, side: CGFloat(width), room: CreatureWearMetrics.room)
+                .intersection(CGRect(x: 0, y: 0, width: width, height: height)).integral
+            guard frame.width >= 1, frame.height >= 1 else { continue }
+            encoder.setScissorRect(MTLScissorRect(x: Int(frame.minX), y: Int(frame.minY), width: Int(frame.width),
+                                                  height: Int(frame.height)))
             encoder.setFragmentBytes(&piece, length: MemoryLayout<CreatureWearUniforms>.stride, index: 1)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
