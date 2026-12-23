@@ -313,6 +313,25 @@ struct CreatureGlassTests {
         #expect(MemoryLayout<CreatureGlassParticle>.stride == 3 * 16)
     }
 
+    @Test("Many bodies, or a slow GPU, are drawn more cheaply; when it is calm again, finely")
+    func load() {
+        func play(_ load: CreatureGlassLoad, bodies: Int, gpu: Double, from start: Double, seconds: Double) {
+            for frame in 0..<Int(seconds * 30) {
+                for _ in 0..<bodies { load.add(gpu, at: start + Double(frame) / 30) }
+            }
+        }
+        guard !ProcessInfo.processInfo.isLowPowerModeEnabled, ProcessInfo.processInfo.thermalState.rawValue < 2 else { return }
+        let load = CreatureGlassLoad()
+        play(load, bodies: 1, gpu: 0.0027, from: 0, seconds: 5)
+        #expect(load.level == 0, "one body on a phone of today")
+        play(load, bodies: 9, gpu: 0.0027, from: 5, seconds: 2.5)
+        #expect(load.level >= 1, "nine at once")
+        play(load, bodies: 1, gpu: 0.0007, from: 8, seconds: 12)
+        #expect(load.level == 0, "one again")
+        play(load, bodies: 1, gpu: 0.030, from: 20, seconds: 3.5)
+        #expect(load.level == 2, "a slow GPU")
+    }
+
     /// A frame at 30 a second has 33 ms; the moods, the springs, the swarm and what Metal is given
     /// have a small part of it, on a loaded CI machine and without optimisation too.
     @Test("A frame is short work for the processor")

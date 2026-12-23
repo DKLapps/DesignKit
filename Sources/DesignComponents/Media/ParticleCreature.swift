@@ -162,6 +162,8 @@ public struct ParticleCreature: View {
     /// Whether this creature holds the shared tilt sensor (5.3.0).
     @State private var holdsTilt = false
     @State private var isTouching = false
+    /// SwiftUI's own word that a finger is there: it ends too when a scroll takes the finger over.
+    @GestureState private var hasFinger = false
     /// Something is going on: a body of glass is drawn 60 times a second (vNext).
     @State private var isLively = false
     /// Counts what makes it lively, so each one starts the time again.
@@ -273,6 +275,12 @@ public struct ParticleCreature: View {
             if request.haptic { HapticManager.play(request.gesture.hapticCue) }
         }
         .onChange(of: mood) { stirs += 1 }
+        .onChange(of: hasFinger) { _, has in
+            guard !has, isTouching else { return }
+            // A scroll took the finger, and `onEnded` will not come. One that ends as it should
+            // comes in this turn, so look after it.
+            Task { if isTouching, !hasFinger { liftFinger() } }
+        }
         .task(id: stirs) {
             guard glassKind != nil, stirs > 0 else { return }
             isLively = true
@@ -560,6 +568,7 @@ public struct ParticleCreature: View {
 
     private var touchGesture: some Gesture {
         DragGesture(minimumDistance: 0)
+            .updating($hasFinger) { _, state, _ in state = true }
             .onChanged { value in
                 if glassKind != nil {
                     if engine.touchLast == nil { engine.touchStart = value.time }
@@ -570,22 +579,25 @@ public struct ParticleCreature: View {
                 }
                 if !isTouching { isTouching = true }
             }
-            .onEnded { value in
-                isTouching = false
-                stirs += 1
-                let moved = hypot(value.translation.width, value.translation.height)
-                let isTap: Bool
-                if glassKind != nil {
-                    isTap = engine.endTouch(moved: moved, after: value.time.timeIntervalSince(engine.touchStart))
-                } else {
-                    engine.pointer = nil
-                    isTap = moved < ParticleCreatureMetrics.tapSlop
-                }
-                if isTap {
-                    engine.poke(at: value.location, date: Date())
-                    HapticManager.play(.tap)
-                }
-            }
+            .onEnded { value in liftFinger(value) }
+    }
+
+    /// - Parameter value: How the drag ended; `nil`: something else took the finger.
+    private func liftFinger(_ value: DragGesture.Value? = nil) {
+        isTouching = false
+        stirs += 1
+        let moved = value.map { hypot($0.translation.width, $0.translation.height) } ?? .infinity
+        let isTap: Bool
+        if glassKind != nil {
+            isTap = engine.endTouch(moved: moved, after: value?.time.timeIntervalSince(engine.touchStart) ?? .infinity)
+        } else {
+            engine.pointer = nil
+            isTap = moved < ParticleCreatureMetrics.tapSlop
+        }
+        if isTap, let value {
+            engine.poke(at: value.location, date: Date())
+            HapticManager.play(.tap)
+        }
     }
 }
 

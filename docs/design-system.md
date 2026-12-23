@@ -2806,8 +2806,9 @@ How it is drawn: the body in Metal, from shaders the package ships compiled
 the hats, the hand and the extras, so the eyes never slide on the glass. 30 frames a second at
 rest, 60 for 1.6 s after a touch, a mood or a gesture and while it celebrates, 24 in Low Power
 Mode or when the phone is hot, with a lower resolution and one ray in place of three
-(`CreatureGlassQuality`). A GPU that takes more than 11 ms a frame on average gets the same
-cheaper picture by itself. Off screen nothing is drawn and a new mood is there at once. Still
+(`CreatureGlassQuality`). When all the bodies on screen take more than a third of the GPU's time
+(an old phone, a screen with many of them) they get the same cheaper picture by themselves, and the
+fine one back when it is calm. Off screen nothing is drawn and a new mood is there at once. Still
 frames (Reduce Motion, `.designKitMotion(false)`, `ParticleCreature.image`) are one picture kept
 in memory, the face drawn over it. Where Metal cannot draw (a widget, a notification extension, a
 device without it) the creature is the sphere of particles. The Gallery's "Bodies and their

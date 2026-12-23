@@ -74,18 +74,23 @@ struct CreatureGlassQuality: Equatable {
     }
 }
 
-/// How much of the GPU's time the live bodies may take, and what they took.
+/// How much of the GPU's time all the live bodies on screen take, and how finely they are drawn
+/// for it.
 final class CreatureGlassLoad: @unchecked Sendable {
     static let shared = CreatureGlassLoad()
 
-    /// A frame longer than this on average is drawn more cheaply from then on: a third of the
-    /// time between two frames at 30 a second.
-    static let budget = 0.011
-    static let window = 40
+    /// The share of the GPU's time they may take together: over it they are drawn more cheaply.
+    static let most = 0.36
+    /// Under it, for `calm` windows in a row, finer again: a step finer costs about four times as
+    /// much.
+    static let least = 0.06
+    static let calm = 4
+    static let window = 1.0
 
     private let lock = NSLock()
     private var sum = 0.0
-    private var count = 0
+    private var from: Double?
+    private var quiet = 0
     private var slowness = 0
 
     /// 0: everything; 1 and 2: cheaper.
@@ -98,17 +103,38 @@ final class CreatureGlassLoad: @unchecked Sendable {
         return max(slowness, process.isLowPowerModeEnabled || isHot ? 1 : 0)
     }
 
-    func add(_ seconds: Double) {
+    /// - Parameters:
+    ///   - seconds: How long the GPU worked on a frame of one body.
+    ///   - time: When it was done, seconds.
+    func add(_ seconds: Double, at time: Double) {
         guard seconds > 0, seconds < 1 else { return }
         lock.lock()
-        sum += seconds
-        count += 1
-        if count >= Self.window {
-            if sum / Double(count) > Self.budget { slowness = min(2, slowness + 1) }
+        defer { lock.unlock() }
+        guard let from, time - from < Self.window * 3 else {
+            // The first frame, or the first after a pause.
+            from = time
             sum = 0
-            count = 0
+            quiet = 0
+            return
         }
-        lock.unlock()
+        sum += seconds
+        let passed = time - from
+        guard passed >= Self.window else { return }
+        let share = sum / passed
+        if share > Self.most {
+            slowness = min(2, slowness + 1)
+            quiet = 0
+        } else if share < Self.least, slowness > 0 {
+            quiet += 1
+            if quiet >= Self.calm {
+                slowness -= 1
+                quiet = 0
+            }
+        } else {
+            quiet = 0
+        }
+        self.from = time
+        sum = 0
     }
 }
 

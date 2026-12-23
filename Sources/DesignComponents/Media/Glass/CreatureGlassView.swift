@@ -115,7 +115,7 @@ final class CreatureGlassUIView: UIView {
         commands.addCompletedHandler { @Sendable finished in
             gate.signal()
             let time = finished.gpuEndTime - finished.gpuStartTime
-            CreatureGlassLoad.shared.add(time)
+            CreatureGlassLoad.shared.add(time, at: finished.gpuEndTime)
             CreatureGlassMeter.onFrame?(time)
         }
         commands.commit()
