@@ -542,6 +542,7 @@ private struct StoryPlayerPage: View {
             name: "StoryPlayer",
             summary: "A year, a month or a trip told as stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.",
             since: "9.6.0",
+            apps: [.platina],
             canvas: .bleed,
             notes: [
                 "StorySlide lays out a slide on its tint's aurora: a line over the title, the title, a hero, a line under it, rising in one after another.",

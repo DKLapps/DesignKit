@@ -23,3 +23,5 @@ Done when:
 Notes: `Gallery/SnapshotTests/SnapshotSupport.swift` (the second render on a difference did not
 help here), `Sources/DesignComponents/Media/TrophyCup.swift`, `UnlockMedal.swift`. The same run
 also drew `trophyShelf().largeText`, `heroScene().light` and `unlockMedal().light` twice.
+Seen again in a recording (run 51360009597, 2026-12-23): it wrote `trophyShelf` with three empty
+places over good references, which were put back by hand. A recording needs the same wait.

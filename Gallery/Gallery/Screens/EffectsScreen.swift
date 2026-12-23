@@ -307,7 +307,7 @@ private struct InteractiveTiltPage: View {
             name: ".interactiveTilt",
             summary: "Press and drag on the medal: it tilts towards the finger in 3D with a glare, and springs back on release.",
             since: "2.2.0",
-            apps: [.dalada, .platina],
+            apps: [.dalada],
             canvas: .tall(minHeight: 240),
             notes: ["For an object shown on its own (a medal, a card's detail); in a scrolling list it would fight the scroll."],
             code: tiltCode
@@ -1013,7 +1013,7 @@ private struct HolographicPage: View {
             name: ".holographic",
             summary: "A holographic foil: rainbow bands slide across the surface as your finger moves over it, with a sheen where the light falls. Drag over the medal and the card.",
             since: "2.6.0",
-            apps: [.tenra, .dalada, .platina],
+            apps: [.tenra, .dalada],
             notes: [
                 "Pairs with .interactiveTilt(in:), which tilts the same surface towards the finger.",
                 "One Metal colour effect, redrawn only while the finger moves or the light settles back.",

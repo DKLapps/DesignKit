@@ -739,6 +739,7 @@ private struct HeroValueChartPage: View {
             name: "HeroValueChart",
             summary: "A screen's hero value over its full-width line: press and drag to read any point, pick a period below.",
             since: "9.5.0",
+            apps: [.platina],
             canvas: .bleed,
             notes: [
                 "Press and hold the line, then drag: the value rolls to the point under the finger, each point ticks, the line after it dims.",
