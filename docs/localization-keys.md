@@ -167,6 +167,11 @@ text, not keys. A new key goes there as well.
 | `onboarding.stepIndicator.label` | OnboardingStepIndicator | — |
 | `pager.next` | PagerArrows (default `nextLabel`, VoiceOver), DateRangePickerSheet's next month (5.2.0) | `Next` |
 | `pager.previous` | PagerArrows (default `previousLabel`, VoiceOver), DateRangePickerSheet's previous month (5.2.0) | `Previous` |
+| `paymentCard.cvv` | PaymentCard (the back, the security code's label, 9.17.0) | `CVV` |
+| `paymentCard.endingIn` | PaymentCard (VoiceOver, `%@` the last four digits, 9.17.0) | `Card ending in %@` |
+| `paymentCard.expiry` | PaymentCard (the back, the expiry's label, 9.17.0) | `Expires` |
+| `paymentCard.frozen` | PaymentCard (the badge and VoiceOver of a frozen card, 9.17.0) | `Frozen` |
+| `paymentCard.locked` | PaymentCard (VoiceOver of a locked card, 9.17.0) | `Locked` |
 | `pending.discard` | PendingItemCard (Delete and its confirmation button) | `Delete` |
 | `pending.discard.confirm` | PendingItemCard (the confirmation's title) | `Delete it? It won’t reach the server.` |
 | `pending.failed` | PendingItemCard (status) | `Couldn’t upload` |
@@ -194,6 +199,14 @@ text, not keys. A new key goes there as well.
 | `share.send` | ShareCardSheet (the share button) | `Share` |
 | `share.title` | ShareCardSheet (default `title`) | `Picture for Stories` |
 | `skeleton.loading` | `.skeleton(isLoading:)`, `.skeletonLoadingLabel()`, every component skeleton (`…Skeleton`, 1.10.0), `RedactableAmount` while loading, `DSButton` while loading, `CashFlowCard`'s default `loadingLabel` (VoiceOver) | `Loading` |
+| `spendPace.daysLeft` | SpendPaceChart (the footer, `%lld` days after today; give it plural forms, 9.17.0) | `%lld days left` |
+| `spendPace.left` | SpendPaceChart (after the amount left, 9.17.0) | `left` |
+| `spendPace.ofLimit` | SpendPaceChart (before the limit, 9.17.0) | `of` |
+| `spendPace.onTrack` | SpendPaceChart (VoiceOver, on the even pace or under, 9.17.0) | `On track` |
+| `spendPace.over` | SpendPaceChart (after the amount over the limit, 9.17.0) | `over` |
+| `spendPace.overLimit` | SpendPaceChart (the footer and VoiceOver, over the limit, 9.17.0) | `Over the limit` |
+| `spendPace.perDay` | SpendPaceChart (after the amount left for each day, 9.17.0) | `a day` |
+| `spendPace.tooFast` | SpendPaceChart (VoiceOver, faster than the even pace, 9.17.0) | `Spending too fast` |
 | `status.active` | StatusIndicatorBadge | — |
 | `status.archived` | StatusIndicatorBadge | — |
 | `status.paused` | StatusIndicatorBadge | — |

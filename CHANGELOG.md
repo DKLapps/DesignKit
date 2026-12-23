@@ -17,6 +17,36 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.17.0 - 2026-12-23
+
+The first money pieces from the finance references on Mobbin and 60fps.design: a bank card as the object itself, a budget's pace, and slide to confirm.
+[#190](https://github.com/DKLapps/DesignKit/pull/190)
+
+### Added
+
+- `PaymentCard(title:lastDigits:network:tint:state:details:isRevealed:followsTilt:art:)`: a bank card in its proportions with a chip, the last digits and the network, a band of light that slides as the phone tilts, and its states: `.frozen` (frost ferns grow in from the edges of a paler card, with a badge), `.locked` (dimmed under a lock), and turned over to its number, expiry and code (`details:`, `isRevealed:`). `PaymentCardState`, `PaymentCardDetails`, `PaymentCardMetrics.aspectRatio`, `PaymentCardSkeleton()`.
+- `SpendPaceChart(spent:limit:days:currency:title:)`: what is left of a budget, a line of what was left each day falling from the limit, the even pace dashed from the limit to zero, and what is left for each day to come. The line is the accent on track, amber too fast, red over. `SpendPace` is its arithmetic (`remaining`, `perDay`, `daysLeft`, `status`); `SpendPaceChartSkeleton()`.
+- `SlideToConfirm(_:confirmedTitle:systemImage:tint:isConfirmed:)`: a handle pulled to the end of its track confirms a step a stray tap should not start; it springs back when let go early and becomes a check with a success haptic at the end. VoiceOver reads it as a button.
+- Localization keys `paymentCard.*` and `spendPace.*` (docs/localization-keys.md).
+
+### Gallery and tooling
+
+- Pages for `PaymentCard` (Cards: Money), `SpendPaceChart` (Charts) and `SlideToConfirm` (Actions), with their cases; snapshot tests of their states and skeletons; unit tests of `SpendPace` and the card number's grouping.
+- docs/adoption.md: where the three could go in the apps.
+
+## 9.16.3 - 2026-12-23
+
+An onboarding step with little content keeps its title and button at the bottom of the screen.
+[#188](https://github.com/DKLapps/DesignKit/pull/188)
+
+### Fixed
+
+- `OnboardingPageContainer`: the step fills the screen whatever its content's height. With content shorter than the screen (a few chips) the content, the title and the button sat together in the middle, and the fade above the title covered the content.
+
+### Gallery and tooling
+
+- The `OnboardingPageContainer` page presents its step in a `NavigationStack`, so the step indicator and Skip show, with a choice of content: a currency list that scrolls under the title, or a few chips. Both have a snapshot.
+
 ## 9.16.2 - 2026-12-22
 
 An experiment in the Gallery: Ten as a drop of glass and three skins, to look at, touch and measure

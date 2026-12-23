@@ -142,6 +142,29 @@ init(_ suggestions: [String], systemImage: String? = nil, layout: Layout = .scro
 - One scrolling row under an answer (inset: keeps the first chip off the edge); wrapped lines for the prompts of an empty chat.
 - A choice that stays selected is a ChipPicker.
 
+### SlideToConfirm
+
+Slide to confirm: a round handle pulled to the end of its track. Let go early and it springs back; at the end it becomes a check and the track fills.
+
+Since 9.17.0 · Apps: none yet
+
+- `SlideToConfirm` in `Sources/DesignComponents/Actions/SlideToConfirm.swift`
+  "Slide to pay" with a handle pulled to the end.
+
+```swift
+init(_ title: String, confirmedTitle: String? = nil, systemImage: String = "arrow.right", tint: Color = DesignKitTheme.accent, isConfirmed: Binding<Bool>)
+```
+
+- isConfirmed: turns true at the end; the app does the step and sets it back to false to reset.
+- A quick flick towards the end confirms too. The pull plays a tap, the end a success haptic.
+- VoiceOver reads it as a button: a double tap confirms.
+- The track runs left to right in every language.
+
+- Do: Use it for a step a stray tap should not start: paying, sending money, closing a trip.
+- Do: Say the step in the prompt: “Slide to pay 12 500 ₸”.
+- Don't: Don't use it for an everyday action: a button is quicker.
+- Don't: Don't put two on one screen.
+
 ## Text Input
 
 ### FormTextField
@@ -950,6 +973,39 @@ Anatomy:
 - Don't: Don't stack more than about eight: a long list of accounts is a CardList.
 - Don't: Don't mix card heights: the peeks stop lining up.
 
+### PaymentCard
+
+A bank card drawn as the card itself: its colour, a chip, the last digits and the network, a light band that slides as the phone tilts. Frozen, locked, or turned over to its number.
+
+Since 9.17.0 · Apps: none yet
+
+- `PaymentCard` in `Sources/DesignComponents/Cards/PaymentCard.swift`; skeleton `PaymentCardSkeleton`
+  A bank card: "Kaspi Gold / •••• 4417 / VISA", frozen, locked or turned over to its details.
+
+```swift
+init(title: String, lastDigits: String, network: String? = nil, tint: Color = DesignKitTheme.accent, state: PaymentCardState = .active, details: PaymentCardDetails? = nil, isRevealed: Bool = false, followsTilt: Bool = true, @ViewBuilder art: () -> Art)
+init(title: String, lastDigits: String, network: String? = nil, tint: Color = DesignKitTheme.accent, state: PaymentCardState = .active, details: PaymentCardDetails? = nil, isRevealed: Bool = false, followsTilt: Bool = true)
+```
+
+Anatomy:
+
+1. Title: the card's or account's name, top left (`title:`)
+2. State: frost and a “Frozen” badge, or a lock over a dimmed card (`state:`)
+3. Chip: the contact plate
+4. Digits: “•••• 4417” (`lastDigits:`)
+5. Network, optional: bottom right (`network:`)
+6. Back: the number, expiry, CVV and holder (`details:`, shown with `isRevealed:`)
+
+- The app owns what the buttons do: it passes the state it has (state:) and turns the card over after Face ID (isRevealed:).
+- A change of state plays a tick; turning over plays a selection tick.
+- The light band follows the phone's tilt (followsTilt:); it stays still under Reduce Motion and on the Simulator.
+- art: draws the card's face over its tint: a picture, a pattern.
+
+- Do: Put the card's actions (Freeze, Show details, PIN) as round buttons under it.
+- Do: Show the details only after Face ID, and turn the card back when the screen goes away.
+- Don't: Don't put a card in a list row: a list of cards is a CardStack or a CardList.
+- Don't: Don't print the whole number on the front: the front shows the last four digits.
+
 ### BalanceCard
 
 An account in a carousel: icon, name, balance on Liquid Glass.
@@ -1445,6 +1501,37 @@ init(sectionTitle: String, emptyTitle: String, action: (() -> Void)? = nil)
 ```
 
 ## Charts
+
+### SpendPaceChart
+
+A budget's pace: what is left to spend, a line of what was left each day falling from the limit, and a dashed even pace from the limit to zero. Above the dashed line the period is on track.
+
+Since 9.17.0 · Apps: none yet
+
+- `SpendPaceChart` in `Sources/DesignComponents/Charts/SpendPaceChart.swift`; skeleton `SpendPaceChartSkeleton`
+  "800 left / a line falling from the limit / 24 a day · 28 days left": a budget's pace.
+
+```swift
+init(spent: [Double], limit: Double, days: Int, currency: String, title: String? = nil)
+```
+
+Anatomy:
+
+1. Title, optional: the period or the budget (`title:`)
+2. Amount: left to spend, or over by, in big type
+3. Limit: “of 800 000 ₸” (`limit:`)
+4. Chart: the dashed even pace, the line of what was left, today's dot (`spent:`, `days:`)
+5. Footer: left a day and days left
+
+- spent: is the running total at the end of each day so far, today last; days: is the period's length.
+- The line is the accent while on track, amber when the money goes faster than the even pace, red over the limit.
+- Under it: how much is left for each day to come, and how many days.
+- SpendPace is the arithmetic on its own (remaining, perDay, status) for the app's own copy.
+
+- Do: Give it a budget with a period: a month, a week, a trip.
+- Do: Open the categories or the transactions from it.
+- Don't: Don't use it for a balance that goes up and down: that is a HeroValueChart.
+- Don't: Don't give it a day's spending instead of the running total.
 
 ### ChartSwitcher
 
@@ -3235,10 +3322,14 @@ Tenra's onboarding step: the step indicator, a title, content, Continue and Skip
 Apps: Tenra
 
 - `OnboardingPageContainer` in `Sources/DesignComponents/Sheets/OnboardingPageContainer.swift`
+  One step of a data-collection onboarding. Put it in a `NavigationStack`: the step indicator and Skip are toolbar items. The content sits at the top and brings its own horizontal padding (`.screenPadding()`); a long one brings its own `ScrollView`.
 
 ```swift
 init(progressStep: Int, title: String, subtitle: String? = nil, primaryButtonTitle: String, primaryButtonEnabled: Bool = true, onPrimaryTap: @escaping () -> Void, onSkip: (() -> Void)? = nil, stepSymbols: [String] = OnboardingStepIndicator.tenraSymbols, @ViewBuilder content: @escaping () -> Content)
 ```
+
+- Put it in a NavigationStack: the step indicator and Skip are toolbar items.
+- The content sits at the top of the screen and pads itself; a long one scrolls under the title.
 
 ### LoopOnboardingHero
 

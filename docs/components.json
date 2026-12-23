@@ -242,6 +242,40 @@
     ]
   },
   {
+    "name": "SlideToConfirm",
+    "section": "Actions",
+    "summary": "Slide to confirm: a round handle pulled to the end of its track. Let go early and it springs back; at the end it becomes a check and the track fills.",
+    "since": "9.17.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "isConfirmed: turns true at the end; the app does the step and sets it back to false to reset.",
+      "A quick flick towards the end confirms too. The pull plays a tap, the end a success haptic.",
+      "VoiceOver reads it as a button: a double tap confirms.",
+      "The track runs left to right in every language."
+    ],
+    "dos": [
+      "Use it for a step a stray tap should not start: paying, sending money, closing a trip.",
+      "Say the step in the prompt: “Slide to pay 12 500 ₸”."
+    ],
+    "donts": [
+      "Don't use it for an everyday action: a button is quicker.",
+      "Don't put two on one screen."
+    ],
+    "anatomy": [],
+    "code": [
+      {
+        "name": "SlideToConfirm",
+        "file": "Sources/DesignComponents/Actions/SlideToConfirm.swift",
+        "doc": "\"Slide to pay\" with a handle pulled to the end.",
+        "initialisers": [
+          "init(_ title: String, confirmedTitle: String? = nil, systemImage: String = \"arrow.right\", tint: Color = DesignKitTheme.accent, isConfirmed: Binding<Bool>)"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
     "name": "FormTextField",
     "section": "Text Input",
     "summary": "A form field with focus, error, help and disabled states; inline styles sit in a row's trailing slot, row styles fill a FormSection row (3.0.0).",
@@ -1626,6 +1660,48 @@
     ]
   },
   {
+    "name": "PaymentCard",
+    "section": "Cards: Money",
+    "summary": "A bank card drawn as the card itself: its colour, a chip, the last digits and the network, a light band that slides as the phone tilts. Frozen, locked, or turned over to its number.",
+    "since": "9.17.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "The app owns what the buttons do: it passes the state it has (state:) and turns the card over after Face ID (isRevealed:).",
+      "A change of state plays a tick; turning over plays a selection tick.",
+      "The light band follows the phone's tilt (followsTilt:); it stays still under Reduce Motion and on the Simulator.",
+      "art: draws the card's face over its tint: a picture, a pattern."
+    ],
+    "dos": [
+      "Put the card's actions (Freeze, Show details, PIN) as round buttons under it.",
+      "Show the details only after Face ID, and turn the card back when the screen goes away."
+    ],
+    "donts": [
+      "Don't put a card in a list row: a list of cards is a CardStack or a CardList.",
+      "Don't print the whole number on the front: the front shows the last four digits."
+    ],
+    "anatomy": [
+      "Title: the card's or account's name, top left (`title:`)",
+      "State: frost and a “Frozen” badge, or a lock over a dimmed card (`state:`)",
+      "Chip: the contact plate",
+      "Digits: “•••• 4417” (`lastDigits:`)",
+      "Network, optional: bottom right (`network:`)",
+      "Back: the number, expiry, CVV and holder (`details:`, shown with `isRevealed:`)"
+    ],
+    "code": [
+      {
+        "name": "PaymentCard",
+        "file": "Sources/DesignComponents/Cards/PaymentCard.swift",
+        "doc": "A bank card: \"Kaspi Gold / •••• 4417 / VISA\", frozen, locked or turned over to its details.",
+        "initialisers": [
+          "init(title: String, lastDigits: String, network: String? = nil, tint: Color = DesignKitTheme.accent, state: PaymentCardState = .active, details: PaymentCardDetails? = nil, isRevealed: Bool = false, followsTilt: Bool = true, @ViewBuilder art: () -> Art)",
+          "init(title: String, lastDigits: String, network: String? = nil, tint: Color = DesignKitTheme.accent, state: PaymentCardState = .active, details: PaymentCardDetails? = nil, isRevealed: Bool = false, followsTilt: Bool = true)"
+        ],
+        "skeleton": "PaymentCardSkeleton"
+      }
+    ]
+  },
+  {
     "name": "BalanceCard",
     "section": "Cards: Money",
     "summary": "An account in a carousel: icon, name, balance on Liquid Glass.",
@@ -2436,6 +2512,46 @@
           "init(sectionTitle: String, emptyTitle: String, action: (() -> Void)? = nil)"
         ],
         "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": "SpendPaceChart",
+    "section": "Charts",
+    "summary": "A budget's pace: what is left to spend, a line of what was left each day falling from the limit, and a dashed even pace from the limit to zero. Above the dashed line the period is on track.",
+    "since": "9.17.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "spent: is the running total at the end of each day so far, today last; days: is the period's length.",
+      "The line is the accent while on track, amber when the money goes faster than the even pace, red over the limit.",
+      "Under it: how much is left for each day to come, and how many days.",
+      "SpendPace is the arithmetic on its own (remaining, perDay, status) for the app's own copy."
+    ],
+    "dos": [
+      "Give it a budget with a period: a month, a week, a trip.",
+      "Open the categories or the transactions from it."
+    ],
+    "donts": [
+      "Don't use it for a balance that goes up and down: that is a HeroValueChart.",
+      "Don't give it a day's spending instead of the running total."
+    ],
+    "anatomy": [
+      "Title, optional: the period or the budget (`title:`)",
+      "Amount: left to spend, or over by, in big type",
+      "Limit: “of 800 000 ₸” (`limit:`)",
+      "Chart: the dashed even pace, the line of what was left, today's dot (`spent:`, `days:`)",
+      "Footer: left a day and days left"
+    ],
+    "code": [
+      {
+        "name": "SpendPaceChart",
+        "file": "Sources/DesignComponents/Charts/SpendPaceChart.swift",
+        "doc": "\"800 left / a line falling from the limit / 24 a day · 28 days left\": a budget's pace.",
+        "initialisers": [
+          "init(spent: [Double], limit: Double, days: Int, currency: String, title: String? = nil)"
+        ],
+        "skeleton": "SpendPaceChartSkeleton"
       }
     ]
   },
@@ -5487,7 +5603,10 @@
       "Tenra"
     ],
     "styles": [],
-    "notes": [],
+    "notes": [
+      "Put it in a NavigationStack: the step indicator and Skip are toolbar items.",
+      "The content sits at the top of the screen and pads itself; a long one scrolls under the title."
+    ],
     "dos": [],
     "donts": [],
     "anatomy": [],
@@ -5495,7 +5614,7 @@
       {
         "name": "OnboardingPageContainer",
         "file": "Sources/DesignComponents/Sheets/OnboardingPageContainer.swift",
-        "doc": "",
+        "doc": "One step of a data-collection onboarding. Put it in a `NavigationStack`: the step indicator and Skip are toolbar items. The content sits at the top and brings its own horizontal padding (`.screenPadding()`); a long one brings its own `ScrollView`.",
         "initialisers": [
           "init(progressStep: Int, title: String, subtitle: String? = nil, primaryButtonTitle: String, primaryButtonEnabled: Bool = true, onPrimaryTap: @escaping () -> Void, onSkip: (() -> Void)? = nil, stepSymbols: [String] = OnboardingStepIndicator.tenraSymbols, @ViewBuilder content: @escaping () -> Content)"
         ],
