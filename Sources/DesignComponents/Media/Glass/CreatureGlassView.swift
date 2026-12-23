@@ -16,12 +16,13 @@ struct CreatureGlassLayer: UIViewRepresentable {
     /// The frame's number: a new one draws.
     let frame: Int
     let isDark: Bool
+    let isStrong: Bool
     let quality: CreatureGlassQuality
 
     func makeUIView(context: Context) -> CreatureGlassUIView { CreatureGlassUIView() }
 
     func updateUIView(_ view: CreatureGlassUIView, context: Context) {
-        view.show(model, isDark: isDark, quality: quality)
+        view.show(model, isDark: isDark, isStrong: isStrong, quality: quality)
     }
 }
 
@@ -31,6 +32,7 @@ final class CreatureGlassUIView: UIView {
 
     private var model: CreatureGlassModel?
     private var isDark = false
+    private var isStrong = false
     private var quality = CreatureGlassQuality.live(side: 200, load: 0)
     private var buffers: [MTLBuffer] = []
     private var turn = 0
@@ -61,17 +63,20 @@ final class CreatureGlassUIView: UIView {
 
     @objc private func cameBack() {
         isInBackground = false
-        draw()
+        setNeedsLayout()
     }
 
-    func show(_ model: CreatureGlassModel, isDark: Bool, quality: CreatureGlassQuality) {
+    func show(_ model: CreatureGlassModel, isDark: Bool, isStrong: Bool, quality: CreatureGlassQuality) {
         if self.model?.count != model.count { buffers = [] }
         self.model = model
         self.isDark = isDark
+        self.isStrong = isStrong
         self.quality = quality
-        draw()
+        setNeedsLayout()
     }
 
+    /// The one place that draws: once for a new frame and a new size together, in the transaction
+    /// SwiftUI is about to commit.
     override func layoutSubviews() {
         super.layoutSubviews()
         draw()
@@ -79,7 +84,7 @@ final class CreatureGlassUIView: UIView {
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        draw()
+        setNeedsLayout()
     }
 
     private func draw() {
@@ -108,8 +113,8 @@ final class CreatureGlassUIView: UIView {
             return
         }
         turn = (turn + 1) % buffers.count
-        renderer.encode(model, width: Int(width), height: Int(height), isDark: isDark, rays: quality.rays,
-                        particles: buffers[turn], into: encoder)
+        renderer.encode(model, width: Int(width), height: Int(height), isDark: isDark, isStrong: isStrong,
+                        rays: quality.rays, particles: buffers[turn], into: encoder)
         encoder.endEncoding()
         let gate = room
         commands.addCompletedHandler { @Sendable finished in

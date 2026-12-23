@@ -2811,7 +2811,9 @@ Mode or when the phone is hot, with a lower resolution and one ray in place of t
 fine one back when it is calm. Off screen nothing is drawn and a new mood is there at once. Still
 frames (Reduce Motion, `.designKitMotion(false)`, `ParticleCreature.image`) are one picture kept
 in memory, the face drawn over it. Where Metal cannot draw (a widget, a notification extension, a
-device without it) the creature is the sphere of particles. The Gallery's "Bodies and their
+device without it) the creature is the sphere of particles. Under Increase
+Contrast a body has a wide edge, deep on a light page and bright on a dark one, and darker eyes.
+The Gallery's "Bodies and their
 cost" (home screen, Measured) shows the frames, the GPU, the processor and the heat of each on
 the phone in the hand.
 

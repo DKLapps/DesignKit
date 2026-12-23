@@ -317,8 +317,10 @@ public struct ParticleCreature: View {
     }
 
     private func glassInterval(load: Int) -> Double {
-        if isTouching || isLively || mood == .celebrating { return CreatureGlassMetrics.livelyInterval }
-        return load > 0 ? CreatureGlassMetrics.savingInterval : CreatureGlassMetrics.restInterval
+        if isTouching { return CreatureGlassMetrics.livelyInterval }
+        if load > 0 { return CreatureGlassMetrics.savingInterval }
+        let isFestive = mood == .celebrating && style == .hero
+        return isLively || isFestive ? CreatureGlassMetrics.livelyInterval : CreatureGlassMetrics.restInterval
     }
 
     private func glassStage(_ kind: CreatureGlassKind, size: CGSize, time: Double?, runs: Bool) -> CreatureGlassStage? {
@@ -326,9 +328,12 @@ public struct ParticleCreature: View {
         return engine.glassStage(
             kind: kind, size: size, mood: mood, style: style, level: level, time: time, runs: runs,
             onLight: colorScheme == .light, still: time == nil ? gestureFrame : nil,
-            isRTL: layoutDirection == .rightToLeft, ambience: moves ? ambience : .still, accessory: accessory
+            isRTL: layoutDirection == .rightToLeft, ambience: moves ? ambience : .still, accessory: accessory,
+            ink: isStrong ? .increased : .standard
         )
     }
+
+    private var isStrong: Bool { colorSchemeContrast == .increased }
 
     @ViewBuilder
     private func liveGlass(_ kind: CreatureGlassKind, size: CGSize, time: Double, runs: Bool) -> some View {
@@ -336,7 +341,7 @@ public struct ParticleCreature: View {
         if let stage = glassStage(kind, size: size, time: time, runs: runs) {
             let side = stage.placement.side
             ZStack {
-                CreatureGlassLayer(model: stage.model, frame: stage.number, isDark: colorScheme == .dark,
+                CreatureGlassLayer(model: stage.model, frame: stage.number, isDark: colorScheme == .dark, isStrong: isStrong,
                                    quality: .live(side: side, load: CreatureGlassLoad.shared.level))
                     .frame(width: side, height: side)
                     .position(stage.placement.center)
@@ -356,7 +361,7 @@ public struct ParticleCreature: View {
         if let stage = glassStage(kind, size: size, time: nil, runs: false) {
             let side = stage.placement.side
             if let picture = CreatureGlassRenderer.shared?.picture(
-                stage.model, side: side, scale: displayScale, isDark: colorScheme == .dark,
+                stage.model, side: side, scale: displayScale, isDark: colorScheme == .dark, isStrong: isStrong,
                 key: glassPictureKey(kind, side: side)
             ) {
                 ZStack {
@@ -375,7 +380,12 @@ public struct ParticleCreature: View {
 
     private func overGlass(_ stage: CreatureGlassStage) -> some View {
         let engine = engine
-        return Canvas { context, _ in engine.drawOver(stage, in: &context) }
+        let room = min(stage.size.width, stage.size.height) * CreatureGlassMetrics.overflow
+        return Canvas { context, _ in
+            context.translateBy(x: room, y: room)
+            engine.drawOver(stage, in: &context)
+        }
+        .padding(-room)
     }
 
     /// What a still body's picture depends on.
@@ -384,7 +394,7 @@ public struct ParticleCreature: View {
         // The work in fiftieths: a picture for every percent would fill the memory.
         if case .working(let progress) = mood { shown = .working(progress: (progress * 50).rounded() / 50) }
         let frame = gestureFrame.map { "\($0.gesture) \($0.progress)" } ?? ""
-        return CreatureGlassRenderer.PictureKey([kind, shown, style, side, displayScale, colorScheme == .dark, frame])
+        return CreatureGlassRenderer.PictureKey([kind, shown, style, side, displayScale, colorScheme == .dark, isStrong, frame])
     }
 
     // MARK: Tilt
@@ -519,7 +529,7 @@ public struct ParticleCreature: View {
             emotion: shownEmotion,
             start: speechStart,
             moves: moves,
-            color: Self.wordColor(mood, onLight: onLight),
+            color: Self.wordColor(mood, body: chosenBody, onLight: onLight),
             glows: !onLight,
             anchor: anchor,
             mouth: CGSize(width: source.x - tip.x, height: source.y - tip.y),
@@ -533,13 +543,20 @@ public struct ParticleCreature: View {
 
     /// The mood's four colours as the creature wears them (9.7.0), for a glow or an aurora
     /// around it: `VoiceConversation` lights the screen's edges with them.
-    public static func glowColors(_ mood: Mood) -> [Color] {
-        CreaturePalette.of(CreaturePose(mood)).map { Color(.sRGB, red: $0.x / 255, green: $0.y / 255, blue: $0.z / 255) }
+    /// - Parameter body: Whose colours (vNext); the app's body by default.
+    public static func glowColors(_ mood: Mood, body: CreatureBody = DesignKitTheme.creature) -> [Color] {
+        tones(CreaturePose(mood), body: body).map { Color(.sRGB, red: $0.x / 255, green: $0.y / 255, blue: $0.z / 255) }
+    }
+
+    /// The four colours of a mood on a body, 0…255.
+    private static func tones(_ pose: CreaturePose, body: CreatureBody) -> [SIMD3<Double>] {
+        guard let kind = CreatureGlassKind(body) else { return CreaturePalette.of(pose) }
+        return kind.tones(pose).map { SIMD3<Double>(Double($0.x), Double($0.y), Double($0.z)) * 255 }
     }
 
     /// The mood's colour for its words: its main hue in ink on a light page, lighter in the dark.
-    static func wordColor(_ mood: Mood, onLight: Bool) -> Color {
-        let hue = CreaturePalette.of(CreaturePose(mood))[0]
+    static func wordColor(_ mood: Mood, body: CreatureBody, onLight: Bool) -> Color {
+        let hue = tones(CreaturePose(mood), body: body)[0]
         let rgb = onLight
             ? hue * (1 - CreatureInk.faceDepth)
             : hue + (SIMD3<Double>(repeating: 255) - hue) * CreatureSpeechMetrics.lightWords
@@ -815,6 +832,7 @@ final class ParticleCreatureEngine {
         let gaze: (x: Double, y: Double)
         /// How far a tear has run, 0…1.
         let tear: Double?
+        let ink: CreatureInkStrength
         let onLight: Bool
     }
 
@@ -827,6 +845,8 @@ final class ParticleCreatureEngine {
     /// life, the face with the gaze, the blinks and the words.
     /// - Parameter swarm: The particles of a body of glass, which has a swarm of its own; `nil`
     ///   builds the sphere's.
+    /// - Parameter settles: No frames will follow this one (a body held still): the mood shows at
+    ///   once, as it ends up.
     func advance(
         size: CGSize,
         mood: ParticleCreature.Mood,
@@ -839,7 +859,8 @@ final class ParticleCreatureEngine {
         isRTL: Bool = false,
         ambience: CreatureAmbience = .still,
         accessory: CreatureAccessory? = nil,
-        swarm: Int? = nil
+        swarm: Int? = nil,
+        settles: Bool = false
     ) -> Moment? {
         let geo = CreatureGeometry(size: size, style: style)
         guard geo.radius > 1 else { return nil }
@@ -861,7 +882,7 @@ final class ParticleCreatureEngine {
         let mapped = Self.map(mood, style: style)
         if case .working(let progress) = mapped { workTarget = clampValue(progress, 0, 1) }
         // The light rises to the work done in about a fifth of a second; a still frame shows it.
-        let step = animated ? clampValue((t - workClock) * CreatureWork.follow, 0, 1) : 1
+        let step = animated && !settles ? clampValue((t - workClock) * CreatureWork.follow, 0, 1) : 1
         workShown += (workTarget - workShown) * step
         workClock = t
         var forced = false
@@ -880,6 +901,10 @@ final class ParticleCreatureEngine {
             if shown == .glyph, CreaturePose(mapped) != .glyph { spell(coinSign) }
         }
         started = true
+        if settles {
+            fromFace = nil
+            blending = false
+        }
         // A still frame shows the mood settled: bursts over, swells gone.
         let mt = animated ? t - poseAt : 10
         let cy = centerY(geo, t: t, mt: mt)
@@ -963,7 +988,7 @@ final class ParticleCreatureEngine {
         if swarm != nil, blending, mt > ParticleCreatureMetrics.transition + 0.6 { blending = false }
         return Moment(geo: geo, style: style, animated: animated, t: t, mt: mt, cy: cy, palette: palette,
                       shell: shell, core: core, motion: motion, face: shownFace, gaze: animated ? eyesAt : (0, 0), tear: tear,
-                      onLight: onLight)
+                      ink: ink, onLight: onLight)
     }
 
     /// One frame of the sphere of particles.

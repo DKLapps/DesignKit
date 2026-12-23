@@ -66,6 +66,7 @@ public struct VoiceConversation<Accessory: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
+    @Environment(\.creatureBody) private var creatureBody
     @ScaledMetric(relativeTo: .largeTitle) private var creatureSize: CGFloat = VoiceConversationMetrics.creatureSize
 
     /// - Parameters:
@@ -97,7 +98,7 @@ public struct VoiceConversation<Accessory: View>: View {
     }
 
     private var moves: Bool { designKitMotion && !reduceMotion }
-    private var colors: [Color] { ParticleCreature.glowColors(phase.mood) }
+    private var colors: [Color] { ParticleCreature.glowColors(phase.mood, body: creatureBody) }
 
     /// How much the creature swells with the voice: up to 12 % at full level.
     private var swell: CGFloat {

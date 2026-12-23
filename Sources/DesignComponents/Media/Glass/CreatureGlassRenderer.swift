@@ -206,7 +206,12 @@ final class CreatureGlassRenderer {
 
     /// Makes the body's pipelines away from the main thread, once; `bodies.ready` says when.
     func prepare(_ kind: CreatureGlassKind) {
-        guard pipelines[kind] == nil, !asked.contains(kind) else { return }
+        guard pipelines[kind] == nil else {
+            // A picture made them first.
+            if !bodies.ready.contains(kind) { bodies.ready.insert(kind) }
+            return
+        }
+        guard !asked.contains(kind) else { return }
         asked.insert(kind)
         guard let glass = descriptor(kind, "Vertex", "Fragment"),
               let swarm = descriptor(kind, "SwarmVertex", "SwarmFragment")
@@ -268,10 +273,10 @@ final class CreatureGlassRenderer {
     /// The body, then the swarm over it.
     /// - Returns: Whether the body's pipelines are there.
     @discardableResult
-    func encode(_ model: CreatureGlassModel, width: Int, height: Int, isDark: Bool, rays: Int, particles: MTLBuffer,
-                into encoder: MTLRenderCommandEncoder) -> Bool {
+    func encode(_ model: CreatureGlassModel, width: Int, height: Int, isDark: Bool, isStrong: Bool, rays: Int,
+                particles: MTLBuffer, into encoder: MTLRenderCommandEncoder) -> Bool {
         guard let body = pipelines[model.kind] else { return false }
-        var uniforms = model.uniforms(width: Float(width), height: Float(height), isDark: isDark, rays: rays)
+        var uniforms = model.uniforms(width: Float(width), height: Float(height), isDark: isDark, isStrong: isStrong, rays: rays)
         let size = MemoryLayout<CreatureGlassUniforms>.stride
         encoder.setRenderPipelineState(body.glass)
         encoder.setFragmentBytes(&uniforms, length: size, index: 0)
@@ -303,17 +308,18 @@ final class CreatureGlassRenderer {
 
     /// A still body as a picture `side` points square, without its face; `nil` where the GPU will
     /// not draw now (a widget, an app in the background).
-    func picture(_ model: CreatureGlassModel, side: CGFloat, scale: CGFloat, isDark: Bool, key: PictureKey) -> UIImage? {
+    func picture(_ model: CreatureGlassModel, side: CGFloat, scale: CGFloat, isDark: Bool, isStrong: Bool = false,
+                 key: PictureKey) -> UIImage? {
         if let made = pictures.object(forKey: key) { return made }
         guard pipelinesNow(model.kind) != nil else { return nil }
         let pixels = Int((side * scale).rounded())
-        guard pixels > 0, pixels <= 4096, let image = render(model, pixels: pixels, isDark: isDark) else { return nil }
+        guard pixels > 0, pixels <= 4096, let image = render(model, pixels: pixels, isDark: isDark, isStrong: isStrong) else { return nil }
         let picture = UIImage(cgImage: image, scale: scale, orientation: .up)
         pictures.setObject(picture, forKey: key, cost: pixels * pixels * 4)
         return picture
     }
 
-    private func render(_ model: CreatureGlassModel, pixels side: Int, isDark: Bool) -> CGImage? {
+    private func render(_ model: CreatureGlassModel, pixels side: Int, isDark: Bool, isStrong: Bool) -> CGImage? {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: Self.colourFormat, width: side,
                                                                   height: side, mipmapped: false)
         descriptor.usage = [.renderTarget, .shaderRead]
@@ -330,7 +336,8 @@ final class CreatureGlassRenderer {
         pass.colorAttachments[0].storeAction = .store
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return nil }
-        encode(model, width: side, height: side, isDark: isDark, rays: 3, particles: particles, into: encoder)
+        encode(model, width: side, height: side, isDark: isDark, isStrong: isStrong, rays: 3, particles: particles,
+               into: encoder)
         encoder.endEncoding()
         guard let blit = commands.makeBlitCommandEncoder() else { return nil }
         blit.copy(from: texture, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),

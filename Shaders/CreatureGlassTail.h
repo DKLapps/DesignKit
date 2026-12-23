@@ -112,7 +112,11 @@
 
         if (hit < 999.0) {
             float3 p = ro + rd * hit;
-            float4 b = shade(p, normalAt(p), rd);
+            float3 n = normalAt(p);
+            float4 b = shade(p, n, rd);
+            // Increase Contrast: a wide edge, deep on a light page and bright on a dark one.
+            float band = u.cameraX.w * ease(0.58, 0.80, 1.0 - unit(-dot(n, rd)));
+            b = float4(mix(b.xyz, mix(tone0 * 0.38, mix(tone1, white, 0.55), dark), band * 0.92), max(b.w, band * 0.96));
             if (near > 0.0012) { b.w *= ease(px * 1.2, 0.0, near); }
             col = over(col, min(b.xyz, white), b.w);
         }

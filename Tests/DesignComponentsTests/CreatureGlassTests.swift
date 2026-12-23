@@ -281,6 +281,34 @@ struct CreatureGlassTests {
         #expect(abs(engine.glass!.stance.squash - CreaturePose.sad.squash) < 0.001)
     }
 
+    @Test("Held still, it shows a new mood whole: the face, the work done, a sign with no coin before it", arguments: CreatureGlassKind.allCases)
+    func paused(kind: CreatureGlassKind) {
+        let engine = ParticleCreatureEngine()
+        func frame(_ mood: ParticleCreature.Mood, runs: Bool) -> CreatureGlassStage {
+            engine.glassStage(kind: kind, size: square, mood: mood, style: .hero, level: nil, time: start,
+                              runs: runs, onLight: true, still: nil, isRTL: false, ambience: .still, accessory: nil)!
+        }
+        _ = frame(.happy, runs: true)
+        #expect(frame(.sad, runs: false).moment.face.left.color == CreatureFace.of(.sad).left.color)
+        _ = frame(.working(progress: 0.7), runs: false)
+        #expect(engine.workShown == 0.7)
+        #expect(frame(.working(progress: 0.9), runs: false).model.input.work == Float(0.9))
+        #expect(frame(.glyph("₸"), runs: false).model.pose == .glyph)
+        #expect(engine.glass!.coin.stage == .none)
+    }
+
+    @Test("Asked for the same moment again, it stands as it was")
+    func sameMoment() {
+        let puppet = Puppet(.drop)
+        puppet.frame()
+        puppet.run(1)
+        let before = puppet.model.uniforms(width: 100, height: 100, isDark: false, rays: 1).lights
+        puppet.mood = .thinking
+        puppet.frame()
+        let after = puppet.model.uniforms(width: 100, height: 100, isDark: false, rays: 1).lights
+        #expect(before.0 == after.0 && before.3 == after.3)
+    }
+
     @Test("The avatar shows a coin and a celebration as glad, as the sphere of particles did")
     func compact() {
         let puppet = Puppet(.drop)
@@ -305,6 +333,15 @@ struct CreatureGlassTests {
                                            key: CreatureGlassRenderer.PictureKey(["\(kind) test"]))
             #expect(picture?.size == CGSize(width: 80, height: 80), "\(kind)")
         }
+    }
+
+    @Test("A live body shows after a picture was made first", arguments: CreatureGlassKind.allCases)
+    func liveAfterPicture(kind: CreatureGlassKind) throws {
+        let renderer = try #require(CreatureGlassRenderer.shared)
+        let model = CreatureGlassModel(kind: kind, particles: 100, isStill: true)
+        _ = renderer.picture(model, side: 40, scale: 1, isDark: true, key: CreatureGlassRenderer.PictureKey(["\(kind) first"]))
+        renderer.prepare(kind)
+        #expect(renderer.bodies.ready.contains(kind))
     }
 
     @Test("The numbers Metal reads are laid out as the shaders have them")

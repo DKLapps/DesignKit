@@ -18,7 +18,7 @@ namespace BODY_SPACE {
 struct GlassUniforms {
     float4 view;        // resolution x, y; time; tangent of half the field of view
     float4 camera;
-    float4 cameraX;
+    float4 cameraX;     // w: Increase Contrast, 0 or 1
     float4 cameraY;
     float4 cameraZ;
     float4 tone0;

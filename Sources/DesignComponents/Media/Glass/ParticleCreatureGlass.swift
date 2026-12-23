@@ -60,6 +60,12 @@ enum CreatureGlassMetrics {
         return max(90, Int(Double(build.particles) * share))
     }
 
+    /// How far the eyes are deepened on a light page under Increase Contrast.
+    static let strongFace: Double = 0.62
+    /// Room round the creature's square for what jumps out of it, a hat most of all, a share of
+    /// its side.
+    static let overflow: CGFloat = 0.25
+
     /// A small body's particles are drawn larger than its scale.
     static func grain(style: ParticleCreature.Style) -> Float { style == .hero ? 1 : 1.35 }
 
@@ -98,13 +104,15 @@ extension ParticleCreatureEngine {
         still: CreatureGestureFrame?,
         isRTL: Bool,
         ambience: CreatureAmbience,
-        accessory: CreatureAccessory?
+        accessory: CreatureAccessory?,
+        ink: CreatureInkStrength = .standard
     ) -> CreatureGlassStage? {
         let build = kind.build
         let side = min(size.width, size.height)
         let count = CreatureGlassMetrics.particles(side: side, style: style, build: build)
         guard let moment = advance(size: size, mood: mood, style: style, level: level, time: time, onLight: onLight,
-                                   still: still, isRTL: isRTL, ambience: ambience, accessory: accessory, swarm: count)
+                                   ink: ink, still: still, isRTL: isRTL, ambience: ambience, accessory: accessory,
+                                   swarm: count, settles: !runs)
         else { return nil }
         let isStill = time == nil
         let model: CreatureGlassModel
@@ -117,8 +125,10 @@ extension ParticleCreatureEngine {
             glassTime = nil
         }
         let isNew = glassTime == nil
-        let changed = moment.animated && model.input.pose != pose
-        model.follow(input(for: moment, level: level))
+        let before = model.input
+        let new = input(for: moment, level: level)
+        model.follow(new, runs: runs)
+        let changed = before.pose != new.pose || before.work != new.work || model.pose != new.pose
         if isStill || isNew || (!runs && changed) {
             model.settle()
         } else if runs, let last = glassTime {
@@ -236,7 +246,9 @@ extension ParticleCreatureEngine {
         let shiftY = (moment.face.anchor.y - moment.cy + geo.radius * 0.04) / unit
         let grow = CreatureGlassMetrics.faceGrowth(min(stage.size.width, stage.size.height), style: moment.style)
         let spot: CreatureFaceRenderer.Placing = { x, y in model.spot(x + shiftX, y + shiftY, side: side) }
-        let ink = build.inkDepth ?? (onLight ? CreatureInk.faceDepth : 0)
+        let isStrong = moment.ink == .increased
+        let faceDepth = isStrong ? CreatureGlassMetrics.strongFace : CreatureInk.faceDepth
+        let ink = build.inkDepth ?? (onLight ? faceDepth : 0)
         CreatureFaceRenderer.draw(moment.face, in: body, radius: radius * Double(build.faceSize) / 1.2, hero: hero,
                                   time: moment.t, ink: ink, grow: grow, spot: spot)
         if let tear = moment.tear {

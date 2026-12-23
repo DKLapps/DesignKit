@@ -294,13 +294,19 @@ final class CreatureGlassModel {
     // MARK: What it is told
 
     /// This frame's character. Call it before `step`.
-    func follow(_ new: CreatureGlassInput) {
+    /// - Parameter runs: `false`: no frames will follow, so nothing can fall in first.
+    func follow(_ new: CreatureGlassInput, runs: Bool = true) {
         let before = input
         input = new
         if new.pose == .glyph, new.glyph != signText { spell(new.glyph) }
         if new.pose.isBusy, globe.count != bits.count { globe = CreatureGlobe.places(count: bits.count) }
+        if !runs, waitsForCoin {
+            waitsForCoin = false
+            coin = Coin()
+            show(new.pose)
+        }
         guard new.pose != before.pose else { return }
-        if new.pose == .glyph, !isStill {
+        if new.pose == .glyph, !isStill, runs {
             // A coin falls in; the swarm draws its sign when it has.
             waitsForCoin = true
             dropCoin()
@@ -420,7 +426,8 @@ final class CreatureGlassModel {
     // MARK: Time
 
     func step(_ dt: Float) {
-        guard !isStill else { return }
+        // SwiftUI may ask for the same moment again (a new level, a new mood): it has been drawn.
+        guard !isStill, dt > 0 else { return }
         let whole = min(dt, 0.05)
         var left = whole
         while left > 0.00001 {
@@ -712,11 +719,15 @@ final class CreatureGlassModel {
             case .idle, .answering, .proud, .wink, .confused, .dizzy:
                 break
             }
-            if held > 0.01, i < 3 { goal += (dentDirection * Self.lightsTowardsFinger[i] - goal) * held * 0.5 }
+            if held > 0.01, i < 3 {
+                let finger: SIMD3<Float> = dentDirection * Self.lightsTowardsFinger[i]
+                goal += (finger - goal) * (held * 0.5)
+            }
             if dt > 0 {
                 let pull: Float = 26
                 let drag: Float = 7.14
-                lights[i].v += ((goal - lights[i].p) * pull - lights[i].v * drag) * dt
+                let force: SIMD3<Float> = (goal - lights[i].p) * pull - lights[i].v * drag
+                lights[i].v += force * dt
                 lights[i].p += lights[i].v * dt
                 lights[i].radius += (radius - lights[i].radius) * (1 - exp(-dt * 8))
             } else {
@@ -770,22 +781,29 @@ final class CreatureGlassModel {
                 bit.v = .zero
             }
             let pull: Float = isFree ? 160 : (isTight ? 190 : bit.pull)
-            bit.v += ((goal - bit.p) * pull - bit.v * drag) * dt
+            let force: SIMD3<Float> = (goal - bit.p) * pull - bit.v * drag
+            bit.v += force * dt
             if held > 0.02 {
                 let away = bit.p - dentDirection * 0.84
                 let l = simd_length_squared(away)
                 if kind == .spark {
                     // The sparks gather under the finger.
                     let way: Float = l.squareRoot() > 0.11 ? -1 : 1.2
-                    bit.v += away * (held * dt * 150 * exp(-l * 1.5) * way)
+                    let near: Float = exp(-l * 1.5)
+                    let push: Float = held * dt * 150 * near * way
+                    bit.v += away * push
                 } else {
-                    bit.v += away * (held * dt * 34 * exp(-l * 4) / (l.squareRoot() + 0.05))
+                    let near: Float = exp(-l * 4) / (l.squareRoot() + 0.05)
+                    let push: Float = held * dt * 34 * near
+                    bit.v += away * push
                 }
             }
             if tapped {
                 let away = bit.p - dentDirection * 0.8
                 let l = simd_length_squared(away)
-                bit.v += away * (dt * 160 * exp(-l * 2.4) / (l.squareRoot() + 0.15))
+                let near: Float = exp(-l * 2.4) / (l.squareRoot() + 0.15)
+                let push: Float = dt * 160 * near
+                bit.v += away * push
             }
             bit.p += bit.v * dt
             let r = simd_length(bit.p)
@@ -1087,7 +1105,8 @@ final class CreatureGlassModel {
         simd_normalize(SIMD3<Float>(sin(coin.spin) * 0.94, 0.30, cos(coin.spin) * 0.94))
     }
 
-    func uniforms(width: Float, height: Float, isDark: Bool, rays: Int) -> CreatureGlassUniforms {
+    /// - Parameter isStrong: Increase Contrast: the body's edge is wide and deep.
+    func uniforms(width: Float, height: Float, isDark: Bool, isStrong: Bool = false, rays: Int) -> CreatureGlassUniforms {
         func four(_ v: SIMD3<Float>, _ w: Float = 0) -> SIMD4<Float> { SIMD4(v, w) }
         func lamp(_ i: Int) -> SIMD4<Float> { four(lights[i].p, max(lights[i].radius, 0)) }
         let work: Float? = pose == .working ? input.work : nil
@@ -1115,7 +1134,7 @@ final class CreatureGlassModel {
         return CreatureGlassUniforms(
             view: [width, height, time, Self.fieldOfView],
             camera: four(cameraPlace),
-            cameraX: [1, 0, 0, 0],
+            cameraX: [1, 0, 0, isStrong ? 1 : 0],
             cameraY: four(cameraUp),
             cameraZ: four(cameraBack),
             tone0: four(tones[0]),
@@ -1328,7 +1347,9 @@ final class CreatureGlassModel {
         guard side > 0 else { return nil }
         let a = Float((point.x - side / 2) / side) * 2 * Self.fieldOfView
         let b = Float((side / 2 - point.y) / side) * 2 * Self.fieldOfView
-        let ray = simd_normalize(SIMD3<Float>(a, 0, 0) + cameraUp * b - cameraBack)
+        let across = SIMD3<Float>(a, 0, 0)
+        let upwards: SIMD3<Float> = cameraUp * b
+        let ray = simd_normalize(across + upwards - cameraBack)
         let middle: SIMD3<Float> = [stance.x, stance.y + Self.center * (1 + stance.squash), 0]
         let from = cameraPlace - middle
         let radius: Float = 1.04

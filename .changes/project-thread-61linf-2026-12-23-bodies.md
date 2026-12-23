@@ -9,12 +9,13 @@ stay; what it is made of is the app's choice, and by default it is now a drop of
 - On a body of glass a finger dents it, gathers its lights when held and turns it when it moves off; the body springs, leans and squashes with every mood and gesture.
 - `CreatureGesture.coin(_:)`: a coin falls in, the swarm draws its sign, the creature is glad. In the bowl the coins stay on the sand.
 - `CreatureGlyph(body:)`, `CreatureGlyph.symbol(of:)` and `templateImage(size:body:)`: the tab's and the menus' glyph follows the body, with symbols for the drop and the slime.
-- `ParticleCreature.image(…, body:)`.
+- `ParticleCreature.image(…, body:)` and `ParticleCreature.glowColors(_:body:)`.
 
 ### Changed
 - `ParticleCreature` and `CreatureGlyph` look like a drop of glass in every app that does not choose a body.
 - `.glyph(_:)` in the hero starts with a coin that falls in, and the sign follows.
-- At rest it is drawn 30 times a second, 60 for a moment after a touch, a mood or a gesture, less in Low Power Mode or when the phone is hot.
+- At rest it is drawn 30 times a second, 60 for a moment after a touch, a mood or a gesture, less in Low Power Mode or when the phone is hot. Under Increase Contrast the bodies have a wide, deep edge and darker eyes.
+- Its words and `VoiceConversation`'s light take the colours of the body.
 
 ### Migration
 - To keep the sphere of particles: `DesignKitTheme.creature = .particles` in the app's `init`, before the first view.
