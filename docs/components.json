@@ -1117,6 +1117,107 @@
     ]
   },
   {
+    "name": "TransferRoute",
+    "section": "Amounts & Currency",
+    "summary": "The two ends of a transfer side by side, each with its icon, name and balance, and a round button between them that swaps them.",
+    "since": "9.19.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.",
+      "An end without an icon shows the name's avatar; without a balance, its caption (a card's digits, a person's bank)."
+    ],
+    "dos": [
+      "Put it above the amount of a transfer, with QuickAmountChips under the amount."
+    ],
+    "donts": [
+      "Don't use it for a payment to a shop: one end is enough there."
+    ],
+    "anatomy": [
+      "From: icon, name, balance or caption (`from:`)",
+      "Middle: the swap button (`onSwap:`) or an arrow",
+      "To: icon, name, balance or caption (`to:`)"
+    ],
+    "code": [
+      {
+        "name": "TransferRoute",
+        "file": "Sources/DesignComponents/Amounts/TransferRoute.swift",
+        "doc": "\"Kaspi Gold 412 300 ₸  ⇄  Savings 1 250 000 ₸\": the two ends of a transfer.",
+        "initialisers": [
+          "init(title: String, iconSource: IconSource? = nil, amount: Double? = nil, currency: String? = nil, caption: String? = nil)",
+          "init(from: Endpoint, to: Endpoint, onSwap: (() -> Void)? = nil)"
+        ],
+        "skeleton": "TransferRouteSkeleton"
+      }
+    ]
+  },
+  {
+    "name": "QuickAmountChips",
+    "section": "Amounts & Currency",
+    "summary": "Ready amounts in a row under an amount being typed, and “All” for the whole balance.",
+    "since": "9.19.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "maximum: adds “All” and dims the amounts above it.",
+      "selection: shows the chip of the amount now typed as selected."
+    ],
+    "dos": [
+      "Offer three or four round amounts the person often sends."
+    ],
+    "donts": [
+      "Don’t put more than four and “All”: past one line they stop being quick."
+    ],
+    "anatomy": [],
+    "code": [
+      {
+        "name": "QuickAmountChips",
+        "file": "Sources/DesignComponents/Amounts/TransferRoute.swift",
+        "doc": "\"5 000 ₸  10 000 ₸  20 000 ₸  All\": ready amounts under an amount being typed.",
+        "initialisers": [
+          "init(_ amounts: [Double], currency: String, maximum: Double? = nil, selection: Double? = nil, onPick: @escaping (Double) -> Void)"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": "SplitEditor",
+    "section": "Amounts & Currency",
+    "summary": "Splitting a bill: the total, Equally or By amount, and a row for each person with their share. Equally shares the total among those ticked, to the cent; by amount, − and + set each share and a line says what is left.",
+    "since": "9.19.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "participants: and mode: are bindings; the editor writes the shares into the participants.",
+      "Equally, the odd cents go to the first people (fractionDigits: 0 for whole tenge). SplitMath does the same sums for the app.",
+      "By amount, step: is what − and + change a share by."
+    ],
+    "dos": [
+      "Show who paid with a caption (“Paid”), and the others with “Owes you”."
+    ],
+    "donts": [
+      "Don't let the person send requests while something is left or over: check SplitMath.remainder."
+    ],
+    "anatomy": [
+      "Total: the bill (`total:`)",
+      "Status: what is left or over by, or a tick when all is shared",
+      "Mode: Equally or By amount (`mode:`)",
+      "Rows: avatar, name, caption, share, and a tick (equally) or − and + (by amount) (`participants:`)"
+    ],
+    "code": [
+      {
+        "name": "SplitEditor",
+        "file": "Sources/DesignComponents/Amounts/SplitEditor.swift",
+        "doc": "\"12 400 ₸ / Equally · By amount / You 4 134 ₸ / Alex 4 133 ₸ / Dana 4 133 ₸\".",
+        "initialisers": [
+          "init(total: Double, currency: String, participants: Binding<[SplitParticipant]>, mode: Binding<SplitMode>, step: Double = 100, fractionDigits: Int = 2)"
+        ],
+        "skeleton": "SplitEditorSkeleton"
+      }
+    ]
+  },
+  {
     "name": "UniversalRow",
     "section": "Rows: Settings & Forms",
     "summary": "The one row of a form card or a settings list (7.0.0): an icon, the title, what the row carries (accessory: a switch, a menu, a list, a date, a stepper, a slider, a check, a screen, an action, a value) and a hint.",
@@ -1981,6 +2082,77 @@
           "init(title: String, message: String? = nil, caption: String? = nil, segments: [Segment], footnote: String? = nil)"
         ],
         "skeleton": "WeightBreakdownCardSkeleton"
+      }
+    ]
+  },
+  {
+    "name": "UpcomingPayments",
+    "section": "Cards: Money",
+    "summary": "The payments ahead by day: a strip of the next seven days with a dot on each day that has a payment, then the days down a dashed line with their payments.",
+    "since": "9.19.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "Today and Tomorrow are named; other days show their date. A day of several payments in one currency shows their sum.",
+      "A paid payment is ticked and greyed (isPaid:).",
+      "onSelect: makes the rows buttons."
+    ],
+    "dos": [
+      "Show the next week or two of subscriptions, loans and bills."
+    ],
+    "donts": [
+      "Don't use it for past transactions: that is a list of TransactionRows."
+    ],
+    "anatomy": [
+      "Week, optional: seven days from today, today in the accent, dots on days with payments (`showsWeek:`)",
+      "Day: a dot on the line, the date and the day's sum",
+      "Payment: icon, name, caption, amount, a tick when paid"
+    ],
+    "code": [
+      {
+        "name": "UpcomingPayments",
+        "file": "Sources/DesignComponents/Cards/UpcomingPayments.swift",
+        "doc": "\"Mon Tue Wed … with dots / Today · Netflix 4 990 ₸ / 24 December · Rent 250 000 ₸\".",
+        "initialisers": [
+          "init(_ payments: [UpcomingPayment], showsWeek: Bool = true, today: Date = Date(), calendar: Calendar = .current, onSelect: ((UpcomingPayment) -> Void)? = nil)"
+        ],
+        "skeleton": "UpcomingPaymentsSkeleton"
+      }
+    ]
+  },
+  {
+    "name": "ReceiptCard",
+    "section": "Cards: Money",
+    "summary": "A receipt on a paper slip with a torn edge: the merchant and time, the lines bought, a dashed rule and the total.",
+    "since": "9.19.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "The total is given, not summed: a receipt can have discounts and fees the lines don't show.",
+      "ReceiptShape is the slip on its own, for a view of the app's."
+    ],
+    "dos": [
+      "Show it on a transaction's detail when the app has the receipt's lines."
+    ],
+    "donts": [
+      "Don't use it for a transfer: a transfer has no lines."
+    ],
+    "anatomy": [
+      "Header: the merchant's icon, name, time (`iconSource:`, `title:`, `subtitle:`)",
+      "Lines: name, detail, amount (`items:`)",
+      "Total (`total:`)",
+      "Footer, optional: how it was paid, the number (`footer:`)"
+    ],
+    "code": [
+      {
+        "name": "ReceiptCard",
+        "file": "Sources/DesignComponents/Cards/ReceiptCard.swift",
+        "doc": "\"Magnum / 23 Dec, 18:40 / Milk 2 × 650 … / Total 5 870 ₸\", on a slip with a torn edge.",
+        "initialisers": [
+          "init(title: String, detail: String? = nil, amount: Double)",
+          "init(title: String, subtitle: String? = nil, iconSource: IconSource? = nil, items: [Item], total: Double, currency: String, footer: String? = nil)"
+        ],
+        "skeleton": "ReceiptCardSkeleton"
       }
     ]
   },

@@ -503,5 +503,23 @@ extension ComponentSnapshots {
         @Test func spendPaceChartSkeleton() async {
             await assertComponentSnapshot(SpendPaceChartSkeleton(), appearances: [.light, .dark])
         }
+
+        /// TransferRouteSkeleton, SplitEditorSkeleton, UpcomingPaymentsSkeleton, ReceiptCardSkeleton
+        /// (9.19.0), each on its own.
+        @Test func transferRouteSkeleton() async {
+            await assertComponentSnapshot(TransferRouteSkeleton(), appearances: [.light, .dark])
+        }
+
+        @Test func splitEditorSkeleton() async {
+            await assertComponentSnapshot(SplitEditorSkeleton(), appearances: [.light, .dark])
+        }
+
+        @Test func upcomingPaymentsSkeleton() async {
+            await assertComponentSnapshot(UpcomingPaymentsSkeleton(), appearances: [.light, .dark])
+        }
+
+        @Test func receiptCardSkeleton() async {
+            await assertComponentSnapshot(ReceiptCardSkeleton(), appearances: [.light, .dark])
+        }
     }
 }

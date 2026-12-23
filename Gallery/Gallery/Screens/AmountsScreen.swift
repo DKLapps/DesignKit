@@ -26,6 +26,9 @@ struct AmountsScreen: View {
         AmountDigitDisplayPage()
         CalculatorPage()
         CurrencyAmountInputPage()
+        TransferRoutePage()
+        QuickAmountChipsPage()
+        SplitEditorPage()
         CurrencyPickerMenuPage()
         CurrencyListPage()
         CurrencyRowPage()
@@ -709,6 +712,221 @@ private struct LiveAmountTextPage: View {
             },
             SpecimenCase("Still") {
                 state = .content; amount = 1_284_500; rollsUp = false; flashes = false; hidden = false; replay += 1
+            },
+        ]
+    }
+}
+
+private struct TransferRoutePage: View {
+    @State private var swapped = false
+    @State private var canSwap = true
+    @State private var toPerson = false
+    @State private var state: SpecimenState = .content
+
+    private var account: TransferRoute.Endpoint {
+        .init(title: "Kaspi Gold", iconSource: .sfSymbol("creditcard.fill"), amount: 412_300, currency: "KZT")
+    }
+
+    private var other: TransferRoute.Endpoint {
+        toPerson
+            ? .init(title: "Dana Akhmetova", caption: "Halyk •• 0932")
+            : .init(title: "Savings", iconSource: .sfSymbol("banknote.fill"), amount: 1_250_000, currency: "KZT")
+    }
+
+    var body: some View {
+        ComponentPage(
+            name: "TransferRoute",
+            summary: "The two ends of a transfer side by side, each with its icon, name and balance, and a round button between them that swaps them.",
+            since: "9.19.0",
+            notes: [
+                "onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.",
+                "An end without an icon shows the name's avatar; without a balance, its caption (a card's digits, a person's bank).",
+            ],
+            dos: [
+                "Put it above the amount of a transfer, with QuickAmountChips under the amount.",
+            ],
+            donts: [
+                "Don't use it for a payment to a shop: one end is enough there.",
+            ],
+            anatomy: [
+                "From: icon, name, balance or caption (`from:`)",
+                "Middle: the swap button (`onSwap:`) or an arrow",
+                "To: icon, name, balance or caption (`to:`)",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                TransferRouteSkeleton()
+            } else {
+                TransferRoute(from: swapped ? other : account, to: swapped ? account : other,
+                              onSwap: canSwap ? { swapped.toggle() } : nil)
+            }
+        } controls: {
+            StateControl(state: $state)
+            ToggleControl("Can swap", isOn: $canSwap)
+            ToggleControl("To a person", isOn: $toPerson)
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("TransferRouteSkeleton")
+        }
+        return SwiftCode.call("TransferRoute", [
+            .labeled("from", "from"),
+            .labeled("to", "to"),
+            canSwap ? SwiftCode.Argument.labeled("onSwap", "{ swap(&from, &to) }") : nil,
+        ])
+    }
+
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Between my accounts") {
+                toPerson = false; canSwap = true; swapped = false; state = .content
+            },
+            SpecimenCase("To a person") {
+                toPerson = true; canSwap = false; swapped = false; state = .content
+            },
+        ]
+    }
+}
+
+private struct QuickAmountChipsPage: View {
+    @State private var amount: Double?
+    @State private var showsAll = true
+    @State private var balance = 412_300.0
+
+    var body: some View {
+        ComponentPage(
+            name: "QuickAmountChips",
+            summary: "Ready amounts in a row under an amount being typed, and “All” for the whole balance.",
+            since: "9.19.0",
+            notes: [
+                "maximum: adds “All” and dims the amounts above it.",
+                "selection: shows the chip of the amount now typed as selected.",
+            ],
+            dos: [
+                "Offer three or four round amounts the person often sends.",
+            ],
+            donts: [
+                "Don’t put more than four and “All”: past one line they stop being quick.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            VStack(spacing: AppSpacing.lg) {
+                FormattedAmountText(amount: amount ?? 0, currency: "KZT", fontSize: AppTypography.h1)
+                QuickAmountChips([5_000, 10_000, 20_000], currency: "KZT", maximum: showsAll ? balance : nil,
+                                 selection: amount) { amount = $0 }
+            }
+        } controls: {
+            ToggleControl("All", isOn: $showsAll)
+            SliderControl("Balance", value: $balance, in: 1_000...500_000, step: 1_000)
+        }
+    }
+
+    private var code: String {
+        SwiftCode.call("QuickAmountChips", [
+            .positional("[5_000, 10_000, 20_000]"),
+            .text("currency", "KZT"),
+            showsAll ? SwiftCode.Argument.labeled("maximum", "balance") : nil,
+            .labeled("selection", "amount"),
+        ], trailing: "amount = $0")
+    }
+
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Plenty on the card") {
+                balance = 412_300; showsAll = true; amount = nil
+            },
+            SpecimenCase("Only 12 000 left") {
+                balance = 12_000; showsAll = true; amount = nil
+            },
+        ]
+    }
+}
+
+private struct SplitEditorPage: View {
+    @State private var total = 12_400.0
+    @State private var mode: SplitMode = .equal
+    @State private var people = SplitEditorPage.three
+    @State private var state: SpecimenState = .content
+
+    private static let three = [
+        SplitParticipant(id: "you", name: "You", caption: "Paid"),
+        SplitParticipant(id: "alex", name: "Alex Kim", caption: "Owes you"),
+        SplitParticipant(id: "dana", name: "Dana Akhmetova", caption: "Owes you"),
+    ]
+
+    var body: some View {
+        ComponentPage(
+            name: "SplitEditor",
+            summary: "Splitting a bill: the total, Equally or By amount, and a row for each person with their share. Equally shares the total among those ticked, to the cent; by amount, − and + set each share and a line says what is left.",
+            since: "9.19.0",
+            notes: [
+                "participants: and mode: are bindings; the editor writes the shares into the participants.",
+                "Equally, the odd cents go to the first people (fractionDigits: 0 for whole tenge). SplitMath does the same sums for the app.",
+                "By amount, step: is what − and + change a share by.",
+            ],
+            dos: [
+                "Show who paid with a caption (“Paid”), and the others with “Owes you”.",
+            ],
+            donts: [
+                "Don't let the person send requests while something is left or over: check SplitMath.remainder.",
+            ],
+            anatomy: [
+                "Total: the bill (`total:`)",
+                "Status: what is left or over by, or a tick when all is shared",
+                "Mode: Equally or By amount (`mode:`)",
+                "Rows: avatar, name, caption, share, and a tick (equally) or − and + (by amount) (`participants:`)",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                SplitEditorSkeleton(rows: people.count)
+            } else {
+                SplitEditor(total: total, currency: "KZT", participants: $people, mode: $mode, step: 500,
+                            fractionDigits: 0)
+            }
+        } controls: {
+            StateControl(state: $state)
+            SliderControl("Total", value: $total, in: 1_000...50_000, step: 100)
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("SplitEditorSkeleton", [.number("rows", Double(people.count), default: 3)])
+        }
+        return SwiftCode.call("SplitEditor", [
+            .labeled("total", SwiftCode.number(total)),
+            .text("currency", "KZT"),
+            .labeled("participants", "$people"),
+            .labeled("mode", "$mode"),
+            .number("step", 500, default: 100),
+            .number("fractionDigits", 0, default: 2),
+        ])
+    }
+
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Dinner for three") {
+                total = 12_400; people = Self.three; mode = .equal; state = .content
+            },
+            SpecimenCase("Taxi for two") {
+                total = 3_100
+                people = [SplitParticipant(id: "you", name: "You", caption: "Paid"),
+                          SplitParticipant(id: "alex", name: "Alex Kim", caption: "Owes you")]
+                mode = .equal; state = .content
+            },
+            SpecimenCase("Shares by hand") {
+                total = 12_400
+                people = [SplitParticipant(id: "you", name: "You", caption: "Paid", amount: 5_000),
+                          SplitParticipant(id: "alex", name: "Alex Kim", caption: "Owes you", amount: 4_000),
+                          SplitParticipant(id: "dana", name: "Dana Akhmetova", caption: "Owes you", amount: 2_000)]
+                mode = .amount; state = .content
             },
         ]
     }

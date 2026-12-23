@@ -3,9 +3,11 @@
 //  DesignKit Gallery snapshot tests
 //
 //  Money moving (9.17.0): PaymentCard in its states, SpendPaceChart on track, too fast and over
-//  the limit, SlideToConfirm before and after. One card per snapshot.
+//  the limit, SlideToConfirm before and after; (9.19.0) TransferRoute, QuickAmountChips,
+//  SplitEditor, UpcomingPayments and ReceiptCard. One card per snapshot.
 //
 
+import Foundation
 import SwiftUI
 import Testing
 import DesignTokens
@@ -84,6 +86,85 @@ extension ComponentSnapshots {
                 SlideToConfirm("Slide to pay", isConfirmed: .constant(false)).disabled(true),
                 named: "disabled",
                 appearances: [.light, .dark]
+            )
+        }
+        // MARK: Transfers, splits, payments ahead, receipts
+
+        @Test func transferRoutes() async {
+            await assertComponentSnapshot(
+                TransferRoute(from: .init(title: "Kaspi Gold", iconSource: .sfSymbol("creditcard.fill"),
+                                          amount: 412_300, currency: "KZT"),
+                              to: .init(title: "Savings", iconSource: .sfSymbol("banknote.fill"),
+                                        amount: 1_250_000, currency: "KZT"),
+                              onSwap: {}),
+                named: "accounts",
+                appearances: [.light, .dark, .largeText]
+            )
+            await assertComponentSnapshot(
+                TransferRoute(from: .init(title: "Kaspi Gold", iconSource: .sfSymbol("creditcard.fill"),
+                                          amount: 412_300, currency: "KZT"),
+                              to: .init(title: "Dana Akhmetova", caption: "Halyk •• 0932")),
+                named: "person",
+                appearances: [.light, .dark]
+            )
+        }
+
+        @Test func quickAmountChips() async {
+            await assertComponentSnapshot(
+                QuickAmountChips([5_000, 10_000, 20_000], currency: "KZT", maximum: 12_000, selection: 10_000) { _ in },
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
+        @Test func splitEditors() async {
+            await assertComponentSnapshot(
+                SplitEditor(total: 12_400, currency: "KZT", participants: .constant([
+                    SplitParticipant(id: "you", name: "You", caption: "Paid", amount: 4_134),
+                    SplitParticipant(id: "alex", name: "Alex Kim", caption: "Owes you", amount: 4_133),
+                    SplitParticipant(id: "dana", name: "Dana Akhmetova", caption: "Owes you", amount: 4_133),
+                ]), mode: .constant(.equal), fractionDigits: 0),
+                named: "equal",
+                appearances: [.light, .dark, .largeText]
+            )
+            await assertComponentSnapshot(
+                SplitEditor(total: 12_400, currency: "KZT", participants: .constant([
+                    SplitParticipant(id: "you", name: "You", caption: "Paid", amount: 5_000),
+                    SplitParticipant(id: "alex", name: "Alex Kim", caption: "Owes you", amount: 4_000),
+                    SplitParticipant(id: "dana", name: "Dana Akhmetova", caption: "Owes you", amount: 2_000),
+                ]), mode: .constant(.amount), step: 500, fractionDigits: 0),
+                named: "byAmount",
+                appearances: [.light, .dark]
+            )
+        }
+
+        private static func day(_ day: Int, hour: Int = 9) -> Date {
+            Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour)) ?? Date()
+        }
+
+        @Test func upcomingPayments() async {
+            await assertComponentSnapshot(
+                UpcomingPayments([
+                    UpcomingPayment(id: "tv", title: "Streaming", caption: "Monthly", iconSource: .sfSymbol("play.tv.fill"),
+                                    amount: 4_990, currency: "KZT", date: Self.day(22), isPaid: true),
+                    UpcomingPayment(id: "music", title: "Music", caption: "Monthly", iconSource: .sfSymbol("music.note"),
+                                    amount: 1_490, currency: "KZT", date: Self.day(22, hour: 12)),
+                    UpcomingPayment(id: "rent", title: "Rent", caption: "Kaspi Gold •• 4417",
+                                    iconSource: .sfSymbol("house.fill"), amount: 250_000, currency: "KZT", date: Self.day(24)),
+                ], today: Self.day(22, hour: 0)),
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
+        @Test func receiptCard() async {
+            await assertComponentSnapshot(
+                ReceiptCard(title: "Magnum", subtitle: "23 December, 18:40", iconSource: .sfSymbol("cart.fill"),
+                            items: [
+                                .init(title: "Milk 3.2%", detail: "2 × 650 ₸", amount: 1_300),
+                                .init(title: "Bread", amount: 320),
+                                .init(title: "Coffee beans", amount: 2_930),
+                            ],
+                            total: 4_550, currency: "KZT", footer: "Paid with Kaspi Gold •• 4417"),
+                appearances: [.light, .dark, .largeText]
             )
         }
     }

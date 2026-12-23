@@ -30,6 +30,8 @@ struct MoneyCardsScreen: View {
         TotalsCardPage()
         ComparisonCardPage()
         RecurringPaymentCardPage()
+        UpcomingPaymentsPage()
+        ReceiptCardPage()
         CalculationCardPage()
         WeightBreakdownCardPage()
     }
@@ -1095,3 +1097,174 @@ private struct WeightBreakdownCardPage: View {
 }
 
 #Preview { NavigationStack { MoneyCardsScreen() } }
+
+private struct UpcomingPaymentsPage: View {
+    @State private var showsWeek = true
+    @State private var paidFirst = false
+    @State private var count = 4
+    @State private var state: SpecimenState = .content
+
+    private static func date(_ days: Int, hour: Int = 9) -> Date {
+        let start = Calendar.current.startOfDay(for: Date())
+        let day = Calendar.current.date(byAdding: .day, value: days, to: start) ?? start
+        return Calendar.current.date(byAdding: .hour, value: hour, to: day) ?? day
+    }
+
+    private var payments: [UpcomingPayment] {
+        let all = [
+            UpcomingPayment(id: "tv", title: "Netflix", caption: "Monthly", iconSource: .brandService("Netflix"),
+                            amount: 4_990, currency: "KZT", date: Self.date(0), isPaid: paidFirst),
+            UpcomingPayment(id: "music", title: "Music", caption: "Monthly", iconSource: .sfSymbol("music.note"),
+                            amount: 1_490, currency: "KZT", date: Self.date(0, hour: 12)),
+            UpcomingPayment(id: "rent", title: "Rent", caption: "Kaspi Gold •• 4417", iconSource: .sfSymbol("house.fill"),
+                            amount: 250_000, currency: "KZT", date: Self.date(2)),
+            UpcomingPayment(id: "loan", title: "Car loan", caption: "Halyk Bank", iconSource: .sfSymbol("car.fill"),
+                            amount: 96_000, currency: "KZT", date: Self.date(5)),
+        ]
+        return Array(all.prefix(count))
+    }
+
+    var body: some View {
+        ComponentPage(
+            name: "UpcomingPayments",
+            summary: "The payments ahead by day: a strip of the next seven days with a dot on each day that has a payment, then the days down a dashed line with their payments.",
+            since: "9.19.0",
+            notes: [
+                "Today and Tomorrow are named; other days show their date. A day of several payments in one currency shows their sum.",
+                "A paid payment is ticked and greyed (isPaid:).",
+                "onSelect: makes the rows buttons.",
+            ],
+            dos: [
+                "Show the next week or two of subscriptions, loans and bills.",
+            ],
+            donts: [
+                "Don't use it for past transactions: that is a list of TransactionRows.",
+            ],
+            anatomy: [
+                "Week, optional: seven days from today, today in the accent, dots on days with payments (`showsWeek:`)",
+                "Day: a dot on the line, the date and the day's sum",
+                "Payment: icon, name, caption, amount, a tick when paid",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                UpcomingPaymentsSkeleton(showsWeek: showsWeek)
+            } else {
+                UpcomingPayments(payments, showsWeek: showsWeek)
+            }
+        } controls: {
+            StateControl(state: $state)
+            ToggleControl("Week", isOn: $showsWeek)
+            ToggleControl("First one paid", isOn: $paidFirst)
+            StepperControl("Payments", value: $count, in: 1...4)
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("UpcomingPaymentsSkeleton", [.flag("showsWeek", showsWeek, default: true)])
+        }
+        return SwiftCode.call("UpcomingPayments", [
+            .positional("payments"),
+            .flag("showsWeek", showsWeek, default: true),
+        ])
+    }
+
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("A busy week") {
+                count = 4; paidFirst = false; showsWeek = true; state = .content
+            },
+            SpecimenCase("One paid today") {
+                count = 2; paidFirst = true; showsWeek = true; state = .content
+            },
+            SpecimenCase("Just one") {
+                count = 1; paidFirst = false; showsWeek = false; state = .content
+            },
+        ]
+    }
+}
+
+private struct ReceiptCardPage: View {
+    @State private var lines = 3
+    @State private var showsIcon = true
+    @State private var showsFooter = true
+    @State private var state: SpecimenState = .content
+
+    private static let allItems: [ReceiptCard.Item] = [
+        .init(title: "Milk 3.2%", detail: "2 × 650 ₸", amount: 1_300),
+        .init(title: "Bread", amount: 320),
+        .init(title: "Apples", detail: "1.2 kg × 1 100 ₸", amount: 1_320),
+        .init(title: "Coffee beans", amount: 2_930),
+        .init(title: "Bag", amount: 50),
+    ]
+
+    private var items: [ReceiptCard.Item] { Array(Self.allItems.prefix(lines)) }
+
+    var body: some View {
+        ComponentPage(
+            name: "ReceiptCard",
+            summary: "A receipt on a paper slip with a torn edge: the merchant and time, the lines bought, a dashed rule and the total.",
+            since: "9.19.0",
+            notes: [
+                "The total is given, not summed: a receipt can have discounts and fees the lines don't show.",
+                "ReceiptShape is the slip on its own, for a view of the app's.",
+            ],
+            dos: [
+                "Show it on a transaction's detail when the app has the receipt's lines.",
+            ],
+            donts: [
+                "Don't use it for a transfer: a transfer has no lines.",
+            ],
+            anatomy: [
+                "Header: the merchant's icon, name, time (`iconSource:`, `title:`, `subtitle:`)",
+                "Lines: name, detail, amount (`items:`)",
+                "Total (`total:`)",
+                "Footer, optional: how it was paid, the number (`footer:`)",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                ReceiptCardSkeleton(lines: lines)
+            } else {
+                ReceiptCard(title: "Magnum", subtitle: "23 December, 18:40",
+                            iconSource: showsIcon ? .sfSymbol("cart.fill") : nil,
+                            items: items, total: items.reduce(0) { $0 + $1.amount }, currency: "KZT",
+                            footer: showsFooter ? "Paid with Kaspi Gold •• 4417" : nil)
+            }
+        } controls: {
+            StateControl(state: $state)
+            StepperControl("Lines", value: $lines, in: 1...5)
+            ToggleControl("Icon", isOn: $showsIcon)
+            ToggleControl("Footer", isOn: $showsFooter)
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("ReceiptCardSkeleton", [.number("lines", Double(lines), default: 3)])
+        }
+        return SwiftCode.call("ReceiptCard", [
+            .text("title", "Magnum"),
+            .text("subtitle", "23 December, 18:40"),
+            showsIcon ? SwiftCode.Argument.labeled("iconSource", ".sfSymbol(" + SwiftCode.string("cart.fill") + ")") : nil,
+            .labeled("items", "items"),
+            .labeled("total", SwiftCode.number(items.reduce(0) { $0 + $1.amount })),
+            .text("currency", "KZT"),
+            showsFooter ? SwiftCode.Argument.text("footer", "Paid with Kaspi Gold •• 4417") : nil,
+        ])
+    }
+
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Groceries") {
+                lines = 5; showsIcon = true; showsFooter = true; state = .content
+            },
+            SpecimenCase("One coffee") {
+                lines = 1; showsIcon = true; showsFooter = false; state = .content
+            },
+        ]
+    }
+}
