@@ -10,7 +10,7 @@
 //  sits on the top of the sphere and moves with it (a hop, a tilt, a squash); glasses and masks
 //  sit on the eyes and follow the gaze. The compact sphere wears hats only, as a silhouette.
 //
-//  That is the sphere of particles. A body of glass wears the same things in the round (vNext):
+//  That is the sphere of particles. A body of glass wears the same things in the round (9.21.0):
 //  paper, gold, wool, velvet, plastic, satin, made for each body: CreatureGlassWear.swift. There
 //  the avatar wears all eight.
 //

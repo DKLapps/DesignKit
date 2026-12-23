@@ -70,7 +70,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// What it wears (vNext): all eight on every body, and on its avatar.
+        /// What it wears (9.21.0): all eight on every body, and on its avatar.
         @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func wear(body: CreatureBody) async {
             await assertComponentSnapshot(
                 VStack(spacing: AppSpacing.lg) {

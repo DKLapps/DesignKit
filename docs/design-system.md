@@ -2836,7 +2836,7 @@ person. `.creatureGesture(.coin("₸"), trigger:)` drops a coin into it: the dro
 it into light, the jelly swallows and melts it, the bowl keeps it on the sand, and the swarm draws
 the sign for 3 s, then the creature is glad. `.glyph(_:)` as a mood starts with the same coin.
 
-*(vNext)* What a body of glass wears is a thing in the round, of its own material and colours in
+*(9.21.0)* What a body of glass wears is a thing in the round, of its own material and colours in
 every mood: a striped paper cone with a frill, a crown of gold with stones, a knitted beanie with
 a tuft, a velvet taqiya sewn with ram's horns in gold, plastic headphones with soft cups and a
 ring of the mood's light, gold round glasses, dark glasses with a glint, a satin mask with sewn

@@ -1733,7 +1733,7 @@ init(values: [Date: Double], weeks: Int = 26, color: Color = AppColors.accent, v
 
 A screen's hero value over its full-width line: press and drag to read any point, pick a period below.
 
-Since 9.5.0 · Apps: none yet
+Since 9.5.0 · Apps: Platina
 
 - `HeroValueChart` in `Sources/DesignComponents/Charts/HeroValueChart.swift`; skeleton `HeroValueChartSkeleton`
   A big value over its line: press and drag to read any point, pick a period below.
@@ -1988,7 +1988,7 @@ init(previous: Double, current: Double, color: Color, isProjection: Bool = false
 
 A row of small bars, one in colour: the busiest weekday, today, a peak hour.
 
-Since 8.3.0 · Apps: Tenra
+Since 8.3.0 · Apps: Platina, Tenra
 
 - `MiniBars` in `Sources/DesignComponents/Progress/MiniBars.swift`; skeleton `MiniBarsSkeleton`
   A row of small bars with one in colour, for a card's 120×60 pt slot.
@@ -2336,7 +2336,7 @@ func progressOverlay<Hero: View>(isPresented: Bool, title: String, message: Stri
 
 A moment of success over the whole screen, without a card: the screen dims and blurs, the hero springs in with a title and a line under it, confetti for a celebration, buttons at the bottom.
 
-Since 8.18.0 · Apps: Tenra
+Since 8.18.0 · Apps: Platina, Tenra
 
 - `MomentOverlay` in `Sources/DesignComponents/Feedback/MomentOverlay.swift`
   A moment of success over the whole screen, without a card: the screen behind dims and blurs, the hero springs in at the centre with a title and a line or two under it, and buttons wait at the bottom.
@@ -2632,7 +2632,7 @@ init(mood: Mood = .idle, style: Style = .hero, level: Double? = nil, isInteracti
 - Speech (4.10.0): speech: CreatureSpeech("Hi!") says a line in words of light, no bubble: each letter flies out of the mouth on an arc to its place while the mouth talks, in rounded bold type in the mood's colour (ink on a light page, glowing in the dark) with a soft halo of the page round it. Then the words move with the emotion (from the mood by default): calm rests, joy hops in a wave with sparkles, a thought sways in a slant (the mouth still, the eyes on the words), a whisper glimmers small and pale, worry trembles, dizzy spins, sad sinks. Above or beside it; they go after a few seconds (or stay: duration .untilChanged). Hero only; leave room on their side.
 - Gestures (4.10.0): .creatureGesture(.nod, trigger: value) plays one each time the value changes: nod, shake, hop, shrug, flinch, perk, and a hand of particles that waves or points. The compact style hops for a wave and perks for a point.
 - Thoughts (4.11.0): a thought comes out of the top of the head with three dots of light rising to it, and CreatureSpeech(symbol:label:) thinks a picture, an SF Symbol drawn in dots that gather from the head.
-- Accessories (4.12.0): accessory: .partyHat, .crown, .beanie, .taqiya, .headphones (on the head, moving with the sphere), .glasses, .sunglasses, .sleepMask (on the eyes, following the gaze). Drawn in its own light: a soft fill, an outline and dots of light that gather from the sphere when it is put on and scatter when it comes off. The compact style wears hats only.
+- Accessories (4.12.0): accessory: .partyHat, .crown, .beanie, .taqiya, .headphones (on the head, moving with the sphere), .glasses, .sunglasses, .sleepMask (on the eyes, following the gaze). On a body of glass (9.21.0) each is a thing in the round, of its own material, made for that body: it turns, leans and squashes with it, lags behind a hop, drops onto the head when put on, and the avatar wears all eight. On the sphere of particles it is drawn in its own light: a soft fill, an outline and dots of light that gather from the sphere and scatter; its avatar wears hats only.
 - A life of its own (4.11.0): .creatureAmbience(CreatureAmbience(dozesAfter: 40)) makes an idle hero look round, stretch, rock or bounce now and then, doze off after a quiet spell (sleepy, then asleep) and daydream of the pictures it is given (daydreams:, about every 30 to 60 s); a touch, a line, a gesture or a new mood wakes it. Off by default.
 - Light mode (4.6.1): everything in ink, deeper colours with normal blending (light added to white is lost); the core a ball of colour that gives the swarm a body on white, the glow a faint haze, a soft shadow under it. On a dark surface in light mode, set .environment(\.colorScheme, .dark) on it.
 - On white (8.22.0): every colour is inked to a luminance cap, so a particle of middle depth is at least 3.2:1 on white in every mood (2.1 to 3.1 before); the outline holds all round, the sphere is a faint disc of its colour, the hero's dots are a fifth larger (the avatar's a little lighter, so its face leads), the haze closer and stronger, the shadow deeper. Under Increase Contrast stronger still (5.1:1, a firmer outline and body).
@@ -2743,7 +2743,7 @@ init(items: [PackedCircleItem], maxVisible: Int = 5, containerWidth: CGFloat = 1
 
 The hero of an unlock: a metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's rays.
 
-Since 9.5.0 · Apps: none yet
+Since 9.5.0 · Apps: Platina
 
 - `UnlockMedal` in `Sources/DesignComponents/Media/UnlockMedal.swift`; skeleton `UnlockMedalSkeleton`
   A metal medal for the moment something is unlocked: it spins in, lands, and floats under the phone's tilt in front of its tier's light.
@@ -2776,7 +2776,7 @@ Anatomy:
 
 A trophy cup as a 3D object: drag it to turn it round, tap to spin it; the light stays on the metal while the handles, the flutes and the symbol turn.
 
-Since 9.8.0 · Apps: none yet
+Since 9.8.0 · Apps: Platina
 
 - `TrophyCup` in `Sources/DesignComponents/Media/TrophyCup.swift`; skeleton `TrophyCupSkeleton`
   A metal trophy cup you can turn with a finger: handles, flutes and a struck symbol turn while the light stays on the metal.
@@ -2808,7 +2808,7 @@ Anatomy:
 
 A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.
 
-Since 9.6.0 · Apps: none yet
+Since 9.6.0 · Apps: Platina
 
 - `TrophyShelf` in `Sources/DesignComponents/Media/TrophyShelf.swift`; skeleton `TrophyShelfSkeleton`
   A shelf of medals: earned ones in their metal, the rest as locked silhouettes, the newest marked New, a tap to open one.
@@ -3475,7 +3475,7 @@ init(symbol: String, config: LoopOnBoardingConfig = LoopOnBoardingConfig())
 
 A year, a month or a trip told as stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.
 
-Since 9.6.0 · Apps: none yet
+Since 9.6.0 · Apps: Platina
 
 - `StoryPlayer` in `Sources/DesignComponents/Sheets/StoryPlayer.swift`; skeleton `StoryPlayerSkeleton`
   Full-screen stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.
@@ -3634,7 +3634,7 @@ init(_ spots: [Spot], intensity: Double = 1, motion: Motion = .still, grain: Dou
 
 Press and drag on the medal: it tilts towards the finger in 3D with a glare, and springs back on release.
 
-Since 2.2.0 · Apps: Dalada, Platina
+Since 2.2.0 · Apps: Dalada
 
 - `.interactiveTilt` in `Sources/DesignComponents/Effects/InteractiveTilt.swift`
   The view tilts towards the finger (up to `maxAngle`) with a glare clipped to `shape`, and springs back on release.
@@ -3820,7 +3820,7 @@ func rippleOnTap() -> some View
 
 A holographic foil: rainbow bands slide across the surface as your finger moves over it, with a sheen where the light falls. Drag over the medal and the card.
 
-Since 2.6.0 · Apps: Dalada, Platina, Tenra
+Since 2.6.0 · Apps: Dalada, Tenra
 
 - `.holographic` in `Sources/DesignComponents/Effects/Holographic.swift`
   A holographic foil whose colours follow the finger.

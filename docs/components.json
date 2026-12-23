@@ -2856,7 +2856,9 @@
     "section": "Charts",
     "summary": "A screen's hero value over its full-width line: press and drag to read any point, pick a period below.",
     "since": "9.5.0",
-    "apps": [],
+    "apps": [
+      "Platina"
+    ],
     "styles": [],
     "notes": [
       "Press and hold the line, then drag: the value rolls to the point under the finger, each point ticks, the line after it dims.",
@@ -3304,6 +3306,7 @@
     "summary": "A row of small bars, one in colour: the busiest weekday, today, a peak hour.",
     "since": "8.3.0",
     "apps": [
+      "Platina",
       "Tenra"
     ],
     "styles": [],
@@ -3931,6 +3934,7 @@
     "summary": "A moment of success over the whole screen, without a card: the screen dims and blurs, the hero springs in with a title and a line under it, confetti for a celebration, buttons at the bottom.",
     "since": "8.18.0",
     "apps": [
+      "Platina",
       "Tenra"
     ],
     "styles": [],
@@ -4405,7 +4409,7 @@
       "Speech (4.10.0): speech: CreatureSpeech(\"Hi!\") says a line in words of light, no bubble: each letter flies out of the mouth on an arc to its place while the mouth talks, in rounded bold type in the mood's colour (ink on a light page, glowing in the dark) with a soft halo of the page round it. Then the words move with the emotion (from the mood by default): calm rests, joy hops in a wave with sparkles, a thought sways in a slant (the mouth still, the eyes on the words), a whisper glimmers small and pale, worry trembles, dizzy spins, sad sinks. Above or beside it; they go after a few seconds (or stay: duration .untilChanged). Hero only; leave room on their side.",
       "Gestures (4.10.0): .creatureGesture(.nod, trigger: value) plays one each time the value changes: nod, shake, hop, shrug, flinch, perk, and a hand of particles that waves or points. The compact style hops for a wave and perks for a point.",
       "Thoughts (4.11.0): a thought comes out of the top of the head with three dots of light rising to it, and CreatureSpeech(symbol:label:) thinks a picture, an SF Symbol drawn in dots that gather from the head.",
-      "Accessories (4.12.0): accessory: .partyHat, .crown, .beanie, .taqiya, .headphones (on the head, moving with the sphere), .glasses, .sunglasses, .sleepMask (on the eyes, following the gaze). Drawn in its own light: a soft fill, an outline and dots of light that gather from the sphere when it is put on and scatter when it comes off. The compact style wears hats only.",
+      "Accessories (4.12.0): accessory: .partyHat, .crown, .beanie, .taqiya, .headphones (on the head, moving with the sphere), .glasses, .sunglasses, .sleepMask (on the eyes, following the gaze). On a body of glass (9.21.0) each is a thing in the round, of its own material, made for that body: it turns, leans and squashes with it, lags behind a hop, drops onto the head when put on, and the avatar wears all eight. On the sphere of particles it is drawn in its own light: a soft fill, an outline and dots of light that gather from the sphere and scatter; its avatar wears hats only.",
       "A life of its own (4.11.0): .creatureAmbience(CreatureAmbience(dozesAfter: 40)) makes an idle hero look round, stretch, rock or bounce now and then, doze off after a quiet spell (sleepy, then asleep) and daydream of the pictures it is given (daydreams:, about every 30 to 60 s); a touch, a line, a gesture or a new mood wakes it. Off by default.",
       "Light mode (4.6.1): everything in ink, deeper colours with normal blending (light added to white is lost); the core a ball of colour that gives the swarm a body on white, the glow a faint haze, a soft shadow under it. On a dark surface in light mode, set .environment(\\.colorScheme, .dark) on it.",
       "On white (8.22.0): every colour is inked to a luminance cap, so a particle of middle depth is at least 3.2:1 on white in every mood (2.1 to 3.1 before); the outline holds all round, the sphere is a faint disc of its colour, the hero's dots are a fifth larger (the avatar's a little lighter, so its face leads), the haze closer and stronger, the shadow deeper. Under Increase Contrast stronger still (5.1:1, a firmer outline and body)."
@@ -4598,7 +4602,9 @@
     "section": "Media & Identity",
     "summary": "The hero of an unlock: a metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's rays.",
     "since": "9.5.0",
-    "apps": [],
+    "apps": [
+      "Platina"
+    ],
     "styles": [],
     "notes": [
       "Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.",
@@ -4640,7 +4646,9 @@
     "section": "Media & Identity",
     "summary": "A trophy cup as a 3D object: drag it to turn it round, tap to spin it; the light stays on the metal while the handles, the flutes and the symbol turn.",
     "since": "9.8.0",
-    "apps": [],
+    "apps": [
+      "Platina"
+    ],
     "styles": [],
     "notes": [
       "A real 3D object drawn by DesignKit's own Metal renderer: the outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. It draws a frame only when it turns and leans with the phone without SwiftUI doing any work.",
@@ -4681,7 +4689,9 @@
     "section": "Media & Identity",
     "summary": "A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.",
     "since": "9.6.0",
-    "apps": [],
+    "apps": [
+      "Platina"
+    ],
     "styles": [],
     "notes": [
       "style: .cup puts trophy cups on plinths on the shelf (TrophyCup), as a games tracker's trophies; .medal round medals.",
@@ -5826,7 +5836,9 @@
     "section": "Sheets & Flows",
     "summary": "A year, a month or a trip told as stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.",
     "since": "9.6.0",
-    "apps": [],
+    "apps": [
+      "Platina"
+    ],
     "styles": [],
     "notes": [
       "StorySlide lays out a slide on its tint's aurora: a line over the title, the title, a hero, a line under it, rising in one after another.",
@@ -6092,8 +6104,7 @@
     "summary": "Press and drag on the medal: it tilts towards the finger in 3D with a glare, and springs back on release.",
     "since": "2.2.0",
     "apps": [
-      "Dalada",
-      "Platina"
+      "Dalada"
     ],
     "styles": [],
     "notes": [
@@ -6413,7 +6424,6 @@
     "since": "2.6.0",
     "apps": [
       "Dalada",
-      "Platina",
       "Tenra"
     ],
     "styles": [],
