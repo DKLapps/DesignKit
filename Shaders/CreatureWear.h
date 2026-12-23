@@ -666,9 +666,9 @@ struct GlassWear {
                 // A clear lens: a little light in it, a glint across.
                 float span;
                 float3 l = toFace(bp, span);
-                float streak = body.ease(0.075, 0.045, abs(l.x - l.y * 0.55 + span * 1.20))
-                    + body.ease(0.075, 0.045, abs(l.x - l.y * 0.55 - span * 0.94));
-                a *= 0.14 + 0.34 * streak;
+                float streak = body.ease(0.055, 0.035, abs(l.x - l.y * 0.55 + span * 1.20))
+                    + body.ease(0.055, 0.035, abs(l.x - l.y * 0.55 - span * 0.94));
+                a *= 0.07 + 0.22 * streak;
                 c = float3(1.0, 1.0, 1.0);
             }
             if (wall < hit - 0.02) {

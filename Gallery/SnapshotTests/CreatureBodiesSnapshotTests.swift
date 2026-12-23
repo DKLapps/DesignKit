@@ -111,7 +111,7 @@ extension ComponentSnapshots {
         /// is surprised, sad and asleep.
         @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func wearMoves(body: CreatureBody) async {
             await assertComponentSnapshot(
-                Film(rows: Self.wearing.map { $0.film(body, isDark: false, room: 24) }), appearances: [.light],
+                Film(rows: Self.wearing.map { $0.film(body, isDark: false, room: 54) }), appearances: [.light],
                 testName: "wearMoves.\(body.rawValue)"
             )
         }
