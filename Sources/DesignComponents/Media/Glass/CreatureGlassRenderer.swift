@@ -128,7 +128,7 @@ final class CreatureGlassRenderer {
         fileprivate(set) var refused: Set<CreatureGlassKind> = []
     }
 
-    private struct Pipelines {
+    private struct Pipelines: @unchecked Sendable {
         let glass: MTLRenderPipelineState
         let swarm: MTLRenderPipelineState
     }
@@ -188,16 +188,32 @@ final class CreatureGlassRenderer {
             bodies.refused.insert(kind)
             return
         }
-        let device = device
-        Task { [weak self] in
-            let first = try? await device.makeRenderPipelineState(descriptor: glass)
-            let second = try? await device.makeRenderPipelineState(descriptor: swarm)
-            guard let self, self.pipelines[kind] == nil else { return }
-            if let first, let second {
-                self.keep(Pipelines(glass: first, swarm: second), for: kind)
-            } else {
-                self.bodies.refused.insert(kind)
-            }
+        let work = PipelineWork(device: device, glass: glass, swarm: swarm)
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let made = work.make()
+            await self?.finish(made, for: kind)
+        }
+    }
+
+    /// The two descriptors on their way to another thread; nothing else holds them.
+    private struct PipelineWork: @unchecked Sendable {
+        let device: MTLDevice
+        let glass: MTLRenderPipelineDescriptor
+        let swarm: MTLRenderPipelineDescriptor
+
+        func make() -> Pipelines? {
+            guard let first = try? device.makeRenderPipelineState(descriptor: glass),
+                  let second = try? device.makeRenderPipelineState(descriptor: swarm)
+            else { return nil }
+            return Pipelines(glass: first, swarm: second)
+        }
+    }
+
+    private func finish(_ made: Pipelines?, for kind: CreatureGlassKind) {
+        if let made = pipelines[kind] ?? made {
+            keep(made, for: kind)
+        } else {
+            bodies.refused.insert(kind)
         }
     }
 
@@ -211,10 +227,8 @@ final class CreatureGlassRenderer {
         if let made = pipelines[kind] { return made }
         guard let glass = descriptor(kind, "Vertex", "Fragment"),
               let swarm = descriptor(kind, "SwarmVertex", "SwarmFragment"),
-              let first = try? device.makeRenderPipelineState(descriptor: glass),
-              let second = try? device.makeRenderPipelineState(descriptor: swarm)
+              let made = PipelineWork(device: device, glass: glass, swarm: swarm).make()
         else { return nil }
-        let made = Pipelines(glass: first, swarm: second)
         pipelines[kind] = made
         return made
     }

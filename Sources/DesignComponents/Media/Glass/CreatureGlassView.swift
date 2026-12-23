@@ -111,9 +111,9 @@ final class CreatureGlassUIView: UIView {
         renderer.encode(model, width: Int(width), height: Int(height), isDark: isDark, rays: quality.rays,
                         particles: buffers[turn], into: encoder)
         encoder.endEncoding()
-        let room = room
-        commands.addCompletedHandler { finished in
-            room.signal()
+        let gate = room
+        commands.addCompletedHandler { @Sendable finished in
+            gate.signal()
             let time = finished.gpuEndTime - finished.gpuStartTime
             CreatureGlassLoad.shared.add(time)
             CreatureGlassMeter.onFrame?(time)
