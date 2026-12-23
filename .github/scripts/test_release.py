@@ -173,6 +173,8 @@ GIT_ENV = {
     "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
 }
 CHANGELOG = "# Changelog\n\nPreamble.\n\n## 8.14.0 - 2026-11-24\n\nOld.\n\n### Added\n\n- A thing.\n"
+README = ("# DesignKit\n\n> Status: **8.14.0.** Since 8.12.0 surfaces can be grey.\n\n"
+          '.package(url: "https://github.com/DKLapps/DesignKit", exact: "8.14.0")\n')
 
 
 def git(root, *args):
@@ -249,6 +251,15 @@ class BranchCheckTests(unittest.TestCase):
         commit(self.root, {".changes/n.md": NOTE, "docs/components.md": "# Components\n\nMore.\n"})
         errors, _ = self.check()
         self.assertTrue(any("docs/components.md" in e for e in errors), errors)
+
+    def test_check_readme_keeps_the_bot_s_places(self):
+        git(self.root, "checkout", "-q", "main")
+        commit(self.root, {"README.md": README})
+        git(self.root, "checkout", "-q", "-b", "readme")
+        commit(self.root, {"README.md": README + "More.\n"})
+        self.assertEqual(self.check()[0], [])
+        commit(self.root, {"README.md": README.replace("8.14.0.**", "8.x.**")})
+        self.assertTrue(any("README.md" in e for e in self.check()[0]), self.check())
 
     def test_check_nested_note(self):
         commit(self.root, {".changes/sub/x.md": NOTE, "Sources/A.swift": 'let a = "vNext"\n'})
@@ -383,6 +394,11 @@ class BotTests(unittest.TestCase):
         self.assertIn("A card.", self.gh.notes["8.15.0"])
         self.assertIn("https://github.com/o/r/compare/8.14.0...8.15.0", self.gh.notes["8.15.0"])
         self.assertIn(("workflow", "run", "testflight.yml", "--ref", "8.15.0"), self.gh.calls)
+
+    def test_run_writes_the_version_into_the_readme(self):
+        self.merge_pr(120, {".changes/a.md": NOTE, "README.md": README})
+        self.assertEqual(self.run_bot(), "8.15.0")
+        self.assertEqual(self.remote_file("README.md"), README.replace("8.14.0", "8.15.0"))
 
     def test_run_no_note(self):
         self.merge_pr(120, {"Sources/A.swift": "let a = 2\n"})

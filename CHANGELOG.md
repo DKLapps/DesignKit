@@ -17,6 +17,18 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.17.1 - 2026-12-23
+
+An app can check that it has the translations of DesignKit's strings, and the rules its agent reads say who adds them. No API changes.
+[#195](https://github.com/DKLapps/DesignKit/pull/195)
+
+### Gallery and tooling
+
+- `scripts/designkit_strings.py`: lists DesignKit's string keys an app's code needs and its catalogue lacks, by language, in a `Localizable.xcstrings` or in `<language>.lproj/Localizable.strings`. It asks only for the keys of the components the app uses, and says which would show the raw key.
+- The block of rules for the apps (docs/agents.md) says that the app adds the translations of DesignKit's keys, and names the check.
+- docs/localization-keys.md and `Sources/` are held to the same keys by a test.
+- The release bot writes the version into README.md.
+
 ## 9.17.0 - 2026-12-23
 
 The first money pieces from the finance references on Mobbin and 60fps.design: a bank card as the object itself, a budget's pace, and slide to confirm.
