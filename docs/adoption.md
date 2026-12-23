@@ -80,6 +80,17 @@ Places proposed for the apps (docs/archive/plans/2026-12-14-wow-ui.md):
 - `HeroScene` (9.7.0): each app's first launch and a feature's welcome (Platina with an
   `UnlockMedal`, Tenra with Ten, Dalada with a `HeroSymbol`).
 
+## Finance references *(vNext)*
+
+From the finance pass on Mobbin and 60fps.design (2026-12-22):
+
+- `PaymentCard`: Tenra's account screen for a card account (Freeze and Show details as round
+  buttons under it, the details after Face ID), and the card on top of its `CardStack`.
+- `SpendPaceChart`: Tenra's budget screen and a budget category's detail (what is left this
+  month, at what pace).
+- `SlideToConfirm`: Tenra's transfer between accounts and a debt's repayment; Dalada's finishing a
+  trip.
+
 ## 8.9.0: proposals for the new components
 
 Benchmark round 4 (docs/benchmark.md, against Meta's Astryx) added these. Where they went by

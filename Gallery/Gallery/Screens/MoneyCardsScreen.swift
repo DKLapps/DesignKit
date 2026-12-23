@@ -21,6 +21,7 @@ struct MoneyCardsScreen: View {
     /// One page per component; the home screen counts them (ShowcaseCount).
     @ViewBuilder static var pages: some View {
         CardStackPage()
+        PaymentCardPage()
         BalanceCardPage()
         SelectableBalanceCardPage()
         HoldingCardPage()
@@ -134,6 +135,118 @@ private struct CardStackPage: View {
             .labeled("selection", "$picked"),
             .number("peek", peek, default: Double(CardStackMetrics.peek)),
         ], trailing: "account in\nBankCard(account)")
+    }
+}
+
+private struct PaymentCardPage: View {
+    @State private var cardState: PaymentCardState = .active
+    @State private var revealed = false
+    @State private var showsNetwork = true
+    @State private var tint: Color = .indigo
+    @State private var title = "Everyday"
+    @State private var state: SpecimenState = .content
+
+    private static let details = PaymentCardDetails(number: "4400 4302 1234 4417", expiry: "08/29", cvv: "381",
+                                                     holder: "Aigerim Sadykova")
+
+    var body: some View {
+        ComponentPage(
+            name: "PaymentCard",
+            summary: "A bank card drawn as the card itself: its colour, a chip, the last digits and the network, a light band that slides as the phone tilts. Frozen, locked, or turned over to its number.",
+            since: "vNext",
+            notes: [
+                "The app owns what the buttons do: it passes the state it has (state:) and turns the card over after Face ID (isRevealed:).",
+                "A change of state plays a tick; turning over plays a selection tick.",
+                "The light band follows the phone's tilt (followsTilt:); it stays still under Reduce Motion and on the Simulator.",
+                "art: draws the card's face over its tint: a picture, a pattern.",
+            ],
+            dos: [
+                "Put the card's actions (Freeze, Show details, PIN) as round buttons under it.",
+                "Show the details only after Face ID, and turn the card back when the screen goes away.",
+            ],
+            donts: [
+                "Don't put a card in a list row: a list of cards is a CardStack or a CardList.",
+                "Don't print the whole number on the front: the front shows the last four digits.",
+            ],
+            anatomy: [
+                "Title: the card's or account's name, top left (`title:`)",
+                "State: frost and a “Frozen” badge, or a lock over a dimmed card (`state:`)",
+                "Chip: the contact plate",
+                "Digits: “•••• 4417” (`lastDigits:`)",
+                "Network, optional: bottom right (`network:`)",
+                "Back: the number, expiry, CVV and holder (`details:`, shown with `isRevealed:`)",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                PaymentCardSkeleton()
+            } else {
+                PaymentCard(title: title, lastDigits: "4417", network: showsNetwork ? "VISA" : nil, tint: tint,
+                            state: cardState, details: Self.details, isRevealed: revealed)
+                    .onTapGesture { revealed.toggle() }
+            }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Card", selection: $cardState, options: [
+                ("Active", .active), ("Frozen", .frozen), ("Locked", .locked),
+            ])
+            ToggleControl("Show details", isOn: $revealed)
+            ToggleControl("Network", isOn: $showsNetwork)
+            ChoiceControl("Tint", selection: $tint, options: [
+                ("Indigo", .indigo), ("Red", .red), ("Green", .green), ("Black", .black),
+            ])
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("PaymentCardSkeleton")
+        }
+        let stateCode: String = switch cardState {
+        case .active: ".active"
+        case .frozen: ".frozen"
+        case .locked: ".locked"
+        }
+        return SwiftCode.call("PaymentCard", [
+            .text("title", title),
+            .text("lastDigits", "4417"),
+            showsNetwork ? SwiftCode.Argument.text("network", "VISA") : nil,
+            .labeled("tint", tintCode),
+            .option("state", stateCode, default: ".active"),
+            .labeled("details", "details"),
+            .flag("isRevealed", revealed),
+        ])
+    }
+
+    private var tintCode: String {
+        switch tint {
+        case .red: ".red"
+        case .green: ".green"
+        case .black: ".black"
+        default: ".indigo"
+        }
+    }
+
+    /// A card in use, frozen, blocked, turned over, with a long name.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("In use") {
+                title = "Everyday"; cardState = .active; revealed = false; state = .content
+            },
+            SpecimenCase("Frozen") {
+                title = "Everyday"; cardState = .frozen; revealed = false; state = .content
+            },
+            SpecimenCase("Lost, blocked") {
+                title = "Travel"; cardState = .locked; revealed = false; state = .content
+            },
+            SpecimenCase("Details shown") {
+                title = "Online shopping"; cardState = .active; revealed = true; state = .content
+            },
+            SpecimenCase("Long name") {
+                title = "Kaspi Gold for family purchases"; cardState = .active; revealed = false; state = .content
+            },
+        ]
     }
 }
 

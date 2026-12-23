@@ -28,6 +28,7 @@ struct ActionsScreen: View {
         UniversalFilterButtonPage()
         SuggestionChipsPage()
         VoiceOrbButtonPage()
+        SlideToConfirmPage()
     }
 }
 
@@ -654,6 +655,75 @@ private struct SuggestionChipsPage: View {
             },
             SpecimenCase("Loading") {
                 state = .loading
+            },
+        ]
+    }
+}
+
+private struct SlideToConfirmPage: View {
+    @State private var confirmed = false
+    @State private var title = "Slide to pay"
+    @State private var showsConfirmedTitle = true
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "SlideToConfirm",
+            summary: "Slide to confirm: a round handle pulled to the end of its track. Let go early and it springs back; at the end it becomes a check and the track fills.",
+            since: "vNext",
+            notes: [
+                "isConfirmed: turns true at the end; the app does the step and sets it back to false to reset.",
+                "A quick flick towards the end confirms too. The pull plays a tap, the end a success haptic.",
+                "VoiceOver reads it as a button: a double tap confirms.",
+                "The track runs left to right in every language.",
+            ],
+            dos: [
+                "Use it for a step a stray tap should not start: paying, sending money, closing a trip.",
+                "Say the step in the prompt: “Slide to pay 12 500 ₸”.",
+            ],
+            donts: [
+                "Don't use it for an everyday action: a button is quicker.",
+                "Don't put two on one screen.",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            VStack(spacing: AppSpacing.lg) {
+                SlideToConfirm(title, confirmedTitle: showsConfirmedTitle ? "Paid" : nil, isConfirmed: $confirmed)
+                    .disabled(state == .disabled)
+                if confirmed {
+                    DSButton("Reset", appearance: .secondary) { confirmed = false }
+                }
+            }
+        } controls: {
+            StateControl(state: $state, states: [.content, .disabled])
+            ToggleControl("Confirmed", isOn: $confirmed)
+            ToggleControl("Confirmed title", isOn: $showsConfirmedTitle)
+        }
+    }
+
+    private var code: String {
+        let control = SwiftCode.call("SlideToConfirm", [
+            .text(title),
+            showsConfirmedTitle ? SwiftCode.Argument.text("confirmedTitle", "Paid") : nil,
+            .labeled("isConfirmed", "$paid"),
+        ])
+        return state == .disabled ? SwiftCode.modifier(control, "disabled") : control
+    }
+
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Pay") {
+                title = "Slide to pay"; confirmed = false; state = .content
+            },
+            SpecimenCase("Send money") {
+                title = "Slide to send 125 000 ₸"; confirmed = false; state = .content
+            },
+            SpecimenCase("Done") {
+                title = "Slide to pay"; confirmed = true; state = .content
+            },
+            SpecimenCase("Not enough money") {
+                title = "Slide to pay"; confirmed = false; state = .disabled
             },
         ]
     }

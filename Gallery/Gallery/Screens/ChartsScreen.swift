@@ -22,6 +22,7 @@ struct ChartsScreen: View {
     @ViewBuilder static var pages: some View {
         HeroValueChartPage()
         ElevationProfilePage()
+        SpendPaceChartPage()
         ChartSwitcherPage()
         LineChartPage()
         BarChartPage()
@@ -122,6 +123,103 @@ private struct TrendExtrasControls: View {
         ToggleControl(limitLabel, isOn: $extras.limit)
         ToggleControl("Records (highest, lowest)", isOn: $extras.records)
         ToggleControl("Selection follows the scroll", isOn: $extras.followsScroll)
+    }
+}
+
+private struct SpendPaceChartPage: View {
+    /// Days of the period gone, today included.
+    @State private var day = 12
+    /// How fast the money goes, against the even pace (1 = even).
+    @State private var speed = 0.85
+    @State private var limit = 800_000.0
+    @State private var state: SpecimenState = .content
+
+    private static let days = 31
+
+    /// A running total with the ups and downs of real days: a big shop on some, nothing on others.
+    private var spent: [Double] {
+        let even = limit / Double(Self.days)
+        let swings: [Double] = [1.6, 0.4, 0.9, 0, 2.1, 0.7, 1.1, 0.3, 1.4, 0.8, 0, 1.9, 0.6, 1.2, 0.5, 1.0,
+                                1.7, 0.2, 0.9, 1.3, 0, 1.5, 0.8, 1.1, 0.6, 1.4, 0.4, 1.0, 1.2, 0.7, 0.9]
+        var total = 0.0
+        return (0..<day).map { index in
+            total += even * speed * swings[index % swings.count]
+            return total.rounded()
+        }
+    }
+
+    var body: some View {
+        ComponentPage(
+            name: "SpendPaceChart",
+            summary: "A budget's pace: what is left to spend, a line of what was left each day falling from the limit, and a dashed even pace from the limit to zero. Above the dashed line the period is on track.",
+            since: "vNext",
+            notes: [
+                "spent: is the running total at the end of each day so far, today last; days: is the period's length.",
+                "The line is the accent while on track, amber when the money goes faster than the even pace, red over the limit.",
+                "Under it: how much is left for each day to come, and how many days.",
+                "SpendPace is the arithmetic on its own (remaining, perDay, status) for the app's own copy.",
+            ],
+            dos: [
+                "Give it a budget with a period: a month, a week, a trip.",
+                "Open the categories or the transactions from it.",
+            ],
+            donts: [
+                "Don't use it for a balance that goes up and down: that is a HeroValueChart.",
+                "Don't give it a day's spending instead of the running total.",
+            ],
+            anatomy: [
+                "Title, optional: the period or the budget (`title:`)",
+                "Amount: left to spend, or over by, in big type",
+                "Limit: “of 800 000 ₸” (`limit:`)",
+                "Chart: the dashed even pace, the line of what was left, today's dot (`spent:`, `days:`)",
+                "Footer: left a day and days left",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                SpendPaceChartSkeleton()
+            } else {
+                SpendPaceChart(spent: spent, limit: limit, days: Self.days, currency: "KZT", title: "December")
+                    .id("\(day)-\(speed)-\(limit)")
+            }
+        } controls: {
+            StateControl(state: $state)
+            StepperControl("Day", value: $day, in: 1...Self.days)
+            SliderControl("Pace", value: $speed, in: 0.4...1.6, step: 0.05)
+            SliderControl("Limit", value: $limit, in: 100_000...2_000_000, step: 50_000)
+        }
+    }
+
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("SpendPaceChartSkeleton")
+        }
+        return SwiftCode.call("SpendPaceChart", [
+            .labeled("spent", "runningTotals"),
+            .labeled("limit", SwiftCode.number(limit)),
+            .labeled("days", "\(Self.days)"),
+            .text("currency", "KZT"),
+            .text("title", "December"),
+        ])
+    }
+
+    /// Early in the month, too fast, over the limit, the last day.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("Calm start") {
+                day = 5; speed = 0.7; limit = 800_000; state = .content
+            },
+            SpecimenCase("Too fast") {
+                day = 14; speed = 1.3; limit = 800_000; state = .content
+            },
+            SpecimenCase("Over the limit") {
+                day = 26; speed = 1.6; limit = 600_000; state = .content
+            },
+            SpecimenCase("Last day") {
+                day = 31; speed = 0.9; limit = 800_000; state = .content
+            },
+        ]
     }
 }
 
