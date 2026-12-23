@@ -2801,6 +2801,11 @@ person. `.creatureGesture(.coin("₸"), trigger:)` drops a coin into it: the dro
 it into light, the jelly swallows and melts it, the bowl keeps it on the sand, and the swarm draws
 the sign for 3 s, then the creature is glad. `.glyph(_:)` as a mood starts with the same coin.
 
+Hats and hands beside a body of glass are solid, each fitted to the body's own head
+(`CreatureGlassKind.Fit`), dark glasses and the mask cover the eyes whole, and the hearts, the z's
+and the question mark stand clear of it. The swarm keeps clear of the face, so no dot reads as a
+nose; on a light page the glass is tinted by the mood.
+
 How it is drawn: the body in Metal, from shaders the package ships compiled
 (`Shaders/Creature*.metal`), in the same transaction as SwiftUI's Canvas over it with the face,
 the hats, the hand and the extras, so the eyes never slide on the glass. 30 frames a second at
