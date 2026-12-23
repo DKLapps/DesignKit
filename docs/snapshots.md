@@ -151,9 +151,10 @@ References are recorded on CI, not on a laptop, so they match what CI compares w
      differs (2.4.0), so a render that lost the glass shading is not written over a good
      reference;
    - `all`: every reference (after moving the Xcode pin).
+
+   With `record_only: Media CreatureBodies` (vNext) it records only those suites, in minutes, and
+   runs no other macOS job: for the pictures of one component while it changes.
 3. The snapshot job commits the PNGs to the branch (`test(snapshots): record references`).
-  With `record_only: Media CreatureBodies` (vNext) it records only those suites, in minutes, and
-  runs no other macOS job: for the pictures of one component while it changes.
    That push does not start CI, so run CI on the branch again with `record_snapshots: never`,
    or push again. It must be green. A recording run validates nothing: it writes what it
    draws, so only a `never` run (or the PR's run) says the references hold.
