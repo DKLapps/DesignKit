@@ -88,6 +88,7 @@ public struct SplitEditor: View {
     @Binding var mode: SplitMode
     /// Counts the taps on the rows, for their haptic: shares also change by themselves.
     @State private var touches = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameters:
     ///   - step: How much − and + change a share by hand.
@@ -159,24 +160,41 @@ public struct SplitEditor: View {
 
     private func row(_ participant: Binding<SplitParticipant>) -> some View {
         let person = participant.wrappedValue
+        // At the accessibility sizes the share goes under the name: side by side both are cut.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: AppSpacing.md))
         return HStack(spacing: AppSpacing.md) {
             Avatar(name: person.name, size: AppIconSize.xxl)
                 // The circle keeps its size, so its letters do too.
                 .dynamicTypeSize(...DynamicTypeSize.large)
                 .opacity(person.isIncluded ? 1 : SplitEditorMetrics.excludedOpacity)
-            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                Text(person.name)
-                    .font(AppTypography.body)
-                    .lineLimit(2)
-                if let caption = person.caption {
-                    Text(caption)
-                        .font(AppTypography.caption)
-                        .foregroundStyle(AppColors.Text.secondary)
+            layout {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                    Text(person.name)
+                        .font(AppTypography.body)
                         .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                    if let caption = person.caption {
+                        Text(caption)
+                            .font(AppTypography.caption)
+                            .foregroundStyle(AppColors.Text.secondary)
+                            .lineLimit(2)
+                    }
                 }
+                .opacity(person.isIncluded ? 1 : SplitEditorMetrics.excludedOpacity)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                share(participant)
             }
-            .opacity(person.isIncluded ? 1 : SplitEditorMetrics.excludedOpacity)
-            Spacer(minLength: AppSpacing.sm)
+        }
+        .padding(.vertical, AppSpacing.sm)
+        .animation(AppAnimation.snappy, value: person.amount)
+    }
+
+    /// The share with its tick (equally) or its − and + (by amount).
+    private func share(_ participant: Binding<SplitParticipant>) -> some View {
+        let person = participant.wrappedValue
+        return HStack(spacing: AppSpacing.md) {
             switch mode {
             case .equal:
                 FormattedAmountText(amount: person.amount, currency: currency, fontSize: AppTypography.bodyEmphasis,
@@ -208,8 +226,8 @@ public struct SplitEditor: View {
                 }
             }
         }
-        .padding(.vertical, AppSpacing.sm)
-        .animation(AppAnimation.snappy, value: person.amount)
+        // The share is never cut: a long name wraps instead.
+        .layoutPriority(1)
     }
 
     private func stepButton(_ systemImage: String, label: String, action: @escaping () -> Void) -> some View {

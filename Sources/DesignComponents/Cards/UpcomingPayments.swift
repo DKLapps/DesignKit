@@ -49,6 +49,8 @@ public struct UpcomingPayments: View {
     let calendar: Calendar
     let onSelect: ((UpcomingPayment) -> Void)?
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     /// - Parameters:
     ///   - showsWeek: The strip of the next seven days above the list.
     ///   - today: The day the strip starts and "Today" means (the current day by default).
@@ -166,28 +168,36 @@ public struct UpcomingPayments: View {
     }
 
     @ViewBuilder private func paymentRow(_ payment: UpcomingPayment) -> some View {
+        // At the accessibility sizes the amount goes under the name: side by side both are cut.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xxs))
+            : AnyLayout(HStackLayout(spacing: AppSpacing.md))
         let row = HStack(spacing: AppSpacing.md) {
             Icon(source: payment.iconSource, size: AppIconSize.Tile.sm)
-            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                Text(payment.title)
-                    .font(AppTypography.body)
-                    .lineLimit(2)
-                if let caption = payment.caption {
-                    Text(caption)
-                        .font(AppTypography.caption)
-                        .foregroundStyle(AppColors.Text.secondary)
+            layout {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                    Text(payment.title)
+                        .font(AppTypography.body)
                         .lineLimit(2)
+                    if let caption = payment.caption {
+                        Text(caption)
+                            .font(AppTypography.caption)
+                            .foregroundStyle(AppColors.Text.secondary)
+                            .lineLimit(2)
+                    }
                 }
-            }
-            Spacer(minLength: AppSpacing.sm)
-            if payment.isPaid {
-                Icon("checkmark.circle.fill", size: AppIconSize.sm, tint: .monochrome(AppColors.Text.positive))
-            }
-            FormattedAmountText(amount: payment.amount, currency: payment.currency,
-                                fontSize: AppTypography.bodyEmphasis,
-                                color: payment.isPaid ? AppColors.Text.secondary : AppColors.Text.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: AppSpacing.md) {
+                    if payment.isPaid {
+                        Icon("checkmark.circle.fill", size: AppIconSize.sm, tint: .monochrome(AppColors.Text.positive))
+                    }
+                    FormattedAmountText(amount: payment.amount, currency: payment.currency,
+                                        fontSize: AppTypography.bodyEmphasis,
+                                        color: payment.isPaid ? AppColors.Text.secondary : AppColors.Text.primary)
+                }
                 // The amount is never cut: a long name wraps instead.
                 .layoutPriority(1)
+            }
         }
         .opacity(payment.isPaid ? UpcomingPaymentsMetrics.paidOpacity : 1)
         .contentShape(Rectangle())
