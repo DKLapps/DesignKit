@@ -225,6 +225,59 @@ enum CreatureFaceRenderer {
         }
     }
 
+    /// Where a point of the face lands on a body that turns, leans and squashes (vNext).
+    typealias Placing = (_ x: Double, _ y: Double) -> CreatureGlassModel.Spot
+
+    /// Draws the face on a body of glass (vNext): each eye and the mouth where `spot` puts it,
+    /// narrower as it turns away and pressed with the body.
+    /// - Parameters:
+    ///   - radius: The sphere's of the face's own numbers: 1 / 1.2 of the body's.
+    ///   - grow: A small face is drawn larger than its numbers.
+    ///   - ink: How far the colours are deepened: 0 light on a dark page, `CreatureInk.faceDepth`
+    ///     on a light one, more on a body that glows by itself.
+    static func draw(
+        _ face: CreatureFace,
+        in context: GraphicsContext,
+        radius: Double,
+        hero: Bool,
+        time: Double,
+        ink: Double,
+        grow: Double,
+        spot: Placing
+    ) {
+        let glow = ink > 0 ? 1 - CreatureInk.faceGlowCut : 1
+        let glowRadius = radius * (hero ? 0.09 : 0.06)
+        let r = radius * CreatureFace.scale * grow
+        func layer(at place: CreatureGlassModel.Spot, light: Color, radius: Double, draw: (inout GraphicsContext) -> Void) {
+            guard place.opacity > 0.02, place.scale.width > 0.03 else { return }
+            var part = context
+            part.opacity = place.opacity
+            part.translateBy(x: place.point.x, y: place.point.y)
+            part.concatenate(CGAffineTransform(a: 1, b: place.skew, c: 0, d: 1, tx: 0, ty: 0))
+            part.scaleBy(x: place.scale.width, y: place.scale.height)
+            part.drawLayer { glowing in
+                glowing.addFilter(.shadow(color: light, radius: radius))
+                draw(&glowing)
+            }
+        }
+        for (eye, isRight) in [(face.left, false), (face.right, true)] where eye.height > 0.001 && eye.width > 0.001 {
+            var centred = eye
+            centred.color = eye.color * (1 - ink)
+            centred.x = 0
+            centred.y = 0
+            layer(at: spot(eye.x * grow, eye.y * grow), light: color(centred.color, 0.9 * glow), radius: glowRadius) {
+                drawEye(centred, isRight: isRight, anchor: .zero, radius: r, time: time, in: &$0)
+            }
+        }
+        guard hero, face.mouth.form != .none, face.mouth.width > 0.001 else { return }
+        var mouth = face.mouth
+        mouth.y = 0
+        let tone = face.left.color * (1 - ink)
+        layer(at: spot(0, face.mouth.y * grow), light: color(tone, 0.8 * glow), radius: glowRadius * 0.7) {
+            drawMouth(mouth, anchor: .zero, radius: r, color: tone, in: &$0)
+        }
+    }
+
     /// A colour of the face deepened as far as `amount` of `CreatureInk.faceDepth`.
     private static func inked(_ rgb: SIMD3<Double>, _ amount: Double) -> SIMD3<Double> {
         rgb * (1 - CreatureInk.faceDepth * min(max(amount, 0), 1))

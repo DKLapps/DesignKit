@@ -13,8 +13,8 @@ enum GalleryDestination: Hashable {
     case foundation(GalleryFoundation)
     case screen(GalleryScreen)
     case patterns
-    /// An experiment: a look tried on a phone before it becomes a component.
-    case glassTen
+    /// The character's bodies and what they cost on this phone.
+    case creatureCost
     /// A component page the search found: its screen, opened on it.
     case page(ComponentLink)
 
@@ -30,8 +30,8 @@ enum GalleryDestination: Hashable {
         case .patterns:
             PatternsScreen()
                 .galleryRefreshes()
-        case .glassTen:
-            DropScreen()
+        case .creatureCost:
+            CreatureCostScreen()
         case .page(let link):
             link.screen.destination(page: link.page)
         }
@@ -170,11 +170,11 @@ struct RootView: View {
             Text("Whole screens made of the components: settings, a detail, a list, a dashboard, a conversation, an edit sheet, onboarding.")
         }
         Section {
-            row(DropScreen.title, "drop.fill", .cyan, to: .glassTen)
+            row(CreatureCostScreen.title, "drop.fill", .cyan, to: .creatureCost)
         } header: {
-            Text("Experiments")
+            Text("Measured")
         } footer: {
-            Text("Tried here before it becomes a component; not in the package.")
+            Text("The character's bodies side by side, with what each costs on this phone.")
         }
     }
 

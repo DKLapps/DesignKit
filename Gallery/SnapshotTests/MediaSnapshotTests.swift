@@ -334,10 +334,20 @@ extension ComponentSnapshots {
             )
         }
 
-        /// 4.6.0: the creature's still frames, every mood (working since 5.3.0), on the page: all light in dark mode,
-        /// all ink in light mode (4.6.1); without its glass since 4.7.0, a glow and a rim of
-        /// light round the swarm, a soft shadow under it.
+        /// 4.6.0: the creature's still frames, every mood (working since 5.3.0), on the page; the
+        /// Drop since vNext.
         @Test func particleCreature() async {
+            await assertComponentSnapshot(Self.creatureMoods, appearances: [.light, .dark])
+        }
+
+        /// vNext: the sphere of particles, what the creature was until then and still is where
+        /// Metal cannot draw: all light in dark mode, all ink in light mode (4.6.1), a glow and a
+        /// rim of light round the swarm (4.7.0).
+        @Test func particleCreatureParticles() async {
+            await assertComponentSnapshot(Self.creatureMoods.creatureBody(.particles), appearances: [.light, .dark])
+        }
+
+        private static var creatureMoods: some View {
             let moods: [ParticleCreature.Mood] = [
                 .idle, .listening, .thinking,
                 .answering, .glyph("₸"), .happy,
@@ -346,23 +356,20 @@ extension ComponentSnapshots {
                 .determined, .worried, .sad,
                 .sleepy, .asleep, .working(progress: 0.6),
             ]
-            await assertComponentSnapshot(
-                VStack(spacing: AppSpacing.md) {
-                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(100), spacing: AppSpacing.md), count: 3), spacing: AppSpacing.md) {
-                        ForEach(moods.indices, id: \.self) { index in
-                            ParticleCreature(mood: moods[index]).frame(width: 100, height: 100)
-                        }
-                    }
-                    HStack(spacing: AppSpacing.lg) {
-                        ParticleCreature(mood: .idle, style: .compact).frame(width: 40, height: 40)
-                        ParticleCreature(mood: .happy, style: .compact).frame(width: 40, height: 40)
-                        ParticleCreature(mood: .love, style: .compact).frame(width: 40, height: 40)
-                        ParticleCreature(mood: .thinking, style: .compact).frame(width: 28, height: 28)
+            return VStack(spacing: AppSpacing.md) {
+                LazyVGrid(columns: Array(repeating: GridItem(.fixed(100), spacing: AppSpacing.md), count: 3), spacing: AppSpacing.md) {
+                    ForEach(moods.indices, id: \.self) { index in
+                        ParticleCreature(mood: moods[index]).frame(width: 100, height: 100)
                     }
                 }
-                .padding(AppSpacing.lg),
-                appearances: [.light, .dark]
-            )
+                HStack(spacing: AppSpacing.lg) {
+                    ParticleCreature(mood: .idle, style: .compact).frame(width: 40, height: 40)
+                    ParticleCreature(mood: .happy, style: .compact).frame(width: 40, height: 40)
+                    ParticleCreature(mood: .love, style: .compact).frame(width: 40, height: 40)
+                    ParticleCreature(mood: .thinking, style: .compact).frame(width: 28, height: 28)
+                }
+            }
+            .padding(AppSpacing.lg)
         }
 
         /// 8.22.0: what it is busy with, in its still frames: searching (the beam on the globe's
@@ -560,6 +567,8 @@ extension ComponentSnapshots {
                     CreatureGlyph().fill(AppColors.accent).frame(width: 88, height: 88)
                     CreatureTabLabel(title: "Assistant")
                         .foregroundStyle(AppColors.accent)
+                    CreatureGlyph(body: .slime).fill(AppColors.accent).frame(width: 44, height: 44)
+                    CreatureGlyph(body: .particles).fill(AppColors.accent).frame(width: 44, height: 44)
                 }
                 .padding(AppSpacing.lg),
                 appearances: [.light, .dark]

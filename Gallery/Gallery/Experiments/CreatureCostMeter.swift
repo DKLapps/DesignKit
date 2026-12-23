@@ -1,20 +1,20 @@
 //
-//  DropMeter.swift
+//  CreatureCostMeter.swift
 //  DesignKit Gallery
 //
-//  The glass "Drop" probe: what it costs. A meter the frame loop fills, a reading of it every
-//  second (frames, the GPU's and the processor's time, heat, battery), and a run of a few
+//  What a body of `ParticleCreature` costs (CreatureCostScreen). A meter the package's frames fill
+//  (`CreatureGlassMeter`), a reading of it every second (frames, the GPU's and the processor's time, heat, battery), and a run of a few
 //  minutes that sums the readings up in words to copy.
 //
 
 import SwiftUI
 import UIKit
+@_spi(Gallery) import DesignComponents
 
 /// What the frames of the last second took. Filled from the main thread and Metal's.
-final class DropMeter: @unchecked Sendable {
+final class CreatureMeter: @unchecked Sendable {
     private let lock = NSLock()
     private var gpu: [Double] = []
-    private var cpu: [Double] = []
 
     /// A frame the GPU finished, seconds.
     func add(gpu seconds: Double) {
@@ -23,31 +23,23 @@ final class DropMeter: @unchecked Sendable {
         lock.unlock()
     }
 
-    /// The main thread's work on a frame, seconds.
-    func add(cpu seconds: Double) {
-        lock.lock()
-        cpu.append(seconds)
-        lock.unlock()
-    }
-
     /// Everything since the last call.
-    func take() -> (gpu: [Double], cpu: [Double]) {
+    func take() -> [Double] {
         lock.lock()
         defer { lock.unlock() }
-        let taken = (gpu: gpu, cpu: cpu)
+        let taken = gpu
         gpu.removeAll(keepingCapacity: true)
-        cpu.removeAll(keepingCapacity: true)
         return taken
     }
 }
 
-struct DropReading {
+struct CreatureReading {
     /// Frames drawn a second.
     var frames: Double = 0
     /// Ticks of the screen that came late, a share of all.
     var late: Double = 0
     /// The GPU's milliseconds a frame: the average, and what 95 of 100 frames stay under.
-    /// `nil` for today's Ten, which draws through SwiftUI.
+    /// `nil` for the sphere of particles, which draws through SwiftUI.
     var gpu: Double?
     var gpuPeak: Double?
     /// The app's use of the processor: 100 is one core.
@@ -68,7 +60,7 @@ extension ProcessInfo.ThermalState {
     }
 }
 
-struct DropRunResult: Identifiable {
+struct CreatureRunResult: Identifiable {
     let id = UUID()
     let subject: String
     let settings: String
@@ -96,7 +88,9 @@ struct DropRunResult: Identifiable {
 
     var lines: [Line] {
         var all: [Line] = []
-        all.append(Line(name: "Frames a second", value: "\(Self.one(frames)), worst second \(Self.one(worstFrames))"))
+        if gpu != nil {
+            all.append(Line(name: "Frames a second", value: "\(Self.one(frames)), worst second \(Self.one(worstFrames))"))
+        }
         all.append(Line(name: "Late frames", value: "\(Self.one(late * 100)) %"))
         if let gpu, let gpuPeak {
             all.append(Line(name: "GPU a frame", value: "\(Self.one(gpu)) ms, 95 % under \(Self.one(gpuPeak)) ms"))
@@ -126,27 +120,27 @@ struct DropRunResult: Identifiable {
 /// Reads the meter every second, and does the run.
 @MainActor
 @Observable
-final class DropWatch {
-    private(set) var reading = DropReading()
-    private(set) var results: [DropRunResult] = []
+final class CreatureWatch {
+    private(set) var reading = CreatureReading()
+    private(set) var results: [CreatureRunResult] = []
     /// Seconds of the run gone, `nil` when there is none.
     private(set) var elapsed: Int?
     private(set) var length = 0
     /// The step of the run's show: a mood every six seconds, a coin now and then.
     private(set) var act = 0
 
-    @ObservationIgnored let meter = DropMeter()
+    @ObservationIgnored let meter = CreatureMeter()
     @ObservationIgnored private var link: CADisplayLink?
     @ObservationIgnored private var ticks = 0
     @ObservationIgnored private var lateTicks = 0
     @ObservationIgnored private var lastTick: CFTimeInterval = 0
     @ObservationIgnored private var lastRead: CFTimeInterval = 0
     @ObservationIgnored private var lastWork: Double = 0
-    @ObservationIgnored private var readings: [DropReading] = []
+    @ObservationIgnored private var readings: [CreatureReading] = []
     @ObservationIgnored private var subject = ""
     @ObservationIgnored private var settings = ""
     @ObservationIgnored private var wasCharging = false
-    /// Whether what is on screen draws through the meter; today's Ten does not.
+    /// Whether what is on screen draws through the meter; the sphere of particles does not.
     @ObservationIgnored var countsGlass = true
 
     var isRunning: Bool { elapsed != nil }
@@ -157,7 +151,8 @@ final class DropWatch {
         lastWork = Self.work()
         lastRead = CACurrentMediaTime()
         _ = meter.take()
-        let link = CADisplayLink(target: DropTick(self), selector: #selector(DropTick.tick(_:)))
+        CreatureGlassMeter.onFrame = { [meter] in meter.add(gpu: $0) }
+        let link = CADisplayLink(target: CreatureTick(self), selector: #selector(CreatureTick.tick(_:)))
         link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 60, preferred: 60)
         link.add(to: .main, forMode: .common)
         self.link = link
@@ -166,6 +161,7 @@ final class DropWatch {
     func stop() {
         link?.invalidate()
         link = nil
+        CreatureGlassMeter.onFrame = nil
         cancelRun()
         UIDevice.current.isBatteryMonitoringEnabled = false
     }
@@ -198,12 +194,12 @@ final class DropWatch {
         let span = now - lastRead
         let taken = meter.take()
         let work = Self.work()
-        var next = DropReading()
-        next.frames = Double(countsGlass ? taken.gpu.count : ticks) / span
+        var next = CreatureReading()
+        next.frames = countsGlass ? Double(taken.count) / span : 0
         next.late = Double(lateTicks) / Double(max(ticks, 1))
-        if countsGlass, !taken.gpu.isEmpty {
-            let sorted = taken.gpu.sorted()
-            next.gpu = taken.gpu.reduce(0, +) / Double(taken.gpu.count) * 1000
+        if countsGlass, !taken.isEmpty {
+            let sorted = taken.sorted()
+            next.gpu = taken.reduce(0, +) / Double(taken.count) * 1000
             next.gpuPeak = sorted[min(sorted.count - 1, sorted.count * 95 / 100)] * 1000
         }
         next.processor = (work - lastWork) / span * 100
@@ -231,11 +227,11 @@ final class DropWatch {
         let counted = Array(readings.dropFirst(2))
         cancelRun()
         guard let first = readings.first, let last = readings.last, !counted.isEmpty else { return }
-        func average(_ value: (DropReading) -> Double) -> Double {
+        func average(_ value: (CreatureReading) -> Double) -> Double {
             counted.map(value).reduce(0, +) / Double(counted.count)
         }
         let hasGPU = counted.contains { $0.gpu != nil }
-        results.insert(DropRunResult(
+        results.insert(CreatureRunResult(
             subject: subject,
             settings: settings,
             seconds: readings.count,
@@ -270,10 +266,10 @@ final class DropWatch {
 
 /// A display link holds its target: this one holds the watch weakly.
 @MainActor
-private final class DropTick: NSObject {
-    private weak var watch: DropWatch?
+private final class CreatureTick: NSObject {
+    private weak var watch: CreatureWatch?
 
-    init(_ watch: DropWatch) {
+    init(_ watch: CreatureWatch) {
         self.watch = watch
     }
 

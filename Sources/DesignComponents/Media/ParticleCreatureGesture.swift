@@ -32,6 +32,9 @@ public enum CreatureGesture: Hashable, Sendable {
     /// A hand of particles points that way and holds, the eyes looking there too: a hint at a
     /// button. A perk in `.compact`.
     case point(Direction)
+    /// A coin with a currency's sign falls in, the swarm draws the sign, and the creature is glad
+    /// (vNext): money saved, a goal topped up. A hop in `.compact`.
+    case coin(String)
 
     /// Where `.point` points, in the layout's direction.
     public enum Direction: Hashable, Sendable {
@@ -48,6 +51,7 @@ public enum CreatureGesture: Hashable, Sendable {
         case .perk: 0.7
         case .wave: 1.8
         case .point: 2.0
+        case .coin: CreatureCoin.length
         }
     }
 
@@ -55,7 +59,7 @@ public enum CreatureGesture: Hashable, Sendable {
     func shown(in style: ParticleCreature.Style) -> CreatureGesture {
         guard style == .compact else { return self }
         switch self {
-        case .wave: return .hop
+        case .wave, .coin: return .hop
         case .point: return .perk
         default: return self
         }
@@ -99,7 +103,7 @@ public extension CreatureGesture {
     var hapticCue: HapticCue {
         switch self {
         case .nod, .wave, .perk: .tap
-        case .hop: .confirm
+        case .hop, .coin: .confirm
         case .shake, .flinch: .warn
         case .shrug, .point: .select
         }
@@ -116,6 +120,14 @@ extension EnvironmentValues {
     @Entry var creatureGestureFrame: CreatureGestureFrame? = nil
 }
 
+/// `CreatureGesture.coin` in time: the sign's mood, then a glad one.
+enum CreatureCoin {
+    /// How long the sign stays, the coin's fall in it.
+    static let sign: Double = 3.0
+    static let glad: Double = 1.4
+    static let length: Double = sign + glad
+}
+
 // MARK: - Motion
 
 /// What a gesture does to the creature at one moment. Offsets and the hand's place are in
@@ -126,6 +138,10 @@ struct CreatureMotion {
     var sx = 1.0
     var sy = 1.0
     var tilt = 0.0
+    /// The head turned to a side (1: trailing the page's right) and down (1), for a body that
+    /// has a front to turn (vNext, the bodies of glass); the sphere of particles only slides.
+    var turn = 0.0
+    var pitch = 0.0
     /// 0 on the ground … 1 at the top of a hop: the shadow shrinks.
     var lift = 0.0
     /// Where the eyes look (-1…1), and how much that wins over their own gaze.
@@ -147,6 +163,9 @@ struct CreatureMotion {
         let p = min(max(p, 0), 1)
         let trailing: Double = isRTL ? -1 : 1
         switch gesture {
+        case .coin:
+            // A mood for its time (`CreatureCoin`): nothing moves the sphere besides.
+            break
         case .nod:
             // Two dips, the eyes glancing down with them.
             let dip = pow(sin(2 * .pi * p), 2)
@@ -154,12 +173,14 @@ struct CreatureMotion {
             m.sy = 1 - 0.03 * dip
             m.gazeY = 0.6
             m.gazeWeight = dip
+            m.pitch = dip
         case .shake:
             let swing = sin(4 * .pi * p) * sin(.pi * p)
             m.dx = 0.07 * swing
             m.tilt = 0.05 * swing
             m.gazeX = swing > 0 ? 0.8 : -0.8
             m.gazeWeight = abs(swing)
+            m.turn = swing
         case .hop:
             if p < 0.18 {
                 let crouch = sin(.pi * p / 0.18)
@@ -207,6 +228,7 @@ struct CreatureMotion {
             m.gazeX = 0.8 * trailing
             m.gazeY = -0.4
             m.gazeWeight = reach
+            m.turn = 0.35 * reach * trailing
         case .point(let direction):
             let reach = Self.smooth(p / 0.2) * Self.smooth((1 - p) / 0.18)
             let u = min(max((p - 0.2) / 0.62, 0), 1)
@@ -230,6 +252,8 @@ struct CreatureMotion {
             m.gazeX = 0.9 * vx
             m.gazeY = 0.9 * vy
             m.gazeWeight = reach
+            m.turn = 0.6 * reach * vx
+            m.pitch = 0.6 * reach * vy
         }
         return m
     }

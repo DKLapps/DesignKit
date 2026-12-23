@@ -148,10 +148,16 @@ public struct ParticleCreature: View {
     @Environment(\.creatureGestureFrame) private var gestureFrame
     @Environment(\.creatureAmbience) private var ambience
     @Environment(\.creatureFollowsTilt) private var followsTilt
+    @Environment(\.creatureBody) private var chosenBody
+    @Environment(\.displayScale) private var displayScale
     @State private var engine = ParticleCreatureEngine()
     /// Whether this creature holds the shared tilt sensor (5.3.0).
     @State private var holdsTilt = false
     @State private var isTouching = false
+    /// Something is going on: a body of glass is drawn 60 times a second (vNext).
+    @State private var isLively = false
+    /// Counts what makes it lively, so each one starts the time again.
+    @State private var stirs = 0
     @State private var shownSpeech: CreatureSpeech?
     @State private var shownEmotion: CreatureSpeech.Emotion = .calm
     @State private var speechStart = Date.distantPast
@@ -200,12 +206,14 @@ public struct ParticleCreature: View {
         accessory: CreatureAccessory? = nil,
         side: CGFloat,
         colorScheme: ColorScheme = .light,
-        scale: CGFloat = 3
+        scale: CGFloat = 3,
+        body: CreatureBody = DesignKitTheme.creature
     ) -> UIImage? {
         let renderer = ImageRenderer(content:
             ParticleCreature(mood: mood, style: style, accessory: accessory)
                 .frame(width: side, height: side)
                 .designKitMotion(false)
+                .creatureBody(body)
                 .environment(\.colorScheme, colorScheme)
         )
         renderer.scale = scale
@@ -218,7 +226,9 @@ public struct ParticleCreature: View {
 
     public var body: some View {
         AmbientMotionGate { allowsAmbientMotion in
-            if allowsAmbientMotion && designKitMotion {
+            if let glassKind {
+                glassBody(glassKind, runs: allowsAmbientMotion && designKitMotion)
+            } else if allowsAmbientMotion && designKitMotion {
                 TimelineView(.animation(minimumInterval: isTouching
                     ? ParticleCreatureMetrics.touchFrameInterval
                     : ParticleCreatureMetrics.frameInterval)) { timeline in
@@ -250,11 +260,115 @@ public struct ParticleCreature: View {
         .onChange(of: gestureRequest) { _, request in
             guard let request else { return }
             if moves { engine.perform(request.gesture, date: Date()) }
+            stirs += 1
             // Not motion: it plays under Reduce Motion too (5.3.0).
             if request.haptic { HapticManager.play(request.gesture.hapticCue) }
         }
+        .onChange(of: mood) { stirs += 1 }
+        .task(id: stirs) {
+            guard glassKind != nil, stirs > 0 else { return }
+            isLively = true
+            try? await Task.sleep(for: .seconds(CreatureGlassMetrics.livelyFor))
+            if !Task.isCancelled { isLively = false }
+        }
         .task(id: shownSpeech?.id) { await dismissSpeechWhenDone() }
         .task(id: daydreams) { await daydream() }
+    }
+
+    // MARK: Glass
+
+    /// The body to draw in Metal (vNext); `nil`: the sphere of particles, chosen or because Metal
+    /// cannot draw the other here.
+    private var glassKind: CreatureGlassKind? {
+        guard let kind = CreatureGlassKind(chosenBody), let renderer = CreatureGlassRenderer.shared,
+              !renderer.bodies.refused.contains(kind)
+        else { return nil }
+        return kind
+    }
+
+    /// The body in Metal and the face over it in one Canvas, both from one frame of the engine.
+    private func glassBody(_ kind: CreatureGlassKind, runs: Bool) -> some View {
+        GeometryReader { proxy in
+            if moves {
+                let load = CreatureGlassLoad.shared.level
+                TimelineView(.animation(minimumInterval: glassInterval(load: load), paused: !runs)) { timeline in
+                    liveGlass(kind, size: proxy.size, time: timeline.date.timeIntervalSinceReferenceDate, runs: runs)
+                }
+            } else {
+                stillGlass(kind, size: proxy.size)
+            }
+        }
+    }
+
+    private func glassInterval(load: Int) -> Double {
+        if isTouching || isLively || mood == .celebrating { return CreatureGlassMetrics.livelyInterval }
+        return load > 0 ? CreatureGlassMetrics.savingInterval : CreatureGlassMetrics.restInterval
+    }
+
+    private func glassStage(_ kind: CreatureGlassKind, size: CGSize, time: Double?, runs: Bool) -> CreatureGlassStage? {
+        engine.tilt = holdsTilt && time != nil ? CreatureTilt.shared.gaze : nil
+        return engine.glassStage(
+            kind: kind, size: size, mood: mood, style: style, level: level, time: time, runs: runs,
+            onLight: colorScheme == .light, still: time == nil ? gestureFrame : nil,
+            isRTL: layoutDirection == .rightToLeft, ambience: moves ? ambience : .still, accessory: accessory
+        )
+    }
+
+    @ViewBuilder
+    private func liveGlass(_ kind: CreatureGlassKind, size: CGSize, time: Double, runs: Bool) -> some View {
+        let isReady = CreatureGlassRenderer.shared?.bodies.ready.contains(kind) ?? false
+        if let stage = glassStage(kind, size: size, time: time, runs: runs) {
+            let side = stage.placement.side
+            ZStack {
+                CreatureGlassLayer(model: stage.model, frame: stage.number, isDark: colorScheme == .dark,
+                                   quality: .live(side: side, load: CreatureGlassLoad.shared.level))
+                    .frame(width: side, height: side)
+                    .position(stage.placement.center)
+                    .modifier(CreatureAvatarEdge(isOn: style == .compact))
+                overGlass(stage)
+            }
+            // The first body of an app waits for its shaders a moment.
+            .opacity(isReady ? 1 : 0)
+            .animation(AppAnimation.motion(AppAnimation.smooth, reduceMotion: reduceMotion, isEnabled: designKitMotion),
+                       value: isReady)
+            .onChange(of: kind, initial: true) { CreatureGlassRenderer.shared?.prepare(kind) }
+        }
+    }
+
+    @ViewBuilder
+    private func stillGlass(_ kind: CreatureGlassKind, size: CGSize) -> some View {
+        if let stage = glassStage(kind, size: size, time: nil, runs: false) {
+            let side = stage.placement.side
+            if let picture = CreatureGlassRenderer.shared?.picture(
+                stage.model, side: side, scale: displayScale, isDark: colorScheme == .dark,
+                key: glassPictureKey(kind, side: side)
+            ) {
+                ZStack {
+                    Image(uiImage: picture)
+                        .resizable()
+                        .frame(width: side, height: side)
+                        .position(stage.placement.center)
+                        .modifier(CreatureAvatarEdge(isOn: style == .compact))
+                    overGlass(stage)
+                }
+            } else {
+                canvas(time: nil)
+            }
+        }
+    }
+
+    private func overGlass(_ stage: CreatureGlassStage) -> some View {
+        let engine = engine
+        return Canvas { context, _ in engine.drawOver(stage, in: &context) }
+    }
+
+    /// What a still body's picture depends on.
+    private func glassPictureKey(_ kind: CreatureGlassKind, side: CGFloat) -> CreatureGlassRenderer.PictureKey {
+        var shown: ParticleCreature.Mood = mood
+        // The work in fiftieths: a picture for every percent would fill the memory.
+        if case .working(let progress) = mood { shown = .working(progress: (progress * 50).rounded() / 50) }
+        let frame = gestureFrame.map { "\($0.gesture) \($0.progress)" } ?? ""
+        return CreatureGlassRenderer.PictureKey([kind, shown, style, side, displayScale, colorScheme == .dark, frame])
     }
 
     // MARK: Tilt
@@ -344,7 +458,7 @@ public struct ParticleCreature: View {
     /// The words just off the sphere's rim, the letters flying to them from the mouth: over
     /// the creature, or beside it on the upper side.
     private func speechWords(_ line: CreatureSpeech, in size: CGSize) -> some View {
-        let geo = Geometry(size: size, style: .hero)
+        let geo = CreatureGeometry(size: size, style: .hero)
         let rim = geo.radius * CreatureSpeechMetrics.rim + CreatureSpeechMetrics.gap
         let width = line.maxWidth
         let room = CreatureSpeechMetrics.room
@@ -379,7 +493,9 @@ public struct ParticleCreature: View {
             let reach = geo.radius * CreatureSpeechMetrics.head
             source = CGPoint(x: geo.cx + headward * reach * cos(angle), y: geo.restY + reach * sin(angle))
         } else {
-            source = CGPoint(x: geo.cx, y: geo.restY + geo.radius * CreatureSpeechMetrics.mouth)
+            // The slime's and the flame's faces are lower on the body (vNext).
+            let drop = -Double(glassKind?.build.faceLift ?? 0) * geo.radius * 1.2
+            source = CGPoint(x: geo.cx, y: geo.restY + geo.radius * CreatureSpeechMetrics.mouth + drop)
         }
         let onLight = colorScheme == .light
         return CreatureSpeechWords(
@@ -437,18 +553,52 @@ public struct ParticleCreature: View {
     private var touchGesture: some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
-                engine.pointer = value.location
+                if glassKind != nil {
+                    if engine.touchLast == nil { engine.touchStart = value.time }
+                    engine.touch(at: value.location, from: value.startLocation,
+                                 since: value.time.timeIntervalSince(engine.touchStart))
+                } else {
+                    engine.pointer = value.location
+                }
                 if !isTouching { isTouching = true }
             }
             .onEnded { value in
-                engine.pointer = nil
                 isTouching = false
+                stirs += 1
                 let moved = hypot(value.translation.width, value.translation.height)
-                if moved < ParticleCreatureMetrics.tapSlop {
+                let isTap: Bool
+                if glassKind != nil {
+                    isTap = engine.endTouch(moved: moved, after: value.time.timeIntervalSince(engine.touchStart))
+                } else {
+                    engine.pointer = nil
+                    isTap = moved < ParticleCreatureMetrics.tapSlop
+                }
+                if isTap {
                     engine.poke(at: value.location, date: Date())
                     HapticManager.play(.tap)
                 }
             }
+    }
+}
+
+/// An avatar's body ends in a soft circle, without the light it throws on the floor (vNext).
+private struct CreatureAvatarEdge: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content.mask {
+                GeometryReader { proxy in
+                    let radius = min(proxy.size.width, proxy.size.height) / 2
+                    RadialGradient(stops: [
+                        .init(color: .black, location: 0.83),
+                        .init(color: .clear, location: 1),
+                    ], center: .center, startRadius: 0, endRadius: radius)
+                }
+            }
+        } else {
+            content
+        }
     }
 }
 
@@ -488,34 +638,46 @@ final class ParticleCreatureEngine {
     /// The phone's tilt for the eyes (5.3.0, `.creatureFollowsTilt()`), -1…1; set each frame.
     var tilt: (x: Double, y: Double)?
 
+    /// Its body of glass (vNext, ParticleCreatureGlass.swift), the time it was taken to, where it
+    /// stands, and the finger on it.
+    var glass: CreatureGlassModel?
+    var glassTime: Double?
+    var glassFrames = 0
+    var glassPlacement: CreatureGlassPlacement?
+    var touchLast: CGPoint?
+    var touchStart = Date.distantPast
+    var touchesGlass = false
+
     private var particles: [Particle] = []
     private var builtStyle: ParticleCreature.Style?
     private var builtCount = 0
 
     private var origin: Double?
     private var requested: ParticleCreature.Mood = .idle
-    private var pose: CreaturePose = .idle
+    private(set) var pose: CreaturePose = .idle
     private var poseAt: Double = 0
     private var started = false
+    /// The compact style has no room for a coin.
+    private var builtForHero = true
     private var blending = false
-    private var glyphText = ""
+    private(set) var glyphText = ""
     private var glyphPoints: [CGPoint] = [.zero]
     /// Working (5.3.0): the work done that was asked for, and the light shown, which follows it.
     private var workTarget: Double = 0
-    private var workShown: Double = 0
+    private(set) var workShown: Double = 0
     private var workClock: Double = 0
     /// The busy moods (8.22.0, ParticleCreatureBusy.swift): this frame's shape, where the eyes go,
     /// the click of a sum, and the network's links (shown while connecting, fading as it leaves).
-    private var search = CreatureSearch(t: 0)
-    private var sums = CreatureSums(t: 0)
-    private let network = CreatureNetwork()
-    private var ribbon = CreatureRibbon(t: 0, compact: false)
+    private(set) var search = CreatureSearch(t: 0)
+    private(set) var sums = CreatureSums(t: 0)
+    let network = CreatureNetwork()
+    private(set) var ribbon = CreatureRibbon(t: 0, compact: false)
     /// The swarm as a globe of rows (CreatureGlobe), built with the swarm: searching and
     /// calculating stand on it.
     private var globe: [SIMD3<Double>] = []
     private var busyGaze: (x: Double, y: Double) = (0, 0)
-    private var busyFlare: Double = 0
-    private var linksShown: Double = 0
+    private(set) var busyFlare: Double = 0
+    private(set) var linksShown: Double = 0
     private var fromPose: CreaturePose = .idle
     /// How strongly it is inked on a light page this frame (8.22.0): stronger under Increase
     /// Contrast.
@@ -534,7 +696,7 @@ final class ParticleCreatureEngine {
     private var lastShell: Double = 1
     private var lastCore: Double = 1
 
-    private var pokeAt: Double = -100
+    private(set) var pokeAt: Double = -100
     private var pokePoint: CGPoint = .zero
     private var pokes: [Double] = []
     private var dizzyUntil: Double = -1
@@ -542,6 +704,9 @@ final class ParticleCreatureEngine {
     /// A gesture playing (4.10.0) and a line being said, from their start (absolute time).
     private var gesture: CreatureGesture?
     private var gestureStart: Double = 0
+    /// When a coin was given (vNext), in the creature's time, and its sign.
+    private var coinAt: Double = -100
+    private var coinSign = ""
     private var speechLetters: [Character] = []
     private var speechSchedule: [Double] = []
     private var speechStart: Double = 0
@@ -567,10 +732,21 @@ final class ParticleCreatureEngine {
         }
     }
 
+    /// The character the swarm draws.
+    private func spell(_ text: String) {
+        guard text != glyphText else { return }
+        glyphText = text
+        glyphPoints = GlyphSampler.points(for: text)
+    }
+
     /// Plays `gesture` from `date` (4.10.0).
     func perform(_ gesture: CreatureGesture, date: Date) {
         self.gesture = gesture
         gestureStart = date.timeIntervalSinceReferenceDate
+        if case .coin(let sign) = gesture, let origin {
+            coinAt = gestureStart - origin
+            coinSign = sign
+        }
         stir(date)
     }
 
@@ -601,8 +777,37 @@ final class ParticleCreatureEngine {
 
     // MARK: Frame
 
-    func render(
-        in context: inout GraphicsContext,
+    /// The character of one frame, whatever its body: how it feels, where it looks, its face.
+    struct Moment {
+        let geo: CreatureGeometry
+        let style: ParticleCreature.Style
+        let animated: Bool
+        let t: Double
+        /// Since the mood began.
+        let mt: Double
+        let cy: Double
+        let palette: [RGB]
+        let shell: Double
+        let core: Double
+        let motion: CreatureMotion
+        let face: CreatureFace
+        /// Where the eyes look, -1…1.
+        let gaze: (x: Double, y: Double)
+        /// How far a tear has run, 0…1.
+        let tear: Double?
+        let onLight: Bool
+    }
+
+    /// How many particles a busy mood's shape is for.
+    private var swarmCount = 0
+    /// Where the eyes looked this frame, -1…1.
+    private var eyesAt: (x: Double, y: Double) = (0, 0)
+
+    /// Takes the character to `time`: its mood or a short reaction, the gesture it plays, its own
+    /// life, the face with the gaze, the blinks and the words.
+    /// - Parameter swarm: The particles of a body of glass, which has a swarm of its own; `nil`
+    ///   builds the sphere's.
+    func advance(
         size: CGSize,
         mood: ParticleCreature.Mood,
         style: ParticleCreature.Style,
@@ -613,16 +818,23 @@ final class ParticleCreatureEngine {
         still: CreatureGestureFrame? = nil,
         isRTL: Bool = false,
         ambience: CreatureAmbience = .still,
-        accessory: CreatureAccessory? = nil
-    ) {
-        let geo = Geometry(size: size, style: style)
-        guard geo.radius > 1 else { return }
+        accessory: CreatureAccessory? = nil,
+        swarm: Int? = nil
+    ) -> Moment? {
+        let geo = CreatureGeometry(size: size, style: style)
+        guard geo.radius > 1 else { return nil }
         self.ink = ink
         let animated = time != nil
         if let time, origin == nil { origin = time }
         let t = time.map { $0 - (origin ?? $0) } ?? 0
-        build(style: style, radius: geo.radius)
+        if let swarm {
+            swarmCount = swarm
+        } else {
+            build(style: style, radius: geo.radius)
+            swarmCount = particles.count
+        }
         self.ambience = style == .hero ? ambience : .still
+        builtForHero = style == .hero
         dress(accessory, t: t, animated: animated)
         if pointer != nil { quietSince = t }
 
@@ -637,14 +849,15 @@ final class ParticleCreatureEngine {
             requested = mapped
             quietSince = t
             if case .glyph(let text) = mapped, text != glyphText {
-                glyphText = text
-                glyphPoints = GlyphSampler.points(for: text)
+                spell(text)
                 forced = true
             }
         }
         let shown = animated ? effectivePose(at: t) : CreaturePose(mapped)
         if shown != pose || forced || !started {
             begin(shown, at: t, animated: animated && started)
+            // The sign of a coin it was given, not of its mood.
+            if shown == .glyph, CreaturePose(mapped) != .glyph { spell(coinSign) }
         }
         started = true
         // A still frame shows the mood settled: bursts over, swells gone.
@@ -676,43 +889,7 @@ final class ParticleCreatureEngine {
            let fidget = CreatureFidget.at(quiet: t - quietSince) {
             motion = .fidget(fidget.fidget, progress: fidget.progress, side: isRTL ? -fidget.side : fidget.side)
         }
-        // About thirty particles leave the sphere for the hand and come back after.
-        let handStride = max(2, particles.count / CreatureHandMetrics.particles)
-        var handPoints: [CGPoint] = []
-        if style == .hero, let hand = motion.hand, hand.reach > 0.001 {
-            handPoints = hand.points(count: (particles.count + handStride - 1) / handStride,
-                                     center: CGPoint(x: geo.cx, y: cy), radius: geo.radius)
-        }
-
         prepareBusy(t: animated ? t : Self.stillMoment(pose), mt: mt, animated: animated, style: style)
-
-        // Last frame's buffers, written over (8.22.0): no new arrays each frame. One still shared
-        // with the start of a change is copied once, on its first write.
-        var parts = lastParts
-        var depth = lastDepth
-        lastParts = []
-        lastDepth = []
-        if parts.count != particles.count { parts = [CGPoint](repeating: .zero, count: particles.count) }
-        if depth.count != particles.count { depth = [Double](repeating: 0.5, count: particles.count) }
-        for n in particles.indices {
-            var (point, z) = target(particles[n], geo, t: t, mt: mt, cy: cy, level: level)
-            if blending, n < fromParts.count {
-                let e = Self.carry(mt - particles[n].delay * ParticleCreatureMetrics.stagger)
-                point = blend(fromParts[n], point, e)
-                z = fromDepth[n] + (z - fromDepth[n]) * e
-            }
-            if style == .hero && animated { point = displaced(point, geo, t: t) }
-            if !handPoints.isEmpty, particles[n].index % handStride == 0, let reach = motion.hand?.reach {
-                let k = particles[n].index / handStride
-                if k < handPoints.count {
-                    let e = smoothStep((reach - particles[n].delay * 0.35) / 0.65)
-                    point = blend(point, handPoints[k], e)
-                    z += (0.95 - z) * e
-                }
-            }
-            parts[n] = point
-            depth[n] = z
-        }
 
         var faceTarget = CreatureFace.of(pose)
         faceTarget.anchor = faceAnchor(geo, cy: cy)
@@ -758,26 +935,92 @@ final class ParticleCreatureEngine {
                 shownFace = Self.apply(glance, to: shownFace)
             }
         }
-        var tear: CGPoint?
-        if pose == .sad && animated && style == .hero {
-            let progress = (t * 0.55).truncatingRemainder(dividingBy: 1)
-            let eye = shownFace.left
+        let isCrying = pose == .sad && animated && style == .hero
+        let tear = isCrying ? (t * 0.55).truncatingRemainder(dividingBy: 1) : nil
+        lastPalette = palette
+        lastShell = shell
+        lastCore = core
+        if swarm != nil, blending, mt > ParticleCreatureMetrics.transition + 0.6 { blending = false }
+        return Moment(geo: geo, style: style, animated: animated, t: t, mt: mt, cy: cy, palette: palette,
+                      shell: shell, core: core, motion: motion, face: shownFace, gaze: animated ? eyesAt : (0, 0), tear: tear,
+                      onLight: onLight)
+    }
+
+    /// One frame of the sphere of particles.
+    func render(
+        in context: inout GraphicsContext,
+        size: CGSize,
+        mood: ParticleCreature.Mood,
+        style: ParticleCreature.Style,
+        level: Double?,
+        time: Double?,
+        onLight: Bool = false,
+        ink: CreatureInkStrength = .standard,
+        still: CreatureGestureFrame? = nil,
+        isRTL: Bool = false,
+        ambience: CreatureAmbience = .still,
+        accessory: CreatureAccessory? = nil
+    ) {
+        guard let moment = advance(size: size, mood: mood, style: style, level: level, time: time, onLight: onLight,
+                                   ink: ink, still: still, isRTL: isRTL, ambience: ambience, accessory: accessory)
+        else { return }
+        let geo = moment.geo
+        let animated = moment.animated
+        let t = moment.t
+        let mt = moment.mt
+        let cy = moment.cy
+        let motion = moment.motion
+        // About thirty particles leave the sphere for the hand and come back after.
+        let handStride = max(2, particles.count / CreatureHandMetrics.particles)
+        var handPoints: [CGPoint] = []
+        if style == .hero, let hand = motion.hand, hand.reach > 0.001 {
+            handPoints = hand.points(count: (particles.count + handStride - 1) / handStride,
+                                     center: CGPoint(x: geo.cx, y: cy), radius: geo.radius)
+        }
+
+        // Last frame's buffers, written over (8.22.0): no new arrays each frame. One still shared
+        // with the start of a change is copied once, on its first write.
+        var parts = lastParts
+        var depth = lastDepth
+        lastParts = []
+        lastDepth = []
+        if parts.count != particles.count { parts = [CGPoint](repeating: .zero, count: particles.count) }
+        if depth.count != particles.count { depth = [Double](repeating: 0.5, count: particles.count) }
+        for n in particles.indices {
+            var (point, z) = target(particles[n], geo, t: t, mt: mt, cy: cy, level: level)
+            if blending, n < fromParts.count {
+                let e = Self.carry(mt - particles[n].delay * ParticleCreatureMetrics.stagger)
+                point = blend(fromParts[n], point, e)
+                z = fromDepth[n] + (z - fromDepth[n]) * e
+            }
+            if style == .hero && animated { point = displaced(point, geo, t: t) }
+            if !handPoints.isEmpty, particles[n].index % handStride == 0, let reach = motion.hand?.reach {
+                let k = particles[n].index / handStride
+                if k < handPoints.count {
+                    let e = smoothStep((reach - particles[n].delay * 0.35) / 0.65)
+                    point = blend(point, handPoints[k], e)
+                    z += (0.95 - z) * e
+                }
+            }
+            parts[n] = point
+            depth[n] = z
+        }
+
+        let tear = moment.tear.map { progress in
+            let eye = moment.face.left
             let r = geo.radius * CreatureFace.scale
-            tear = CGPoint(
-                x: shownFace.anchor.x + eye.x * r,
-                y: shownFace.anchor.y + (eye.y + eye.height / 2) * r + progress * r * 0.45
+            return CGPoint(
+                x: moment.face.anchor.x + eye.x * r,
+                y: moment.face.anchor.y + (eye.y + eye.height / 2) * r + progress * r * 0.45
             )
         }
 
         if blending && mt > ParticleCreatureMetrics.transition + ParticleCreatureMetrics.stagger + 0.3 { blending = false }
         lastParts = parts
         lastDepth = depth
-        lastPalette = palette
-        lastShell = shell
-        lastCore = core
 
-        draw(in: &context, geo: geo, style: style, t: t, cy: cy, palette: palette, shell: shell,
-             core: core, parts: parts, depth: depth, face: shownFace, tear: tear, motion: motion, onLight: onLight)
+        draw(in: &context, geo: geo, style: style, t: t, cy: cy, palette: moment.palette, shell: moment.shell,
+             core: moment.core, parts: parts, depth: depth, face: moment.face, tear: tear, motion: motion, onLight: onLight)
     }
 
     // MARK: Accessories
@@ -807,7 +1050,7 @@ final class ParticleCreatureEngine {
 
     /// The pieces to draw now: the one worn (with how far it is on, `nil` all the way) and the one
     /// leaving (with how far it has gone).
-    private func wardrobe(at t: Double) -> [(accessory: CreatureAccessory, on: Double?, off: Double?)] {
+    func wardrobe(at t: Double) -> [(accessory: CreatureAccessory, on: Double?, off: Double?)] {
         var pieces: [(accessory: CreatureAccessory, on: Double?, off: Double?)] = []
         if let shed {
             let off = (t - shedAt) / CreatureAccessoryMetrics.shed
@@ -824,7 +1067,7 @@ final class ParticleCreatureEngine {
     /// a light page), its solid parts stronger, dots of light along the outline. `on`: its dots
     /// gather from the sphere, then the outline and the fill come; `off`: they fade and the dots
     /// scatter.
-    private func drawAccessory(
+    func drawAccessory(
         _ accessory: CreatureAccessory,
         on: Double?,
         off: Double?,
@@ -832,17 +1075,19 @@ final class ParticleCreatureEngine {
         origin: CGPoint,
         unit: Double,
         sphere: CGPoint,
-        geo: Geometry,
+        geo: CreatureGeometry,
         face: CreatureFace,
         palette: [RGB],
         hero: Bool,
         strength: Double,
         t: Double,
-        onLight: Bool
+        onLight: Bool,
+        placed: ((CGPoint) -> CGPoint)? = nil
     ) {
         let drawing = CreatureAccessoryDrawing.of(accessory, face: face)
+        // On a body of glass each point goes where the body carries it.
         let place: ([CGPoint]) -> [CGPoint] = { points in
-            points.map { CGPoint(x: origin.x + $0.x * unit, y: origin.y + $0.y * unit) }
+            points.map { placed?($0) ?? CGPoint(x: origin.x + $0.x * unit, y: origin.y + $0.y * unit) }
         }
         func path(_ points: [CGPoint], closed: Bool) -> Path {
             var path = Path()
@@ -1034,7 +1279,7 @@ final class ParticleCreatureEngine {
             busyGaze = sums.gaze
             busyFlare = sums.solved
         case .connecting:
-            network.configure(particles: particles.count, compact: style == .compact)
+            network.configure(particles: swarmCount, compact: style == .compact)
             network.update(t: t)
             busyGaze = network.gaze
         case .writing:
@@ -1058,7 +1303,7 @@ final class ParticleCreatureEngine {
         p.index < globe.count ? globe[p.index] : SIMD3(p.ux, p.uy, p.uz)
     }
 
-    private func place(_ spot: CreatureSpot, _ geo: Geometry, cy: Double) -> (CGPoint, Double) {
+    private func place(_ spot: CreatureSpot, _ geo: CreatureGeometry, cy: Double) -> (CGPoint, Double) {
         (CGPoint(x: geo.cx + spot.x * geo.radius, y: cy + spot.y * geo.radius), spot.depth)
     }
 
@@ -1102,6 +1347,11 @@ final class ParticleCreatureEngine {
     private func effectivePose(at t: Double) -> CreaturePose {
         let base = CreaturePose(requested)
         if t < dizzyUntil { return .dizzy }
+        // A coin (vNext): its sign, then glad of it.
+        let sinceCoin = t - coinAt
+        if sinceCoin >= 0, sinceCoin < CreatureCoin.length, builtForHero {
+            return sinceCoin < CreatureCoin.sign ? .glyph : .happy
+        }
         let cheerable: [CreaturePose] = [.idle, .listening, .asleep, .sleepy, .sad, .worried]
         if t - pokeAt < 1.3 && cheerable.contains(base) { return .happy }
         // Dozing off after a quiet spell (4.11.0): sleepy, then asleep.
@@ -1130,7 +1380,7 @@ final class ParticleCreatureEngine {
         }
     }
 
-    private func centerY(_ geo: Geometry, t: Double, mt: Double) -> Double {
+    private func centerY(_ geo: CreatureGeometry, t: Double, mt: Double) -> Double {
         let r = geo.radius
         var cy = geo.restY
         switch pose {
@@ -1148,7 +1398,7 @@ final class ParticleCreatureEngine {
 
     /// Saccades: quick jumps between resting points, sometimes back to the centre. The finger
     /// wins when there is one.
-    private func gazeDirection(_ geo: Geometry, t: Double) -> (x: Double, y: Double) {
+    private func gazeDirection(_ geo: CreatureGeometry, t: Double) -> (x: Double, y: Double) {
         if let pointer {
             return (clampValue((pointer.x - geo.cx) / (geo.radius * 1.4), -1, 1),
                     clampValue((pointer.y - geo.restY) / (geo.radius * 1.4), -1, 1))
@@ -1178,7 +1428,7 @@ final class ParticleCreatureEngine {
     private static let ringSpin: [Double] = [1.6, -1.25, 1.0]
     private static let ringPrecession: [Double] = [0.55, 0.8, -0.45]
 
-    private func target(_ p: Particle, _ geo: Geometry, t: Double, mt: Double, cy: Double, level: Double?) -> (CGPoint, Double) {
+    private func target(_ p: Particle, _ geo: CreatureGeometry, t: Double, mt: Double, cy: Double, level: Double?) -> (CGPoint, Double) {
         let r0 = geo.radius
         let cx = geo.cx
         switch pose {
@@ -1296,7 +1546,7 @@ final class ParticleCreatureEngine {
         }
     }
 
-    private func sphere(_ p: Particle, _ geo: Geometry, t: Double, mt: Double, cy: Double, level: Double?) -> (CGPoint, Double) {
+    private func sphere(_ p: Particle, _ geo: CreatureGeometry, t: Double, mt: Double, cy: Double, level: Double?) -> (CGPoint, Double) {
         let r0 = geo.radius
         let spin: Double = switch pose {
         case .listening: 0.6
@@ -1366,7 +1616,7 @@ final class ParticleCreatureEngine {
     }
 
     /// The finger pushes particles aside; a tap scatters them and they spring back.
-    private func displaced(_ point: CGPoint, _ geo: Geometry, t: Double) -> CGPoint {
+    private func displaced(_ point: CGPoint, _ geo: CreatureGeometry, t: Double) -> CGPoint {
         var x = point.x
         var y = point.y
         if let pointer {
@@ -1405,7 +1655,7 @@ final class ParticleCreatureEngine {
     }
 
     /// Where the face sits: on the sphere, or over the coin.
-    private func faceAnchor(_ geo: Geometry, cy: Double) -> CGPoint {
+    private func faceAnchor(_ geo: CreatureGeometry, cy: Double) -> CGPoint {
         let r0 = geo.radius
         switch pose {
         case .glyph:
@@ -1417,7 +1667,7 @@ final class ParticleCreatureEngine {
 
     /// What time adds to a face: the gaze, blinks, a squint at the finger, the voice, the
     /// heartbeat, a little breathing.
-    private func living(_ face: CreatureFace, _ geo: Geometry, t: Double, gaze: (x: Double, y: Double), level: Double?) -> CreatureFace {
+    private func living(_ face: CreatureFace, _ geo: CreatureGeometry, t: Double, gaze: (x: Double, y: Double), level: Double?) -> CreatureFace {
         var face = face
         var lx = gaze.x
         var ly = gaze.y
@@ -1439,6 +1689,12 @@ final class ParticleCreatureEngine {
         default:
             break
         }
+        // On the coin as it falls (vNext).
+        if let glass, glass.coin.stage == .falling {
+            lx = 0
+            ly = -0.9
+        }
+        eyesAt = (lx, ly)
         // Looking aside turns the head: both eyes slide, the far one a little smaller.
         face.left.x += lx * 0.1
         face.right.x += lx * 0.1
@@ -1499,7 +1755,7 @@ final class ParticleCreatureEngine {
 
     private func draw(
         in context: inout GraphicsContext,
-        geo: Geometry,
+        geo: CreatureGeometry,
         style: ParticleCreature.Style,
         t: Double,
         cy: Double,
@@ -1789,7 +2045,7 @@ final class ParticleCreatureEngine {
     /// The hand of a wave or a point (4.10.0) once its particles have gathered: a soft fill and
     /// an outline of the mood's colours, light in the dark, ink on a light page. The particles
     /// themselves are drawn with the swarm, along the outline.
-    private func drawHand(
+    func drawHand(
         _ hand: CreatureHand,
         in context: GraphicsContext,
         center: CGPoint,
@@ -1867,7 +2123,7 @@ final class ParticleCreatureEngine {
     }
 
     /// The z's, hearts, sparkles and question mark beside the sphere: in ink on a light page.
-    private func drawExtras(in context: inout GraphicsContext, geo: Geometry, t: Double, cy: Double, onLight: Bool) {
+    func drawExtras(in context: inout GraphicsContext, geo: CreatureGeometry, t: Double, cy: Double, onLight: Bool) {
         let s = geo.scale
         let shellRadius = geo.radius * 1.2
         let cx = geo.cx
@@ -2219,7 +2475,7 @@ enum CreatureNetworkInk {
 
 // MARK: - Geometry
 
-private struct Geometry {
+struct CreatureGeometry {
     let width: Double
     let height: Double
     let radius: Double
@@ -2293,7 +2549,7 @@ enum CreaturePose: Equatable {
 
 /// The creature's own colours: four tones per pose for the swarm, and its extras. Its look is
 /// its identity, so these are fixed rather than taken from the accent.
-private enum CreaturePalette {
+enum CreaturePalette {
     typealias RGB = SIMD3<Double>
 
     static let idle: [RGB] = [[124, 108, 255], [64, 214, 255], [255, 112, 190], [176, 160, 255]]
@@ -2359,7 +2615,7 @@ private enum CreaturePalette {
 
 /// The points of a character for `.glyph`, sampled once from a 160 pt rendering, as offsets
 /// from the centre in units of its size.
-private enum GlyphSampler {
+enum GlyphSampler {
     static func points(for text: String) -> [CGPoint] {
         let side = 160
         let format = UIGraphicsImageRendererFormat()
