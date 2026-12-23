@@ -40,17 +40,24 @@
         // ember's flame: a small body and one tip that droops, no side tongues.
         float H = u.options.z;
         float low = unit((0.86 - H) * 4.0);
-        float droop = low * 0.10;
+        // Under a hat the tongue is pressed down (tone0.w) and keeps to the middle (tone1.w).
+        float under = u.tone0.w;
+        float loose = 1.0 - u.tone1.w;
+        w1 *= 0.4 + 0.6 * loose;
+        w2 *= 0.4 + 0.6 * loose;
+        w3 *= 0.4 + 0.6 * loose;
+        float droop = low * 0.10 * loose;
         float d4 = length(q + float3(0.0, 0.10 * low, 0.0)) - 0.80 + 0.10 * low - softness(q / max(r4, 0.0001)) * 0.8;
-        float grow = (H + 0.16 * low) * (1.0 + 0.06 * sin(T * 3.7) + clamp(u.shape.x, -0.3, 0.10) * 0.9);
-        d4 = join(d4, length(q - float3(w1.x - 0.05, 0.34 + 0.24 * H, w1.y)) - 0.50 + 0.20 * low, 0.30);
-        d4 = join(d4, length(q - float3(w2.x + 0.12 * H - 0.05 * low, 0.28 + 0.66 * grow, w2.y)) - 0.27 + 0.05 * low, 0.32);
-        d4 = join(d4, length(q - float3(w3.x + 0.07 * H + droop * 0.8, 0.32 + 0.88 * grow, w3.y)) - 0.13, 0.32);
-        d4 = join(d4, length(q - float3(w3.x * 1.3 - 0.06 * H + droop * 1.6, 0.32 + 1.08 * grow, w3.y)) - 0.035, 0.26);
+        float grow = (H + 0.16 * low) * (1.0 + 0.06 * sin(T * 3.7) + clamp(u.shape.x, -0.3, 0.10) * 0.9)
+            * (1.0 - 0.55 * under);
+        d4 = join(d4, length(q - float3(w1.x - 0.05 * loose, 0.34 + 0.24 * H, w1.y)) - 0.50 + 0.20 * low, 0.30);
+        d4 = join(d4, length(q - float3(w2.x + (0.12 * H - 0.05 * low) * loose, 0.28 + 0.66 * grow, w2.y)) - 0.27 + 0.05 * low, 0.32);
+        d4 = join(d4, length(q - float3(w3.x + 0.07 * H * loose + droop * 0.8, 0.32 + 0.88 * grow, w3.y)) - 0.13, 0.32);
+        d4 = join(d4, length(q - float3(w3.x * 1.3 - 0.06 * H * loose + droop * 1.6, 0.32 + 1.08 * grow, w3.y)) - 0.035, 0.26);
         // The side tongues: a tall one on the left, a low one on the right, each to a point.
         float f1 = 0.5 + 0.5 * sin(T * 3.1);
         float f2 = 0.5 + 0.5 * sin(T * 2.7 + 2.4);
-        float side = 1.0 - low;
+        float side = (1.0 - low) * (1.0 - 0.45 * under);
         d4 = join(d4, tongue(q, float3(-0.50 + 0.16 * low, 0.12, 0.10),
             float3(-0.60 - 0.05 * f1 + 0.24 * low, 0.12 + (0.74 + 0.14 * f1) * H * side, 0.10), -0.10,
             0.25 - 0.10 * low), 0.16);

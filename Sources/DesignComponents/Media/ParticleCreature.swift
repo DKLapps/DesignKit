@@ -340,13 +340,22 @@ public struct ParticleCreature: View {
         let isReady = CreatureGlassRenderer.shared?.bodies.ready.contains(kind) ?? false
         if let stage = glassStage(kind, size: size, time: time, runs: runs) {
             let side = stage.placement.side
+            let load = CreatureGlassLoad.shared.level
             ZStack {
                 CreatureGlassLayer(model: stage.model, frame: stage.number, isDark: colorScheme == .dark, isStrong: isStrong,
-                                   quality: .live(side: side, load: CreatureGlassLoad.shared.level))
+                                   quality: .live(side: side, load: load))
                     .frame(width: side, height: side)
                     .position(stage.placement.center)
                     .modifier(CreatureAvatarEdge(isOn: style == .compact))
                 overGlass(stage)
+                if !stage.wear.isEmpty {
+                    let room = side * CreatureWearMetrics.room
+                    CreatureGlassLayer(model: stage.model, frame: stage.number, isDark: colorScheme == .dark, isStrong: isStrong,
+                                       quality: CreatureGlassQuality(resolution: CreatureWearMetrics.resolution(load: load), rays: 1),
+                                       wear: stage.wear)
+                        .frame(width: room, height: room)
+                        .position(stage.placement.center)
+                }
             }
             // The first body of an app waits for its shaders a moment.
             .opacity(isReady ? 1 : 0)
@@ -371,6 +380,16 @@ public struct ParticleCreature: View {
                         .position(stage.placement.center)
                         .modifier(CreatureAvatarEdge(isOn: style == .compact))
                     overGlass(stage)
+                    let room = side * CreatureWearMetrics.room
+                    if !stage.wear.isEmpty, let worn = CreatureGlassRenderer.shared?.picture(
+                        stage.model, side: room, scale: displayScale, isDark: colorScheme == .dark, isStrong: isStrong,
+                        wear: stage.wear, key: glassPictureKey(kind, side: room, isWear: true)
+                    ) {
+                        Image(uiImage: worn)
+                            .resizable()
+                            .frame(width: room, height: room)
+                            .position(stage.placement.center)
+                    }
                 }
             } else {
                 canvas(time: nil)
@@ -389,12 +408,15 @@ public struct ParticleCreature: View {
     }
 
     /// What a still body's picture depends on.
-    private func glassPictureKey(_ kind: CreatureGlassKind, side: CGFloat) -> CreatureGlassRenderer.PictureKey {
+    private func glassPictureKey(_ kind: CreatureGlassKind, side: CGFloat, isWear: Bool = false) -> CreatureGlassRenderer.PictureKey {
         var shown: ParticleCreature.Mood = mood
         // The work in fiftieths: a picture for every percent would fill the memory.
         if case .working(let progress) = mood { shown = .working(progress: (progress * 50).rounded() / 50) }
         let frame = gestureFrame.map { "\($0.gesture) \($0.progress)" } ?? ""
-        return CreatureGlassRenderer.PictureKey([kind, shown, style, side, displayScale, colorScheme == .dark, isStrong, frame])
+        // A hat presses the flame down; the other bodies are the same under it.
+        let worn = isWear || kind == .spark ? accessory : nil
+        return CreatureGlassRenderer.PictureKey([kind, shown, style, side, displayScale, colorScheme == .dark, isStrong, frame, isWear,
+                                                 worn])
     }
 
     // MARK: Tilt
@@ -680,6 +702,8 @@ final class ParticleCreatureEngine {
     var glass: CreatureGlassModel?
     var glassTime: Double?
     var glassFrames = 0
+    /// How far on the thing being put on was a frame ago (CreatureGlassWear.swift).
+    var wearOn: Double?
     var glassPlacement: CreatureGlassPlacement?
     var touchLast: CGPoint?
     var touchStart = Date.distantPast
@@ -1112,7 +1136,7 @@ final class ParticleCreatureEngine {
     /// a light page), its solid parts stronger, dots of light along the outline. `on`: its dots
     /// gather from the sphere, then the outline and the fill come; `off`: they fade and the dots
     /// scatter.
-    func drawAccessory(
+    private func drawAccessory(
         _ accessory: CreatureAccessory,
         on: Double?,
         off: Double?,
@@ -1126,15 +1150,11 @@ final class ParticleCreatureEngine {
         hero: Bool,
         strength: Double,
         t: Double,
-        onLight: Bool,
-        placed: ((CGPoint) -> CGPoint)? = nil
+        onLight: Bool
     ) {
-        // On a body of glass it is solid (9.18.0): what is behind a hat does not show through it.
-        let isSolid = placed != nil
         let drawing = CreatureAccessoryDrawing.of(accessory, face: face)
-        // On a body of glass each point goes where the body carries it.
         let place: ([CGPoint]) -> [CGPoint] = { points in
-            points.map { placed?($0) ?? CGPoint(x: origin.x + $0.x * unit, y: origin.y + $0.y * unit) }
+            points.map { CGPoint(x: origin.x + $0.x * unit, y: origin.y + $0.y * unit) }
         }
         func path(_ points: [CGPoint], closed: Bool) -> Path {
             var path = Path()
@@ -1143,18 +1163,15 @@ final class ParticleCreatureEngine {
             return path
         }
         let lineTone = onLight ? deepen(palette[0], CreatureInk.depth) : whiten(palette[1], 0.35)
-        let clear = onLight ? deepen(palette[0], CreatureCore.depth) : palette[0]
-        let fillTone = isSolid ? cloth(palette, onLight: onLight) : clear
-        let solidTone = onLight ? deepen(palette[2], isSolid ? 0.1 : 0.3) : whiten(palette[2], 0.15)
+        let fillTone = onLight ? deepen(palette[0], CreatureCore.depth) : palette[0]
+        let solidTone = onLight ? deepen(palette[2], 0.3) : whiten(palette[2], 0.15)
         let formed = (on.map { smoothStep(($0 - 0.45) / 0.35) } ?? 1) * (off.map { 1 - smoothStep($0 / 0.35) } ?? 1) * strength
         let filled = (on.map { smoothStep(($0 - 0.6) / 0.4) } ?? 1) * (off.map { 1 - smoothStep($0 / 0.3) } ?? 1) * strength
         let lineWidth = hero ? max(1, 1.5 * geo.scale) : max(0.7, geo.radius / 22)
 
         var light = context
-        if !onLight, !isSolid { light.blendMode = .plusLighter }
-        // Glasses are clear on any body.
-        let isCloth = isSolid && accessory.isOnHead
-        if filled > 0.01, !isCloth {
+        if !onLight { light.blendMode = .plusLighter }
+        if filled > 0.01 {
             var fill = light
             fill.opacity = (onLight ? CreatureAccessoryMetrics.inkFill : CreatureAccessoryMetrics.lightFill) * filled
             for shape in drawing.shapes { fill.fill(path(shape, closed: true), with: .color(color(fillTone, 1))) }
@@ -1163,12 +1180,6 @@ final class ParticleCreatureEngine {
             var line = light
             line.opacity = (onLight ? CreatureGlow.inkRimPeak : CreatureGlow.rimPeak) * formed
             for shape in drawing.shapes {
-                if isCloth, filled > 0.01 {
-                    // Piece over piece: the band of a cap covers its dome's edge.
-                    var fill = context
-                    fill.opacity = CreatureAccessoryMetrics.clothFill * filled
-                    fill.fill(path(shape, closed: true), with: .color(color(fillTone, 1)))
-                }
                 line.stroke(path(shape, closed: true), with: .color(color(lineTone, 1)), lineWidth: lineWidth)
             }
             for stroke in drawing.lines {
@@ -1189,8 +1200,7 @@ final class ParticleCreatureEngine {
                     solid.stroke(path(piece, closed: true), with: .color(color(lineTone, 1)), lineWidth: lineWidth)
                 }
             } else {
-                let part = onLight ? CreatureAccessoryMetrics.inkSolid : CreatureAccessoryMetrics.lightSolid
-                solid.opacity = (isSolid ? CreatureAccessoryMetrics.clothFill : part) * filled
+                solid.opacity = (onLight ? CreatureAccessoryMetrics.inkSolid : CreatureAccessoryMetrics.lightSolid) * filled
                 for piece in drawing.solids { solid.fill(path(piece, closed: true), with: .color(color(solidTone, 1))) }
             }
             var mark = context
@@ -1233,8 +1243,7 @@ final class ParticleCreatureEngine {
                 point = CGPoint(x: spot.x + dx / d * push, y: spot.y + dy / d * push + off * off * geo.radius * 0.2)
                 alpha *= 1 - off
             }
-            // On cloth the stitches are faint once it is on.
-            dots.opacity = alpha * strength * (isCloth ? 1 - 0.65 * filled : 1)
+            dots.opacity = alpha * strength
             dots.fill(Path(ellipseIn: CGRect(x: point.x - size, y: point.y - size, width: size * 2, height: size * 2)),
                       with: .color(color(dotTone, 1)))
         }

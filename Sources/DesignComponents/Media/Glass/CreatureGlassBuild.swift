@@ -60,15 +60,22 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
         var avatarRoom: Double = 1
         /// The hero's middle under the picture's, a share of its height.
         var heroDrop: Double = 0
-        /// A hat: its size, and how far down it sits, against a hat on a ball; headphones go
-        /// round the widest part instead.
-        var hat = Fit()
-        var headphones = Fit()
+        /// Where what it wears sits (CreatureGlassWear.swift).
+        var wear = Fit()
     }
 
+    /// The body as a head: lengths in its radius, from its middle.
     struct Fit {
-        var size: Double = 1
-        var drop: Double = 0
+        /// The ball a cap is pulled over: how high its middle is, and its radius.
+        var cap: SIMD2<Float> = [0, 1]
+        /// The ball a crown or a paper cone stands on.
+        var top: SIMD2<Float> = [0, 1]
+        /// Half of its width at the ears, their height, how far its top is over them, the size of
+        /// the cups.
+        var ears: SIMD4<Float> = [0.99, 0.02, 0.98, 1]
+        /// How far it stands out of the face's ball in front and at the side.
+        var front: Float = 1
+        var side: Float = 1
     }
 
     var build: Build {
@@ -78,15 +85,17 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
         case .aquarium:
             return Build(stiffness: 240, damping: 13, softness: 0.5, floating: 0, particles: 200, top: 0.86,
                          faceLift: 0.12, faceSize: 0.92, avatarDrop: 0.025, avatarRoom: 1.02,
-                         hat: Fit(size: 1.02, drop: 0.06), headphones: Fit(size: 0.94, drop: 0.02))
+                         wear: Fit(cap: [-0.12, 1.06], top: [-0.13, 1.17], ears: [0.99, 0.02, 1.06, 1], front: 1.08, side: 1.08))
         case .slime:
             return Build(stiffness: 105, damping: 5.2, softness: 1.25, floating: 0, particles: 260, top: 0.50,
                          faceLift: -0.36, faceSize: 0.90, inkDepth: 0.80, avatarDrop: 0.11, avatarRoom: 1.12,
-                         heroDrop: 0.05, hat: Fit(size: 0.92, drop: 0.36), headphones: Fit(size: 0.92, drop: 0.36))
+                         heroDrop: 0.05,
+                         wear: Fit(cap: [-0.44, 1], top: [-0.44, 1], ears: [1, -0.34, 0.92, 0.95], front: 1.035, side: 1.10))
         case .spark:
             return Build(stiffness: 130, damping: 9, softness: 0.8, particles: 420, top: 1.30,
                          faceLift: -0.36, faceSize: 0.84, inkDepth: 0.82, avatarDrop: -0.03, avatarRoom: 1.06,
-                         heroDrop: -0.03, hat: Fit(size: 0.66, drop: -0.14), headphones: Fit(size: 0.86, drop: 0.18))
+                         heroDrop: -0.03,
+                         wear: Fit(cap: [-0.08, 0.72], top: [-0.08, 0.72], ears: [0.76, -0.28, 0.90, 0.8], front: 0.94, side: 0.94))
         }
     }
 

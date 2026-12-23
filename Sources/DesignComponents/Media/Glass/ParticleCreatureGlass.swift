@@ -4,13 +4,14 @@
 //
 //  `ParticleCreature` in a body of glass (9.18.0): what joins the character (ParticleCreatureEngine:
 //  the moods, the gaze, the gestures, the words) to the body (CreatureGlassModel). The body is
-//  drawn in Metal; over it, in one Canvas, its face, what it wears, a hand, the lines of a
-//  connection and the small things beside it (z's, hearts, sparkles, a question mark), each put
-//  where the body carries it as it turns, leans and squashes.
+//  drawn in Metal; over it, in one Canvas, its face, a hand, the lines of a connection and the
+//  small things beside it (z's, hearts, sparkles, a question mark), each put where the body carries
+//  it as it turns, leans and squashes; over that, in Metal again, what it wears.
 //
 
 import SwiftUI
 import DesignTokens
+import simd
 
 /// Where the picture of a body stands in the creature's square.
 struct CreatureGlassPlacement: Equatable {
@@ -88,6 +89,8 @@ struct CreatureGlassStage {
     var moment: ParticleCreatureEngine.Moment
     /// Counts the frames.
     var number: Int
+    /// What it wears, drawn over the body and the face (CreatureGlassWear.swift).
+    var wear: [CreatureWearUniforms] = []
 }
 
 extension ParticleCreatureEngine {
@@ -130,6 +133,8 @@ extension ParticleCreatureEngine {
         let isNew = glassTime == nil
         let before = model.input
         let new = input(for: moment, level: level)
+        let pieces = wardrobe(at: moment.t)
+        model.press = Self.press(of: pieces)
         model.follow(new, runs: runs)
         let changed = before.pose != new.pose || before.work != new.work || model.pose != new.pose
         if isStill || isNew || (!runs && changed) {
@@ -141,7 +146,48 @@ extension ParticleCreatureEngine {
         let placement = CreatureGlassPlacement(geo: moment.geo, style: style, build: build)
         glassPlacement = placement
         glassFrames += 1
-        return CreatureGlassStage(model: model, placement: placement, size: size, moment: moment, number: glassFrames)
+        return CreatureGlassStage(model: model, placement: placement, size: size, moment: moment, number: glassFrames,
+                                  wear: wear(pieces, on: model, at: moment, side: placement.side))
+    }
+
+    private func wear(_ pieces: [(accessory: CreatureAccessory, on: Double?, off: Double?)], on model: CreatureGlassModel,
+                      at moment: Moment, side: CGFloat) -> [CreatureWearUniforms] {
+        guard !pieces.isEmpty else { return [] }
+        // It meets the body: the body feels it.
+        let on = pieces.compactMap { $0.on }.first
+        if let on, let before = wearOn, before < Double(CreatureWearMetrics.landing), on >= Double(CreatureWearMetrics.landing) {
+            model.catchHat()
+        }
+        wearOn = on
+        let shift = Self.faceShift(moment)
+        let grow = CreatureGlassMetrics.faceGrowth(min(moment.geo.width, moment.geo.height), style: moment.style)
+        let face = moment.face
+        // The frames are as wide in every mood; the eyes move in them.
+        let eyes = SIMD2((face.left.x + face.right.x) / 2 * grow + shift.x, (face.left.y + face.right.y) / 2 * grow + shift.y)
+        let bold = CreatureWearMetrics.bold(side)
+        return pieces.map {
+            model.wear($0.accessory, on: $0.on, off: $0.off, eyes: eyes, apart: CreatureFace().right.x * grow, bold: bold)
+        }
+    }
+
+    /// What a hat does to the flame, as far as it is on.
+    private static func press(of pieces: [(accessory: CreatureAccessory, on: Double?, off: Double?)]) -> SIMD2<Float> {
+        var press = SIMD2<Float>.zero
+        for piece in pieces {
+            var share: Float = 1
+            if let on = piece.on { share = GlassMath.smooth(Float(on) / CreatureWearMetrics.landing) }
+            if let off = piece.off { share = 1 - GlassMath.smooth(Float(off)) }
+            press = simd_max(press, piece.accessory.flamePress * share)
+        }
+        return press
+    }
+
+    /// The engine's face is round an anchor in the view; how far that is from the middle of the
+    /// face, in the face's units.
+    private static func faceShift(_ moment: Moment) -> (x: Double, y: Double) {
+        let geo = moment.geo
+        let unit = geo.radius * CreatureFace.scale
+        return ((moment.face.anchor.x - geo.cx) / unit, (moment.face.anchor.y - moment.cy + geo.radius * 0.04) / unit)
     }
 
     private func input(for moment: Moment, level: Double?) -> CreatureGlassInput {
@@ -232,39 +278,18 @@ extension ParticleCreatureEngine {
             drawHandDots(hand, in: body, center: middle, radius: radius / 1.2, tone: palette[1], onLight: onLight)
         }
 
-        let pieces = wardrobe(at: moment.t)
-        // The avatar's hat is a little smaller, its brim still on the top of the head.
-        let small = hero ? 1 : CreatureAccessoryMetrics.compactHat
-        let brim = CreatureAccessoryMetrics.brim * (1 - small)
-        let sway = model.crownSway
-        for piece in pieces where piece.accessory.isOnHead {
-            let fit = piece.accessory == .headphones ? build.headphones : build.hat
-            let aside: Double = piece.accessory == .headphones ? 0 : sway
-            drawAccessory(
-                piece.accessory, on: piece.on, off: piece.off, in: body, origin: .zero, unit: radius * fit.size * small,
-                sphere: model.silhouette(0, 0, side: side), geo: geo, face: moment.face, palette: palette, hero: hero,
-                strength: 1, t: moment.t, onLight: onLight
-            ) { p in
-                let x = Double(p.x) * small * fit.size
-                let y = (Double(p.y) * small - brim) * fit.size
-                return model.silhouette(x + aside, y + fit.drop, side: side)
-            }
-        }
-
         // The engine's face is round an anchor in the view; the body's is on its own front.
-        let unit = geo.radius * CreatureFace.scale
-        let shiftX = (moment.face.anchor.x - geo.cx) / unit
-        let shiftY = (moment.face.anchor.y - moment.cy + geo.radius * 0.04) / unit
+        let shift = Self.faceShift(moment)
         let grow = CreatureGlassMetrics.faceGrowth(min(stage.size.width, stage.size.height), style: moment.style)
-        let spot: CreatureFaceRenderer.Placing = { x, y in model.spot(x + shiftX, y + shiftY, side: side) }
+        let spot: CreatureFaceRenderer.Placing = { x, y in model.spot(x + shift.x, y + shift.y, side: side) }
         let isStrong = moment.ink == .increased
         let faceDepth = isStrong ? CreatureGlassMetrics.strongFace : CreatureInk.faceDepth
         let ink = build.inkDepth ?? (onLight ? faceDepth : 0)
         // Dark glasses and a mask cover the eyes: nothing of them looks out round the edge.
         var covered = 0.0
-        for piece in pieces where hero && (piece.accessory == .sunglasses || piece.accessory == .sleepMask) {
+        for piece in wardrobe(at: moment.t) where piece.accessory.coversEyes {
             var share = 1.0
-            if let on = piece.on { share *= CreatureBusyMath.smooth((on - 0.6) / 0.4) }
+            if let on = piece.on { share *= CreatureBusyMath.smooth((on - 0.4) / 0.2) }
             if let off = piece.off { share *= 1 - CreatureBusyMath.smooth(off / 0.3) }
             covered = max(covered, share)
         }
@@ -279,18 +304,6 @@ extension ParticleCreatureEngine {
         }
 
         guard hero else { return }
-        // Glasses and masks on the eyes: gone when the face is turned away.
-        for piece in pieces where !piece.accessory.isOnHead {
-            var front = body
-            front.opacity = spot(0, 0).opacity
-            drawAccessory(
-                piece.accessory, on: piece.on, off: piece.off, in: front, origin: .zero,
-                unit: radius * Double(build.faceSize) / 1.2 * CreatureFace.scale,
-                sphere: model.silhouette(0, 0, side: side), geo: geo, face: moment.face, palette: palette, hero: hero,
-                strength: 1, t: moment.t, onLight: onLight
-            ) { p in spot(p.x, p.y).point }
-        }
-
         let middle = model.silhouette(0, 0, side: side)
         if pose != .answering || model.kind == .drop || model.kind == .aquarium {
             drawExtras(in: &context, geo: geo, t: moment.t, cy: origin.y + middle.y, onLight: onLight,
