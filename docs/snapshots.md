@@ -63,7 +63,7 @@ Not covered on purpose:
   the host app's currency converter answers, and in a snapshot run it had not answered when the
   picture was taken (October 2026), so a `ConvertedAmount` snapshot showed an empty line;
 - containers whose look is the system's (`EditSheetContainer` is a `Form` in a navigation bar)
-  or that fill the screen (`OnboardingPageContainer`, `OnboardingPager`, and
+  or that fill the screen (`OnboardingPager`, and
   `NotificationPermissionPrompt`, which is `PromptSheet` with Tenra's wording);
 - `HeroBarPair`'s tooltip: it shows on a tap, and the selection is the view's own state (the
   `Tooltip` itself is covered);
