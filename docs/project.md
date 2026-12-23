@@ -12,7 +12,8 @@ links:
 
 The SwiftUI design system shared by Tenra, Dalada and Platina: tokens, components, a Gallery app
 that shows every component, and the tooling the apps run (lint, migrations, the agent block). One
-package, no app logic. Its consumers and how each depends on it: [CLAUDE.md](../CLAUDE.md).
+package, no app logic. Its consumers and how each depends on it:
+[domains/consumers.md](domains/consumers.md).
 
 Now: 9.x, the wow plan released (9.5.0 to 9.8.0: a hero value chart, the unlock medal, zoom
 transitions, stories, a trophy shelf, a card stack, an elevation profile, a voice mode, a hero
