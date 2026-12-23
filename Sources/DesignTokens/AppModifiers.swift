@@ -99,10 +99,10 @@ private struct CardSurface: ViewModifier {
             .clipShape(.rect(cornerRadius: radius))
             .background {
                 if isFrosted || (surface == .frosted && depth == 0) {
-                    // Frosted (8.28.0, `.heroFoot()`): what lies behind, blurred, under the card's
-                    // grey made translucent.
+                    // Frosted (8.28.0, `.heroFoot()`; 9.16.0, `SurfaceStyle.frosted`): what lies
+                    // behind, blurred, under the card's grey made translucent.
                     Color.clear
-                        .background(AppColors.Background.card.opacity(CardFrost.tint), in: .rect(cornerRadius: radius))
+                        .background(isFrosted ? CardFrost.heroFoot : CardFrost.surface, in: .rect(cornerRadius: radius))
                         .background(.ultraThinMaterial, in: .rect(cornerRadius: radius))
                 } else {
                     switch surface {

@@ -165,6 +165,30 @@ extension ComponentSnapshots {
             }
         }
 
+        /// `SurfaceStyle.frosted` (9.16.0) over a gradient: the colours show through the card,
+        /// blurred, and its text still reads; the containers in it follow `.fill`.
+        @Test func frostedOnGradient() async {
+            await assertComponentSnapshot(
+                HStack(spacing: AppSpacing.md) {
+                    Icon(source: .sfSymbol("cart.fill"), size: AppIconSize.Tile.sm)
+                    VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                        Text(verbatim: "Groceries").font(AppTypography.h4)
+                            .foregroundStyle(AppColors.Text.primary)
+                        Text(verbatim: "12 purchases this month").font(AppTypography.bodySmall)
+                            .foregroundStyle(AppColors.Text.secondary)
+                        LinearProgressBar(value: 0.6, animatesOnAppear: false)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cardContentPadding()
+                .cardStyle()
+                .surfaceStyle(.frosted)
+                .padding(AppSpacing.lg)
+                .background(LinearGradient(colors: [.orange.opacity(0.35), .pink.opacity(0.35), .blue.opacity(0.35)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing))
+            )
+        }
+
         /// `.readableWidth()` and `AppLayout.cardColumns()` (8.13.0), drawn small: the window
         /// must fit the phone's screen, so a 240 pt column stands for the 720 pt one in a 360 pt
         /// "screen" (the whole width at a large text size, where the column grows), and 150 pt

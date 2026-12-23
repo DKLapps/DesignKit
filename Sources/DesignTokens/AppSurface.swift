@@ -20,16 +20,16 @@ import SwiftUI
 public enum SurfaceStyle: Hashable, Sendable {
     /// Liquid Glass (the default): Tenra's look.
     case glass
-    /// An opaque grey, `AppColors.Background.card` (`#F2F2F7` on the white page, `#1C1C1E` on
-    /// black, a step lighter in a dark sheet), with no glass. The containers inside it (an icon's
-    /// plate, a track, a skeleton) turn translucent so they still read on the grey:
-    /// `AppColors.Background.container` / `.containerStrong`. Platina's and Dalada's look. (Named
-    /// `.solid` from 9.0.0, so "fill" means one thing.)
+    /// A light translucent grey (`FillLayer`: `#F4F4F5` on the white page, `#18181A` on black, a
+    /// step further from what it lies on in a sheet or in another card), with no glass. The
+    /// containers inside it (an icon's plate, a track, a skeleton) are translucent too, so they
+    /// still read on the grey: `AppColors.Background.container` / `.containerStrong`. The look of
+    /// Tenra, Platina and Dalada. (Named `.solid` from 9.0.0, so "fill" means one thing.)
     case fill
-    /// Frosted (9.16.0): the grey of `.fill` made translucent over a blur of what lies behind the
-    /// card, the look `.heroFoot()` gives its card. On the plain page it reads as `.fill`; over a
-    /// picture, a gradient or an aurora the colours show through, softened. Everything inside
-    /// the card follows `.fill` (translucent containers, grey knockouts).
+    /// Frosted (9.16.0): the card's grey made translucent over a blur of what lies behind the
+    /// card, as `.heroFoot()`'s card and thinner (`CardFrost`). On the plain page it reads as
+    /// `.fill`; over a picture, a gradient or an aurora the colours show through, softened.
+    /// Everything inside the card follows `.fill` (translucent containers, grey knockouts).
     case frosted
 }
 
@@ -102,12 +102,13 @@ extension EnvironmentValues {
 
 /// The card of `SurfaceStyle.fill` (9.16.0): a translucent layer, darker than what it lies on in
 /// light and lighter in dark, so every level reads on the one under it: a card on the page, a
-/// card in a card, a card in a sheet. On the white page it reads `#F1F1F2`, on black `#1C1C1F`.
+/// card in a card, a card in a sheet. On the white page it reads `#F4F4F5`, on black `#18181A`
+/// (vNext, a step lighter: 8% and 20%, where they were 10% and 24%).
 package enum FillLayer {
     package static let uiColor = UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 118 / 255, green: 118 / 255, blue: 128 / 255, alpha: 0.24)
-            : UIColor(red: 116 / 255, green: 116 / 255, blue: 128 / 255, alpha: 0.1)
+            ? UIColor(red: 118 / 255, green: 118 / 255, blue: 128 / 255, alpha: 0.2)
+            : UIColor(red: 116 / 255, green: 116 / 255, blue: 128 / 255, alpha: 0.08)
     }
     package static let color = Color(uiColor)
 
@@ -128,13 +129,23 @@ package enum FillLayer {
     }
 }
 
-/// A frosted card (8.28.0, `.heroFoot()`): the hero's last card, across the foot of a picture
-/// hero, half on the picture and half on the page.
+/// A frosted card: the card's grey (`AppColors.Background.card`), translucent over a blur of what
+/// lies behind it.
 package enum CardFrost {
-    /// The card's grey (`AppColors.Background.card`) at this opacity over a blur of what lies
-    /// behind it: the picture shows through, and secondary text on it keeps 4.5:1 where the card
-    /// lies on the white page (at 60% it was 4.1:1 there).
-    package static let tint: Double = 0.7
+    /// The grey of a `SurfaceStyle.frosted` card (vNext, 70% before): 40% in light, 50% in dark.
+    /// Less in light, where the blur itself is close to white and lets less colour through; more
+    /// in dark, where a thinner card turns a mid grey over a white photo. Text on it reads as on
+    /// `.fill` over a gradient of the page's own brightness; over a photo against the theme (a
+    /// night photo in light, snow in dark) small grey text drops to 2.1:1 and 2.8:1.
+    package static let surface = Color(UIColor { traits in
+        UIColor.secondarySystemBackground.resolvedColor(with: traits)
+            .withAlphaComponent(traits.userInterfaceStyle == .dark ? 0.5 : 0.4)
+    })
+    /// The grey of `.heroFoot()`'s card (8.28.0), across the foot of a picture hero, half on the
+    /// picture and half on the page. Denser than `surface`: it is a dark card in light mode too,
+    /// and its lower half lies on the white page, where a thinner one turns a mid grey that
+    /// white text does not read on.
+    package static let heroFoot = AppColors.Background.card.opacity(0.7)
 }
 
 package extension View {
