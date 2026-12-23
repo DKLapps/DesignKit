@@ -136,6 +136,11 @@ The Gallery's Platina preset shows it (8.21.0). Its pull to refresh is `.dsRefre
 
 ## Ten (ParticleCreature) in Tenra
 
+vNext gives the character bodies: Tenra's Ten is `.drop`, Platina's Plati `.slime`
+([decision](decisions/2026-12-23-creature-bodies.md)). For an app to add: the coin
+(`.creatureGesture(.coin("₸"), trigger:)`) when an income or a saving is recorded; the aquarium
+and the flame as skins a person opens.
+
 Since Tenra#79 Tenra's code uses all of the creature: both styles, `CreatureGlyph` (tab, toolbar,
 menu), every accessory, `.creatureAmbience`, touches, every mood, every emotion of its speech and
 every gesture. Where the 5.3.0 additions went:

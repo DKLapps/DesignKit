@@ -1,10 +1,10 @@
 ---
-status: in-progress
+status: done
 type: research
 priority: 2
 size: l
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 branch: claude/project-thread-61linf
 plan: plans/2026-12-22-glass-ten-probe.md
 ---
@@ -22,5 +22,5 @@ Done when:
   and for today's Ten;
 - the owner has decided whether it becomes a component, written in the plan.
 
-Notes: an experiment only, nothing of it is in the package. The shader is compiled on the device
-from its source (Gallery/Gallery/Experiments/DropShader.swift).
+Notes: an experiment only, nothing of it is in the package. The numbers from
+the phone and what came of them are in the plan.

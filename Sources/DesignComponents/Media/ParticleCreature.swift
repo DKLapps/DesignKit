@@ -2,7 +2,12 @@
 //  ParticleCreature.swift
 //  DesignKit
 //
-//  A character made of light (4.6.0): a swarm of particles in the shape of a sphere, its outline
+//  A character with one face and many bodies. Since vNext its body is the app's choice
+//  (`DesignKitTheme.creature`): a drop of glass, a slime, an aquarium or a flame, drawn in Metal
+//  (Glass/), with the moods, the gaze, the gestures, the words and the clothes of this file's
+//  engine; or the sphere of particles below, which is also what is drawn where Metal cannot.
+//
+//  The sphere, a character made of light (4.6.0): a swarm of particles in the shape of a sphere, its outline
 //  a thin rim of light with a glow round it (4.7.0; a dark glass sphere held it before), a soft
 //  core of its colours inside that breathes with it (4.9.1), and a face in the manner of a
 //  desk robot's screen: two glowing eyes drawn as solid shapes (a rounded lens
@@ -45,7 +50,9 @@ import UIKit
 import DesignTokens
 import DesignSupport
 
-/// A creature made of a swarm of light in the shape of a sphere, with a glowing face and moods.
+/// The assistant's character: a face with moods in a body of glass, jelly, water or fire, or in a
+/// sphere of particles; the app chooses (`DesignKitTheme.creature`, vNext; a drop of glass by
+/// default).
 ///
 /// ```swift
 /// ParticleCreature(mood: isThinking ? .thinking : .idle)          // hero
@@ -53,6 +60,7 @@ import DesignSupport
 /// ParticleCreature(mood: .happy, style: .compact)                 // avatar, tab icon
 ///     .frame(width: 40, height: 40)
 /// ParticleCreature(mood: .listening, level: voice.level, isInteractive: true)
+/// ParticleCreature(mood: .happy).creatureBody(.slime)               // another body here (vNext)
 /// ParticleCreature(mood: .happy, speech: CreatureSpeech("Hi!"))      // says a line (4.10.0)
 ///     .creatureGesture(.wave, trigger: greetedAt)                   // and waves
 ///     .creatureAmbience(CreatureAmbience(dozesAfter: 40))           // a life of its own (4.11.0)

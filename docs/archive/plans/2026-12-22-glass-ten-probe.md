@@ -1,8 +1,8 @@
 ---
-status: approved
+status: done
 kind: design
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 approved: 2026-12-22
 tasks: [2026-12-22-glass-ten-probe]
 ---
@@ -67,7 +67,9 @@ If it goes: a component with a skin (`ParticleCreature`'s moods and API, the dro
 the shader in `Shaders/`, the original face, and the sizes of the app as still pictures. The skins
 that pass follow it, the Aquarium first.
 
-## Open questions
+## What came of it
 
-- The owner's numbers and impression from the phone, for each body.
-- How the Aquarium goes with a savings goal, and what it shows without one.
+The owner's phone, 2026-12-23, the Drop in light: 60 frames a second, the GPU 2.7 ms a frame, heat
+Normal, the processor 65 % of a core. Go: the bodies are `ParticleCreature`'s
+([decision](../../decisions/2026-12-23-creature-bodies.md)). The processor's share was the face, redrawn
+by CoreGraphics at 3x sixty times a second; the component draws it on the GPU and rests at 30.
