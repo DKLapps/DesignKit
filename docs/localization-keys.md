@@ -193,6 +193,7 @@ text, not keys. A new key goes there as well.
 | `rating.bar` | RatingSummary (VoiceOver on a bar, 4.1.0; format: star, count) | `Rating %1$lld: %2$lld reviews` |
 | `rating.pick %lld %lld` | RatingPicker (VoiceOver: "4 out of 5") | — |
 | `rating.value %@ %lld` | Rating (VoiceOver: "Rated 4.3 out of 5") | — |
+| `receipt.total` | ReceiptCard (the total's label, vNext) | `Total` |
 | `search.fill` | `.dsSearchSuggestions` (↖ on a line, VoiceOver action, 3.5.0) | `Edit in search field` |
 | `search.recent` | `.dsSearchSuggestions` (section title) | `Recent` |
 | `search.recent.clear` | `.dsSearchSuggestions` (clears the recent queries) | `Clear` |
@@ -215,6 +216,14 @@ text, not keys. A new key goes there as well.
 | `spendPace.overLimit` | SpendPaceChart (the footer and VoiceOver, over the limit, 9.17.0) | `Over the limit` |
 | `spendPace.perDay` | SpendPaceChart (after the amount left for each day, 9.17.0) | `a day` |
 | `spendPace.tooFast` | SpendPaceChart (VoiceOver, faster than the even pace, 9.17.0) | `Spending too fast` |
+| `split.amount` | SplitEditor (the mode of shares set by hand, vNext) | `By amount` |
+| `split.done` | SplitEditor (VoiceOver, the tick when the shares add up, vNext) | `All shared` |
+| `split.equal` | SplitEditor (the mode of equal shares, vNext) | `Equally` |
+| `split.left` | SplitEditor (before what is left to assign, vNext) | `Left` |
+| `split.less` | SplitEditor (VoiceOver, the − button, vNext) | `Less` |
+| `split.mode` | SplitEditor (VoiceOver, the mode switch, vNext) | `Split` |
+| `split.more` | SplitEditor (VoiceOver, the + button, vNext) | `More` |
+| `split.over` | SplitEditor (before how much the shares go over, vNext) | `Over by` |
 | `status.active` | StatusIndicatorBadge | — |
 | `status.archived` | StatusIndicatorBadge | — |
 | `status.paused` | StatusIndicatorBadge | — |
@@ -233,9 +242,15 @@ text, not keys. A new key goes there as well.
 | `timeFilter.customPeriod` | DateRangePickerSheet (default `title`) | `Custom period` |
 | `timeFilter.from` | DateRangePickerSheet (default `fromTitle`) | `From` |
 | `timeFilter.to` | DateRangePickerSheet (default `toTitle`) | `To` |
+| `transfer.all` | QuickAmountChips (the chip of the whole balance, vNext) | `All` |
+| `transfer.swap` | TransferRoute (VoiceOver, the swap button, vNext) | `Swap accounts` |
 | `trophyShelf.locked` | TrophyShelf (VoiceOver's word for a medal not earned yet, default `lockedLabel`, 9.6.0) | `Locked` |
 | `trophyShelf.new` | TrophyShelf (the mark on a new medal, default `newLabel`, 9.6.0) | `New` |
 | `typing.indicator` | TypingIndicator (VoiceOver; `accessibilityLabel` replaces it) | `Typing` |
+| `upcoming.hasPayments` | UpcomingPayments (VoiceOver, a day of the week with payments, vNext) | `Payments due` |
+| `upcoming.paid` | UpcomingPayments (VoiceOver, a paid payment, vNext) | `Paid` |
+| `upcoming.today` | UpcomingPayments (today's date, vNext) | `Today` |
+| `upcoming.tomorrow` | UpcomingPayments (tomorrow's date, vNext) | `Tomorrow` |
 | `voiceConversation.listening` | VoiceConversation (the phase's name while the person speaks, 9.7.0) | `Listening` |
 | `voiceConversation.speaking` | VoiceConversation (the phase's name while the assistant answers, 9.7.0) | `Speaking` |
 | `voiceConversation.thinking` | VoiceConversation (the phase's name while it works out what was said, 9.7.0) | `Thinking` |
