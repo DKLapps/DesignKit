@@ -239,13 +239,15 @@ extension ParticleCreatureEngine {
         let sway = model.crownSway
         for piece in pieces where piece.accessory.isOnHead {
             let fit = piece.accessory == .headphones ? build.headphones : build.hat
-            let aside = piece.accessory == .headphones ? 0 : sway
+            let aside: Double = piece.accessory == .headphones ? 0 : sway
             drawAccessory(
                 piece.accessory, on: piece.on, off: piece.off, in: body, origin: .zero, unit: radius * fit.size * small,
                 sphere: model.silhouette(0, 0, side: side), geo: geo, face: moment.face, palette: palette, hero: hero,
                 strength: 1, t: moment.t, onLight: onLight
             ) { p in
-                model.silhouette(p.x * small * fit.size + aside, (p.y * small - brim) * fit.size + fit.drop, side: side)
+                let x = Double(p.x) * small * fit.size
+                let y = (Double(p.y) * small - brim) * fit.size
+                return model.silhouette(x + aside, y + fit.drop, side: side)
             }
         }
 
@@ -259,12 +261,13 @@ extension ParticleCreatureEngine {
         let faceDepth = isStrong ? CreatureGlassMetrics.strongFace : CreatureInk.faceDepth
         let ink = build.inkDepth ?? (onLight ? faceDepth : 0)
         // Dark glasses and a mask cover the eyes: nothing of them looks out round the edge.
-        let covered = !hero ? 0 : pieces.filter { $0.accessory == .sunglasses || $0.accessory == .sleepMask }
-            .map { piece in
-                let on = piece.on.map { CreatureBusyMath.smooth(($0 - 0.6) / 0.4) } ?? 1
-                let off = piece.off.map { 1 - CreatureBusyMath.smooth($0 / 0.3) } ?? 1
-                return on * off
-            }.max() ?? 0
+        var covered = 0.0
+        for piece in pieces where hero && (piece.accessory == .sunglasses || piece.accessory == .sleepMask) {
+            var share = 1.0
+            if let on = piece.on { share *= CreatureBusyMath.smooth((on - 0.6) / 0.4) }
+            if let off = piece.off { share *= 1 - CreatureBusyMath.smooth(off / 0.3) }
+            covered = max(covered, share)
+        }
         CreatureFaceRenderer.draw(moment.face, in: body, radius: radius * Double(build.faceSize) / 1.2, hero: hero,
                                   time: moment.t, ink: ink, grow: grow, eyes: 1 - covered, spot: spot)
         if let tear = moment.tear {

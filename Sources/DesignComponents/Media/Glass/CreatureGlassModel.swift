@@ -840,7 +840,9 @@ final class CreatureGlassModel {
             let all = Self.largeTenge((bits.count + 2) / 3)
             sign = (0..<(bits.count + 2) / 3).map { all[$0 % all.count] }
         } else {
-            let all = GlyphSampler.points(for: text).map { SIMD2(Float($0.x) * 1.09, -Float($0.y) * 1.25 - 0.06) }
+            let all: [SIMD2<Float>] = GlyphSampler.points(for: text).map { q in
+                SIMD2<Float>(Float(q.x) * 1.09, Float(q.y) * -1.25 - 0.06)
+            }
             let spread = Self.spread(all, over: (bits.count + 2) / 3)
             sign = (0..<(bits.count + 2) / 3).map { spread[$0 % spread.count] }
         }
