@@ -189,7 +189,8 @@ public struct QuickAmountChips: View {
     }
 
     public var body: some View {
-        FlowLayout(spacing: AppSpacing.sm) {
+        // Three amounts and "All" fit one line of a phone; more, or larger text, wraps.
+        FlowLayout(spacing: AppSpacing.xs) {
             ForEach(amounts, id: \.self) { amount in
                 chip(amount: amount, isEnabled: maximum.map { amount <= $0 } ?? true) {
                     FormattedAmountText(amount: amount, currency: currency, fontSize: AppTypography.bodySmall,

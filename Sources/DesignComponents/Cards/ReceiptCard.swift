@@ -171,7 +171,8 @@ public struct ReceiptShape: Shape {
 private struct ReceiptRule: View {
     var body: some View {
         Line()
-            .stroke(AppColors.Border.opaque, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            // A text grey: the separator's merges with the slip in dark.
+            .stroke(AppColors.Text.tertiary, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
             .frame(height: 1)
             .accessibilityHidden(true)
     }

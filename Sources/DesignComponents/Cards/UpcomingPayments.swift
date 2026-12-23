@@ -117,6 +117,8 @@ public struct UpcomingPayments: View {
                 .accessibilityValue(busy.contains(date) ? Self.hasPaymentsText : "")
             }
         }
+        // Seven days share the width; larger text is in the list below, which names every day.
+        .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
     // MARK: Days
@@ -169,12 +171,12 @@ public struct UpcomingPayments: View {
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(payment.title)
                     .font(AppTypography.body)
-                    .lineLimit(1)
+                    .lineLimit(2)
                 if let caption = payment.caption {
                     Text(caption)
                         .font(AppTypography.caption)
                         .foregroundStyle(AppColors.Text.secondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
                 }
             }
             Spacer(minLength: AppSpacing.sm)
@@ -184,6 +186,8 @@ public struct UpcomingPayments: View {
             FormattedAmountText(amount: payment.amount, currency: payment.currency,
                                 fontSize: AppTypography.bodyEmphasis,
                                 color: payment.isPaid ? AppColors.Text.secondary : AppColors.Text.primary)
+                // The amount is never cut: a long name wraps instead.
+                .layoutPriority(1)
         }
         .opacity(payment.isPaid ? UpcomingPaymentsMetrics.paidOpacity : 1)
         .contentShape(Rectangle())

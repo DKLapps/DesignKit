@@ -161,16 +161,18 @@ public struct SplitEditor: View {
         let person = participant.wrappedValue
         return HStack(spacing: AppSpacing.md) {
             Avatar(name: person.name, size: AppIconSize.xxl)
+                // The circle keeps its size, so its letters do too.
+                .dynamicTypeSize(...DynamicTypeSize.large)
                 .opacity(person.isIncluded ? 1 : SplitEditorMetrics.excludedOpacity)
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(person.name)
                     .font(AppTypography.body)
-                    .lineLimit(1)
+                    .lineLimit(2)
                 if let caption = person.caption {
                     Text(caption)
                         .font(AppTypography.caption)
                         .foregroundStyle(AppColors.Text.secondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
                 }
             }
             .opacity(person.isIncluded ? 1 : SplitEditorMetrics.excludedOpacity)
