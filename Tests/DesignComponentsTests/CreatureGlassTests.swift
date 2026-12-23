@@ -12,6 +12,7 @@ import Testing
 import Foundation
 import Metal
 import SwiftUI
+import simd
 @testable import DesignComponents
 
 private let square = CGSize(width: 240, height: 240)
@@ -32,6 +33,7 @@ struct CreatureGlassTests {
         var style = ParticleCreature.Style.hero
         var mood = ParticleCreature.Mood.idle
         var ambience = CreatureAmbience.still
+        var accessory: CreatureAccessory?
         var time = 0.0
         private(set) var stage: CreatureGlassStage?
 
@@ -47,7 +49,7 @@ struct CreatureGlassTests {
             stage = engine.glassStage(
                 kind: kind, size: style == .hero ? square : CGSize(width: 40, height: 40), mood: mood, style: style, level: nil,
                 time: still ? nil : start + time, runs: true, onLight: true, still: nil, isRTL: false,
-                ambience: ambience, accessory: nil
+                ambience: ambience, accessory: accessory
             )
         }
 
@@ -325,7 +327,145 @@ struct CreatureGlassTests {
         }
     }
 
+    // MARK: What it wears
+
+    private static func isFine(_ wear: CreatureWearUniforms) -> Bool {
+        let all = [wear.what, wear.head, wear.ears, wear.eyes, wear.face, wear.sway, wear.bound]
+        guard all.allSatisfy({ $0.x.isFinite && $0.y.isFinite && $0.z.isFinite && $0.w.isFinite }) else { return false }
+        return wear.bound.w > 0.3 && wear.bound.w < 3.5 && abs(wear.eyes.x) < 1 && abs(wear.eyes.z) < 1 && abs(wear.sway.z) < 1
+    }
+
+    @Test("Each of the eight sits on every body in every mood, through a hop and a turn", arguments: CreatureGlassKind.allCases)
+    func wears(kind: CreatureGlassKind) {
+        for accessory in CreatureAccessory.allCases {
+            let puppet = Puppet(kind)
+            puppet.accessory = accessory
+            puppet.frame()
+            #expect(puppet.stage?.wear.count == 1, "it starts dressed")
+            #expect(puppet.stage?.wear.first?.what.y == 1)
+            var bad = 0
+            for mood in Self.moods {
+                puppet.mood = mood
+                puppet.run(0.4) { if !puppet.stage!.wear.allSatisfy(Self.isFine) { bad += 1 } }
+            }
+            puppet.mood = .idle
+            puppet.engine.perform(.hop, date: puppet.date)
+            puppet.run(1) { if !puppet.stage!.wear.allSatisfy(Self.isFine) { bad += 1 } }
+            #expect(bad == 0, "\(kind) \(accessory)")
+        }
+    }
+
+    @Test("Put on, it drops onto the head; changed, the old one leaves as the new one comes; taken off, it is gone")
+    func dresses() {
+        let puppet = Puppet(.drop)
+        puppet.frame()
+        puppet.run(0.5)
+        #expect(puppet.stage?.wear.isEmpty == true)
+        puppet.accessory = .crown
+        puppet.run(0.1)
+        #expect(puppet.stage!.wear.count == 1)
+        #expect(puppet.stage!.wear[0].sway.z > 0.4, "it is still over the head")
+        puppet.run(1.4)
+        #expect(puppet.stage!.wear[0].what.y == 1)
+        #expect(puppet.stage!.wear[0].sway.z < 0.03, "it sits")
+        puppet.accessory = .beanie
+        puppet.run(0.1)
+        #expect(puppet.stage!.wear.count == 2)
+        puppet.run(1.4)
+        #expect(puppet.stage!.wear.map(\.what.x) == [Float(CreatureAccessory.beanie.shape)])
+        puppet.accessory = nil
+        puppet.run(1)
+        #expect(puppet.stage!.wear.isEmpty)
+    }
+
+    @Test("No hat is cut off by its picture: put on, through a celebration, a hop, a tap", arguments: CreatureGlassKind.allCases)
+    func hatsFit(kind: CreatureGlassKind) {
+        /// The top of each on a head of radius 1.
+        let tops: [CreatureAccessory: Float] = [.partyHat: 1.60, .crown: 1.36, .beanie: 1.52, .taqiya: 1.24]
+        for (accessory, top) in tops {
+            let puppet = Puppet(kind)
+            puppet.frame()
+            var highest = CGFloat.infinity
+            var out: Float = 0
+            func look() {
+                guard let wear = puppet.stage?.wear.first else { return }
+                let head = SIMD3<Float>(0, wear.head.y + top * wear.head.w + wear.sway.z, 0)
+                let place = puppet.model.toWorld(head + [0, CreatureGlassModel.center, 0])
+                highest = min(highest, puppet.model.flat(place, side: 100).y)
+                // The shader draws nothing outside this ball.
+                let ball = SIMD3(wear.bound.x, wear.bound.y, wear.bound.z)
+                out = max(out, simd_distance(place, ball) / wear.bound.w)
+            }
+            puppet.accessory = accessory
+            puppet.run(1.5, each: look)
+            puppet.mood = .celebrating
+            puppet.run(3, each: look)
+            puppet.engine.perform(.hop, date: puppet.date)
+            puppet.run(1, each: look)
+            puppet.mood = .idle
+            puppet.tap()
+            puppet.run(2, each: look)
+            let room = (CreatureWearMetrics.liveRoom - 1) / 2 * 100
+            #expect(highest > -room, "\(kind) \(accessory): \(highest)")
+            #expect(out < 1, "\(kind) \(accessory) is out of its ball: \(out)")
+        }
+    }
+
+    /// The frames of the glasses are in the round and the eyes are drawn flat: they must meet.
+    @Test("The glasses stand round the eyes: straight, squashed, leaning, looking aside", arguments: CreatureGlassKind.allCases)
+    func glassesOnEyes(kind: CreatureGlassKind) {
+        let puppet = Puppet(kind)
+        puppet.accessory = .glasses
+        puppet.frame()
+        for mood in [ParticleCreature.Mood.idle, .sad, .surprised, .listening, .confused] {
+            puppet.mood = mood
+            puppet.run(1.5)
+            let model = puppet.model
+            let wear = puppet.stage!.wear[0]
+            let fit = kind.build.wear
+            // Between the lenses, on the body, to the picture.
+            let at = SIMD2((wear.eyes.x + wear.eyes.z) / 2, (wear.eyes.y + wear.eyes.w) / 2)
+            let out = SIMD3(at.x * fit.side, at.y, (1 - at.x * at.x - at.y * at.y).squareRoot() * fit.front)
+            let place = model.toWorld(out * kind.build.faceSize + [0, CreatureGlassModel.center + kind.build.faceLift, 0])
+            #expect(simd_distance(place, SIMD3(wear.bound.x, wear.bound.y, wear.bound.z)) < wear.bound.w)
+            let shown = model.flat(place, side: 200)
+            let face = puppet.stage!.moment.face
+            let geo = puppet.stage!.moment.geo
+            let unit = geo.radius * CreatureFace.scale
+            let x = (face.left.x + face.right.x) / 2 + (face.anchor.x - geo.cx) / unit
+            let y = (face.left.y + face.right.y) / 2 + (face.anchor.y - puppet.stage!.moment.cy + geo.radius * 0.04) / unit
+            let eyes = model.spot(x, y, side: 200).point
+            #expect(hypot(shown.x - eyes.x, shown.y - eyes.y) < 200 * 0.012, "\(kind) \(mood)")
+        }
+    }
+
+    @Test("The world and the body's own space go both ways")
+    func spaces() {
+        let puppet = Puppet(.slime)
+        puppet.mood = .confused
+        puppet.frame()
+        puppet.run(0.7)
+        for p in [SIMD3<Float>(0.3, 0.4, 0.8), [-0.7, -0.2, 0.1], [0, 1.2, 0]] {
+            let there = puppet.model.toWorld(p + [0, CreatureGlassModel.center, 0])
+            #expect(simd_length(puppet.model.toBody(there) - p) < 0.001)
+        }
+    }
+
     // MARK: Metal
+
+    @Test("Each body draws what it wears", arguments: CreatureGlassKind.allCases)
+    func wearPictures(kind: CreatureGlassKind) throws {
+        let renderer = try #require(CreatureGlassRenderer.shared)
+        let puppet = Puppet(kind)
+        for accessory in CreatureAccessory.allCases {
+            puppet.accessory = accessory
+            puppet.frame()
+            puppet.run(1.2)
+            let picture = renderer.picture(puppet.model, side: 104, scale: 1, isDark: false, wear: puppet.stage!.wear,
+                                           key: CreatureGlassRenderer.PictureKey(["\(kind) \(accessory) worn"]))
+            #expect(picture?.size == CGSize(width: 104, height: 104), "\(kind) \(accessory)")
+        }
+    }
 
     @Test("The shaders the package ships draw every body")
     func pictures() throws {
@@ -352,6 +492,7 @@ struct CreatureGlassTests {
     func layout() {
         #expect(MemoryLayout<CreatureGlassUniforms>.stride == 26 * 16)
         #expect(MemoryLayout<CreatureGlassParticle>.stride == 3 * 16)
+        #expect(MemoryLayout<CreatureWearUniforms>.stride == 7 * 16)
     }
 
     @Test("Many bodies, or a slow GPU, are drawn more cheaply; when it is calm again, finely")

@@ -2836,14 +2836,28 @@ person. `.creatureGesture(.coin("₸"), trigger:)` drops a coin into it: the dro
 it into light, the jelly swallows and melts it, the bowl keeps it on the sand, and the swarm draws
 the sign for 3 s, then the creature is glad. `.glyph(_:)` as a mood starts with the same coin.
 
-Hats and hands beside a body of glass are solid, each fitted to the body's own head
-(`CreatureGlassKind.Fit`), dark glasses and the mask cover the eyes whole, and the hearts, the z's
-and the question mark stand clear of it. The swarm keeps clear of the face, so no dot reads as a
+*(vNext)* What a body of glass wears is a thing in the round, of its own material and colours in
+every mood: a striped paper cone with a frill, a crown of gold with stones, a knitted beanie with
+a tuft, a velvet taqiya sewn with ram's horns in gold, plastic headphones with soft cups and a
+ring of the mood's light, gold round glasses, dark glasses with a glint, a satin mask with sewn
+eyelids. It is drawn in Metal in the body's own space (`Shaders/CreatureWear.h`,
+`CreatureGlassWear.swift`), so it turns, leans and squashes with the body, the near side of the
+body hides what is behind it (clear glass lets it show through), and it drops its shadow on the
+body. Each body says where its head, ears and face are (`CreatureGlassKind.Fit`): the crown stands
+on the bowl's lip, the flame goes up through it, and a cap presses the flame down. Put on, it
+drops onto the head and bounces; a hat lags behind a hop and a lean; taken off, it rises and
+fades. The glasses stand round the eyes wherever they look, and frames keep their shape while the
+body squashes. The avatar wears all eight, its thin parts thicker. A hat goes over the top of the
+creature's square by about a seventh of its side: leave it room.
+
+A hand beside a body of glass is solid, dark glasses and the mask cover the eyes whole, and the
+hearts, the z's and the question mark stand clear of it. The swarm keeps clear of the face, so no dot reads as a
 nose; on a light page the glass is tinted by the mood.
 
 How it is drawn: the body in Metal, from shaders the package ships compiled
 (`Shaders/Creature*.metal`), in the same transaction as SwiftUI's Canvas over it with the face,
-the hats, the hand and the extras, so the eyes never slide on the glass. 30 frames a second at
+the hand and the extras, so the eyes never slide on the glass; what it wears is a second Metal
+picture over the face, a pixel beside it costing nothing. 30 frames a second at
 rest, 60 for 1.6 s after a touch, a mood or a gesture and while it celebrates, 24 in Low Power
 Mode or when the phone is hot, with a lower resolution and one ray in place of three
 (`CreatureGlassQuality`). When all the bodies on screen take more than a third of the GPU's time
@@ -3039,7 +3053,7 @@ from VoiceOver; a daydream does not end the quiet). A touch, a line, a gesture o
 the quiet and wakes it. Nothing under Reduce Motion or `.designKitMotion(false)`; a picture with an
 empty `label:` is hidden from VoiceOver.
 
-*(4.12.0)* It wears an accessory (`accessory: CreatureAccessory?`), drawn in its own light as the
+*(4.12.0; this is the sphere of particles, for a body of glass see Bodies above)* It wears an accessory (`accessory: CreatureAccessory?`), drawn in its own light as the
 hand of a gesture is: a soft fill and a thin outline of the mood's colours (ink on a light page,
 light in the dark), stronger solid parts (a pompom, the gems, the ear cups) and dots of light along
 the outline about 0.085 of the radius apart, twinkling. On the head, sitting on the sphere's outline

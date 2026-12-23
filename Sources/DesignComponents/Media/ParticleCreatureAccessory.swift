@@ -10,6 +10,10 @@
 //  sits on the top of the sphere and moves with it (a hop, a tilt, a squash); glasses and masks
 //  sit on the eyes and follow the gaze. The compact sphere wears hats only, as a silhouette.
 //
+//  That is the sphere of particles. A body of glass wears the same things in the round (vNext):
+//  paper, gold, wool, velvet, plastic, satin, made for each body: CreatureGlassWear.swift. There
+//  the avatar wears all eight.
+//
 
 import SwiftUI
 
@@ -54,7 +58,7 @@ enum CreatureAccessoryMetrics {
     static let inkFill: Double = 0.26
     static let lightFill: Double = 0.16
     static let inkSolid: Double = 0.6
-    /// A hat's and a hand's fill on a body of glass (9.18.0): solid.
+    /// A hand's fill on a body of glass (9.18.0): solid.
     static let clothFill: Double = 0.96
     static let lightSolid: Double = 0.42
     /// A hat's brim, in the outline's radius above the centre, and the avatar's hat's size.

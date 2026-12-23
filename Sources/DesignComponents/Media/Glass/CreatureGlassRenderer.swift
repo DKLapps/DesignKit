@@ -3,7 +3,7 @@
 //  DesignKit
 //
 //  The Metal side of `ParticleCreature`'s bodies (9.18.0). One device, one queue, and for each body
-//  two pipelines (the body, the particles over it) from the shaders the package ships compiled
+//  three pipelines (the body, the particles over it, what it wears) from the shaders the package ships compiled
 //  (Shaders/Creature*.metal). It draws a frame into a layer or a picture into an image, says when
 //  a body can be drawn, and watches how long the GPU works: on a phone that is slow at it, hot or
 //  in Low Power Mode the bodies are drawn at a lower resolution and with one ray of light.
@@ -157,6 +157,7 @@ final class CreatureGlassRenderer {
     private struct Pipelines: @unchecked Sendable {
         let glass: MTLRenderPipelineState
         let swarm: MTLRenderPipelineState
+        let wear: MTLRenderPipelineState
     }
 
     let device: MTLDevice
@@ -213,30 +214,37 @@ final class CreatureGlassRenderer {
         }
         guard !asked.contains(kind) else { return }
         asked.insert(kind)
-        guard let glass = descriptor(kind, "Vertex", "Fragment"),
-              let swarm = descriptor(kind, "SwarmVertex", "SwarmFragment")
-        else {
+        guard let work = work(kind) else {
             bodies.refused.insert(kind)
             return
         }
-        let work = PipelineWork(device: device, glass: glass, swarm: swarm)
         Task.detached(priority: .userInitiated) { [weak self] in
             let made = work.make()
             await self?.finish(made, for: kind)
         }
     }
 
-    /// The two descriptors on their way to another thread; nothing else holds them.
+    private func work(_ kind: CreatureGlassKind) -> PipelineWork? {
+        guard let glass = descriptor(kind, "Vertex", "Fragment"),
+              let swarm = descriptor(kind, "SwarmVertex", "SwarmFragment"),
+              let wear = descriptor(kind, "Vertex", "WearFragment")
+        else { return nil }
+        return PipelineWork(device: device, glass: glass, swarm: swarm, wear: wear)
+    }
+
+    /// The descriptors on their way to another thread; nothing else holds them.
     private struct PipelineWork: @unchecked Sendable {
         let device: MTLDevice
         let glass: MTLRenderPipelineDescriptor
         let swarm: MTLRenderPipelineDescriptor
+        let wear: MTLRenderPipelineDescriptor
 
         func make() -> Pipelines? {
             guard let first = try? device.makeRenderPipelineState(descriptor: glass),
-                  let second = try? device.makeRenderPipelineState(descriptor: swarm)
+                  let second = try? device.makeRenderPipelineState(descriptor: swarm),
+                  let third = try? device.makeRenderPipelineState(descriptor: wear)
             else { return nil }
-            return Pipelines(glass: first, swarm: second)
+            return Pipelines(glass: first, swarm: second, wear: third)
         }
     }
 
@@ -256,10 +264,7 @@ final class CreatureGlassRenderer {
     /// The body's pipelines now, for a picture.
     private func pipelinesNow(_ kind: CreatureGlassKind) -> Pipelines? {
         if let made = pipelines[kind] { return made }
-        guard let glass = descriptor(kind, "Vertex", "Fragment"),
-              let swarm = descriptor(kind, "SwarmVertex", "SwarmFragment"),
-              let made = PipelineWork(device: device, glass: glass, swarm: swarm).make()
-        else { return nil }
+        guard let made = work(kind)?.make() else { return nil }
         pipelines[kind] = made
         return made
     }
@@ -292,6 +297,28 @@ final class CreatureGlassRenderer {
         return true
     }
 
+    /// What it wears, in a picture `room` larger than the body's.
+    @discardableResult
+    func encodeWear(_ pieces: [CreatureWearUniforms], on model: CreatureGlassModel, width: Int, height: Int, isDark: Bool,
+                    isStrong: Bool, room: CGFloat, into encoder: MTLRenderCommandEncoder) -> Bool {
+        guard let body = pipelines[model.kind] else { return false }
+        var uniforms = model.uniforms(width: Float(width), height: Float(height), isDark: isDark, isStrong: isStrong,
+                                      rays: 1, room: Float(room))
+        encoder.setRenderPipelineState(body.wear)
+        encoder.setFragmentBytes(&uniforms, length: MemoryLayout<CreatureGlassUniforms>.stride, index: 0)
+        for var piece in pieces {
+            // Only the square it is in: the rest of the picture costs nothing.
+            let frame = model.square(round: piece.bound, side: CGFloat(width), room: room)
+                .intersection(CGRect(x: 0, y: 0, width: width, height: height)).integral
+            guard frame.width >= 1, frame.height >= 1 else { continue }
+            encoder.setScissorRect(MTLScissorRect(x: Int(frame.minX), y: Int(frame.minY), width: Int(frame.width),
+                                                  height: Int(frame.height)))
+            encoder.setFragmentBytes(&piece, length: MemoryLayout<CreatureWearUniforms>.stride, index: 1)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        }
+        return true
+    }
+
     // MARK: A picture
 
     /// What a still body looks like: the same key gives the same picture.
@@ -308,18 +335,21 @@ final class CreatureGlassRenderer {
 
     /// A still body as a picture `side` points square, without its face; `nil` where the GPU will
     /// not draw now (a widget, an app in the background).
+    /// - Parameter wear: What it wears, alone, instead of the body; `side` is then that picture's.
     func picture(_ model: CreatureGlassModel, side: CGFloat, scale: CGFloat, isDark: Bool, isStrong: Bool = false,
-                 key: PictureKey) -> UIImage? {
+                 wear: [CreatureWearUniforms]? = nil, key: PictureKey) -> UIImage? {
         if let made = pictures.object(forKey: key) { return made }
         guard pipelinesNow(model.kind) != nil else { return nil }
         let pixels = Int((side * scale).rounded())
-        guard pixels > 0, pixels <= 4096, let image = render(model, pixels: pixels, isDark: isDark, isStrong: isStrong) else { return nil }
+        guard pixels > 0, pixels <= 4096, let image = render(model, pixels: pixels, isDark: isDark, isStrong: isStrong, wear: wear)
+        else { return nil }
         let picture = UIImage(cgImage: image, scale: scale, orientation: .up)
         pictures.setObject(picture, forKey: key, cost: pixels * pixels * 4)
         return picture
     }
 
-    private func render(_ model: CreatureGlassModel, pixels side: Int, isDark: Bool, isStrong: Bool) -> CGImage? {
+    private func render(_ model: CreatureGlassModel, pixels side: Int, isDark: Bool, isStrong: Bool,
+                        wear: [CreatureWearUniforms]?) -> CGImage? {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: Self.colourFormat, width: side,
                                                                   height: side, mipmapped: false)
         descriptor.usage = [.renderTarget, .shaderRead]
@@ -336,8 +366,13 @@ final class CreatureGlassRenderer {
         pass.colorAttachments[0].storeAction = .store
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return nil }
-        encode(model, width: side, height: side, isDark: isDark, isStrong: isStrong, rays: 3, particles: particles,
-               into: encoder)
+        if let wear {
+            encodeWear(wear, on: model, width: side, height: side, isDark: isDark, isStrong: isStrong,
+                       room: CreatureWearMetrics.room, into: encoder)
+        } else {
+            encode(model, width: side, height: side, isDark: isDark, isStrong: isStrong, rays: 3, particles: particles,
+                   into: encoder)
+        }
         encoder.endEncoding()
         guard let blit = commands.makeBlitCommandEncoder() else { return nil }
         blit.copy(from: texture, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),

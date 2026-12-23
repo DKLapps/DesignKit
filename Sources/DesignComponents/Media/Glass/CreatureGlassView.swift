@@ -18,11 +18,13 @@ struct CreatureGlassLayer: UIViewRepresentable {
     let isDark: Bool
     let isStrong: Bool
     let quality: CreatureGlassQuality
+    /// What it wears, alone, instead of the body.
+    var wear: [CreatureWearUniforms]?
 
     func makeUIView(context: Context) -> CreatureGlassUIView { CreatureGlassUIView() }
 
     func updateUIView(_ view: CreatureGlassUIView, context: Context) {
-        view.show(model, isDark: isDark, isStrong: isStrong, quality: quality)
+        view.show(model, isDark: isDark, isStrong: isStrong, quality: quality, wear: wear)
     }
 }
 
@@ -34,6 +36,7 @@ final class CreatureGlassUIView: UIView {
     private var isDark = false
     private var isStrong = false
     private var quality = CreatureGlassQuality.live(side: 200, load: 0)
+    private var wear: [CreatureWearUniforms]?
     private var buffers: [MTLBuffer] = []
     private var turn = 0
     private let room = DispatchSemaphore(value: 3)
@@ -66,12 +69,14 @@ final class CreatureGlassUIView: UIView {
         setNeedsLayout()
     }
 
-    func show(_ model: CreatureGlassModel, isDark: Bool, isStrong: Bool, quality: CreatureGlassQuality) {
+    func show(_ model: CreatureGlassModel, isDark: Bool, isStrong: Bool, quality: CreatureGlassQuality,
+              wear: [CreatureWearUniforms]?) {
         if self.model?.count != model.count { buffers = [] }
         self.model = model
         self.isDark = isDark
         self.isStrong = isStrong
         self.quality = quality
+        self.wear = wear
         setNeedsLayout()
     }
 
@@ -113,15 +118,21 @@ final class CreatureGlassUIView: UIView {
             return
         }
         turn = (turn + 1) % buffers.count
-        renderer.encode(model, width: Int(width), height: Int(height), isDark: isDark, isStrong: isStrong,
-                        rays: quality.rays, particles: buffers[turn], into: encoder)
+        let isBody = wear == nil
+        if let wear {
+            renderer.encodeWear(wear, on: model, width: Int(width), height: Int(height), isDark: isDark, isStrong: isStrong,
+                                room: CreatureWearMetrics.liveRoom, into: encoder)
+        } else {
+            renderer.encode(model, width: Int(width), height: Int(height), isDark: isDark, isStrong: isStrong,
+                            rays: quality.rays, particles: buffers[turn], into: encoder)
+        }
         encoder.endEncoding()
         let gate = room
         commands.addCompletedHandler { @Sendable finished in
             gate.signal()
             let time = finished.gpuEndTime - finished.gpuStartTime
             CreatureGlassLoad.shared.add(time, at: finished.gpuEndTime)
-            CreatureGlassMeter.onFrame?(time)
+            if isBody { CreatureGlassMeter.onFrame?(time) }
         }
         commands.commit()
         // With the face's own drawing, in one transaction.

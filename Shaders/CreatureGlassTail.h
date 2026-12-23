@@ -3,7 +3,7 @@
 //  DesignKit
 //
 //  What the bodies of glass share, second half: a pixel of the picture (the light on the ground,
-//  the body, its glow) and the swarm of particles over it.
+//  the body, its glow), the swarm of particles over it and what it wears (CreatureWear.h).
 //
 
     // A pixel of the picture, premultiplied; `at` runs from the bottom left.
@@ -131,6 +131,8 @@
     }
 };
 
+#include "CreatureWear.h"
+
 struct GlassCorner {
     float4 position [[position]];
 };
@@ -163,6 +165,15 @@ fragment float4 BODY_NAME(Fragment)(GlassCorner in [[stage_in]],
                              constant GlassUniforms &u [[buffer(0)]]) {
     GlassBody body{u, 1.0};
     return body.pixel(float2(in.position.x, u.view.y - in.position.y));
+}
+
+// What it wears, over the body and its swarm.
+fragment float4 BODY_NAME(WearFragment)(GlassCorner in [[stage_in]],
+                                 constant GlassUniforms &u [[buffer(0)]],
+                                 constant WearUniforms &w [[buffer(1)]]) {
+    GlassBody body{u, 1.0};
+    GlassWear wear{u, w, body};
+    return wear.pixel(float2(in.position.x, u.view.y - in.position.y));
 }
 
 vertex GlassSpark BODY_NAME(SwarmVertex)(uint id [[vertex_id]],

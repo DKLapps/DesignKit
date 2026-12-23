@@ -230,6 +230,12 @@ final class CreatureGlassModel {
     private(set) var isHeld = false
     private(set) var isDragging = false
     private var gazeX = GlassSpring(stiffness: 120, damping: 18)
+    /// What it wears lags behind it: tilted aside, tilted ahead, lifted.
+    private var swing = [GlassSpring](repeating: GlassSpring(stiffness: 210, damping: 13), count: 3)
+    private var headWas: SIMD3<Float>?
+    var wearSwing: SIMD3<Float> { [swing[0].x, swing[1].x, max(swing[2].x, 0)] }
+    /// How far a hat presses the flame's tongue down, and keeps it to the middle.
+    var flamePress: SIMD2<Float> = .zero
     private var voice: Float = 0
     private var touch = GlassSpring(stiffness: 90, damping: 14)
     private(set) var coin = Coin()
@@ -421,6 +427,8 @@ final class CreatureGlassModel {
         flame = wantedFlame
         if kind == .aquarium { water.settle(pose) }
         if kind == .drop || kind == .slime { moveLights(0) }
+        for i in swing.indices { swing[i].set(0) }
+        headWas = nil
         for i in bits.indices {
             let (p, shine) = place(of: bits[i], at: isStill ? 3 : 0)
             bits[i].p = p
@@ -449,6 +457,25 @@ final class CreatureGlassModel {
         if kind == .drop || kind == .slime { moveLights(whole) }
         moveBits(whole)
         takeStance()
+        swingWear(whole)
+    }
+
+    private func swingWear(_ dt: Float) {
+        let head: SIMD3<Float> = [stance.x + stance.leanX * 0.9, stance.y + stance.squash, stance.leanZ * 0.9]
+        let speed = (head - (headWas ?? head)) / dt
+        headWas = head
+        swing[0].to = GlassMath.clamp(-speed.x * 0.07, -0.22, 0.22)
+        swing[1].to = GlassMath.clamp(-speed.z * 0.07, -0.18, 0.18)
+        swing[2].to = GlassMath.clamp(-speed.y * 0.05, 0, 0.14)
+        for i in swing.indices {
+            for _ in 0..<4 { swing[i].step(dt / 4) }
+        }
+    }
+
+    /// A hat has landed on it.
+    func catchHat() {
+        guard !isStill else { return }
+        squash.v -= 1.1
     }
 
     private func takeStance() {
@@ -1119,7 +1146,7 @@ final class CreatureGlassModel {
     // MARK: To the screen
 
     /// A point of the body to the world: the shader's `toBody`, the other way.
-    private func toWorld(_ p: SIMD3<Float>) -> SIMD3<Float> {
+    func toWorld(_ p: SIMD3<Float>) -> SIMD3<Float> {
         let s0 = stance
         let a = s0.yaw + s0.twist * (p.y - 0.3)
         let c = cos(a)
@@ -1131,6 +1158,22 @@ final class CreatureGlassModel {
         let x: Float = (c * p.x + s * p.z) * sx + s0.leanX * k + s0.x
         let z: Float = (c * p.z - s * p.x) * sx + s0.leanZ * k
         return SIMD3(x, up + s0.y, z)
+    }
+
+    /// A point of the world to the body's own space, its middle at the origin: the shader's.
+    func toBody(_ p: SIMD3<Float>) -> SIMD3<Float> {
+        let s0 = stance
+        let up = p.y - s0.y
+        let k: Float = max(up, 0) * max(up, 0) * 0.32
+        let sy = 1 + s0.squash
+        let sx = 1 / sy.squareRoot()
+        let x: Float = (p.x - s0.x - s0.leanX * k) / sx
+        let y: Float = up / sy
+        let z: Float = (p.z - s0.leanZ * k) / sx
+        let a = s0.yaw + s0.twist * (y - 0.3)
+        let c = cos(a)
+        let s = sin(a)
+        return SIMD3(c * x - s * z, y - Self.center, s * x + c * z)
     }
 
     /// The camera: it goes up and down with the drag, always at the body's middle.
@@ -1147,7 +1190,8 @@ final class CreatureGlassModel {
     }
 
     /// - Parameter isStrong: Increase Contrast: the body's edge is wide and deep.
-    func uniforms(width: Float, height: Float, isDark: Bool, isStrong: Bool = false, rays: Int) -> CreatureGlassUniforms {
+    /// - Parameter room: The picture takes in this much more than the body's own, the body as large.
+    func uniforms(width: Float, height: Float, isDark: Bool, isStrong: Bool = false, rays: Int, room: Float = 1) -> CreatureGlassUniforms {
         func four(_ v: SIMD3<Float>, _ w: Float = 0) -> SIMD4<Float> { SIMD4(v, w) }
         func lamp(_ i: Int) -> SIMD4<Float> { four(lights[i].p, max(lights[i].radius, 0)) }
         let work: Float? = pose == .working ? input.work : nil
@@ -1173,13 +1217,13 @@ final class CreatureGlassModel {
         }
         let s = stance
         return CreatureGlassUniforms(
-            view: [width, height, time, Self.fieldOfView],
+            view: [width, height, time, Self.fieldOfView * room],
             camera: four(cameraPlace),
             cameraX: [1, 0, 0, isStrong ? 1 : 0],
             cameraY: four(cameraUp),
             cameraZ: four(cameraBack),
-            tone0: four(tones[0]),
-            tone1: four(tones[1]),
+            tone0: four(tones[0], flamePress.x),
+            tone1: four(tones[1], flamePress.y),
             tone2: four(tones[2]),
             tone3: four(tones[3]),
             base: [s.x, s.y, 0, s.yaw],
@@ -1403,11 +1447,7 @@ final class CreatureGlassModel {
     /// space; `nil` beside it. `point` runs from the top left of a picture `side` points square.
     func direction(at point: CGPoint, side: CGFloat) -> SIMD3<Float>? {
         guard side > 0 else { return nil }
-        let a = Float((point.x - side / 2) / side) * 2 * Self.fieldOfView
-        let b = Float((side / 2 - point.y) / side) * 2 * Self.fieldOfView
-        let across = SIMD3<Float>(a, 0, 0)
-        let upwards: SIMD3<Float> = cameraUp * b
-        let ray = simd_normalize(across + upwards - cameraBack)
+        let ray = ray(at: point, side: side).way
         let middle: SIMD3<Float> = [stance.x, stance.y + Self.center * (1 + stance.squash), 0]
         let from = cameraPlace - middle
         let radius: Float = 1.04
@@ -1416,6 +1456,15 @@ final class CreatureGlassModel {
         guard inside >= 0 else { return nil }
         let p = (from + ray * (-along - inside.squareRoot())) / radius
         return turned(p, -stance.yaw)
+    }
+
+    /// From the camera through a point of a picture `side` points square.
+    func ray(at point: CGPoint, side: CGFloat) -> (from: SIMD3<Float>, way: SIMD3<Float>) {
+        let a = Float((point.x - side / 2) / side) * 2 * Self.fieldOfView
+        let b = Float((side / 2 - point.y) / side) * 2 * Self.fieldOfView
+        let across = SIMD3<Float>(a, 0, 0)
+        let upwards: SIMD3<Float> = cameraUp * b
+        return (cameraPlace, simd_normalize(across + upwards - cameraBack))
     }
 
     // MARK: Over the glass
@@ -1484,12 +1533,6 @@ final class CreatureGlassModel {
         return CGPoint(x: side / 2 + CGFloat(wx) * unit, y: side / 2 - CGFloat(wy) * unit)
     }
 
-    /// How far a hat goes aside with the flame's tip (CreatureSpark.metal), in the radius.
-    var crownSway: Double {
-        guard kind == .spark, !isStill else { return 0 }
-        return Double(0.12 * (1 + 10 * liveliness) * sin(time * 2.6 - 3.3))
-    }
-
     /// Where a particle shows in a picture `side` points square, and whether it is on the near
     /// side: for the lines between the nodes of a connection.
     func screen(of index: Int, side: CGFloat) -> (point: CGPoint, depth: Double)? {
@@ -1504,11 +1547,16 @@ final class CreatureGlassModel {
         }
         var w = toWorld(p + [0, Self.center, 0])
         if kind == .drop || kind == .aquarium { w = bent(w).place }
+        return (flat(w, side: side), Double(max(bit.shine, 0)))
+    }
+
+    /// A place in the world, in a picture `side` points square.
+    func flat(_ w: SIMD3<Float>, side: CGFloat) -> CGPoint {
         let d = w - cameraPlace
         let z = -simd_dot(d, cameraBack) * Self.fieldOfView
         let half = Float(side / 2)
         let x = half + d.x / z * half
         let y = half - simd_dot(d, cameraUp) / z * half
-        return (CGPoint(x: CGFloat(x), y: CGFloat(y)), Double(max(bit.shine, 0)))
+        return CGPoint(x: CGFloat(x), y: CGFloat(y))
     }
 }
