@@ -447,7 +447,7 @@ struct CreatureSpeechRenderer: TextRenderer {
         if emotion == .joy {
             let out: Double = elapsed.map { min(max(($0 - (schedule.last ?? 0) - flight) / 0.3, 0), 1) } ?? 1
             guard out > 0 else { return }
-            let spots: [(Double, Double, Double)] = [(-0.08, 0.1, 0), (1.06, 0.25, 1.3), (0.2, -0.35, 2.1), (0.86, -0.3, 0.7), (0.55, 1.25, 1.7)]
+            let spots: [(Double, Double, Double)] = [(-0.08, 0.1, 0), (1.06, 0.25, 1.3), (0.2, -0.35, 2.1), (0.86, -0.3, 0.7), (1.1, 0.8, 1.7)]
             for (sx, sy, phase) in spots {
                 let twinkle = elapsed == nil ? 0.8 : 0.5 + 0.5 * sin(time * 4 + phase * 2)
                 let size = (4 + 2.5 * twinkle) * out

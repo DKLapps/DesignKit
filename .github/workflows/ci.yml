@@ -27,6 +27,9 @@ on:
         type: choice
         options: [never, missing, failed, all]
         default: never
+      record_only:
+        description: "Record only these suites, space-separated (Media, CreatureBodies, …): minutes in place of an hour, and no other macOS job runs. Empty: every suite, and every job"
+        default: ""
 
 concurrency:
   group: ci-${{ github.ref }}-${{ github.event_name }}
@@ -151,7 +154,7 @@ jobs:
   package:
     name: Package + Gallery
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.build == 'true' && !inputs.record_only
     runs-on: macos-26
     timeout-minutes: 45
     steps:
@@ -229,7 +232,7 @@ jobs:
   xcode27:
     name: Package on Xcode 27
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.build == 'true' && !inputs.record_only
     # GitHub's Xcode 27 image, as Platina's and Tenra's CI and TestFlight use: the macos-26 image
     # carries Xcode 26 only.
     runs-on: xcode-27
@@ -305,10 +308,22 @@ jobs:
           path: ${{ runner.temp }}/snapshot-artifacts
           if-no-files-found: ignore
 
+      # Shaders that changed on the branch, compiled here too, so a recording does not wait for a
+      # second Mac first (shaders.yml does the same on its own).
+      - name: Compile shaders
+        if: env.RECORD != 'never'
+        run: |
+          if ! xcrun --sdk iphoneos metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+            xcrun --sdk iphoneos metal --version
+          fi
+          Shaders/build.sh
+
       - name: Record references (${{ env.RECORD }})
         if: env.RECORD != 'never'
         env:
           SNAPSHOT_TESTING_RECORD: ${{ env.RECORD }}
+          SNAPSHOT_SUITES: ${{ inputs.record_only }}
         # Recording reports every written image as a failure; the images are what we need.
         # A build that fails records nothing, and must not pass as "Nothing changed".
         run: |
@@ -323,7 +338,7 @@ jobs:
       - name: Commit references
         if: env.RECORD != 'never'
         run: |
-          git add Gallery/SnapshotTests/__Snapshots__
+          git add Gallery/SnapshotTests/__Snapshots__ Sources/DesignComponents/Resources/Shaders
           if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0
@@ -354,7 +369,7 @@ jobs:
   dalada:
     name: Dalada against this DesignKit
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.build == 'true' && !inputs.record_only
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -403,7 +418,7 @@ jobs:
   platina:
     name: Platina against this DesignKit
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.build == 'true' && !inputs.record_only
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -456,7 +471,7 @@ jobs:
   tenra:
     name: Tenra against this DesignKit
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.build == 'true' && !inputs.record_only
     runs-on: macos-26
     timeout-minutes: 60
     steps:

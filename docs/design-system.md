@@ -2774,7 +2774,57 @@ condition for a closed one. Skeleton: `PickerCarouselSkeleton(pictureSize:)`.
 Pieces of a conversation with an assistant. Tenra's assistant is the first user.
 
 #### `ParticleCreature`
-A character made of light: a swarm of particles in the shape of a sphere, its outline a thin rim
+The assistant's character: one face, the same moods, gestures, words and things to wear, in a
+body the app chooses.
+
+*(vNext, the owner's choice)* **Bodies.** `DesignKitTheme.creature: CreatureBody` for the whole
+app, `.creatureBody(_:)` for a part of it:
+
+| Body | What it is |
+|---|---|
+| `.drop` (default) | A drop of clear glass: soft lights in the mood's colours go round inside, their light bends at the wall into a thin rainbow, the swarm runs behind the glass, larger where it is far, pressed at the edge |
+| `.slime` | A heavy dome of jelly on the floor, a light in its middle, bubbles going up |
+| `.aquarium` | A round bowl: water that sloshes, a goldfish that comes to a finger and chases a coin, up to four coins left on the sand |
+| `.spark` | A living flame, as high as the mood |
+| `.particles` | The sphere of particles it was, drawn without Metal |
+
+The API is one: an app changes the body and nothing else. Each mood has its colours, stance
+(stretched, slumped, leaning), breath and way of moving in every body (`CreatureGlassBuild`), the
+swarm keeps the shapes described below (the rings of a thought, the beam of a search, the
+network, the ribbon behind a pen, a sign). `.working(progress:)` is light rising in the drop,
+the jelly and the swarm, water rising in the bowl, the flame growing.
+
+A finger does more on a body of glass (`isInteractive:`, hero): a tap dents it, sends a ripple
+and cheers it up, three make it dizzy; held in place, the lights (the fish, the sparks) gather
+under it; moved off at once, it turns the body, which spins on and comes back to face the
+person. `.creatureGesture(.coin("₸"), trigger:)` drops a coin into it: the drop and the flame turn
+it into light, the jelly swallows and melts it, the bowl keeps it on the sand, and the swarm draws
+the sign for 3 s, then the creature is glad. `.glyph(_:)` as a mood starts with the same coin.
+
+Hats and hands beside a body of glass are solid, each fitted to the body's own head
+(`CreatureGlassKind.Fit`), dark glasses and the mask cover the eyes whole, and the hearts, the z's
+and the question mark stand clear of it. The swarm keeps clear of the face, so no dot reads as a
+nose; on a light page the glass is tinted by the mood.
+
+How it is drawn: the body in Metal, from shaders the package ships compiled
+(`Shaders/Creature*.metal`), in the same transaction as SwiftUI's Canvas over it with the face,
+the hats, the hand and the extras, so the eyes never slide on the glass. 30 frames a second at
+rest, 60 for 1.6 s after a touch, a mood or a gesture and while it celebrates, 24 in Low Power
+Mode or when the phone is hot, with a lower resolution and one ray in place of three
+(`CreatureGlassQuality`). When all the bodies on screen take more than a third of the GPU's time
+(an old phone, a screen with many of them) they get the same cheaper picture by themselves, and the
+fine one back when it is calm. Off screen nothing is drawn and a new mood is there at once. Still
+frames (Reduce Motion, `.designKitMotion(false)`, `ParticleCreature.image`) are one picture kept
+in memory, the face drawn over it. Where Metal cannot draw (a widget, a notification extension, a
+device without it) the creature is the sphere of particles. Under Increase
+Contrast a body has a wide edge, deep on a light page and bright on a dark one, and darker eyes.
+The Gallery's "Bodies and their
+cost" (home screen, Measured) shows the frames, the GPU, the processor and the heat of each on
+the phone in the hand.
+
+What follows describes the character and the sphere of particles.
+
+A swarm of particles in the shape of a sphere, its outline a thin rim
 of light with a glow round it *(4.7.0; a dark glass sphere held the swarm before)*, a soft core of
 its colours inside *(4.9.1)*, with a desk-robot face
 (`ParticleCreatureFace.swift`). The two eyes are glowing solid shapes: a rounded lens with a top
@@ -2930,7 +2980,8 @@ eyes wide), `.wave` and `.point(.leading / .trailing / .up / .down)`: about 32 p
 sphere, gather into a mitten beside it (no arm) with a soft fill and an outline of the mood's
 colours, wave three times or point and poke, and flow back. The sphere moves, turns and squashes
 round its bottom with all on it; its shadow stays on the ground and shrinks in a hop. 0.55 to
-2 s, then back to the mood. `.compact` hops for a wave and perks for a point. Nothing plays on
+2 s, then back to the mood; `.coin(_:)` *(vNext)* gives it a coin with that sign (4.4 s, all told).
+`.compact` hops for a wave or a coin and perks for a point. Nothing plays on
 appear, under Reduce Motion or with `.designKitMotion(false)`;
 `.creatureGestureFrame(_:progress:)` holds a gesture in a still frame (posters, snapshots).
 
@@ -2990,7 +3041,9 @@ buttons (`accessory:`) and `VoiceOrbButton` close the foot. Each new phase plays
 `VoiceConversationSkeleton`.
 
 #### `CreatureGlyph` and `CreatureTabLabel` *(4.8.0)*
-`CreatureGlyph()` is the creature as a still, one-colour `Shape`: a filled core with two capsule
+`CreatureGlyph()` is the creature as a still, one-colour `Shape`, in the outline of the app's body
+*(vNext; `CreatureGlyph(body:)` for another)*: a drop with a highlight for `.drop`, a dome of jelly for
+`.slime`, and for the others a filled core with two capsule
 eyes cut out of it, in a ring of twelve dots (`CreatureGlyphMetrics`; 5.2.0, the owner's variant
 B: the ring and the eyes alone were too light beside a tab bar's filled symbols). For where the live creature cannot go: a tab bar item and
 sizes under the compact style's 24 pt. `CreatureGlyph.templateImage(size:)` (26 pt by default)

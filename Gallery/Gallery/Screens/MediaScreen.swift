@@ -421,6 +421,7 @@ private struct GalleryVoiceDemo: View {
 
 private struct ParticleCreaturePage: View {
     @State private var mood = 0
+    @State private var creature = CreatureBody.drop
     @State private var compact = false
     @State private var interactive = true
     @State private var size = 280.0
@@ -462,7 +463,7 @@ private struct ParticleCreaturePage: View {
     private static let gestures: [(String, CreatureGesture)] = [
         ("Nod", .nod), ("Shake", .shake), ("Hop", .hop), ("Shrug", .shrug), ("Flinch", .flinch),
         ("Perk", .perk), ("Wave", .wave), ("Point →", .point(.trailing)), ("Point ←", .point(.leading)),
-        ("Point ↑", .point(.up)), ("Point ↓", .point(.down)),
+        ("Point ↑", .point(.up)), ("Point ↓", .point(.down)), ("Coin ₸", .coin("₸")),
     ]
 
     private static let moods: [(String, ParticleCreature.Mood)] = [
@@ -499,11 +500,12 @@ private struct ParticleCreaturePage: View {
     var body: some View {
         ComponentPage(
             name: "ParticleCreature",
-            summary: "A character made of light: a swarm of particles in the shape of a sphere, a rim of light round it and a soft core of its colours inside, with a glowing robot face. Its moods are shapes: a gyroscope while thinking, a beam over a globe while it searches, turning bands while it calculates, a network while it connects, a ribbon while it writes, a ring and waves of light while it answers, light filling it while it works, a coin; and faces: ^ ^, > <, hearts, slanted lids, a wink, a tear.",
+            summary: "A character in a body of your choice, with one glowing robot face: a drop of glass with soft lights and a swarm of particles inside (vNext), jelly, an aquarium, a flame, or the sphere of particles it was before. Its moods are shapes: a gyroscope while thinking, a beam over a globe while it searches, turning bands while it calculates, a network while it connects, a ribbon while it writes, a ring and waves of light while it answers, light filling it while it works, a coin; and faces: ^ ^, > <, hearts, slanted lids, a wink, a tear.",
             since: "4.6.0",
             apps: [.tenra, .platina],
             canvas: .tall(minHeight: 340),
             notes: [
+                "Bodies (vNext): the app picks one with DesignKitTheme.creature, a view with .creatureBody(_:): .drop (the default), .slime, .aquarium, .spark, .particles. The face, the moods, the gestures, the words and what it wears are the same in all. The four new ones are drawn in Metal, 30 times a second at rest and 60 while something happens; hold a finger on one, turn it, give it a coin (.creatureGesture(.coin(\"₸\"), trigger:)). Where the GPU cannot draw (a widget, the background) it is the sphere of particles. Their cost on your phone: the Gallery's Bodies and their cost.",
                 "Hero from about 160 pt (the sphere takes 70% of the square, the rest is room for the burst, the ring, the waves and the extras); compact from 24 pt for an avatar or a tab icon.",
                 "Answering (5.3.0): it talks in phrases, a third of the swarm flows in a tilted ring round the sphere and waves of light leave its rim (a bar chart until 5.2.0). The compact style only talks.",
                 "Working (5.3.0): .working(progress:) fills the sphere with light from the bottom up as the work goes, the eyes on the rising light, the core brighter as it fills. For an import, a sync.",
@@ -554,6 +556,7 @@ private struct ParticleCreaturePage: View {
                     .creatureFollowsTilt(followsTilt)
                 }
             }
+            .creatureBody(creature)
             .frame(width: side, height: side)
             // Room for the words: over the creature, or beside it with the creature at the far edge.
             .padding(.top, speech != nil && Self.placements[placement].1 == .above ? 80 : 0)
@@ -561,6 +564,7 @@ private struct ParticleCreaturePage: View {
         } controls: {
             StateControl(state: $state)
             ChoiceControl("Mood", selection: $mood, options: Self.moods.indices.map { (Self.moods[$0].0, $0) })
+            ChoiceControl("Body", selection: $creature, options: CreatureBody.allCases.map { ($0.rawValue.capitalized, $0) })
             ToggleControl("Compact", isOn: $compact)
             ToggleControl("Interactive", isOn: $interactive)
             SliderControl("Size", value: $size, in: 24...320, step: 4) { "\(Int($0)) pt" }
@@ -637,6 +641,9 @@ private struct ParticleCreaturePage: View {
         if followsTilt {
             code = SwiftCode.modifier(code, "creatureFollowsTilt")
         }
+        if creature != .drop {
+            code = SwiftCode.modifier(code, "creatureBody", [.positional(".\(creature)")])
+        }
         return code
     }
 
@@ -679,6 +686,7 @@ private struct ParticleCreaturePage: View {
         case .perk: return ".perk"
         case .wave: return ".wave"
         case .point(let direction): return ".point(.\(direction))"
+        case .coin(let sign): return ".coin(" + SwiftCode.string(sign) + ")"
         }
     }
 
@@ -763,27 +771,30 @@ private struct StillCreature: View {
 
 private struct CreatureGlyphPage: View {
     @State private var size = 44.0
+    @State private var creature = CreatureBody.drop
 
     var body: some View {
         ComponentPage(
             name: "CreatureGlyph",
-            summary: "ParticleCreature as a still, one-colour glyph: a filled core with its eyes cut out, in a ring of twelve dots.",
+            summary: "ParticleCreature as a still, one-colour glyph with its eyes cut out: a ball with a glint, a dome for the Slime, or a core in a ring of dots for the sphere of particles.",
             since: "4.8.0",
             apps: [.tenra],
             notes: [
                 "A Shape: fill it with any colour. For where the live creature cannot go: a tab bar item (CreatureTabLabel) and sizes under 24 pt.",
                 "CreatureGlyph.symbol is the glyph as a symbol for a tab or a label; CreatureGlyph.templateImage(size:) a template UIImage for a UIKit button.",
+                "vNext: it follows the app's body (DesignKitTheme.creature); CreatureGlyph(body:) and symbol(of:) draw another's.",
                 "5.2.0: filled (the owner's variant B), so it weighs as much as the tab bar's filled symbols; the ring and the eyes alone before.",
             ],
             code: glyphCode,
             cases: glyphCases
         ) {
             HStack(spacing: AppSpacing.lg) {
-                CreatureGlyph().fill(AppColors.accent).frame(width: size, height: size)
-                CreatureGlyph().fill(AppColors.Text.primary).frame(width: size, height: size)
+                CreatureGlyph(body: creature).fill(AppColors.accent).frame(width: size, height: size)
+                CreatureGlyph(body: creature).fill(AppColors.Text.primary).frame(width: size, height: size)
             }
             .frame(maxWidth: .infinity)
         } controls: {
+            ChoiceControl("Body", selection: $creature, options: [("Drop", .drop), ("Slime", .slime), ("Particles", .particles)])
             SliderControl("Size", value: $size, in: 16...160, step: 4) { "\(Int($0)) pt" }
         }
     }
@@ -791,7 +802,8 @@ private struct CreatureGlyphPage: View {
     /// The glyph in the accent at the size set.
     private var glyphCode: String {
         let sideCode = SwiftCode.number(size)
-        let filled = SwiftCode.modifier("CreatureGlyph()", "fill", [.positional("AppColors.accent")])
+        let glyph = creature == .drop ? "CreatureGlyph()" : "CreatureGlyph(body: .\(creature))"
+        let filled = SwiftCode.modifier(glyph, "fill", [.positional("AppColors.accent")])
         return SwiftCode.modifier(filled, "frame", [.labeled("width", sideCode), .labeled("height", sideCode)])
     }
 

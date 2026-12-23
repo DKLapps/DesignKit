@@ -1,0 +1,398 @@
+//
+//  CreatureGlassTests.swift
+//  DesignComponentsTests
+//
+//  Pins what the bodies of glass do (vNext, Media/Glass): every mood in every body stays finite and
+//  inside its picture for seconds of frames; a tap, three taps, a held finger, a turn, a coin, the
+//  gestures, words, a doze and waking each show what they should and come to rest after; the
+//  shaders have what the renderer asks for; a frame's work on the processor is short.
+//
+
+import Testing
+import Foundation
+import Metal
+import SwiftUI
+@testable import DesignComponents
+
+private let square = CGSize(width: 240, height: 240)
+private let start = 1_000.0
+
+@MainActor
+struct CreatureGlassTests {
+    private static let moods: [ParticleCreature.Mood] = [
+        .idle, .listening, .thinking, .answering, .working(progress: 0.5), .searching, .calculating, .connecting,
+        .writing, .happy, .celebrating, .surprised, .love, .proud, .wink, .confused, .determined, .worried, .sad,
+        .sleepy, .asleep, .glyph("₸"), .glyph("$"),
+    ]
+
+    /// A creature driven by hand, 30 frames a second.
+    private final class Puppet {
+        let engine = ParticleCreatureEngine()
+        let kind: CreatureGlassKind
+        var style = ParticleCreature.Style.hero
+        var mood = ParticleCreature.Mood.idle
+        var ambience = CreatureAmbience.still
+        var time = 0.0
+        private(set) var stage: CreatureGlassStage?
+
+        init(_ kind: CreatureGlassKind) {
+            self.kind = kind
+        }
+
+        var date: Date { Date(timeIntervalSinceReferenceDate: start + time) }
+        var model: CreatureGlassModel { stage!.model }
+        var center: CGPoint { CGPoint(x: square.width / 2, y: square.height * 0.47) }
+
+        func frame(still: Bool = false) {
+            stage = engine.glassStage(
+                kind: kind, size: style == .hero ? square : CGSize(width: 40, height: 40), mood: mood, style: style, level: nil,
+                time: still ? nil : start + time, runs: true, onLight: true, still: nil, isRTL: false,
+                ambience: ambience, accessory: nil
+            )
+        }
+
+        /// Runs `seconds` and calls `each` after every frame.
+        func run(_ seconds: Double, each: () -> Void = {}) {
+            let frames = max(1, Int(seconds * 30 + 0.5))
+            for _ in 0..<frames {
+                time += 1.0 / 30
+                frame()
+                each()
+            }
+        }
+
+        func tap() {
+            engine.touch(at: center, from: center, since: 0)
+            run(0.07)
+            if engine.endTouch(moved: 0, after: 0.07) { engine.poke(at: center, date: date) }
+        }
+    }
+
+    private static func isFine(_ stage: CreatureGlassStage) -> Bool {
+        let model = stage.model
+        let s = model.stance
+        let numbers = [s.x, s.y, s.yaw, s.squash, s.twist, s.leanX, s.leanZ, s.pitch]
+        guard numbers.allSatisfy(\.isFinite), abs(s.squash) <= 0.5, abs(s.leanX) < 1.5, s.y > -0.4, s.y < 1.2 else { return false }
+        guard model.bits.allSatisfy({ $0.p.x.isFinite && $0.p.y.isFinite && $0.p.z.isFinite && abs($0.p.x) < 2.2 && abs($0.p.y) < 4 })
+        else { return false }
+        let u = model.uniforms(width: 480, height: 480, isDark: false, rays: 3)
+        guard u.options.z.isFinite, u.options.w.isFinite, u.tone0.x.isFinite, u.lights.0.x.isFinite, u.lights.6.w.isFinite
+        else { return false }
+        let eye = model.spot(0.25, 0, side: stage.placement.side)
+        return eye.point.x.isFinite && eye.point.y.isFinite
+    }
+
+    @Test("Every mood in every body stays finite and in place for three seconds", arguments: CreatureGlassKind.allCases)
+    func moods(kind: CreatureGlassKind) {
+        for mood in Self.moods {
+            let puppet = Puppet(kind)
+            puppet.frame()
+            puppet.mood = mood
+            var bad = 0
+            puppet.run(3) { if !Self.isFine(puppet.stage!) { bad += 1 } }
+            #expect(bad == 0, "\(kind) \(mood)")
+            #expect(puppet.model.pose == CreaturePose(mood), "\(kind) \(mood) is shown in the end")
+        }
+    }
+
+    @Test("One mood after another, a second each, without a break", arguments: CreatureGlassKind.allCases)
+    func chain(kind: CreatureGlassKind) {
+        let puppet = Puppet(kind)
+        puppet.frame()
+        for mood in Self.moods + Self.moods.reversed() {
+            puppet.mood = mood
+            puppet.run(1) { #expect(Self.isFine(puppet.stage!), "\(kind) \(mood)") }
+        }
+    }
+
+    @Test("A still frame shows each mood settled", arguments: CreatureGlassKind.allCases)
+    func still(kind: CreatureGlassKind) {
+        for mood in Self.moods {
+            let puppet = Puppet(kind)
+            puppet.mood = mood
+            puppet.frame(still: true)
+            #expect(Self.isFine(puppet.stage!))
+            #expect(puppet.model.pose == CreaturePose(mood))
+        }
+    }
+
+    @Test("A tap makes it glad and dents it; it rests after", arguments: CreatureGlassKind.allCases)
+    func tap(kind: CreatureGlassKind) {
+        let puppet = Puppet(kind)
+        puppet.frame()
+        puppet.run(0.5)
+        puppet.tap()
+        puppet.run(0.2)
+        #expect(puppet.engine.pose == .happy)
+        #expect(puppet.model.pose == .happy)
+        puppet.run(4)
+        #expect(puppet.engine.pose == .idle)
+        #expect(!puppet.model.isHeld)
+        #expect(abs(puppet.model.stance.squash) < 0.08)
+    }
+
+    @Test("Three quick taps make it dizzy, then it comes round")
+    func dizzy() {
+        let puppet = Puppet(.drop)
+        puppet.frame()
+        for _ in 0..<3 {
+            puppet.tap()
+            puppet.run(0.15)
+        }
+        #expect(puppet.model.pose == .dizzy)
+        // Once round, and its spiral eyes face the person while it is still dizzy.
+        puppet.run(1.3)
+        #expect(puppet.model.pose == .dizzy)
+        #expect(cos(Double(puppet.model.stance.yaw)) > 0.8)
+        puppet.run(6)
+        #expect(puppet.model.pose == .idle)
+        // It has turned back to face the person.
+        let yaw = Double(puppet.model.stance.yaw)
+        #expect(abs(sin(yaw / 2)) < 0.12)
+    }
+
+    @Test("A held finger gathers the light, and lets it go", arguments: CreatureGlassKind.allCases)
+    func hold(kind: CreatureGlassKind) {
+        let puppet = Puppet(kind)
+        puppet.frame()
+        let point = CGPoint(x: puppet.center.x + 12, y: puppet.center.y + 10)
+        puppet.engine.touch(at: point, from: point, since: 0)
+        puppet.run(1)
+        #expect(puppet.model.isHeld)
+        #expect(puppet.model.uniforms(width: 100, height: 100, isDark: false, rays: 1).touch.w > 0.7)
+        #expect(puppet.engine.endTouch(moved: 0, after: 1) == false, "a long hold is not a tap")
+        puppet.run(2)
+        #expect(!puppet.model.isHeld)
+        #expect(puppet.model.uniforms(width: 100, height: 100, isDark: false, rays: 1).touch.w < 0.05)
+        #expect(puppet.model.pose == .idle)
+    }
+
+    @Test("A quick drag turns it; let go, it spins on and comes back", arguments: CreatureGlassKind.allCases)
+    func turn(kind: CreatureGlassKind) {
+        let puppet = Puppet(kind)
+        puppet.frame()
+        let from = puppet.center
+        var farthest = 0.0
+        for step in 0...10 {
+            let at = CGPoint(x: from.x + Double(step) * 9, y: from.y)
+            puppet.engine.touch(at: at, from: from, since: Double(step) / 30)
+            puppet.run(1.0 / 30)
+            farthest = max(farthest, Double(puppet.model.stance.yaw))
+        }
+        #expect(puppet.model.isDragging)
+        #expect(farthest > 0.6)
+        #expect(puppet.engine.endTouch(moved: 90, after: 0.36) == false)
+        puppet.run(7)
+        #expect(abs(sin(Double(puppet.model.stance.yaw) / 2)) < 0.1)
+    }
+
+    @Test("A coin falls in, its sign shows, it is glad and goes back", arguments: CreatureGlassKind.allCases)
+    func coin(kind: CreatureGlassKind) {
+        let puppet = Puppet(kind)
+        puppet.frame()
+        puppet.run(0.3)
+        puppet.engine.perform(.coin("₸"), date: puppet.date)
+        puppet.run(0.2)
+        #expect(puppet.model.coin.stage == .falling)
+        var seen: Set<String> = []
+        puppet.run(CreatureCoin.length) { seen.insert("\(puppet.model.pose)") }
+        #expect(seen.contains("glyph"), "\(kind) draws the sign")
+        #expect(seen.contains("happy"))
+        puppet.run(1.5)
+        #expect(puppet.model.pose == .idle)
+        #expect(puppet.model.coin.stage == .none)
+        #expect(puppet.model.water.coins.count == (kind == .aquarium ? 1 : 0))
+    }
+
+    @Test("Every gesture moves it and lets it stand as before", arguments: [
+        CreatureGesture.nod, .shake, .hop, .shrug, .flinch, .perk, .wave, .point(.leading), .point(.trailing), .point(.up), .point(.down),
+    ])
+    func gestures(gesture: CreatureGesture) {
+        for kind in [CreatureGlassKind.drop, .slime] {
+            let puppet = Puppet(kind)
+            puppet.frame()
+            puppet.run(1)
+            let before = puppet.model.stance
+            puppet.engine.perform(gesture, date: puppet.date)
+            var moved: Float = 0
+            puppet.run(gesture.duration) {
+                let s = puppet.model.stance
+                let part = abs(s.y - before.y) + abs(s.yaw - before.yaw) + abs(s.squash - before.squash)
+                moved = max(moved, part + abs(s.leanX - before.leanX) + abs(s.pitch))
+                #expect(Self.isFine(puppet.stage!))
+            }
+            #expect(moved > 0.06, "\(kind) \(gesture)")
+            puppet.run(2)
+            #expect(abs(puppet.model.stance.yaw) < 0.05 && puppet.model.stance.pitch == 0)
+        }
+    }
+
+    @Test("It talks while the letters leave, and the eyes go to a thought")
+    func speech() {
+        let puppet = Puppet(.drop)
+        puppet.frame()
+        puppet.engine.speak(CreatureSpeech("Three payments this week"), date: puppet.date)
+        var widest = 0.0
+        puppet.run(1) { widest = max(widest, puppet.stage!.moment.face.mouth.open) }
+        #expect(puppet.stage!.moment.face.mouth.form == .open || widest > 0.3)
+        #expect(widest > 0.3)
+        puppet.run(6)
+        #expect(puppet.stage!.moment.face.mouth.form == .none)
+    }
+
+    @Test("Left alone it dozes off; a touch wakes it")
+    func doze() {
+        let puppet = Puppet(.drop)
+        puppet.ambience = CreatureAmbience(fidgets: true, dozesAfter: 3)
+        puppet.frame()
+        puppet.run(3.5)
+        #expect(puppet.model.pose == .sleepy)
+        puppet.run(6)
+        #expect(puppet.model.pose == .asleep)
+        puppet.tap()
+        puppet.run(0.2)
+        #expect(puppet.model.pose == .happy)
+        puppet.run(2)
+        #expect(puppet.model.pose == .idle)
+    }
+
+    @Test("The work done fills it: more of the swarm is bright", arguments: CreatureGlassKind.allCases)
+    func work(kind: CreatureGlassKind) {
+        guard kind == .drop || kind == .slime else { return }
+        func bright(_ progress: Double) -> Int {
+            let puppet = Puppet(kind)
+            puppet.mood = .working(progress: progress)
+            puppet.frame(still: true)
+            return puppet.model.bits.filter { $0.shine > 0.5 }.count
+        }
+        let steps = [0.1, 0.4, 0.7, 1.0].map(bright)
+        #expect(steps == steps.sorted())
+        #expect(steps[3] > steps[0] * 2)
+    }
+
+    @Test("Off the screen it does not move, and shows a new mood at once")
+    func held() {
+        let engine = ParticleCreatureEngine()
+        func frame(_ mood: ParticleCreature.Mood, _ time: Double, runs: Bool) -> CreatureGlassStage {
+            engine.glassStage(kind: .drop, size: square, mood: mood, style: .hero, level: nil, time: start + time,
+                              runs: runs, onLight: true, still: nil, isRTL: false, ambience: .still, accessory: nil)!
+        }
+        _ = frame(.idle, 0, runs: true)
+        let before = frame(.idle, 0.03, runs: true).model.bits.map(\.p)
+        let after = frame(.idle, 5, runs: false).model.bits.map(\.p)
+        #expect(before == after)
+        #expect(frame(.sad, 5, runs: false).model.pose == .sad)
+        #expect(abs(engine.glass!.stance.squash - CreaturePose.sad.squash) < 0.001)
+    }
+
+    @Test("Held still, it shows a new mood whole: the face, the work done, a sign with no coin before it", arguments: CreatureGlassKind.allCases)
+    func paused(kind: CreatureGlassKind) {
+        let engine = ParticleCreatureEngine()
+        func frame(_ mood: ParticleCreature.Mood, runs: Bool) -> CreatureGlassStage {
+            engine.glassStage(kind: kind, size: square, mood: mood, style: .hero, level: nil, time: start,
+                              runs: runs, onLight: true, still: nil, isRTL: false, ambience: .still, accessory: nil)!
+        }
+        _ = frame(.happy, runs: true)
+        #expect(frame(.sad, runs: false).moment.face.left.color == CreatureFace.of(.sad).left.color)
+        _ = frame(.working(progress: 0.7), runs: false)
+        #expect(engine.workShown == 0.7)
+        #expect(frame(.working(progress: 0.9), runs: false).model.input.work == Float(0.9))
+        #expect(frame(.glyph("₸"), runs: false).model.pose == .glyph)
+        #expect(engine.glass!.coin.stage == .none)
+    }
+
+    @Test("Asked for the same moment again, it stands as it was")
+    func sameMoment() {
+        let puppet = Puppet(.drop)
+        puppet.frame()
+        puppet.run(1)
+        let before = puppet.model.uniforms(width: 100, height: 100, isDark: false, rays: 1).lights
+        puppet.mood = .thinking
+        puppet.frame()
+        let after = puppet.model.uniforms(width: 100, height: 100, isDark: false, rays: 1).lights
+        #expect(before.0 == after.0 && before.3 == after.3)
+    }
+
+    @Test("The avatar shows a coin and a celebration as glad, as the sphere of particles did")
+    func compact() {
+        let puppet = Puppet(.drop)
+        puppet.style = .compact
+        for mood in [ParticleCreature.Mood.celebrating, .glyph("₸")] {
+            puppet.mood = mood
+            puppet.frame()
+            puppet.run(0.5)
+            #expect(puppet.model.pose == .happy)
+        }
+    }
+
+    // MARK: Metal
+
+    @Test("The shaders the package ships draw every body")
+    func pictures() throws {
+        try #require(MTLCreateSystemDefaultDevice() != nil)
+        let renderer = try #require(CreatureGlassRenderer.shared)
+        for kind in CreatureGlassKind.allCases {
+            let model = CreatureGlassModel(kind: kind, particles: 200, isStill: true)
+            let picture = renderer.picture(model, side: 80, scale: 2, isDark: false,
+                                           key: CreatureGlassRenderer.PictureKey(["\(kind) test"]))
+            #expect(picture?.size == CGSize(width: 80, height: 80), "\(kind)")
+        }
+    }
+
+    @Test("A live body shows after a picture was made first", arguments: CreatureGlassKind.allCases)
+    func liveAfterPicture(kind: CreatureGlassKind) throws {
+        let renderer = try #require(CreatureGlassRenderer.shared)
+        let model = CreatureGlassModel(kind: kind, particles: 100, isStill: true)
+        _ = renderer.picture(model, side: 40, scale: 1, isDark: true, key: CreatureGlassRenderer.PictureKey(["\(kind) first"]))
+        renderer.prepare(kind)
+        #expect(renderer.bodies.ready.contains(kind))
+    }
+
+    @Test("The numbers Metal reads are laid out as the shaders have them")
+    func layout() {
+        #expect(MemoryLayout<CreatureGlassUniforms>.stride == 26 * 16)
+        #expect(MemoryLayout<CreatureGlassParticle>.stride == 3 * 16)
+    }
+
+    @Test("Many bodies, or a slow GPU, are drawn more cheaply; when it is calm again, finely")
+    func load() {
+        func play(_ load: CreatureGlassLoad, bodies: Int, gpu: Double, from start: Double, seconds: Double) {
+            for frame in 0..<Int(seconds * 30) {
+                for _ in 0..<bodies { load.add(gpu, at: start + Double(frame) / 30) }
+            }
+        }
+        guard !ProcessInfo.processInfo.isLowPowerModeEnabled, ProcessInfo.processInfo.thermalState.rawValue < 2 else { return }
+        let load = CreatureGlassLoad()
+        play(load, bodies: 1, gpu: 0.0027, from: 0, seconds: 5)
+        #expect(load.level == 0, "one body on a phone of today")
+        play(load, bodies: 9, gpu: 0.0027, from: 5, seconds: 2.5)
+        #expect(load.level >= 1, "nine at once")
+        play(load, bodies: 1, gpu: 0.0007, from: 8, seconds: 12)
+        #expect(load.level == 0, "one again")
+        play(load, bodies: 1, gpu: 0.030, from: 20, seconds: 3.5)
+        #expect(load.level == 2, "a slow GPU")
+    }
+
+    /// A frame at 30 a second has 33 ms; the moods, the springs, the swarm and what Metal is given
+    /// have a small part of it, on a loaded CI machine and without optimisation too.
+    @Test("A frame is short work for the processor")
+    func cost() {
+        for (kind, mood) in [(CreatureGlassKind.drop, ParticleCreature.Mood.idle), (.drop, .calculating), (.slime, .idle)] {
+            let puppet = Puppet(kind)
+            puppet.mood = mood
+            puppet.frame()
+            let room = UnsafeMutableBufferPointer<CreatureGlassParticle>.allocate(capacity: puppet.model.count)
+            defer { room.deallocate() }
+            let clock = ContinuousClock()
+            let took = clock.measure {
+                puppet.run(10) {
+                    _ = puppet.model.uniforms(width: 480, height: 480, isDark: false, rays: 3)
+                    puppet.model.write(particles: room, isDark: false)
+                }
+            }
+            let frame = Double(took.components.attoseconds) / 1e18 / 300 + Double(took.components.seconds) / 300
+            print("CreatureGlass \(kind) \(mood): \(frame * 1000) ms a frame")
+            #expect(frame < 0.033)
+        }
+    }
+}
