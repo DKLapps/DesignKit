@@ -17,6 +17,21 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.20.0 - 2026-12-23
+
+Grey cards are a step more see-through: `.frosted` lets more of the gradient or the picture behind it show, and `.fill` is lighter in light and in dark.
+[#198](https://github.com/DKLapps/DesignKit/pull/198)
+
+### Changed
+
+- `SurfaceStyle.frosted`: a card's grey over the blur is 40% in light and 50% in dark, instead of 70%, so the colours behind it show through. Tenra's Home over a gradient or a wallpaper sees it.
+- `SurfaceStyle.fill`: a card's layer is 8% in light and 20% in dark, instead of 10% and 24%: `#F4F4F5` on white, `#18181A` on black. Knockouts (`.surfaceBackground`) follow. Every app of grey cards sees it.
+- `.heroFoot()` keeps its denser card (70%): it lies half on the white page, where a thinner one would lose its white text.
+
+### Gallery and tooling
+
+- A snapshot of a frosted card over a gradient, light and dark.
+
 ## 9.19.0 - 2026-12-23
 
 More money pieces from the finance references: the two ends of a transfer with ready amounts, splitting a bill, the payments ahead by day, and a receipt.

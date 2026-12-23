@@ -90,7 +90,7 @@ struct SurfaceStyleTests {
         #expect(Self.rgba(values.surfaceBackground, .dark)[0] > 24)
     }
 
-    /// vNext: a frosted card lets more of what lies behind it through than a hero's foot does.
+    /// 9.20.0: a frosted card lets more of what lies behind it through than a hero's foot does.
     @Test("The frosted card's grey is translucent, thinner than the hero foot's")
     func frostedTint() {
         #expect(Self.rgba(CardFrost.surface, .light) == [242, 242, 247, 102])

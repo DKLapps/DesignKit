@@ -103,7 +103,7 @@ extension EnvironmentValues {
 /// The card of `SurfaceStyle.fill` (9.16.0): a translucent layer, darker than what it lies on in
 /// light and lighter in dark, so every level reads on the one under it: a card on the page, a
 /// card in a card, a card in a sheet. On the white page it reads `#F4F4F5`, on black `#18181A`
-/// (vNext, a step lighter: 8% and 20%, where they were 10% and 24%).
+/// (9.20.0, a step lighter: 8% and 20%, where they were 10% and 24%).
 package enum FillLayer {
     package static let uiColor = UIColor { traits in
         traits.userInterfaceStyle == .dark
@@ -132,7 +132,7 @@ package enum FillLayer {
 /// A frosted card: the card's grey (`AppColors.Background.card`), translucent over a blur of what
 /// lies behind it.
 package enum CardFrost {
-    /// The grey of a `SurfaceStyle.frosted` card (vNext, 70% before): 40% in light, 50% in dark.
+    /// The grey of a `SurfaceStyle.frosted` card (9.20.0, 70% before): 40% in light, 50% in dark.
     /// Less in light, where the blur itself is close to white and lets less colour through; more
     /// in dark, where a thinner card turns a mid grey over a white photo. Text on it reads as on
     /// `.fill` over a gradient of the page's own brightness; over a photo against the theme (a
