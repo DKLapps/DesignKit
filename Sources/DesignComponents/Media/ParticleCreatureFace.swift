@@ -86,7 +86,7 @@ struct CreatureFace: Equatable {
             // Talking to the person (5.3.0): open, friendly eyes; the mouth talks on its own.
             return pair(CreatureEye(width: 0.26, height: 0.3, cheek: 0.3), mouth: CreatureMouth(form: .open, width: CreatureFace.talkWidth))
         case .working:
-            // On the work (5.3.0): awake and intent, the lids just lowered (vNext; lower, they
+            // On the work (5.3.0): awake and intent, the lids just lowered (9.18.0; lower, they
             // read bored).
             return pair(CreatureEye(width: 0.26, height: 0.29, roundness: 0.6, lid: 0.1, lidAngle: 0.1))
         case .searching:
@@ -226,10 +226,10 @@ enum CreatureFaceRenderer {
         }
     }
 
-    /// Where a point of the face lands on a body that turns, leans and squashes (vNext).
+    /// Where a point of the face lands on a body that turns, leans and squashes (9.18.0).
     typealias Placing = (_ x: Double, _ y: Double) -> CreatureGlassModel.Spot
 
-    /// Draws the face on a body of glass (vNext): each eye and the mouth where `spot` puts it,
+    /// Draws the face on a body of glass (9.18.0): each eye and the mouth where `spot` puts it,
     /// narrower as it turns away and pressed with the body.
     /// - Parameters:
     ///   - radius: The sphere's of the face's own numbers: 1 / 1.2 of the body's.

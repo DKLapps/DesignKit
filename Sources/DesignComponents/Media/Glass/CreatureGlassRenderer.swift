@@ -2,7 +2,7 @@
 //  CreatureGlassRenderer.swift
 //  DesignKit
 //
-//  The Metal side of `ParticleCreature`'s bodies (vNext). One device, one queue, and for each body
+//  The Metal side of `ParticleCreature`'s bodies (9.18.0). One device, one queue, and for each body
 //  two pipelines (the body, the particles over it) from the shaders the package ships compiled
 //  (Shaders/Creature*.metal). It draws a frame into a layer or a picture into an image, says when
 //  a body can be drawn, and watches how long the GPU works: on a phone that is slow at it, hot or

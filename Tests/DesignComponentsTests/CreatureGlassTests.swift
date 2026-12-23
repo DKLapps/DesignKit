@@ -2,7 +2,7 @@
 //  CreatureGlassTests.swift
 //  DesignComponentsTests
 //
-//  Pins what the bodies of glass do (vNext, Media/Glass): every mood in every body stays finite and
+//  Pins what the bodies of glass do (9.18.0, Media/Glass): every mood in every body stays finite and
 //  inside its picture for seconds of frames; a tap, three taps, a held finger, a turn, a coin, the
 //  gestures, words, a doze and waking each show what they should and come to rest after; the
 //  shaders have what the renderer asks for; a frame's work on the processor is short.

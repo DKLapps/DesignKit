@@ -8,7 +8,7 @@
 //  5.2.0 (the owner's variant B): a filled core in a ring of twelve dots, the two capsule eyes
 //  cut out of the core. The ring and the eyes alone were too light beside a tab bar's filled
 //  symbols.
-//  vNext: it follows the creature's body: a ball of glass with a glint for the Drop (and the
+//  9.18.0: it follows the creature's body: a ball of glass with a glint for the Drop (and the
 //  Aquarium and the Spark), a dome of jelly for the Slime, the core in its ring for the sphere of
 //  particles.
 //
@@ -19,7 +19,7 @@ import DesignTokens
 
 /// ParticleCreature as a still, one-colour glyph with two capsule eyes cut out of it: a ball with a
 /// glint, a dome for the Slime, or a core in a ring of twelve dots for the sphere of particles
-/// (vNext: by the app's `DesignKitTheme.creature`; the ring only before).
+/// (9.18.0: by the app's `DesignKitTheme.creature`; the ring only before).
 ///
 /// ```swift
 /// CreatureGlyph()
@@ -30,7 +30,7 @@ import DesignTokens
 public struct CreatureGlyph: Shape {
     let creature: CreatureBody
 
-    /// - Parameter body: Whose glyph; the app's (`DesignKitTheme.creature`) by default (vNext).
+    /// - Parameter body: Whose glyph; the app's (`DesignKitTheme.creature`) by default (9.18.0).
     public init(body: CreatureBody = DesignKitTheme.creature) {
         creature = body
     }
@@ -122,7 +122,7 @@ public struct CreatureGlyph: Shape {
     /// scripts/build_creature_symbol.py (CI checks it is up to date).
     public static var symbol: Image { symbol(of: DesignKitTheme.creature) }
 
-    /// The symbol of a body of your choice (vNext).
+    /// The symbol of a body of your choice (9.18.0).
     public static func symbol(of body: CreatureBody) -> Image {
         switch body {
         case .particles: Image("designkit.creature", bundle: .module)
@@ -156,7 +156,7 @@ public enum CreatureGlyphMetrics {
     public static let eyeHeight: CGFloat = 0.22
     public static let eyeOffset: CGFloat = 0.11
     public static let eyeLift: CGFloat = 0.02
-    /// The Drop's (vNext): the ball, its eyes a little under the middle, the glint along its edge.
+    /// The Drop's (9.18.0): the ball, its eyes a little under the middle, the glint along its edge.
     static let dropDiameter: CGFloat = 0.92
     static let dropEyeWidth: CGFloat = 0.13
     static let dropEyeHeight: CGFloat = 0.27
@@ -165,7 +165,7 @@ public enum CreatureGlyphMetrics {
     static let glintLength: CGFloat = 0.15
     static let glintWidth: CGFloat = 0.06
     static let glintRadius: CGFloat = 0.35
-    /// The Slime's (vNext): its outline as a start and cubic curves (two controls and an end),
+    /// The Slime's (9.18.0): its outline as a start and cubic curves (two controls and an end),
     /// x and y in turn from the top left, and its eyes' middle.
     static let slimeOutline: [CGFloat] = [
         0.05, 0.79,

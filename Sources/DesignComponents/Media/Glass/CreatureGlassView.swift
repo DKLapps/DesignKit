@@ -2,7 +2,7 @@
 //  CreatureGlassView.swift
 //  DesignKit
 //
-//  A live body of `ParticleCreature` on screen (vNext): a Metal layer that draws the model's frame
+//  A live body of `ParticleCreature` on screen (9.18.0): a Metal layer that draws the model's frame
 //  when SwiftUI's timeline brings a new one, in the same transaction as the face over it, so the
 //  eyes never slide on the glass. It has no loop of its own: no timeline, no frames.
 //

@@ -2,7 +2,7 @@
 //  CreatureGlassWater.swift
 //  DesignKit
 //
-//  What lives in the Aquarium (vNext). The water tilts and sloshes when the bowl leans, turns or
+//  What lives in the Aquarium (9.18.0). The water tilts and sloshes when the bowl leans, turns or
 //  hops. The goldfish swims rounds under the face, comes to a finger, chases a coin down, and has
 //  its own way in every mood. The coins stay on the sand, up to four. While the character works,
 //  the water rises with the work done.

@@ -335,12 +335,12 @@ extension ComponentSnapshots {
         }
 
         /// 4.6.0: the creature's still frames, every mood (working since 5.3.0), on the page; the
-        /// Drop since vNext.
+        /// Drop since 9.18.0.
         @Test func particleCreature() async {
             await assertComponentSnapshot(Self.creatureMoods, appearances: [.light, .dark])
         }
 
-        /// vNext: the sphere of particles, what the creature was until then and still is where
+        /// 9.18.0: the sphere of particles, what the creature was until then and still is where
         /// Metal cannot draw: all light in dark mode, all ink in light mode (4.6.1), a glow and a
         /// rim of light round the swarm (4.7.0).
         @Test func particleCreatureParticles() async {

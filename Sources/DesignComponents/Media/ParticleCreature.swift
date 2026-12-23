@@ -2,7 +2,7 @@
 //  ParticleCreature.swift
 //  DesignKit
 //
-//  A character with one face and many bodies. Since vNext its body is the app's choice
+//  A character with one face and many bodies. Since 9.18.0 its body is the app's choice
 //  (`DesignKitTheme.creature`): a drop of glass, a slime, an aquarium or a flame, drawn in Metal
 //  (Glass/), with the moods, the gaze, the gestures, the words and the clothes of this file's
 //  engine; or the sphere of particles below, which is also what is drawn where Metal cannot.
@@ -51,7 +51,7 @@ import DesignTokens
 import DesignSupport
 
 /// The assistant's character: a face with moods in a body of glass, jelly, water or fire, or in a
-/// sphere of particles; the app chooses (`DesignKitTheme.creature`, vNext; a drop of glass by
+/// sphere of particles; the app chooses (`DesignKitTheme.creature`, 9.18.0; a drop of glass by
 /// default).
 ///
 /// ```swift
@@ -60,7 +60,7 @@ import DesignSupport
 /// ParticleCreature(mood: .happy, style: .compact)                 // avatar, tab icon
 ///     .frame(width: 40, height: 40)
 /// ParticleCreature(mood: .listening, level: voice.level, isInteractive: true)
-/// ParticleCreature(mood: .happy).creatureBody(.slime)               // another body here (vNext)
+/// ParticleCreature(mood: .happy).creatureBody(.slime)               // another body here (9.18.0)
 /// ParticleCreature(mood: .happy, speech: CreatureSpeech("Hi!"))      // says a line (4.10.0)
 ///     .creatureGesture(.wave, trigger: greetedAt)                   // and waves
 ///     .creatureAmbience(CreatureAmbience(dozesAfter: 40))           // a life of its own (4.11.0)
@@ -164,7 +164,7 @@ public struct ParticleCreature: View {
     @State private var isTouching = false
     /// SwiftUI's own word that a finger is there: it ends too when a scroll takes the finger over.
     @GestureState private var hasFinger = false
-    /// Something is going on: a body of glass is drawn 60 times a second (vNext).
+    /// Something is going on: a body of glass is drawn 60 times a second (9.18.0).
     @State private var isLively = false
     /// Counts what makes it lively, so each one starts the time again.
     @State private var stirs = 0
@@ -293,7 +293,7 @@ public struct ParticleCreature: View {
 
     // MARK: Glass
 
-    /// The body to draw in Metal (vNext); `nil`: the sphere of particles, chosen or because Metal
+    /// The body to draw in Metal (9.18.0); `nil`: the sphere of particles, chosen or because Metal
     /// cannot draw the other here.
     private var glassKind: CreatureGlassKind? {
         guard let kind = CreatureGlassKind(chosenBody), let renderer = CreatureGlassRenderer.shared,
@@ -519,7 +519,7 @@ public struct ParticleCreature: View {
             let reach = geo.radius * CreatureSpeechMetrics.head
             source = CGPoint(x: geo.cx + headward * reach * cos(angle), y: geo.restY + reach * sin(angle))
         } else {
-            // The slime's and the flame's faces are lower on the body (vNext).
+            // The slime's and the flame's faces are lower on the body (9.18.0).
             let drop = -Double(glassKind?.build.faceLift ?? 0) * geo.radius * 1.2
             source = CGPoint(x: geo.cx, y: geo.restY + geo.radius * CreatureSpeechMetrics.mouth + drop)
         }
@@ -543,7 +543,7 @@ public struct ParticleCreature: View {
 
     /// The mood's four colours as the creature wears them (9.7.0), for a glow or an aurora
     /// around it: `VoiceConversation` lights the screen's edges with them.
-    /// - Parameter body: Whose colours (vNext); the app's body by default.
+    /// - Parameter body: Whose colours (9.18.0); the app's body by default.
     public static func glowColors(_ mood: Mood, body: CreatureBody = DesignKitTheme.creature) -> [Color] {
         tones(CreaturePose(mood), body: body).map { Color(.sRGB, red: $0.x / 255, green: $0.y / 255, blue: $0.z / 255) }
     }
@@ -618,7 +618,7 @@ public struct ParticleCreature: View {
     }
 }
 
-/// An avatar's body ends in a soft circle, without the light it throws on the floor (vNext).
+/// An avatar's body ends in a soft circle, without the light it throws on the floor (9.18.0).
 private struct CreatureAvatarEdge: ViewModifier {
     let isOn: Bool
 
@@ -675,7 +675,7 @@ final class ParticleCreatureEngine {
     /// The phone's tilt for the eyes (5.3.0, `.creatureFollowsTilt()`), -1…1; set each frame.
     var tilt: (x: Double, y: Double)?
 
-    /// Its body of glass (vNext, ParticleCreatureGlass.swift), the time it was taken to, where it
+    /// Its body of glass (9.18.0, ParticleCreatureGlass.swift), the time it was taken to, where it
     /// stands, and the finger on it.
     var glass: CreatureGlassModel?
     var glassTime: Double?
@@ -741,7 +741,7 @@ final class ParticleCreatureEngine {
     /// A gesture playing (4.10.0) and a line being said, from their start (absolute time).
     private var gesture: CreatureGesture?
     private var gestureStart: Double = 0
-    /// When a coin was given (vNext), in the creature's time, and its sign.
+    /// When a coin was given (9.18.0), in the creature's time, and its sign.
     private var coinAt: Double = -100
     private var coinSign = ""
     private var speechLetters: [Character] = []
@@ -1129,7 +1129,7 @@ final class ParticleCreatureEngine {
         onLight: Bool,
         placed: ((CGPoint) -> CGPoint)? = nil
     ) {
-        // On a body of glass it is solid (vNext): what is behind a hat does not show through it.
+        // On a body of glass it is solid (9.18.0): what is behind a hat does not show through it.
         let isSolid = placed != nil
         let drawing = CreatureAccessoryDrawing.of(accessory, face: face)
         // On a body of glass each point goes where the body carries it.
@@ -1405,7 +1405,7 @@ final class ParticleCreatureEngine {
     private func effectivePose(at t: Double) -> CreaturePose {
         let base = CreaturePose(requested)
         if t < dizzyUntil { return .dizzy }
-        // A coin (vNext): its sign, then glad of it.
+        // A coin (9.18.0): its sign, then glad of it.
         let sinceCoin = t - coinAt
         if sinceCoin >= 0, sinceCoin < CreatureCoin.length, builtForHero {
             return sinceCoin < CreatureCoin.sign ? .glyph : .happy
@@ -1747,7 +1747,7 @@ final class ParticleCreatureEngine {
         default:
             break
         }
-        // On the coin as it falls (vNext).
+        // On the coin as it falls (9.18.0).
         if let glass, glass.coin.stage == .falling {
             lx = 0
             ly = -0.9

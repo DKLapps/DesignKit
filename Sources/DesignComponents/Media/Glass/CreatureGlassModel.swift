@@ -2,7 +2,7 @@
 //  CreatureGlassModel.swift
 //  DesignKit
 //
-//  What moves a body of `ParticleCreature` drawn in Metal (vNext): a soft body on springs (squash,
+//  What moves a body of `ParticleCreature` drawn in Metal (9.18.0): a soft body on springs (squash,
 //  lean, twist, a finger's dent, a tap's ripple, a hop), seven soft lights that go round inside
 //  it and the swarm among them. The other bodies move by the same springs with their own numbers
 //  (CreatureGlassBuild); the bowl's water and fish are in CreatureGlassWater. The pose, the eyes'

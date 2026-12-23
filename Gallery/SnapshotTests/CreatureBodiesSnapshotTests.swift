@@ -2,7 +2,7 @@
 //  CreatureBodiesSnapshotTests.swift
 //  DesignKit Gallery snapshot tests
 //
-//  The bodies of `ParticleCreature` drawn in Metal (vNext). Their moods, sizes and what they wear
+//  The bodies of `ParticleCreature` drawn in Metal (9.18.0). Their moods, sizes and what they wear
 //  as still frames; what they do as strips of film: the character is driven by hand at 30 frames a
 //  second, a finger, a coin or a gesture given at its time, and the frames of a few moments are
 //  laid side by side. The same numbers come every run, so a strip is a reference as any other.

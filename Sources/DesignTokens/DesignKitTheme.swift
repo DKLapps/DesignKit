@@ -71,7 +71,7 @@ public enum DesignKitTheme {
     /// ```
     nonisolated(unsafe) public static var macTextScale: CGFloat = 1
 
-    /// What the app's character, `ParticleCreature`, is made of (vNext): `.drop` (the default), a
+    /// What the app's character, `ParticleCreature`, is made of (9.18.0): `.drop` (the default), a
     /// drop of glass, `.slime` (Platina), `.aquarium`, `.spark`, or `.particles`, the sphere of
     /// particles it was before. Everything else about it stays: the moods, the face, the
     /// gestures, the words, what it wears, and its tab icon follows (`CreatureTabLabel`).

@@ -2480,17 +2480,18 @@ Anatomy:
 
 ### ParticleCreature
 
-A character made of light: a swarm of particles in the shape of a sphere, a rim of light round it and a soft core of its colours inside, with a glowing robot face. Its moods are shapes: a gyroscope while thinking, a beam over a globe while it searches, turning bands while it calculates, a network while it connects, a ribbon while it writes, a ring and waves of light while it answers, light filling it while it works, a coin; and faces: ^ ^, > <, hearts, slanted lids, a wink, a tear.
+A character in a body of your choice, with one glowing robot face: a drop of glass with soft lights and a swarm of particles inside (9.18.0), jelly, an aquarium, a flame, or the sphere of particles it was before. Its moods are shapes: a gyroscope while thinking, a beam over a globe while it searches, turning bands while it calculates, a network while it connects, a ribbon while it writes, a ring and waves of light while it answers, light filling it while it works, a coin; and faces: ^ ^, > <, hearts, slanted lids, a wink, a tear.
 
 Since 4.6.0 · Apps: Platina, Tenra · Styles: `.hero`, `.compact`
 
 - `ParticleCreature` in `Sources/DesignComponents/Media/ParticleCreature.swift`; skeleton `ParticleCreatureSkeleton`
-  A creature made of a swarm of light in the shape of a sphere, with a glowing face and moods.
+  The assistant's character: a face with moods in a body of glass, jelly, water or fire, or in a sphere of particles; the app chooses (`DesignKitTheme.creature`, 9.18.0; a drop of glass by default).
 
 ```swift
 init(mood: Mood = .idle, style: Style = .hero, level: Double? = nil, isInteractive: Bool = false, speech: CreatureSpeech? = nil, accessory: CreatureAccessory? = nil)
 ```
 
+- Bodies (9.18.0): the app picks one with DesignKitTheme.creature, a view with .creatureBody(_:): .drop (the default), .slime, .aquarium, .spark, .particles. The face, the moods, the gestures, the words and what it wears are the same in all. The four new ones are drawn in Metal, 30 times a second at rest and 60 while something happens; hold a finger on one, turn it, give it a coin (.creatureGesture(.coin("₸"), trigger:)). Where the GPU cannot draw (a widget, the background) it is the sphere of particles. Their cost on your phone: the Gallery's Bodies and their cost.
 - Hero from about 160 pt (the sphere takes 70% of the square, the rest is room for the burst, the ring, the waves and the extras); compact from 24 pt for an avatar or a tab icon.
 - Answering (5.3.0): it talks in phrases, a third of the swarm flows in a tilted ring round the sphere and waves of light leave its rim (a bar chart until 5.2.0). The compact style only talks.
 - Working (5.3.0): .working(progress:) fills the sphere with light from the bottom up as the work goes, the eyes on the rising light, the core brighter as it fills. For an import, a sync.
@@ -2516,19 +2517,20 @@ init(mood: Mood = .idle, style: Style = .hero, level: Double? = nil, isInteracti
 
 ### CreatureGlyph
 
-ParticleCreature as a still, one-colour glyph: a filled core with its eyes cut out, in a ring of twelve dots.
+ParticleCreature as a still, one-colour glyph with its eyes cut out: a ball with a glint, a dome for the Slime, or a core in a ring of dots for the sphere of particles.
 
 Since 4.8.0 · Apps: Tenra
 
 - `CreatureGlyph` in `Sources/DesignComponents/Media/CreatureGlyph.swift`
-  ParticleCreature as a still, one-colour glyph: a filled core with two capsule eyes cut out of it, in a ring of twelve dots (5.2.0; the ring and the eyes alone before).
+  ParticleCreature as a still, one-colour glyph with two capsule eyes cut out of it: a ball with a glint, a dome for the Slime, or a core in a ring of twelve dots for the sphere of particles (9.18.0: by the app's `DesignKitTheme.creature`; the ring only before).
 
 ```swift
-init()
+init(body: CreatureBody = DesignKitTheme.creature)
 ```
 
 - A Shape: fill it with any colour. For where the live creature cannot go: a tab bar item (CreatureTabLabel) and sizes under 24 pt.
 - CreatureGlyph.symbol is the glyph as a symbol for a tab or a label; CreatureGlyph.templateImage(size:) a template UIImage for a UIKit button.
+- 9.18.0: it follows the app's body (DesignKitTheme.creature); CreatureGlyph(body:) and symbol(of:) draw another's.
 - 5.2.0: filled (the owner's variant B), so it weighs as much as the tab bar's filled symbols; the ring and the eyes alone before.
 
 ### AvatarGroup

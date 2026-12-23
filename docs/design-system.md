@@ -2777,7 +2777,7 @@ Pieces of a conversation with an assistant. Tenra's assistant is the first user.
 The assistant's character: one face, the same moods, gestures, words and things to wear, in a
 body the app chooses.
 
-*(vNext, the owner's choice)* **Bodies.** `DesignKitTheme.creature: CreatureBody` for the whole
+*(9.18.0, the owner's choice)* **Bodies.** `DesignKitTheme.creature: CreatureBody` for the whole
 app, `.creatureBody(_:)` for a part of it:
 
 | Body | What it is |
@@ -2980,7 +2980,7 @@ eyes wide), `.wave` and `.point(.leading / .trailing / .up / .down)`: about 32 p
 sphere, gather into a mitten beside it (no arm) with a soft fill and an outline of the mood's
 colours, wave three times or point and poke, and flow back. The sphere moves, turns and squashes
 round its bottom with all on it; its shadow stays on the ground and shrinks in a hop. 0.55 to
-2 s, then back to the mood; `.coin(_:)` *(vNext)* gives it a coin with that sign (4.4 s, all told).
+2 s, then back to the mood; `.coin(_:)` *(9.18.0)* gives it a coin with that sign (4.4 s, all told).
 `.compact` hops for a wave or a coin and perks for a point. Nothing plays on
 appear, under Reduce Motion or with `.designKitMotion(false)`;
 `.creatureGestureFrame(_:progress:)` holds a gesture in a still frame (posters, snapshots).
@@ -3042,7 +3042,7 @@ buttons (`accessory:`) and `VoiceOrbButton` close the foot. Each new phase plays
 
 #### `CreatureGlyph` and `CreatureTabLabel` *(4.8.0)*
 `CreatureGlyph()` is the creature as a still, one-colour `Shape`, in the outline of the app's body
-*(vNext; `CreatureGlyph(body:)` for another)*: a drop with a highlight for `.drop`, a dome of jelly for
+*(9.18.0; `CreatureGlyph(body:)` for another)*: a drop with a highlight for `.drop`, a dome of jelly for
 `.slime`, and for the others a filled core with two capsule
 eyes cut out of it, in a ring of twelve dots (`CreatureGlyphMetrics`; 5.2.0, the owner's variant
 B: the ring and the eyes alone were too light beside a tab bar's filled symbols). For where the live creature cannot go: a tab bar item and

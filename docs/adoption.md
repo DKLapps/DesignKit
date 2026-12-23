@@ -136,7 +136,7 @@ The Gallery's Platina preset shows it (8.21.0). Its pull to refresh is `.dsRefre
 
 ## Ten (ParticleCreature) in Tenra
 
-vNext gives the character bodies: Tenra's Ten is `.drop`, Platina's Plati `.slime`
+9.18.0 gives the character bodies: Tenra's Ten is `.drop`, Platina's Plati `.slime`
 ([decision](decisions/2026-12-23-creature-bodies.md)). For an app to add: the coin
 (`.creatureGesture(.coin("₸"), trigger:)`) when an income or a saving is recorded; the aquarium
 and the flame as skins a person opens.

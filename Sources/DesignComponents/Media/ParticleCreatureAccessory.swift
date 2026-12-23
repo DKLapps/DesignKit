@@ -54,7 +54,7 @@ enum CreatureAccessoryMetrics {
     static let inkFill: Double = 0.26
     static let lightFill: Double = 0.16
     static let inkSolid: Double = 0.6
-    /// A hat's and a hand's fill on a body of glass (vNext): solid.
+    /// A hat's and a hand's fill on a body of glass (9.18.0): solid.
     static let clothFill: Double = 0.96
     static let lightSolid: Double = 0.42
     /// A hat's brim, in the outline's radius above the centre, and the avatar's hat's size.

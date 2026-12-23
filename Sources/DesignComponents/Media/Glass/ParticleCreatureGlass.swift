@@ -2,7 +2,7 @@
 //  ParticleCreatureGlass.swift
 //  DesignKit
 //
-//  `ParticleCreature` in a body of glass (vNext): what joins the character (ParticleCreatureEngine:
+//  `ParticleCreature` in a body of glass (9.18.0): what joins the character (ParticleCreatureEngine:
 //  the moods, the gaze, the gestures, the words) to the body (CreatureGlassModel). The body is
 //  drawn in Metal; over it, in one Canvas, its face, what it wears, a hand, the lines of a
 //  connection and the small things beside it (z's, hearts, sparkles, a question mark), each put

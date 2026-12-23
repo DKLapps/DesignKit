@@ -33,7 +33,7 @@ public enum CreatureGesture: Hashable, Sendable {
     /// button. A perk in `.compact`.
     case point(Direction)
     /// A coin with a currency's sign falls in, the swarm draws the sign, and the creature is glad
-    /// (vNext): money saved, a goal topped up. A hop in `.compact`.
+    /// (9.18.0): money saved, a goal topped up. A hop in `.compact`.
     case coin(String)
 
     /// Where `.point` points, in the layout's direction.
@@ -139,7 +139,7 @@ struct CreatureMotion {
     var sy = 1.0
     var tilt = 0.0
     /// The head turned to a side (1: trailing the page's right) and down (1), for a body that
-    /// has a front to turn (vNext, the bodies of glass); the sphere of particles only slides.
+    /// has a front to turn (9.18.0, the bodies of glass); the sphere of particles only slides.
     var turn = 0.0
     var pitch = 0.0
     /// 0 on the ground … 1 at the top of a hop: the shadow shrinks.

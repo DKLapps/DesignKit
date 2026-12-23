@@ -2,7 +2,7 @@
 //  CreatureGlassBuild.swift
 //  DesignKit
 //
-//  What each body of `ParticleCreature` drawn in Metal is (vNext): the numbers of its shape and of
+//  What each body of `ParticleCreature` drawn in Metal is (9.18.0): the numbers of its shape and of
 //  how it moves, its colours in every mood, and what a mood does to a body: how it stands, leans,
 //  breathes, how fast what is inside goes round. The face, the gestures and the moods themselves
 //  are ParticleCreature's, one for all bodies.

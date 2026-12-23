@@ -2,13 +2,13 @@
 //  CreatureBody.swift
 //  DesignKit
 //
-//  What an app's character is made of (vNext): `ParticleCreature` is one character with one
+//  What an app's character is made of (9.18.0): `ParticleCreature` is one character with one
 //  face, the same moods, gestures, words and things to wear, in a body the app chooses.
 //
 
 import SwiftUI
 
-/// The body of `ParticleCreature` (vNext).
+/// The body of `ParticleCreature` (9.18.0).
 ///
 /// ```swift
 /// init() {
@@ -26,7 +26,7 @@ public enum CreatureBody: String, CaseIterable, Hashable, Sendable {
     case aquarium
     /// A living flame, no glass.
     case spark
-    /// The sphere of particles it was until vNext, drawn without Metal. The others fall back to
+    /// The sphere of particles it was until 9.18.0, drawn without Metal. The others fall back to
     /// it where the GPU cannot draw them (a widget, an app in the background).
     case particles
 }
@@ -43,7 +43,7 @@ public extension EnvironmentValues {
 
 public extension View {
     /// Gives every `ParticleCreature` inside this view `body` instead of the app's
-    /// `DesignKitTheme.creature` (vNext).
+    /// `DesignKitTheme.creature` (9.18.0).
     func creatureBody(_ body: CreatureBody) -> some View {
         environment(\.creatureBodyOverride, body)
     }
