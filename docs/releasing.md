@@ -63,8 +63,8 @@ one run at a time. Starting from the newest `main`, it:
 2. with no note, regenerates the component reference, commits it if it changed, and stops;
 3. gives the notes the next version: the higher of the latest tag and `VERSION`, raised by the
    highest `bump` (a major must match its note's `version:`);
-4. writes the CHANGELOG section (the intro, the PR links, the sections), `VERSION`, replaces the
-   token, deletes the notes, regenerates the component reference, and checks the result
+4. writes the CHANGELOG section (the intro, the PR links, the sections), `VERSION`, the version
+   in README.md (its status line and its package line), replaces the token, deletes the notes, regenerates the component reference, and checks the result
    (`changelog.py`'s rules, no bare token left) before it commits;
 5. commits `Release X.Y.Z` as `github-actions[bot]` and pushes it; if `main` moved on meanwhile,
    it starts again from the new `main` (the new note joins this release);

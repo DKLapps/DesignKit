@@ -6,7 +6,15 @@ screen uses must exist in the app's `Localizable.strings` / `Localizable.xcstrin
 locale the app ships. A missing key renders as the raw key (e.g. `tab.close`), except where the
 component passes a `defaultValue` (shown in the last column).
 
-The keys and their translations come from Tenra's string tables (11 locales) — copy them from
+`scripts/designkit_strings.py` lists the keys an app's code needs and its catalogue lacks, by
+language (its tests also hold this table and `Sources/` to the same keys):
+
+```bash
+python3 <DesignKit>/scripts/designkit_strings.py --source ios/App --source ios/Kit/Sources \
+  --catalog ios/App/Localizable.xcstrings --language ru --language en
+```
+
+The keys and their translations come from Tenra's string tables (12 locales) — copy them from
 `Tenra/<locale>.lproj/Localizable.strings` when an app starts using a component. When you add
 a component that introduces a key, add a row here in the same commit. The `rating.*` keys came
 from Dalada (ru / kk / en in `ios/Dalada/Localizable.xcstrings`).

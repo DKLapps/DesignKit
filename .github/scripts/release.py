@@ -4,8 +4,8 @@
 A PR declares its release in a note, .changes/<name>.md: front matter with `bump: patch | minor |
 major` (and `version: X.0.0` for a major), an intro, then the CHANGELOG sections. Where it would
 name its version it writes the bare token vNext. After the merge the release bot on main (this
-script's `run`, release.yml) gives the notes the next number, writes VERSION, CHANGELOG.md and
-the component reference, replaces the token, tags the commit, publishes the GitHub Release and
+script's `run`, release.yml) gives the notes the next number, writes VERSION, CHANGELOG.md, the
+version in README.md and the component reference, replaces the token, tags the commit, publishes the GitHub Release and
 starts TestFlight.
 
     release.py check --base REF   the branch's notes and edits, against REF (CI on a branch)
@@ -274,6 +274,13 @@ def replace_in_tree(root, paths, version):
 
 REFERENCE = ("docs/components.md", "docs/components.json")
 CODE_DIRS = ("Sources/", "Gallery/")
+# The places README.md names the current version: its status line and the package line to copy.
+README_VERSION = re.compile(r'(> Status: \*\*|/DesignKit", exact: ")\d+\.\d+\.\d+(?=\.?\*\*|"\))')
+
+
+def readme_at(text, version):
+    """README.md naming the version, and how many places name it."""
+    return README_VERSION.subn(lambda match: match.group(1) + version, text)
 
 
 def _git(root, *args):
@@ -319,6 +326,11 @@ def check_branch(root, base):
         if path in changed:
             errors.append(f"{path}: the release bot regenerates it after the merge; leave it out of the PR "
                           "(components_reference.py build checks it builds)")
+    if "README.md" in changed:
+        before, after = (readme_at(_show(root, ref, "README.md") or "", "")[1] for ref in (fork, "HEAD"))
+        if after < before:
+            errors.append("README.md: the release bot writes the version into its status line "
+                          "(> Status: **X.Y.Z**) and its package line (exact: \"X.Y.Z\"); keep both in that form")
     for path, status in changed.items():
         if path.startswith(NOTES_DIR + "/") and not _is_note(path) and status != "D":
             errors.append(f"{path}: a note is a .md file directly in {NOTES_DIR}/; the release bot reads no other")
@@ -539,6 +551,10 @@ def run_release(root, *, today, gh, regenerate, repo, remote="origin", branch="m
             file.write(changelog_text)
         with open(os.path.join(root, "VERSION"), "w", encoding="utf-8") as file:
             file.write(text + "\n")
+        if os.path.isfile(os.path.join(root, "README.md")):
+            readme, _ = readme_at(_read(root, "README.md"), text)
+            with open(os.path.join(root, "README.md"), "w", encoding="utf-8") as file:
+                file.write(readme)
         tracked = _git(root, "ls-files").splitlines()
         replace_in_tree(root, tracked, text)
         for path in notes:
