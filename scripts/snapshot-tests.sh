@@ -5,6 +5,8 @@
 #   SNAPSHOT_TESTING_RECORD=all scripts/snapshot-tests.sh   # (re)write every reference
 #
 # SNAPSHOT_TESTING_RECORD: never (default here) | missing | failed | all.
+# SNAPSHOT_SUITES: only these suites of ComponentSnapshots, space-separated ("Media CreatureBodies");
+# empty runs everything.
 # SNAPSHOT_ARTIFACTS: where the images of failing snapshots are written (CI uploads them).
 # SNAPSHOT_DEVICE: simulator name, "iPhone 17 Pro Max" by default (440 pt wide: the snapshot
 # window of a 360 pt component must fit on the screen). References are recorded on
@@ -40,6 +42,11 @@ for runtime in runtimes:
 DEVICE_ID="${DEVICE%%|*}"
 echo "Snapshot device: ${DEVICE#*|} · $(xcodebuild -version | awk 'NR == 1') · record=$RECORD"
 
+ONLY=()
+for suite in ${SNAPSHOT_SUITES:-}; do
+  ONLY+=("-only-testing:GallerySnapshotTests/ComponentSnapshots/$suite")
+done
+
 # Crash reports newer than this file are the run's own (printed below when the run fails).
 STARTED=$(mktemp)
 
@@ -52,6 +59,7 @@ xcodebuild test \
   -destination "id=$DEVICE_ID" \
   -derivedDataPath build \
   -parallel-testing-enabled NO \
+  ${ONLY[@]+"${ONLY[@]}"} \
   CODE_SIGNING_ALLOWED=NO \
   2>&1 | tee snapshot-test.log | grep -aE "error:|failed|[Cc]rash|Fatal error|precondition|recorded|SNAPSHOT-UNSETTLED|SNAPSHOT-RESIZED|SNAPSHOT-RETRY|Test run with|\*\* TEST (SUCCEEDED|FAILED)"
 set -e

@@ -23,3 +23,4 @@ stay; what it is made of is the app's choice, and by default it is now a drop of
 ### Gallery and tooling
 - `ParticleCreature`'s page chooses the body and gives a coin; `CreatureGlyph`'s shows the glyph of each.
 - Glass Ten became "Bodies and their cost", under Measured on the home screen: frames a second, the GPU's time, the processor, heat and battery of each body, live and over a run.
+- CI records the pictures of chosen suites alone (`record_only`), in minutes in place of an hour.
