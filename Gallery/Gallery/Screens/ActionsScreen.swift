@@ -670,7 +670,7 @@ private struct SlideToConfirmPage: View {
         ComponentPage(
             name: "SlideToConfirm",
             summary: "Slide to confirm: a round handle pulled to the end of its track. Let go early and it springs back; at the end it becomes a check and the track fills.",
-            since: "vNext",
+            since: "9.17.0",
             notes: [
                 "isConfirmed: turns true at the end; the app does the step and sets it back to false to reset.",
                 "A quick flick towards the end confirms too. The pull plays a tap, the end a success haptic.",

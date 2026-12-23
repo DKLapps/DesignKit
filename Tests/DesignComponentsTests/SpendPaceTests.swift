@@ -2,7 +2,7 @@
 //  SpendPaceTests.swift
 //  DesignKit
 //
-//  The arithmetic of SpendPaceChart and the grouping of PaymentCard's number (vNext).
+//  The arithmetic of SpendPaceChart and the grouping of PaymentCard's number (9.17.0).
 //
 
 import Testing

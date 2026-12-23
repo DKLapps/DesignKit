@@ -2,7 +2,7 @@
 //  PaymentsSnapshotTests.swift
 //  DesignKit Gallery snapshot tests
 //
-//  Money moving (vNext): PaymentCard in its states, SpendPaceChart on track, too fast and over
+//  Money moving (9.17.0): PaymentCard in its states, SpendPaceChart on track, too fast and over
 //  the limit, SlideToConfirm before and after. One card per snapshot.
 //
 

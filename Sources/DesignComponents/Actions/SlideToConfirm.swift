@@ -2,7 +2,7 @@
 //  SlideToConfirm.swift
 //  DesignKit
 //
-//  Slide to confirm (vNext): a track with its prompt and a round handle the finger pulls to
+//  Slide to confirm (9.17.0): a track with its prompt and a round handle the finger pulls to
 //  the end. Let go early and it springs back; reach the end and the handle becomes a check,
 //  the track fills, a success haptic plays. For a step that should not happen by a stray tap:
 //  paying, sending money, finishing a trip. What the step does stays in the app; it resets

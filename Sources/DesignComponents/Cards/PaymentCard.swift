@@ -2,7 +2,7 @@
 //  PaymentCard.swift
 //  DesignKit
 //
-//  A bank card drawn as the object itself (vNext): its art, a chip, the last digits and the
+//  A bank card drawn as the object itself (9.17.0): its art, a chip, the last digits and the
 //  network, a light band that slides as the phone tilts, and its states: frozen (frost ferns grow
 //  in from the edges of a paler card), locked (dimmed, a lock) and revealed (it turns over to its
 //  number, expiry and code). What the card's buttons do (freeze, reveal after Face ID) stays

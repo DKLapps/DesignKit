@@ -495,7 +495,7 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(PickerCarouselSkeleton(), named: "carousel", appearances: [.light, .dark])
         }
 
-        /// PaymentCardSkeleton and SpendPaceChartSkeleton (vNext), each on its own.
+        /// PaymentCardSkeleton and SpendPaceChartSkeleton (9.17.0), each on its own.
         @Test func paymentCardSkeleton() async {
             await assertComponentSnapshot(PaymentCardSkeleton(), appearances: [.light, .dark])
         }

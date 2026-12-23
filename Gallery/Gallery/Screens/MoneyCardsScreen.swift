@@ -153,7 +153,7 @@ private struct PaymentCardPage: View {
         ComponentPage(
             name: "PaymentCard",
             summary: "A bank card drawn as the card itself: its colour, a chip, the last digits and the network, a light band that slides as the phone tilts. Frozen, locked, or turned over to its number.",
-            since: "vNext",
+            since: "9.17.0",
             notes: [
                 "The app owns what the buttons do: it passes the state it has (state:) and turns the card over after Face ID (isRevealed:).",
                 "A change of state plays a tick; turning over plays a selection tick.",

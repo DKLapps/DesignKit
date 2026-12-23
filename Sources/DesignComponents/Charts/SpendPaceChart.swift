@@ -2,7 +2,7 @@
 //  SpendPaceChart.swift
 //  DesignKit
 //
-//  How a budget is going (vNext): what is left to spend in big type, a line of what was left
+//  How a budget is going (9.17.0): what is left to spend in big type, a line of what was left
 //  each day falling from the limit towards zero, and a dashed line of the even pace from the
 //  limit on the first day to zero on the last. Above the dashed line the period is on track,
 //  below it the money goes too fast. Under them: how much a day is left and how many days.

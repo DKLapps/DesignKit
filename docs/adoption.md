@@ -80,7 +80,7 @@ Places proposed for the apps (docs/archive/plans/2026-12-14-wow-ui.md):
 - `HeroScene` (9.7.0): each app's first launch and a feature's welcome (Platina with an
   `UnlockMedal`, Tenra with Ten, Dalada with a `HeroSymbol`).
 
-## Finance references *(vNext)*
+## Finance references *(9.17.0)*
 
 From the finance pass on Mobbin and 60fps.design (2026-12-22):
 
