@@ -2,7 +2,7 @@
 //  UpcomingPayments.swift
 //  DesignKit
 //
-//  The payments ahead, by day (vNext): a strip of the next seven days with a dot under each day
+//  The payments ahead, by day (9.19.0): a strip of the next seven days with a dot under each day
 //  that has a payment, then the days themselves down a dashed line, each day's payments under
 //  its date with their icon, name, a caption and the amount; a paid one is ticked and grey.
 //  Where the payments come from (subscriptions, loans, recurring rules) stays in the app.

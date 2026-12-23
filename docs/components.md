@@ -623,6 +623,78 @@ init(amount: Double, currency: String, prefix: String = "", fontSize: Font = App
 - Loading: LiveAmountTextSkeleton (the FormattedAmountText line). With SkeletonReveal the amount comes into focus, then rolls up.
 - Under Reduce Motion the amount is simply there and changes without a flash.
 
+### TransferRoute
+
+The two ends of a transfer side by side, each with its icon, name and balance, and a round button between them that swaps them.
+
+Since 9.19.0 · Apps: none yet
+
+- `TransferRoute` in `Sources/DesignComponents/Amounts/TransferRoute.swift`; skeleton `TransferRouteSkeleton`
+  "Kaspi Gold 412 300 ₸  ⇄  Savings 1 250 000 ₸": the two ends of a transfer.
+
+```swift
+init(title: String, iconSource: IconSource? = nil, amount: Double? = nil, currency: String? = nil, caption: String? = nil)
+init(from: Endpoint, to: Endpoint, onSwap: (() -> Void)? = nil)
+```
+
+Anatomy:
+
+1. From: icon, name, balance or caption (`from:`)
+2. Middle: the swap button (`onSwap:`) or an arrow
+3. To: icon, name, balance or caption (`to:`)
+
+- onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.
+- An end without an icon shows the name's avatar; without a balance, its caption (a card's digits, a person's bank).
+
+- Do: Put it above the amount of a transfer, with QuickAmountChips under the amount.
+- Don't: Don't use it for a payment to a shop: one end is enough there.
+
+### QuickAmountChips
+
+Ready amounts in a row under an amount being typed, and “All” for the whole balance.
+
+Since 9.19.0 · Apps: none yet
+
+- `QuickAmountChips` in `Sources/DesignComponents/Amounts/TransferRoute.swift`
+  "5 000 ₸  10 000 ₸  20 000 ₸  All": ready amounts under an amount being typed.
+
+```swift
+init(_ amounts: [Double], currency: String, maximum: Double? = nil, selection: Double? = nil, onPick: @escaping (Double) -> Void)
+```
+
+- maximum: adds “All” and dims the amounts above it.
+- selection: shows the chip of the amount now typed as selected.
+
+- Do: Offer three or four round amounts the person often sends.
+- Don't: Don’t put more than four and “All”: past one line they stop being quick.
+
+### SplitEditor
+
+Splitting a bill: the total, Equally or By amount, and a row for each person with their share. Equally shares the total among those ticked, to the cent; by amount, − and + set each share and a line says what is left.
+
+Since 9.19.0 · Apps: none yet
+
+- `SplitEditor` in `Sources/DesignComponents/Amounts/SplitEditor.swift`; skeleton `SplitEditorSkeleton`
+  "12 400 ₸ / Equally · By amount / You 4 134 ₸ / Alex 4 133 ₸ / Dana 4 133 ₸".
+
+```swift
+init(total: Double, currency: String, participants: Binding<[SplitParticipant]>, mode: Binding<SplitMode>, step: Double = 100, fractionDigits: Int = 2)
+```
+
+Anatomy:
+
+1. Total: the bill (`total:`)
+2. Status: what is left or over by, or a tick when all is shared
+3. Mode: Equally or By amount (`mode:`)
+4. Rows: avatar, name, caption, share, and a tick (equally) or − and + (by amount) (`participants:`)
+
+- participants: and mode: are bindings; the editor writes the shares into the participants.
+- Equally, the odd cents go to the first people (fractionDigits: 0 for whole tenge). SplitMath does the same sums for the app.
+- By amount, step: is what − and + change a share by.
+
+- Do: Show who paid with a caption (“Paid”), and the others with “Owes you”.
+- Don't: Don't let the person send requests while something is left or over: check SplitMath.remainder.
+
 ## Rows: Settings & Forms
 
 ### UniversalRow
@@ -1174,6 +1246,59 @@ Since 1.1.0 · Apps: Tenra
 init(id: String? = nil, title: String, systemImage: String, color: Color, weight: Double, weightLabel: String? = nil)
 init(title: String, message: String? = nil, caption: String? = nil, segments: [Segment], footnote: String? = nil)
 ```
+
+### UpcomingPayments
+
+The payments ahead by day: a strip of the next seven days with a dot on each day that has a payment, then the days down a dashed line with their payments.
+
+Since 9.19.0 · Apps: none yet
+
+- `UpcomingPayments` in `Sources/DesignComponents/Cards/UpcomingPayments.swift`; skeleton `UpcomingPaymentsSkeleton`
+  "Mon Tue Wed … with dots / Today · Netflix 4 990 ₸ / 24 December · Rent 250 000 ₸".
+
+```swift
+init(_ payments: [UpcomingPayment], showsWeek: Bool = true, today: Date = Date(), calendar: Calendar = .current, onSelect: ((UpcomingPayment) -> Void)? = nil)
+```
+
+Anatomy:
+
+1. Week, optional: seven days from today, today in the accent, dots on days with payments (`showsWeek:`)
+2. Day: a dot on the line, the date and the day's sum
+3. Payment: icon, name, caption, amount, a tick when paid
+
+- Today and Tomorrow are named; other days show their date. A day of several payments in one currency shows their sum.
+- A paid payment is ticked and greyed (isPaid:).
+- onSelect: makes the rows buttons.
+
+- Do: Show the next week or two of subscriptions, loans and bills.
+- Don't: Don't use it for past transactions: that is a list of TransactionRows.
+
+### ReceiptCard
+
+A receipt on a paper slip with a torn edge: the merchant and time, the lines bought, a dashed rule and the total.
+
+Since 9.19.0 · Apps: none yet
+
+- `ReceiptCard` in `Sources/DesignComponents/Cards/ReceiptCard.swift`; skeleton `ReceiptCardSkeleton`
+  "Magnum / 23 Dec, 18:40 / Milk 2 × 650 … / Total 5 870 ₸", on a slip with a torn edge.
+
+```swift
+init(title: String, detail: String? = nil, amount: Double)
+init(title: String, subtitle: String? = nil, iconSource: IconSource? = nil, items: [Item], total: Double, currency: String, footer: String? = nil)
+```
+
+Anatomy:
+
+1. Header: the merchant's icon, name, time (`iconSource:`, `title:`, `subtitle:`)
+2. Lines: name, detail, amount (`items:`)
+3. Total (`total:`)
+4. Footer, optional: how it was paid, the number (`footer:`)
+
+- The total is given, not summed: a receipt can have discounts and fees the lines don't show.
+- ReceiptShape is the slip on its own, for a view of the app's.
+
+- Do: Show it on a transaction's detail when the app has the receipt's lines.
+- Don't: Don't use it for a transfer: a transfer has no lines.
 
 ## Cards: Progress & Stats
 

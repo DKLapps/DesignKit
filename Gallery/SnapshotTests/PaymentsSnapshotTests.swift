@@ -3,7 +3,7 @@
 //  DesignKit Gallery snapshot tests
 //
 //  Money moving (9.17.0): PaymentCard in its states, SpendPaceChart on track, too fast and over
-//  the limit, SlideToConfirm before and after; (vNext) TransferRoute, QuickAmountChips,
+//  the limit, SlideToConfirm before and after; (9.19.0) TransferRoute, QuickAmountChips,
 //  SplitEditor, UpcomingPayments and ReceiptCard. One card per snapshot.
 //
 

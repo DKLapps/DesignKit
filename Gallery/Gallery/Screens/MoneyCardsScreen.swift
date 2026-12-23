@@ -1128,7 +1128,7 @@ private struct UpcomingPaymentsPage: View {
         ComponentPage(
             name: "UpcomingPayments",
             summary: "The payments ahead by day: a strip of the next seven days with a dot on each day that has a payment, then the days down a dashed line with their payments.",
-            since: "vNext",
+            since: "9.19.0",
             notes: [
                 "Today and Tomorrow are named; other days show their date. A day of several payments in one currency shows their sum.",
                 "A paid payment is ticked and greyed (isPaid:).",
@@ -1206,7 +1206,7 @@ private struct ReceiptCardPage: View {
         ComponentPage(
             name: "ReceiptCard",
             summary: "A receipt on a paper slip with a torn edge: the merchant and time, the lines bought, a dashed rule and the total.",
-            since: "vNext",
+            since: "9.19.0",
             notes: [
                 "The total is given, not summed: a receipt can have discounts and fees the lines don't show.",
                 "ReceiptShape is the slip on its own, for a view of the app's.",

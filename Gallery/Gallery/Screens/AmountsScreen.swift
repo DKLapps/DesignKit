@@ -737,7 +737,7 @@ private struct TransferRoutePage: View {
         ComponentPage(
             name: "TransferRoute",
             summary: "The two ends of a transfer side by side, each with its icon, name and balance, and a round button between them that swaps them.",
-            since: "vNext",
+            since: "9.19.0",
             notes: [
                 "onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.",
                 "An end without an icon shows the name's avatar; without a balance, its caption (a card's digits, a person's bank).",
@@ -801,7 +801,7 @@ private struct QuickAmountChipsPage: View {
         ComponentPage(
             name: "QuickAmountChips",
             summary: "Ready amounts in a row under an amount being typed, and “All” for the whole balance.",
-            since: "vNext",
+            since: "9.19.0",
             notes: [
                 "maximum: adds “All” and dims the amounts above it.",
                 "selection: shows the chip of the amount now typed as selected.",
@@ -863,7 +863,7 @@ private struct SplitEditorPage: View {
         ComponentPage(
             name: "SplitEditor",
             summary: "Splitting a bill: the total, Equally or By amount, and a row for each person with their share. Equally shares the total among those ticked, to the cent; by amount, − and + set each share and a line says what is left.",
-            since: "vNext",
+            since: "9.19.0",
             notes: [
                 "participants: and mode: are bindings; the editor writes the shares into the participants.",
                 "Equally, the odd cents go to the first people (fractionDigits: 0 for whole tenge). SplitMath does the same sums for the app.",

@@ -505,7 +505,7 @@ extension ComponentSnapshots {
         }
 
         /// TransferRouteSkeleton, SplitEditorSkeleton, UpcomingPaymentsSkeleton, ReceiptCardSkeleton
-        /// (vNext), each on its own.
+        /// (9.19.0), each on its own.
         @Test func transferRouteSkeleton() async {
             await assertComponentSnapshot(TransferRouteSkeleton(), appearances: [.light, .dark])
         }

@@ -2,7 +2,7 @@
 //  ReceiptCard.swift
 //  DesignKit
 //
-//  A receipt (vNext): a paper slip with a torn, zigzag bottom edge, the merchant and the time
+//  A receipt (9.19.0): a paper slip with a torn, zigzag bottom edge, the merchant and the time
 //  at the top, the lines bought with their amounts, a dashed rule, the total in bold, and an
 //  optional line at the foot (a number, "Paid with Kaspi Gold"). For a transaction's detail.
 //  Where the lines come from (a scanned receipt, a fiscal check) stays in the app.

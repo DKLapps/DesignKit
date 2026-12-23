@@ -2,7 +2,7 @@
 //  SplitMathTests.swift
 //  DesignKit
 //
-//  SplitEditor's shares and UpcomingPayments' days (vNext).
+//  SplitEditor's shares and UpcomingPayments' days (9.19.0).
 //
 
 import Testing

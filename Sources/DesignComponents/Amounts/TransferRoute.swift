@@ -2,7 +2,7 @@
 //  TransferRoute.swift
 //  DesignKit
 //
-//  Where money goes (vNext): two accounts side by side, each with its icon, name and balance,
+//  Where money goes (9.19.0): two accounts side by side, each with its icon, name and balance,
 //  and between them a round button that swaps them (turning half a turn) or a plain arrow when
 //  they cannot swap. Above a transfer's amount. And QuickAmountChips: a row of ready amounts
 //  and "All" under an amount being typed. The accounts and what a swap does stay in the app.

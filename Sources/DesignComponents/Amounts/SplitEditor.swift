@@ -2,7 +2,7 @@
 //  SplitEditor.swift
 //  DesignKit
 //
-//  Splitting a bill (vNext): the total at the top, "Equally" or "By amount", and a row for each
+//  Splitting a bill (9.19.0): the total at the top, "Equally" or "By amount", and a row for each
 //  person with their avatar, name and share. Equally, a tap includes or leaves out a person and
 //  the total is shared among those in, to the cent, the odd cents to the first. By amount, each
 //  share has − and + and a line says what is left to assign or how much it goes over. Who the
