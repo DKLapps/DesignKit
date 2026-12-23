@@ -27,9 +27,9 @@ public enum SurfaceStyle: Hashable, Sendable {
     /// Tenra, Platina and Dalada. (Named `.solid` from 9.0.0, so "fill" means one thing.)
     case fill
     /// Frosted (9.16.0): the card's grey made translucent over a blur of what lies behind the
-    /// card, as `.heroFoot()`'s card and thinner (`CardFrost`). On the plain page it reads as `.fill`; over a
-    /// picture, a gradient or an aurora the colours show through, softened. Everything inside
-    /// the card follows `.fill` (translucent containers, grey knockouts).
+    /// card, as `.heroFoot()`'s card and thinner (`CardFrost`). On the plain page it reads as
+    /// `.fill`; over a picture, a gradient or an aurora the colours show through, softened.
+    /// Everything inside the card follows `.fill` (translucent containers, grey knockouts).
     case frosted
 }
 
