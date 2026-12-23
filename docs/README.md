@@ -17,21 +17,24 @@ tree is arranged, and the formats of tasks, plans and decisions: the standard bl
 | [snapshots.md](snapshots.md) | Snapshot tests |
 | [testflight.md](testflight.md) | The Gallery's TestFlight pipeline |
 | [releasing.md](releasing.md) | Cutting a release: the note in .changes/, the version token, the release bot |
+| [domains/consumers.md](domains/consumers.md) | The apps that use DesignKit: where each keeps its pin, what it uses |
+| [domains/package-layout.md](domains/package-layout.md) | Every folder of the repository, the modules, the host hooks |
 | [gallery-structure.md](gallery-structure.md) | Where a component goes and how its Gallery page is built |
 | [benchmark.md](benchmark.md) | What exists against other design systems, the candidates |
 | [adoption.md](adoption.md) | Components no app uses yet and where they could go |
-| [migration-2.0.md](migration-2.0.md) | Moving an app to 2.0 |
-| [migration-3.0.md](migration-3.0.md) | Moving an app to 3.0 |
-| [migration-4.0.md](migration-4.0.md) | Moving an app to 4.0 |
-| [migration-5.0.md](migration-5.0.md) | Moving an app to 5.0 |
-| [migration-6.0.md](migration-6.0.md) | Moving an app to 6.0 |
-| [migration-7.0.md](migration-7.0.md) | Moving an app to 7.0 |
-| [migration-8.0.md](migration-8.0.md) | Moving an app to 8.0 |
-| [migration-9.0.md](migration-9.0.md) | Moving an app to 9.0 |
+| [migration-2.0.md](migration-2.0.md) | Moving an app to 2.0: renames, `DSButton`, icon sizes, visual changes |
+| [migration-3.0.md](migration-3.0.md) | Moving an app to 3.0: removed names and their replacements, card colours |
+| [migration-4.0.md](migration-4.0.md) | Moving an app to 4.0: `SectionHeader.Style.list` removed |
+| [migration-5.0.md](migration-5.0.md) | Moving an app to 5.0: `ListCard` removed, `FormSection(style: .glass)` in its place |
+| [migration-6.0.md](migration-6.0.md) | Moving an app to 6.0: `OptionCardPicker`'s `style:` and `OptionCard` removed |
+| [migration-7.0.md](migration-7.0.md) | Moving an app to 7.0: the twelve rows → `UniversalRow(accessory:)`, the icon rule |
+| [migration-8.0.md](migration-8.0.md) | Moving an app to 8.0: glass sections and their dividers, `CardList`, `.compact` and `style:` removed |
+| [migration-9.0.md](migration-9.0.md) | Moving an app to 9.0: Phosphor by default, the lint's symbol and refresh errors, the colour names deprecated in 8.21.0: roles, `AppColors.Data`, finance colours in the app; `ManagementMode` |
 | [backlog/](backlog/) | Open tasks |
 | [plans/](plans/) | Designs and plans in flight |
 | [decisions/](decisions/) | The owner's standing decisions |
 | [archive/plans/](archive/plans/) | Finished designs and plans |
+| [archive/tenra-sync-log.md](archive/tenra-sync-log.md) | The syncs from Tenra's own copy, until 2026-10-01 |
 | [archive/known-gaps.md](archive/known-gaps.md) | The follow-ups log CLAUDE.md carried until 2026-11-26 |
 
 A new document gets a row in this table.

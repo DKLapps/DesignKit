@@ -12,6 +12,9 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import designkit_lint  # noqa: E402
+# CI's Changelog job runs this file, so the strings check's tests run with it: a line of their own
+# in ci.yml is a change that starts every macOS job.
+from test_designkit_strings import StringsTests, ThisCheckoutTests  # noqa: E402,F401
 
 
 def run(root, *args):
