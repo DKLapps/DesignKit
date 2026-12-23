@@ -54,7 +54,7 @@ public struct OnboardingPageContainer<Content: View>: View {
     public var body: some View {
         content()
             // The step fills the screen whatever its content's height: a few chips sit at the
-            // top and the title and button stay at the bottom, not under the chips (vNext).
+            // top and the title and button stay at the bottom, not under the chips (9.16.3).
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 bottomChrome

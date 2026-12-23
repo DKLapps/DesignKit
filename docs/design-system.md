@@ -1667,7 +1667,7 @@ the page passes. The content sits in the middle of the page's height in a readab
 the pager's buttons keep to the same column; a page at least `AppLayout.readableWidth` wide and
 three quarters of it tall (an iPad, a Mac window) draws a 200 pt hero, an `h1` title and an
 `h4` message (9.1.0); a phone keeps 140 pt, `h3` and `body`. A data-collection flow inside a `NavigationStack` (Tenra) keeps
-`OnboardingPageContainer` + `OnboardingStepIndicator` (`symbols:` since 0.7.0). Its title, message and button sit on an opaque plate of the page colour, with a 32 pt fade above it, and no glow under them (9.13.0): the content scrolling behind never reaches the text. It goes in a `NavigationStack` (the indicator and Skip are toolbar items) and fills the screen: content shorter than it sits at the top, the title and button stay at the bottom (vNext).
+`OnboardingPageContainer` + `OnboardingStepIndicator` (`symbols:` since 0.7.0). Its title, message and button sit on an opaque plate of the page colour, with a 32 pt fade above it, and no glow under them (9.13.0): the content scrolling behind never reaches the text. It goes in a `NavigationStack` (the indicator and Skip are toolbar items) and fills the screen: content shorter than it sits at the top, the title and button stay at the bottom (9.16.3).
 
 #### `StatusIndicatorBadge`
 Entity lifecycle status icon.

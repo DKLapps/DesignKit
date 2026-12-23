@@ -59,7 +59,7 @@ extension ComponentSnapshots {
         }
 
         /// OnboardingPageContainer as its page presents it: a list that scrolls under the title,
-        /// and chips shorter than the screen (the title and button stay at the bottom, vNext).
+        /// and chips shorter than the screen (the title and button stay at the bottom, 9.16.3).
         @Test func onboardingStep() async {
             await assertPageSnapshot(OnboardingStepSample(content: .list) {}, named: "list")
             await assertPageSnapshot(OnboardingStepSample(content: .chips) {}, named: "chips")

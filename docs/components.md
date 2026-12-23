@@ -3235,10 +3235,14 @@ Tenra's onboarding step: the step indicator, a title, content, Continue and Skip
 Apps: Tenra
 
 - `OnboardingPageContainer` in `Sources/DesignComponents/Sheets/OnboardingPageContainer.swift`
+  One step of a data-collection onboarding. Put it in a `NavigationStack`: the step indicator and Skip are toolbar items. The content sits at the top and brings its own horizontal padding (`.screenPadding()`); a long one brings its own `ScrollView`.
 
 ```swift
 init(progressStep: Int, title: String, subtitle: String? = nil, primaryButtonTitle: String, primaryButtonEnabled: Bool = true, onPrimaryTap: @escaping () -> Void, onSkip: (() -> Void)? = nil, stepSymbols: [String] = OnboardingStepIndicator.tenraSymbols, @ViewBuilder content: @escaping () -> Content)
 ```
+
+- Put it in a NavigationStack: the step indicator and Skip are toolbar items.
+- The content sits at the top of the screen and pads itself; a long one scrolls under the title.
 
 ### LoopOnboardingHero
 

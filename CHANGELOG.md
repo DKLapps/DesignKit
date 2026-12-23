@@ -17,6 +17,19 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.16.3 - 2026-12-23
+
+An onboarding step with little content keeps its title and button at the bottom of the screen.
+[#188](https://github.com/DKLapps/DesignKit/pull/188)
+
+### Fixed
+
+- `OnboardingPageContainer`: the step fills the screen whatever its content's height. With content shorter than the screen (a few chips) the content, the title and the button sat together in the middle, and the fade above the title covered the content.
+
+### Gallery and tooling
+
+- The `OnboardingPageContainer` page presents its step in a `NavigationStack`, so the step indicator and Skip show, with a choice of content: a currency list that scrolls under the title, or a few chips. Both have a snapshot.
+
 ## 9.16.2 - 2026-12-22
 
 An experiment in the Gallery: Ten as a drop of glass and three skins, to look at, touch and measure
