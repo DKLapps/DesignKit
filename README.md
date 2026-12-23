@@ -4,11 +4,10 @@ A reusable SwiftUI design system extracted from the **Tenra** iOS app and shared
 **Dalada** and **Platina**. Tokens, components and motion rules are Tenra's (the reference implementation);
 this package makes them versioned and reusable.
 
-> Status: **8.x.** Tenra (since 0.3.0) and Dalada pick up new releases automatically; Platina, in
-> development, moves its pin by hand. Design-system changes are made here. Since 8.12.0 Platina
-> and Dalada draw their surfaces as a grey fill instead of Liquid Glass
-> (`DesignKitTheme.surface = .fill`); Tenra keeps the glass. What each version added and changed, and
-> how to move an app to it: [CHANGELOG.md](CHANGELOG.md).
+> Status: **9.17.0.** Tenra, Dalada and Platina, all in the App Store, pick up new releases by
+> their daily DesignKit update workflows. Design-system changes are made here. All three draw their
+> surfaces as a grey fill (`DesignKitTheme.surface = .fill`); Liquid Glass is the package's default.
+> What each version added and changed, and how to move an app to it: [CHANGELOG.md](CHANGELOG.md).
 
 ## Run the Gallery
 
@@ -26,7 +25,7 @@ foundations and 17 component sections by what a component does
 controls for its parameters and states.
 
 The Gallery also ships to **TestFlight** on every DesignKit update in `main`, with a
-Tenra / Dalada theme switch (each app's accent) and a Glass / Fill surfaces switch (8.12.0), so
+Tenra / Dalada / Platina theme switch (each app's accent) and a Glass / Fill surfaces switch (8.12.0), so
 both can be checked on a device. Setup and details:
 [docs/testflight.md](docs/testflight.md).
 
@@ -58,7 +57,7 @@ Highlights of `DesignComponents`: `FinanceCard`, `InsightsStatCard`, `HeroSectio
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/DKLapps/DesignKit", exact: "8.12.0")
+.package(url: "https://github.com/DKLapps/DesignKit", exact: "9.17.0")
 // during development, point at a local checkout instead:
 .package(path: "../DesignKit")
 ```
@@ -84,14 +83,14 @@ struct MyApp: App {
 ```
 
 DesignKit ships no networking, FX or string tables: logos and currency conversion come through
-the hooks above, and localized strings resolve in the app's own bundle
+the hooks above, and localized strings resolve in the app's own bundle, where the app adds them
 ([docs/localization-keys.md](docs/localization-keys.md)).
 
 ## Working on DesignKit
 
 Read [CLAUDE.md](CLAUDE.md) first — what belongs here, how to port a component from an app, API
 stability and versioning rules, Xcode 26/27 compatibility. CI (`.github/workflows/ci.yml`)
-builds the package, the Gallery, Tenra and Dalada against every push, runs the unit and snapshot
+builds the package, the Gallery, Tenra, Dalada and Platina against every push that can change them, runs the unit and snapshot
 tests ([docs/snapshots.md](docs/snapshots.md)) and checks the changelog and the component
 reference.
 
@@ -101,7 +100,7 @@ Docs: [CHANGELOG.md](CHANGELOG.md) · [design-system.md](docs/design-system.md) 
 [localization-keys.md](docs/localization-keys.md) · [snapshots.md](docs/snapshots.md) ·
 [testflight.md](docs/testflight.md) · [gallery-structure.md](docs/gallery-structure.md) ·
 [adoption.md](docs/adoption.md) · [benchmark.md](docs/benchmark.md); moving an app across a
-major: `docs/migration-X.0.md` (2.0 to 8.0)
+major: `docs/migration-X.0.md` (2.0 to 9.0)
 
 ## Requirements
 

@@ -20,8 +20,8 @@ Known traps and surprising behaviors when building UI with DesignKit.
 - **`public` inside a `public extension` is redundant** and warns on every build. Members
   inherit the extension's access; write `public extension View { func x() }`. An extension that
   declares a protocol conformance cannot carry an access modifier at all.
-- **Build with Xcode 26 and 27.** Dalada's CI runs Xcode 26 (iOS 26 SDK); Tenra and Platina build
-  with Xcode 27. An iOS 27 SDK API behind `#available(iOS 27, *)` still fails to *compile* on
+- **Build with Xcode 26 and 27.** The apps build with Xcode 27; DesignKit's own CI
+  builds Dalada and Tenra against a change with Xcode 26 (iOS 26 SDK), Platina with Xcode 27. An iOS 27 SDK API behind `#available(iOS 27, *)` still fails to *compile* on
   Xcode 26 — wrap it in `#if compiler(>=6.4)` as well (see `AmbientMotionGate`,
   `swipeActionsContainerIfAvailable`). CI builds on the `macos-26` image's latest stable Xcode
   (26.x); the `Package on Xcode 27` job builds the package and the Gallery on GitHub's Xcode 27
