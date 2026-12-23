@@ -24,7 +24,7 @@ struct CreatureWearUniforms: Equatable {
 enum CreatureWearMetrics {
     /// The picture of what it wears is this much larger than the body's: a hat on a body that hops
     /// goes over its edge.
-    static let room: CGFloat = 1.6
+    static let room: CGFloat = 1.7
     /// It drops from here, in the radius, meets the body at `landing` of the way, and bounces.
     static let fall: Float = 0.8
     static let landing: Float = 0.5
