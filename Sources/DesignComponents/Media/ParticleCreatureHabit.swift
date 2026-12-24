@@ -177,10 +177,11 @@ struct CreatureManner {
 
     static func of(_ body: CreatureBody) -> CreatureManner {
         switch body {
-        case .particles, .drop: CreatureManner()
+        case .particles: CreatureManner()
+        case .drop: CreatureManner(hop: 0.32)
         case .slime: CreatureManner(hop: 0.27, crouch: 0.20, splat: 0.26, pace: 1.18, swing: 1.5, hasHand: false)
         case .aquarium: CreatureManner(hop: 0.15, crouch: 0.05, splat: 0.05, pace: 1.12, swing: 0.8, hasHand: false)
-        case .spark: CreatureManner(hop: 0.44, crouch: 0.09, splat: 0.08, pace: 0.8, swing: 1.1, hasHand: false)
+        case .spark: CreatureManner(hop: 0.22, crouch: 0.09, splat: 0.08, pace: 0.8, swing: 1.1, hasHand: false)
         }
     }
 }
@@ -229,7 +230,7 @@ extension CreatureMotion {
                 let air = m.lift
                 m.dy = -manner.hop * air
                 m.sy = 1 + (isSlime ? 0.13 : 0.05) * air
-                m.fire = 0.35 * air
+                m.fire = 0.2 * air
                 m.stir = 0.02 * air
             } else {
                 let land = (p - 0.7) / 0.3

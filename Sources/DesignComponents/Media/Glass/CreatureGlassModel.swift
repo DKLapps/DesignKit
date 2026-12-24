@@ -637,7 +637,7 @@ final class CreatureGlassModel {
             nextJump -= dt
             if nextJump < 0, vy == 0 {
                 nextJump = 1.05
-                hop(0.92)
+                hop(build.jump)
             }
         }
     }
