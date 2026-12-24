@@ -278,7 +278,7 @@ struct CreatureAccessoryDrawing {
             d.solids = [circle(center: knot, radius: 0.1)]
         case .bowTie:
             let y = 0.7
-            d.shapes = [-1.0, 1.0].map { side in
+            d.shapes = [-1.0, 1.0].map { (side: Double) -> [CGPoint] in
                 [CGPoint(x: side * 0.03, y: y - 0.04), CGPoint(x: side * 0.32, y: y - 0.17),
                  CGPoint(x: side * 0.36, y: y), CGPoint(x: side * 0.32, y: y + 0.17), CGPoint(x: side * 0.03, y: y + 0.04)]
             }
@@ -292,13 +292,13 @@ struct CreatureAccessoryDrawing {
                 (0.86, -0.52), (1.02, -0.2), (1.14, 0.3), (1.34, 0.98), (1.18, 0.88), (1.04, 0.96), (0.88, 0.84),
                 (0.62, 0.86), (0.82, 0.6), (0.97, 0.26), (1.0, -0.06),
             ]
-            d.shapes = [-1.0, 1.0].map { side in wing.map { CGPoint(x: side * $0.0, y: $0.1) } }
+            d.shapes = [-1.0, 1.0].map { (side: Double) -> [CGPoint] in wing.map { CGPoint(x: side * $0.0, y: $0.1) } }
             d.lines = [arc(center: CGPoint(x: 0, y: 0.6), rx: 0.8, ry: 0.13, from: .pi, to: 0, steps: 18)]
             d.solids = [circle(center: CGPoint(x: 0, y: 0.73), radius: 0.06)]
         case .piggyBank:
             let c = CGPoint(x: 1.14, y: 0.78)
             let legs = [-0.1, 0.1].map { roundedRect(CGRect(x: c.x + $0 - 0.035, y: c.y + 0.13, width: 0.07, height: 0.1), radius: 0.03) }
-            let ears = [-1.0, 1.0].map { side in
+            let ears = [-1.0, 1.0].map { (side: Double) -> [CGPoint] in
                 [CGPoint(x: c.x + side * 0.15, y: c.y - 0.13), CGPoint(x: c.x + side * 0.17, y: c.y - 0.25),
                  CGPoint(x: c.x + side * 0.06, y: c.y - 0.17)]
             }

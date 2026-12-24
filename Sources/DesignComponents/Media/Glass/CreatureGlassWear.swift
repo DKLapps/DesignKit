@@ -165,7 +165,8 @@ extension CreatureGlassModel {
             reach = fit.ears.x + 0.44
         case .glasses, .sunglasses, .sleepMask, .starGlasses:
             middle = [0, build.faceLift, 0]
-            reach = build.faceSize * max(fit.front, fit.side) + 0.16
+            // The stars' tips go a little further out than round frames.
+            reach = build.faceSize * max(fit.front, fit.side) + (accessory == .starGlasses ? 0.20 : 0.16)
         case .scarf:
             middle = [0, fit.neck.x - 0.12, 0]
             reach = max(fit.neck.y, fit.neck.z) + 0.40
