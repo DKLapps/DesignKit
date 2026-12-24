@@ -516,7 +516,7 @@ extension ComponentSnapshots {
         }
 
         /// 4.12.0: the accessories, worn by a happy hero (hats and headphones on the head, glasses
-        /// and masks on the eyes; fifteen since vNext), and hats on the avatar.
+        /// and masks on the eyes; fifteen since 9.22.0), and hats on the avatar.
         @Test func particleCreatureAccessories() async {
             await assertComponentSnapshot(
                 VStack(spacing: AppSpacing.md) {

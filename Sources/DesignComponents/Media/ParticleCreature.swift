@@ -196,7 +196,7 @@ public struct ParticleCreature: View {
                   accessories: accessory.map { [$0] } ?? [])
     }
 
-    /// Dressed in several things at once (vNext): `ParticleCreature(accessories: [.beanie, .scarf])`.
+    /// Dressed in several things at once (9.22.0): `ParticleCreature(accessories: [.beanie, .scarf])`.
     /// - Parameter accessories: What it wears, one in each `CreatureAccessory.Place`: of two in one
     ///   place the later stays. A change puts on what is new and takes off what is gone; the rest
     ///   stays as it is. What stands beside it is left out of the compact style: an avatar has no
@@ -241,7 +241,7 @@ public struct ParticleCreature: View {
               scale: scale, body: body)
     }
 
-    /// The still picture of a creature that wears several things (vNext).
+    /// The still picture of a creature that wears several things (9.22.0).
     @MainActor
     public static func image(
         mood: Mood = .idle,
@@ -1134,7 +1134,7 @@ final class ParticleCreatureEngine {
         let since: Double
     }
 
-    /// What it wears (4.12.0), by place since vNext: the thing there and when it was put on, and
+    /// What it wears (4.12.0), by place since 9.22.0: the thing there and when it was put on, and
     /// the one being taken off; the first frame dresses it without a change.
     private var worn: [CreatureAccessory.Place: Worn] = [:]
     private var shed: [CreatureAccessory.Place: Worn] = [:]
@@ -2113,7 +2113,7 @@ final class ParticleCreatureEngine {
         }
 
         let pieces = wardrobe(at: t)
-        // Behind it, beside it and round its neck (vNext); the hero only.
+        // Behind it, beside it and round its neck (9.22.0); the hero only.
         if hero {
             for piece in pieces where piece.accessory.isOnBody {
                 drawAccessory(piece.accessory, on: piece.on, off: piece.off, in: body, origin: center, unit: shellRadius,

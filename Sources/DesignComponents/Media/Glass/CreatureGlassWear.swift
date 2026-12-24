@@ -3,7 +3,7 @@
 //  DesignKit
 //
 //  What a body of glass wears (9.21.0): solid things of their own materials, one in each place
-//  since vNext, drawn in Metal over the body and its face (Shaders/CreatureWear.h). Here is where
+//  since 9.22.0, drawn in Metal over the body and its face (Shaders/CreatureWear.h). Here is where
 //  each sits on each body, how it is put on and taken off, how it lags behind a body that hops,
 //  leans or turns, and how finely it is drawn.
 //
@@ -41,7 +41,7 @@ enum CreatureWearMetrics {
     static func bold(_ side: CGFloat) -> Float { side < 90 ? 1.5 : (side < 150 ? 1.2 : 1) }
 
     /// How finely, pixels per point: the edges of a solid thing need more than the glass does. A
-    /// whole outfit, or a cape alone, is as fine as the glass (vNext): it costs the GPU about what
+    /// whole outfit, or a cape alone, is as fine as the glass (9.22.0): it costs the GPU about what
     /// one thing drawn finer does. A small body has few pixels: always fine.
     static func resolution(of worn: [CreatureAccessory], side: CGFloat, load: Int) -> CGFloat {
         switch load {

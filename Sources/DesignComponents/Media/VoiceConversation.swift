@@ -75,7 +75,7 @@ public struct VoiceConversation<Accessory: View>: View {
     ///     speaking. `nil` breathes on its own.
     ///   - words: what is being said: the person's words as they are recognised, then the reply.
     ///     Empty shows the phase's name.
-    ///   - creatureAccessories: what the creature wears, one in each place (vNext).
+    ///   - creatureAccessories: what the creature wears, one in each place (9.22.0).
     ///   - stopLabel: the stop orb's VoiceOver label (key `common.stop`).
     ///   - onStop: ends the conversation.
     ///   - accessory: a row over the stop orb, for the app's own buttons (a keyboard, a mute).
@@ -186,7 +186,7 @@ extension VoiceConversation where Accessory == EmptyView {
                   stopLabel: stopLabel, onStop: onStop) { EmptyView() }
     }
 
-    /// With only the stop orb at the foot, the creature in several things (vNext).
+    /// With only the stop orb at the foot, the creature in several things (9.22.0).
     public init(
         phase: Phase,
         level: Double? = nil,

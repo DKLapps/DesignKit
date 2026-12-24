@@ -52,7 +52,7 @@ struct CreatureGlassParticle {
 @_spi(Gallery)
 public enum CreatureGlassMeter {
     nonisolated(unsafe) public static var onFrame: (@Sendable (_ gpuTime: Double) -> Void)?
-    /// The same of what it wears, drawn in a layer of its own (vNext).
+    /// The same of what it wears, drawn in a layer of its own (9.22.0).
     nonisolated(unsafe) public static var onWear: (@Sendable (_ gpuTime: Double) -> Void)?
 }
 

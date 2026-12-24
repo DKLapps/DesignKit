@@ -40,7 +40,7 @@ struct CreatureCostScreen: View {
         ("Asleep", .asleep), ("Glyph ₸", .glyph("₸")),
     ]
 
-    /// What it wears: nothing, the heaviest one of before vNext, outfits of two to five things.
+    /// What it wears: nothing, the heaviest one of before 9.22.0, outfits of two to five things.
     private static let outfits: [(name: String, things: [CreatureAccessory])] = [
         ("Nothing on", []), ("Beanie", [.beanie]), ("Beanie, scarf", [.beanie, .scarf]),
         ("Top hat, stars, bow tie", [.topHat, .starGlasses, .bowTie]),

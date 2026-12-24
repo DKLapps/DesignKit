@@ -14,7 +14,7 @@
 //  paper, gold, wool, velvet, plastic, satin, made for each body: CreatureGlassWear.swift. There
 //  the avatar wears all eight.
 //
-//  Seven more and a place for each (vNext): a top hat, a scholar's cap, star glasses, a scarf, a
+//  Seven more and a place for each (9.22.0): a top hat, a scholar's cap, star glasses, a scarf, a
 //  bow tie, a cape, a piggy bank beside it. One in each place at once: `accessories:`.
 //
 
@@ -38,22 +38,22 @@ public enum CreatureAccessory: String, CaseIterable, Hashable, Sendable {
     case sunglasses
     /// A mask over the eyes with closed eyes drawn on it: sleep.
     case sleepMask
-    /// A silk hat with a ribbon, a little askew (vNext): a month well spent.
+    /// A silk hat with a ribbon, a little askew (9.22.0): a month well spent.
     case topHat
-    /// A square board with a tassel (vNext): learning.
+    /// A square board with a tassel (9.22.0): learning.
     case scholarCap
-    /// Star-shaped glasses (vNext): a party, a long streak.
+    /// Star-shaped glasses (9.22.0): a party, a long streak.
     case starGlasses
-    /// A knitted scarf with its ends to the side (vNext): winter, with the beanie.
+    /// A knitted scarf with its ends to the side (9.22.0): winter, with the beanie.
     case scarf
-    /// A dotted bow tie (vNext): dressed up.
+    /// A dotted bow tie (9.22.0): dressed up.
     case bowTie
-    /// A cape on a ribbon with a clasp (vNext): a hero.
+    /// A cape on a ribbon with a clasp (9.22.0): a hero.
     case cape
-    /// A piggy bank that stands beside it (vNext): saving.
+    /// A piggy bank that stands beside it (9.22.0): saving.
     case piggyBank
 
-    /// Where a thing goes (vNext): one in each at once, in the order they are drawn.
+    /// Where a thing goes (9.22.0): one in each at once, in the order they are drawn.
     public enum Place: String, CaseIterable, Hashable, Sendable {
         /// Behind it: a cape.
         case back
@@ -83,7 +83,7 @@ public enum CreatureAccessory: String, CaseIterable, Hashable, Sendable {
     /// Neither a hat nor on the eyes.
     var isOnBody: Bool { place != .head && place != .face }
 
-    /// What is worn of `things` (vNext): one in each place, the later of two, in the order they
+    /// What is worn of `things` (9.22.0): one in each place, the later of two, in the order they
     /// are drawn.
     public static func outfit(_ things: [CreatureAccessory]) -> [CreatureAccessory] {
         Place.allCases.compactMap { place in things.last { $0.place == place } }

@@ -70,7 +70,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// What it wears (9.21.0; fifteen things since vNext): each on every body, and on its avatar.
+        /// What it wears (9.21.0; fifteen things since 9.22.0): each on every body, and on its avatar.
         @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func wear(body: CreatureBody) async {
             await assertComponentSnapshot(
                 VStack(spacing: AppSpacing.lg) {
@@ -95,7 +95,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// Several at once (vNext), one in each place: they keep clear of the eyes and of each other.
+        /// Several at once (9.22.0), one in each place: they keep clear of the eyes and of each other.
         @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func outfits(body: CreatureBody) async {
             await assertComponentSnapshot(
                 VStack(spacing: AppSpacing.xl) {
@@ -142,7 +142,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// An outfit (vNext): put on together, through a hop, a turn, and each thing changed by itself.
+        /// An outfit (9.22.0): put on together, through a hop, a turn, and each thing changed by itself.
         @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func outfitMoves(body: CreatureBody) async {
             await assertComponentSnapshot(
                 Film(rows: Self.dressing.map { $0.film(body, isDark: false, room: 54) }), appearances: [.light],

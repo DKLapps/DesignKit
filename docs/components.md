@@ -426,7 +426,7 @@ init(_ options: [Option], selection: Binding<Option>, title: @escaping (Option) 
 
 Options to try on, side by side: the middle card is the focused one; closed ones are dim with a lock, and what opens the focused one shows above.
 
-Since 4.14.0 · Apps: Tenra
+Since 4.14.0 · Apps: Platina, Tenra
 
 - `PickerCarousel` in `Sources/DesignComponents/Selection/PickerCarousel.swift`; skeleton `PickerCarouselSkeleton`
   "Sunglasses / 🔒 7 days in a row in the app" over a row of cards, the focused one in the middle.
@@ -2583,8 +2583,10 @@ Since 9.7.0 · Apps: none yet
   A voice conversation with the assistant, over the whole screen.
 
 ```swift
+init(phase: Phase, level: Double? = nil, words: String = "", creatureAccessories: [CreatureAccessory], stopLabel: String = String(localized: "common.stop", defaultValue: "Stop"), onStop: @escaping () -> Void, @ViewBuilder accessory: () -> Accessory)
 init(phase: Phase, level: Double? = nil, words: String = "", creatureAccessory: CreatureAccessory? = nil, stopLabel: String = String(localized: "common.stop", defaultValue: "Stop"), onStop: @escaping () -> Void, @ViewBuilder accessory: () -> Accessory)
 init(phase: Phase, level: Double? = nil, words: String = "", creatureAccessory: CreatureAccessory? = nil, stopLabel: String = String(localized: "common.stop", defaultValue: "Stop"), onStop: @escaping () -> Void)
+init(phase: Phase, level: Double? = nil, words: String = "", creatureAccessories: [CreatureAccessory], stopLabel: String = String(localized: "common.stop", defaultValue: "Stop"), onStop: @escaping () -> Void)
 ```
 
 Anatomy:
@@ -2614,6 +2616,7 @@ Since 4.6.0 · Apps: Platina, Tenra · Styles: `.hero`, `.compact`
 
 ```swift
 init(mood: Mood = .idle, style: Style = .hero, level: Double? = nil, isInteractive: Bool = false, speech: CreatureSpeech? = nil, accessory: CreatureAccessory? = nil)
+init(mood: Mood = .idle, style: Style = .hero, level: Double? = nil, isInteractive: Bool = false, speech: CreatureSpeech? = nil, accessories: [CreatureAccessory])
 ```
 
 - Bodies (9.18.0): the app picks one with DesignKitTheme.creature, a view with .creatureBody(_:): .drop (the default), .slime, .aquarium, .spark, .particles. The face, the moods, the gestures, the words and what it wears are the same in all. The four new ones are drawn in Metal, 30 times a second at rest and 60 while something happens; hold a finger on one, turn it, give it a coin (.creatureGesture(.coin("₸"), trigger:)). Where the GPU cannot draw (a widget, the background) it is the sphere of particles. Their cost on your phone: the Gallery's Bodies and their cost.
@@ -2632,7 +2635,8 @@ init(mood: Mood = .idle, style: Style = .hero, level: Double? = nil, isInteracti
 - Speech (4.10.0): speech: CreatureSpeech("Hi!") says a line in words of light, no bubble: each letter flies out of the mouth on an arc to its place while the mouth talks, in rounded bold type in the mood's colour (ink on a light page, glowing in the dark) with a soft halo of the page round it. Then the words move with the emotion (from the mood by default): calm rests, joy hops in a wave with sparkles, a thought sways in a slant (the mouth still, the eyes on the words), a whisper glimmers small and pale, worry trembles, dizzy spins, sad sinks. Above or beside it; they go after a few seconds (or stay: duration .untilChanged). Hero only; leave room on their side.
 - Gestures (4.10.0): .creatureGesture(.nod, trigger: value) plays one each time the value changes: nod, shake, hop, shrug, flinch, perk, and a hand of particles that waves or points. The compact style hops for a wave and perks for a point.
 - Thoughts (4.11.0): a thought comes out of the top of the head with three dots of light rising to it, and CreatureSpeech(symbol:label:) thinks a picture, an SF Symbol drawn in dots that gather from the head.
-- Accessories (4.12.0): accessory: .partyHat, .crown, .beanie, .taqiya, .headphones (on the head, moving with the sphere), .glasses, .sunglasses, .sleepMask (on the eyes, following the gaze). On a body of glass (9.21.0) each is a thing in the round, of its own material, made for that body: it turns, leans and squashes with it, lags behind a hop, drops onto the head when put on, and the avatar wears all eight. On the sphere of particles it is drawn in its own light: a soft fill, an outline and dots of light that gather from the sphere and scatter; its avatar wears hats only.
+- Accessories (4.12.0): accessory: .partyHat, .crown, .beanie, .taqiya, .headphones (on the head, moving with the sphere), .glasses, .sunglasses, .sleepMask (on the eyes, following the gaze). On a body of glass (9.21.0) each is a thing in the round, of its own material, made for that body: it turns, leans and squashes with it, lags behind a hop, drops onto the head when put on, and the avatar wears all of them. On the sphere of particles it is drawn in its own light: a soft fill, an outline and dots of light that gather from the sphere and scatter; its avatar wears hats only.
+- An outfit (9.22.0): accessories: [.beanie, .scarf] dresses it in several things, one in each CreatureAccessory.Place: .head, .face, .neck, .back, .beside; of two in one place the later stays (CreatureAccessory.outfit(_:) says which). New with it: .topHat, .scholarCap, .starGlasses, .scarf, .bowTie, .cape, and a .piggyBank that stands beside the hero (an avatar has no room for it). A change of one leaves the others as they are. Several at once, or a cape, are drawn as finely as the body, not finer, so an outfit costs the GPU about what one thing does.
 - A life of its own (4.11.0): .creatureAmbience(CreatureAmbience(dozesAfter: 40)) makes an idle hero look round, stretch, rock or bounce now and then, doze off after a quiet spell (sleepy, then asleep) and daydream of the pictures it is given (daydreams:, about every 30 to 60 s); a touch, a line, a gesture or a new mood wakes it. Off by default.
 - Light mode (4.6.1): everything in ink, deeper colours with normal blending (light added to white is lost); the core a ball of colour that gives the swarm a body on white, the glow a faint haze, a soft shadow under it. On a dark surface in light mode, set .environment(\.colorScheme, .dark) on it.
 - On white (8.22.0): every colour is inked to a luminance cap, so a particle of middle depth is at least 3.2:1 on white in every mood (2.1 to 3.1 before); the outline holds all round, the sphere is a faint disc of its colour, the hero's dots are a fifth larger (the avatar's a little lighter, so its face leads), the haze closer and stronger, the shadow deeper. Under Increase Contrast stronger still (5.1:1, a firmer outline and body).

@@ -2850,7 +2850,7 @@ fades. The glasses stand round the eyes wherever they look, and frames keep thei
 body squashes. The avatar wears them all, its thin parts thicker. A hat goes over the top of the
 creature's square by about a seventh of its side: leave it room.
 
-*(vNext)* An outfit: one thing in each `CreatureAccessory.Place` at once,
+*(9.22.0)* An outfit: one thing in each `CreatureAccessory.Place` at once,
 `ParticleCreature(accessories: [.beanie, .scarf])`. The places, in the order they are drawn: `.back`
 (`.cape`, on a ribbon with a gold clasp), `.beside` (`.piggyBank`, on the floor, still while the
 creature hops; not in the compact style), `.neck` (`.scarf`, `.bowTie`), `.face` (the glasses, the
@@ -2962,7 +2962,7 @@ in the Simulator. `.creatureGesture(_:trigger:haptic: true)` plays the gesture's
 `CreatureGesture.hapticCue` with it (a tap for a nod, a wave, a perk; a confirm for a hop; a
 warning for a shake, a flinch; a selection for a shrug, a point), under Reduce Motion too.
 `ParticleCreature.image(mood:style:accessory:side:colorScheme:scale:)` (`accessories:` for an
-outfit, vNext) renders the still frame as
+outfit, 9.22.0) renders the still frame as
 a `UIImage` for a widget, a notification's attachment or a share image (in a widget the view with
 `.designKitMotion(false)` draws the same frame).
 
@@ -3075,7 +3075,7 @@ and moving with it (hops, tilts, squashes): `.partyHat` (a cone askew with strip
 `.taqiya` (a low cap with a zigzag ornament and a diamond), `.headphones` (a band over the top and
 two cups). On the eyes, fitted to them and following the gaze: `.glasses` (two round lenses and a
 bridge), `.sunglasses` (dark lenses with a glint, drawn over the eyes), `.sleepMask` (a mask over
-the eyes with closed eyes drawn on it). Since vNext the seven things of an outfit too (see Bodies),
+the eyes with closed eyes drawn on it). Since 9.22.0 the seven things of an outfit too (see Bodies),
 the hero's cape, scarf, bow tie and piggy bank round the sphere. A change puts the new one on, its dots leaving the sphere
 one after another and gathering into the outline in 0.9 s, then the outline and the fill come; the
 old one comes off in 0.6 s, its dots scattering outward. A hat goes with the sphere when the swarm
