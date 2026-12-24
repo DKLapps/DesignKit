@@ -13,6 +13,7 @@
 
 import SwiftUI
 import UIKit
+import DesignTokens
 
 /// A tab bar item showing ParticleCreature's still glyph and a title.
 ///
