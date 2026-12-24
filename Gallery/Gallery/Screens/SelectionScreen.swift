@@ -782,7 +782,7 @@ private struct PickerCarouselPage: View {
             name: "PickerCarousel",
             summary: "Options to try on, side by side: the middle card is the focused one; closed ones are dim with a lock, and what opens the focused one shows above.",
             since: "4.14.0",
-            apps: [.tenra],
+            apps: [.tenra, .platina],
             canvas: .fill,
             notes: [
                 "Scrolling and a tap on a card change focused; the app decides what that does (Ten tries the accessory on, an open one is put on at once).",
