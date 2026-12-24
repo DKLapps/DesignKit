@@ -35,13 +35,15 @@ public struct LiveSessionBar: View {
     let onOpen: () -> Void
 
     @Environment(\.designKitMotion) private var designKitMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Bumped to play the dot's beats.
     @State private var beats = 0
 
     /// - Parameters:
     ///   - startedAt: When it started; the clock counts from it ("12:05", "1:02:34").
     ///   - isPaused: A pause sign instead of the recording dot.
-    ///   - detail: After the clock, in the secondary colour ("3.2 km").
+    ///   - detail: After the clock, in the secondary colour ("3.2 km"); hidden at the accessibility
+    ///     text sizes, where the clock needs the room (vNext).
     public init(
         startedAt: Date?,
         isPaused: Bool = false,
@@ -82,9 +84,14 @@ public struct LiveSessionBar: View {
                     }
                 }
                 .monospacedDigit()
-                if let detail {
+                // One line in a bar of a fixed height, the clock first to the room (vNext); at the
+                // accessibility sizes the detail leaves it all of it.
+                .lineLimit(1)
+                .layoutPriority(1)
+                if let detail, !dynamicTypeSize.isAccessibilitySize {
                     Text(verbatim: detail)
                         .foregroundStyle(AppColors.Text.secondary)
+                        .lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 Icon("chevron.up", size: AppIconSize.md, tint: .monochrome(AppColors.Text.tertiary))

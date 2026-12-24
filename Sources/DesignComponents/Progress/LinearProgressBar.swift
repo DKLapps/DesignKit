@@ -41,6 +41,10 @@ public struct LinearProgressBar: View {
     /// End-of-period projected consumption (0–100+); enables forecast mode.
     var projectedPercentage: Double? = nil
 
+    @Environment(\.pagePalette) private var palette
+    /// The palette's accent in place of the app's on a page of a picture's colour (vNext).
+    private var fill: Color { PagePalette.accent(color, on: palette) }
+
     @State private var displayPercentage: Double = 0
     /// Reduce-Motion-aware (nil under Reduce Motion → instant jump, no sweep).
     private var fillAnimation: Animation? { AppAnimation.progressFillAnimation }
@@ -119,7 +123,7 @@ public struct LinearProgressBar: View {
             GeometryReader { geo in
                 HStack(spacing: 0) {
                     Rectangle()
-                        .fill(color)
+                        .fill(fill)
                         .frame(width: geo.size.width * baseRatio)
                     if overshootRatio > 0 {
                         Rectangle()
@@ -128,7 +132,7 @@ public struct LinearProgressBar: View {
                     }
                     if projectionRatio > 0 {
                         Rectangle()
-                            .fill(color.opacity(0.3))
+                            .fill(fill.opacity(0.3))
                             .frame(width: geo.size.width * projectionRatio)
                     }
                 }

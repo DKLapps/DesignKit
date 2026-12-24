@@ -39,6 +39,7 @@ struct EffectsScreen: View {
         BorderBeamPage()
         HeroBackgroundPage()
         HeroPicturePage()
+        PagePalettePage()
     }
 }
 
@@ -702,6 +703,7 @@ private struct HeroPicturePage: View {
                 "Pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it moves at half the content's pace, behind it (8.15.0, with .heroScrollEdge(); no parallax under Reduce Motion). “Open as a screen” shows both.",
                 ".heroScrollEdge(isHeroUnderBar:) on the scroll view: the picture reaches the screen's top, the bar's buttons and the status bar are light while it is under them, and the screen knows when to show the bar's title. “Open as a screen” shows it.",
                 ".heroFoot() (8.28.0) on the hero's last view lays it across the foot: the picture fades into the page behind it, from its top to its foot, so it stands half on the picture and half on the page, and a card in it is frosted, its grey translucent over the picture blurred. The hero ends with it, with no foot of its own below. Turn on “Card across the foot”.",
+                "On a page in the picture's own colour (.pagePalette, vNext) the picture flows into that colour instead of black, and the hero's text is white or black by contrast.",
                 "subject: (8.17.0) a cut-out figure in front of the picture, as a game's hero before its world: a square as wide as the hero, or as tall as the hero below the bars where that is less, centred, its top at the bars' foot. Blurred and darkened with the picture under the text; scrolled up, it moves at three quarters of the content's pace, the picture behind it at half. Nothing stands in for it while it loads or if it fails (RemotePhotoLoading.hidden). Turn on “Figure”.",
             ],
             dos: [
@@ -873,6 +875,164 @@ private extension View {
             heroBackground {
                 RemotePhoto(key: GalleryPhotos.key(sample), url: GalleryPhotos.url(sample))
             }
+        }
+    }
+}
+
+/// A whole screen in a picture's colours (vNext), as an album's page in Apple Music: a trip's photo,
+/// the page in its colour, the accent its most vivid one.
+private struct PagePalettePage: View {
+    @State private var sample = 3
+    @State private var isOn = true
+
+    var body: some View {
+        ComponentPage(
+            name: ".pagePalette",
+            summary: "A whole page in a picture's colour, as an album's page in Apple Music: the page takes the picture's own colour, muted, buttons and progress its most vivid one, and the text is white or black by contrast. A picture hero flows straight into it.",
+            since: "vNext",
+            canvas: .bleed,
+            notes: [
+                "PagePalette.load(key:url:colorScheme:) reads the photo RemotePhoto shows, through the app's loader and cache; .cached(key:colorScheme:) answers at once when the photo is held; .make(from:colorScheme:) takes any CGImage. Nil without a picture: the page stays the app's own.",
+                "A light picture makes a light page in light mode and a dark one in dark mode, so it does not glare at night; a dark picture a dark page in both, a step darker in dark mode. Turn the canvas dark to see it.",
+                "The contrast is counted, not guessed: main text at least 7:1, the accent 4.5:1 on the page, on a card and on a container, the label on a button 4.5:1. Secondary text is 4.5:1 on a dark page; on a light one it is the system's grey, about 3.1:1 (3.4:1 on white).",
+                "What follows it: DSButton, filter chips and ChipPicker, LinearProgressBar, SectionHeader, an Icon in the accent, grey cards (they are translucent), knockouts and .surfaceBackground, .heroBackground(picture:), the status bar and the navigation bar's items with .heroScrollEdge(), the tab bar.",
+                "\u{201C}Open as a screen\u{201D} shows it with its bars.",
+            ],
+            dos: [
+                "Put .background(.surfaceBackground) on the scroll view, inside .pagePalette(_:).",
+                "Colour your own accents on such a page with .accentOnPage: the palette's accent there, AppColors.Text.action elsewhere.",
+                "Ask palette.reads(logo) before you show a cut-out title logo: a white one is lost on a light page, so show the name as text.",
+                "Keep the modifier on the screen from its first frame and hand it the palette when it comes, with .animation(_:value:).",
+            ],
+            donts: [
+                "Mix it with a page of fixed colours (Background.page, Background.card): they stay the app's.",
+                "Attach a sheet inside it: a sheet is a page of its own.",
+                "Colour a list of many things this way: one screen, one picture.",
+            ],
+            code: paletteCode,
+            cases: paletteCases
+        ) {
+            PagePaletteSample(sample: sample, isOn: isOn)
+        } controls: {
+            ChoiceControl("Picture", selection: $sample, options: [("Night", 3), ("Trail", 2), ("Dawn", 1), ("Camp", 5)])
+            ToggleControl("Page in its colour", isOn: $isOn)
+            NavigationLink {
+                PagePaletteScreen(sample: sample, isOn: isOn)
+            } label: {
+                Label("Open as a screen", systemImage: "iphone")
+                    .font(AppTypography.bodySmall.weight(.medium))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .tint(AppColors.accent)
+        }
+    }
+
+    /// The screen: the hero on its photo, the page under it, the palette of the same photo.
+    private var paletteCode: String {
+        let photo = "RemotePhoto(key: \"trip-\\(trip.id)\", url: trip.photoURL)"
+        let hero = SwiftCode.modifier("TripHero(trip)", "heroBackground", trailing: photo)
+        let column = "VStack(spacing: AppSpacing.lg)" + SwiftCode.closure(hero + "\n" + SwiftCode.modifier("TripDays(trip)", "screenPadding"))
+        var screen = "ScrollView" + SwiftCode.closure(column)
+        screen = SwiftCode.modifier(screen, "heroScrollEdge", [])
+        guard isOn else { return screen }
+        screen = SwiftCode.modifier(screen, "background", [.positional(".surfaceBackground")])
+        screen = SwiftCode.modifier(screen, "pagePalette", [.positional("palette")])
+        let load = "palette = await " + SwiftCode.call("PagePalette.load", [
+            .labeled("key", "\"trip-\\(trip.id)\""),
+            .labeled("url", "trip.photoURL"),
+            .labeled("colorScheme", "colorScheme"),
+        ])
+        return SwiftCode.modifier(screen, "task", [.labeled("id", "colorScheme")], trailing: load)
+    }
+
+    private var paletteCases: [SpecimenCase] {
+        [
+            SpecimenCase("A dark picture") { sample = 3; isOn = true },
+            SpecimenCase("A light picture") { sample = 2; isOn = true },
+            SpecimenCase("A warm one") { sample = 5; isOn = true },
+            SpecimenCase("The app's own page") { sample = 3; isOn = false },
+        ]
+    }
+}
+
+/// A trip's page in its photo's colour: the hero, then what a page has under it.
+private struct PagePaletteSample: View {
+    let sample: Int
+    let isOn: Bool
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        PagePaletteContent(sample: sample)
+            .background(.surfaceBackground)
+            .pagePalette(isOn ? PagePalette.cached(key: GalleryPhotos.key(sample), colorScheme: colorScheme) : nil)
+    }
+}
+
+private struct PagePaletteContent: View {
+    let sample: Int
+    @State private var filter = 0
+
+    var body: some View {
+        VStack(spacing: AppSpacing.lg) {
+            HeroPictureSample(sample: sample)
+                .heroPicture(sample: sample, figure: false)
+            VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                HStack(spacing: AppSpacing.sm) {
+                    ForEach(Array(["All", "To do", "Done"].enumerated()), id: \.offset) { index, title in
+                        Button { filter = index } label: {
+                            Text(verbatim: title)
+                                .filterChipStyle(isSelected: filter == index)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                ForEach(["Day 1", "Day 2", "Day 3"], id: \.self) { day in
+                    VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                        Text(verbatim: day)
+                            .font(AppTypography.bodyEmphasis)
+                            .foregroundStyle(AppColors.Text.primary)
+                        Text(verbatim: "6 km \u{00B7} 3 stops")
+                            .font(AppTypography.bodySmall)
+                            .foregroundStyle(AppColors.Text.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .cardContentPadding()
+                    .cardStyle()
+                }
+                Text(verbatim: "See the route")
+                    .font(AppTypography.bodyEmphasis)
+                    .foregroundStyle(.accentOnPage)
+            }
+            .screenPadding()
+        }
+        .padding(.bottom, AppSpacing.lg)
+        .surfaceStyle(.fill)
+    }
+}
+
+/// The page where it lives: under the bars, the palette loaded as an app loads it.
+private struct PagePaletteScreen: View {
+    let sample: Int
+    let isOn: Bool
+    @State private var heroUnderBar = true
+    @State private var palette: PagePalette?
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        ScrollView {
+            PagePaletteContent(sample: sample)
+        }
+        .heroScrollEdge(isHeroUnderBar: $heroUnderBar)
+        .background(.surfaceBackground)
+        .navigationTitle(heroUnderBar ? "" : GalleryPhoto.samples[sample].caption)
+        .navigationBarTitleDisplayMode(.inline)
+        .pagePalette(palette)
+        .animation(AppAnimation.contentRevealAnimation, value: palette)
+        .task(id: colorScheme) {
+            guard isOn else { return }
+            palette = await PagePalette.load(
+                key: GalleryPhotos.key(sample), url: GalleryPhotos.url(sample), colorScheme: colorScheme
+            )
         }
     }
 }

@@ -164,6 +164,8 @@ public extension EnvironmentValues {
     /// the page under as many translucent `FillLayer`s as there are cards (9.16.0).
     /// On a glass card it stays the page's colour, which the glass lets through.
     ///
+    /// Under `.pagePalette(_:)` (vNext) the page is the palette's.
+    ///
     /// For a ring or a disc that cuts a shape out of whatever lies under it: the ring between
     /// avatars, a chart's point, a gauge's tick, a badge over an icon. Read it in a `Canvas` or a
     /// `TextRenderer`; elsewhere use the shape style `.surfaceBackground`.
@@ -173,8 +175,11 @@ public extension EnvironmentValues {
     /// on the page; an app's own sheet presented from inside a card draws its knockouts on the
     /// sheet's page in the card's grey.
     var surfaceBackground: Color {
-        guard isOnCard, surfaceStyle.isGrey else { return AppColors.Background.page }
-        return FillLayer.composite(depth: max(cardDepth, 1))
+        let depth = isOnCard && surfaceStyle.isGrey ? max(cardDepth, 1) : 0
+        // On a page of a picture's colour (vNext) that page, under the same layers.
+        if let pagePalette { return pagePalette.surface(depth: depth) }
+        guard depth > 0 else { return AppColors.Background.page }
+        return FillLayer.composite(depth: depth)
     }
 }
 
