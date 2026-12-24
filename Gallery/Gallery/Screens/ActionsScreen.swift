@@ -250,7 +250,7 @@ private struct BounceStylePage: View {
         ComponentPage(
             name: ".bounce",
             summary: "Press feedback for something tappable that is not a button: it shrinks to 96% and darkens a little. Press and hold the card.",
-            apps: [.tenra],
+            apps: [.tenra, .platina],
             canvas: .fill,
             notes: [
                 "For cards and rows (Tenra: account cards, transaction rows, Finances tiles). A button is a DSButton.",

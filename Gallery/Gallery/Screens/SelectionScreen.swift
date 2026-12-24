@@ -394,7 +394,7 @@ private struct SelectionIndicatorPage: View {
         ComponentPage(
             name: "SelectionIndicator",
             summary: "The check circle of a selectable row: empty, or filled in its tint.",
-            apps: [.tenra, .dalada],
+            apps: [.tenra, .dalada, .platina],
             code: indicatorCode,
             cases: indicatorCases
         ) {
