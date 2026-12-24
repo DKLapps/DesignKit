@@ -3,7 +3,8 @@
 //  DesignKit
 //
 //  What a body of glass wears (9.21.0): a party hat, a crown, a beanie, a taqiya, headphones,
-//  glasses, sunglasses, a sleep mask. Solid things of their own materials, drawn over the body and
+//  glasses, sunglasses, a sleep mask; since vNext a top hat, a scholar's cap, star glasses, a
+//  scarf, a bow tie, a cape, a piggy bank beside it. Solid things of their own materials, drawn over the body and
 //  its swarm in the body's own space: they turn, lean and squash with it, its near side hides what
 //  is behind it, and they drop their shadow on it. Included by CreatureGlassTail.h, so each body
 //  has it with its own shape.
@@ -19,6 +20,9 @@ struct WearUniforms {
                         // and at the side
     float4 sway;        // tilt aside, tilt ahead, how far it is lifted; w: how askew the cone sits
     float4 bound;       // xyz: a ball round it in the world; w: its radius
+    float4 neck;        // under the mouth: the height, half of the width, half of the depth; w: how
+                        // far what hangs from it stands out
+    float4 stand;       // what stands beside: x, z in the world, its size; w: which way it looks
 };
 
 #define WEAR_PARTY_HAT 0
@@ -29,6 +33,13 @@ struct WearUniforms {
 #define WEAR_GLASSES 5
 #define WEAR_SUNGLASSES 6
 #define WEAR_SLEEP_MASK 7
+#define WEAR_TOP_HAT 8
+#define WEAR_SCHOLAR_CAP 9
+#define WEAR_STAR_GLASSES 10
+#define WEAR_SCARF 11
+#define WEAR_BOW_TIE 12
+#define WEAR_CAPE 13
+#define WEAR_PIGGY 14
 
 struct WearPoint {
     float d;            // how far the thing is
@@ -365,7 +376,242 @@ struct GlassWear {
         return k;
     }
 
+    // MARK: More hats
+
+    // A silk hat: a brim that curls up at the sides, a tall crown a little narrower in its middle.
+    WearPoint topHat(float3 p) {
+        WearPoint k = {1000.0, 0};
+        p.xy = turned(p.xy, BODY == 1 ? 0.05 : 0.13);
+        p.yz = turned(p.yz, 0.03);
+        p.y -= BODY == 1 ? 0.835 : 0.875;
+        float r = length(p.xz);
+        float curl = 0.13 * body.ease(0.30, 0.70, abs(p.x)) - 0.03 * body.ease(0.3, 0.7, abs(p.z));
+        float brim = length(max(float2(r - 0.640, abs(p.y - curl) - 0.004), float2(0.0, 0.0))) - 0.026;
+        k = nearer(k, brim * 0.8, 0);
+        float h = p.y - 0.33;
+        float wall = 0.415 + 0.20 * h * h + 0.05 * h;
+        float tube = length(max(float2(r - wall + 0.05, abs(h) - 0.30), float2(0.0, 0.0))) - 0.05;
+        k = nearer(k, tube * 0.9, 0);
+        float ribbon = max(abs(r - wall - 0.004) - 0.014, abs(p.y - 0.115) - 0.075);
+        k = nearer(k, ribbon * 0.9 - 0.006, 1);
+        return k;
+    }
+
+    // A scholar's cap: a round cap under a square board, a cord and a tassel over its edge.
+    WearPoint scholarCap(float3 p) {
+        WearPoint k = {1000.0, 0};
+        p.y += 0.005;
+        p.yz = turned(p.yz, -0.15);
+        float r = length(p.xz);
+        float wall = 0.670 - 0.10 * (p.y - 0.74);
+        float cap = max(max(r - wall, 0.690 - p.y), p.y - 1.06);
+        k = nearer(k, cap * 0.9 - 0.015, 0);
+        k = nearer(k, length(float2(r - 0.684, p.y - 0.708)) - 0.022, 2);
+        float3 b = p - float3(0.0, 1.095, 0.0);
+        b.xz = turned(b.xz, 0.62);
+        float3 e = abs(b) - float3(0.640, 0.012, 0.640);
+        float board = length(max(e, float3(0.0, 0.0, 0.0))) + min(max(e.x, max(e.y, e.z)), 0.0) - 0.022;
+        k = nearer(k, board, 1);
+        k = nearer(k, oval(p - float3(0.0, 1.135, 0.0), float3(0.075, 0.035, 0.075)), 2);
+        // Over the board to the right, and down.
+        float3 edge = float3(0.560, 1.132, 0.500);
+        float3 low = edge + float3(0.045, -0.30, 0.055);
+        k = nearer(k, capsule(p, float3(0.0, 1.135, 0.0), edge, 0.018), 2);
+        k = nearer(k, capsule(p, edge, low, 0.018), 2);
+        k = nearer(k, length(p - low) - 0.048, 2);
+        float3 t = p - low - float3(0.004, -0.13, 0.004);
+        float tr = length(t.xz);
+        float tuft = max(tr - 0.050 - 0.030 * (0.10 - t.y), abs(t.y) - 0.10) - 0.008 * abs(sin(atan2(t.z, t.x) * 6.0));
+        k = nearer(k, tuft * 0.8, 2);
+        return k;
+    }
+
+    // MARK: Stars on the eyes
+
+    float star(float2 p, float R, float inner) {
+        float a = atan2(p.x, p.y);
+        float s = 6.2832 / 5.0;
+        a = abs(a - s * floor(a / s + 0.5));
+        float l = length(p);
+        float2 q = float2(l * sin(a), l * cos(a));
+        // The edge from a tip to the notch beside it.
+        float2 tip = float2(0.0, R);
+        float2 dent = float2(inner * sin(s * 0.5), inner * cos(s * 0.5));
+        float2 e = dent - tip;
+        float2 o = q - tip;
+        float h = clamp(dot(o, e) / dot(e, e), 0.0, 1.0);
+        float d = length(o - e * h);
+        return (e.x * o.y - e.y * o.x) < 0.0 ? -d : d;
+    }
+
+    WearPoint starGlasses(float3 q) {
+        WearPoint k = {1000.0, 0};
+        float span;
+        float3 l = toFace(q, span);
+        float squash = sqrt(1.0 + u.shape.x);
+        float aside = span * 1.17 * max(squash, 1.0);
+        float3 c = toLens(l, aside, 0.22);
+        c.y -= 0.040;
+        // Round-cornered: the star of the lens, and its rim round it.
+        float flat = star(c.xy, span * 1.12, span * 0.71) - span * 0.15;
+        float lens = max(flat + 0.02, abs(c.z) - 0.006);
+        k = nearer(k, lens * 0.9, 1);
+        float rim = length(float2(flat + 0.006, c.z * 0.80)) - 0.033 * (0.65 + 0.35 * w.what.z);
+        k = nearer(k, rim * 0.85, 0);
+        float3 n = float3(max(abs(l.x) - span * 0.20, 0.0), l.y - 0.085 - 0.03 * body.unit(1.0 - abs(l.x) / (span * 0.4)), l.z - w.face.z - 0.055);
+        k = nearer(k, length(n) - 0.022, 0);
+        float from = asin(min((aside + span * 1.02) / (w.face.w + 0.022), 0.98));
+        k = nearer(k, arms(float3(l.x, (l.y - 0.035) * 0.75 + 0.035, l.z), from, 0.024), 0);
+        return k;
+    }
+
+    // MARK: Under the mouth
+
+    // Round the body at the neck: x across the ring's band (out is over 0), y up, z along it.
+    float ring(float3 q) { return oval(q.xz, w.neck.yz); }
+
+    // The frame of what hangs from the ring at an angle: x aside, y up, z out.
+    float3 hung(float3 q, float a) {
+        float3 at = float3(sin(a) * w.neck.y, w.neck.x, cos(a) * w.neck.z);
+        float3 l = q - at;
+        l.xz = turned(l.xz, a);
+        return l;
+    }
+
+    // A flat soft strip that hangs, from its top at the origin.
+    float strip(float3 l, float lean, float2 size, float out) {
+        l.xy = turned(l.xy, lean);
+        l.z -= 0.055 + out * body.unit(-l.y / size.y) * size.y;
+        l.y += size.y * 0.5;
+        l.z += 0.018 * sin(l.y * 9.0);
+        float3 e = abs(l) - float3(size.x, size.y * 0.5, 0.012);
+        return length(max(e, float3(0.0, 0.0, 0.0))) + min(max(e.x, max(e.y, e.z)), 0.0) - 0.034;
+    }
+
+    WearPoint scarf(float3 q) {
+        WearPoint k = {1000.0, 0};
+        q.xz = q.xz / (1.0 + 0.45 * w.sway.z);
+        float a = atan2(q.x, q.z);
+        float s = ring(q);
+        float knit = 0.007 * sin(a * 64.0);
+        // Twice round, the upper turn a little askew over the lower.
+        float y = q.y - w.neck.x;
+        float low = length(max(abs(float2(s - 0.045, y + 0.045)) - float2(0.018, 0.050), float2(0.0, 0.0))) - 0.062 - knit;
+        float up = y - 0.050 - 0.030 * sin(a + 0.9);
+        float high = length(max(abs(float2(s - 0.075, up)) - float2(0.018, 0.034), float2(0.0, 0.0))) - 0.060 - knit;
+        k = nearer(k, join(low, high, 0.02) * 0.8, 0);
+        // The ends, from under a fold in front, to the side.
+        float3 l = hung(q, -0.62);
+        k = nearer(k, strip(l - float3(-0.05, 0.0, 0.0), 0.16, float2(0.105, 0.44), w.neck.w) * 0.85, 1);
+        k = nearer(k, strip(l - float3(0.06, 0.0, 0.030), -0.20, float2(0.105, 0.34), w.neck.w) * 0.85, 2);
+        float3 f = l - float3(0.0, 0.010, 0.105);
+        f.xy = turned(f.xy, -0.35);
+        k = nearer(k, (oval(f, float3(0.115, 0.165, 0.100)) - 0.010 * sin(f.x * 62.0)) * 0.75, 3);
+        return k;
+    }
+
+    WearPoint bowTie(float3 q) {
+        WearPoint k = {1000.0, 0};
+        q.xz = q.xz / (1.0 + 0.45 * w.sway.z);
+        float band = length(max(float2(abs(ring(q) - 0.012) - 0.004, abs(q.y - w.neck.x) - 0.026), float2(0.0, 0.0))) - 0.010;
+        k = nearer(k, band * 0.9, 2);
+        float3 l = q - float3(0.0, w.neck.x, w.neck.z + 0.060);
+        l.yz = turned(l.yz, -0.22);
+        l.xy = turned(l.xy, w.sway.x * 0.5);
+        float x = abs(l.x);
+        // Two wings, wide and puffed at their ends, gathered at the knot.
+        float h = mix(0.060, 0.185, body.ease(0.0, 0.34, x));
+        float puff = 0.030 + 0.045 * body.ease(0.02, 0.22, x) * body.unit(1.0 - (l.y * l.y) / (h * h));
+        float fold = 0.010 * sin(l.y * 34.0 / (0.6 + 2.4 * x)) * body.ease(0.30, 0.06, x);
+        float2 e = float2(x - 0.190, abs(l.y) - h + 0.035);
+        float wing = length(max(float3(abs(e.x) - 0.155, e.y, abs(l.z) - puff + 0.020), float3(0.0, 0.0, 0.0))) - 0.032 - fold;
+        k = nearer(k, wing * 0.75, 0);
+        float3 b = abs(l - float3(0.0, 0.0, 0.020)) - float3(0.030, 0.048, 0.032);
+        k = nearer(k, length(max(b, float3(0.0, 0.0, 0.0))) - 0.034, 1);
+        return k;
+    }
+
+    // MARK: Behind
+
+    WearPoint cape(float3 q) {
+        WearPoint k = {1000.0, 0};
+        // Put on, it closes round the body.
+        q.xz = q.xz / (1.0 + 0.35 * w.sway.z);
+        float a = atan2(q.x, q.z);
+        float b = abs(a);
+        // The ribbon in front, a clasp on it.
+        float rib = length(max(float2(abs(ring(q) - 0.015) - 0.006, abs(q.y - w.neck.x) - 0.030), float2(0.0, 0.0))) - 0.012;
+        k = nearer(k, max(rib, (b - 1.75) * 0.8) * 0.9, 1);
+        float3 c = q - float3(0.0, w.neck.x, w.neck.z + 0.045);
+        k = nearer(k, oval(c, float3(0.085, 0.085, 0.040)), 2);
+        // The cloth: over the back from the shoulders, close to the body there, wider and in soft
+        // folds towards the floor.
+        float c0 = w.head.x;
+        float up = max(q.y - c0, 0.0) / (w.head.w * 1.07);
+        float close = sqrt(max(1.0 - up * up, 0.04));
+        float t = body.unit((c0 + 0.10 - q.y) / (c0 + 1.16));
+        float wide = mix(1.035, 1.36, t * (0.35 + 0.65 * t));
+        float folds = 0.075 * t * sin(b * 9.0 + 2.2) + w.sway.y * 0.6 * t;
+        float s = oval(q.xz, float2(w.face.w, w.face.z) * (w.face.y * wide * close)) - folds;
+        float top = mix(w.neck.x + 0.05, c0 + (BODY < 2 ? 0.55 : 0.02) * w.head.w, body.ease(1.15, 1.75, b));
+        float low = -1.09 + 0.045 * sin(b * 9.0 + 0.8);
+        float from = mix(1.50, 1.22, t);
+        float edge = max(max((from - b) * length(q.xz), q.y - top), low - q.y);
+        float2 e = float2(edge + 0.02, abs(s) - 0.004);
+        float sheet = length(max(e, float2(0.0, 0.0))) + min(max(e.x, e.y), 0.0) - 0.022;
+        k = nearer(k, sheet * 0.60, s < 0.006 ? 0 : 3);
+        return k;
+    }
+
+    // MARK: Beside, on the floor
+
+    float3 toPiggy(float3 p) {
+        p -= float3(w.stand.x, w.sway.z * 0.6, w.stand.y);
+        p.xz = turned(p.xz, w.stand.w);
+        return p / w.stand.z;
+    }
+
+    // A piggy bank: a fat body, a snout, ears, four feet, a coin in its slot. In its own radius.
+    WearPoint piggy(float3 q) {
+        WearPoint k = {1000.0, 0};
+        float3 p = toPiggy(q);
+        float3 m = float3(abs(p.x), p.y, p.z);
+        float d = oval(p - float3(0.0, 0.98, -0.10), float3(0.86, 0.80, 0.98));
+        d = join(d, oval(p - float3(0.0, 1.05, 0.42), float3(0.66, 0.62, 0.60)), 0.18);
+        // The snout.
+        float3 s = p - float3(0.0, 0.96, 1.06);
+        float sn = length(max(float2(length(s.xy * float2(0.86, 1.0)) - 0.19, abs(s.z) - 0.10), float2(0.0, 0.0))) - 0.06;
+        d = join(d, sn, 0.07);
+        float feet = capsule(float3(m.x, p.y, abs(p.z + 0.06)), float3(0.42, 0.14, 0.46), float3(0.40, 0.50, 0.42), 0.17);
+        d = join(d, feet, 0.08);
+        // The ears: leaves that lean forward.
+        float3 e = m - float3(0.43, 1.62, 0.34);
+        e.xy = turned(e.xy, 0.45);
+        e.yz = turned(e.yz, 0.35);
+        float ear = oval(e, float3(0.19, 0.27, 0.075));
+        d = join(d, ear, 0.05);
+        k = nearer(k, d * 0.85, 0);
+        // A curl of a tail.
+        float3 t = p - float3(0.0, 1.10, -1.10);
+        k = nearer(k, length(float2(length(t.xy) - 0.10, t.z)) - 0.045, 0);
+        k = nearer(k, length(m - float3(0.275, 1.23, 0.955)) - 0.078, 1);
+        k = nearer(k, oval(m - float3(0.075, 0.97, 1.215), float3(0.036, 0.062, 0.030)), 2);
+        // The coin, half in.
+        float3 c = p - float3(0.0, 1.93, -0.12);
+        float coin = length(max(float2(length(c.yz) - 0.30, abs(c.x) - 0.022), float2(0.0, 0.0))) - 0.020;
+        k = nearer(k, coin, 3);
+        k.d *= w.stand.z;
+        return k;
+    }
+
+
     // MARK: All of it
+
+    bool isHat(int what) { return what < WEAR_HEADPHONES || what == WEAR_TOP_HAT || what == WEAR_SCHOLAR_CAP; }
+    bool isFace(int what) { return (what >= WEAR_GLASSES && what <= WEAR_SLEEP_MASK) || what == WEAR_STAR_GLASSES; }
+
+    // What stands beside does not move with the body.
+    float3 own(float3 p) { return int(w.what.x + 0.5) == WEAR_PIGGY ? p : body.toBody(p); }
 
     WearPoint at(float3 q) {
         int what = int(w.what.x + 0.5);
@@ -373,6 +619,11 @@ struct GlassWear {
         if (what == WEAR_SUNGLASSES) { return sunglasses(q); }
         if (what == WEAR_SLEEP_MASK) { return sleepMask(q); }
         if (what == WEAR_HEADPHONES) { return headphones(q); }
+        if (what == WEAR_STAR_GLASSES) { return starGlasses(q); }
+        if (what == WEAR_SCARF) { return scarf(q); }
+        if (what == WEAR_BOW_TIE) { return bowTie(q); }
+        if (what == WEAR_CAPE) { return cape(q); }
+        if (what == WEAR_PIGGY) { return piggy(q); }
         float3 p = toHead(q);
         WearPoint k = {1000.0, 0};
         if (what == WEAR_PARTY_HAT) {
@@ -381,6 +632,10 @@ struct GlassWear {
             k = crown(p);
         } else if (what == WEAR_BEANIE) {
             k = beanie(p);
+        } else if (what == WEAR_TOP_HAT) {
+            k = topHat(p);
+        } else if (what == WEAR_SCHOLAR_CAP) {
+            k = scholarCap(p);
         } else {
             k = taqiya(p);
         }
@@ -393,7 +648,8 @@ struct GlassWear {
     float distanceTo(float3 p) {
         int what = int(w.what.x + 0.5);
         float sy = 1.0 + u.shape.x;
-        float size = what >= WEAR_GLASSES ? w.face.y : 1.0;
+        float size = isFace(what) ? w.face.y : 1.0;
+        if (what == WEAR_PIGGY) { return at(p).d * 0.85; }
         return at(body.toBody(p)).d * (0.90 * size * min(min(sy, rsqrt(sy)), 1.0));
     }
 
@@ -519,6 +775,90 @@ struct GlassWear {
                 float streak = body.ease(0.060, 0.035, abs(s + span * 0.40)) + body.ease(0.026, 0.012, abs(s + span * 0.10));
                 k.colour = mix(k.colour, float3(1.0, 1.0, 1.0), streak * 0.55 * body.ease(-0.50, 0.55, l.y / span));
             }
+        } else if (what == WEAR_TOP_HAT) {
+            k.colour = part == 0 ? float3(0.185, 0.155, 0.320) : float3(0.93, 0.27, 0.42);
+            k.gloss = part == 0 ? 0.75 : 0.35;
+            k.cloth = 1.0;
+        } else if (what == WEAR_SCHOLAR_CAP) {
+            k.colour = part == 2 ? gold : float3(0.150, 0.155, 0.330);
+            k.gloss = part == 2 ? 0.45 : 0.12;
+            k.cloth = 0.6;
+            k.metal = part == 2 ? 0.25 : 0.0;
+        } else if (what == WEAR_STAR_GLASSES) {
+            k.colour = part == 0 ? float3(1.0, 0.35, 0.58) : float3(1.0, 0.55, 0.78);
+            k.gloss = 0.95;
+        } else if (what == WEAR_SCARF) {
+            // The beanie's wool: red with cream bands.
+            float3 red = float3(0.93, 0.27, 0.25);
+            float a = atan2(q.x, q.z);
+            float rib = 0.5 + 0.5 * sin(a * 64.0);
+            float band = body.ease(0.36, 0.42, abs(fract(a * 9.0 / 6.2832) - 0.5));
+            if (part == 1 || part == 2) {
+                float3 l = hung(q, -0.62) - float3(part == 1 ? -0.05 : 0.06, 0.0, 0.0);
+                l.xy = turned(l.xy, part == 1 ? 0.16 : -0.20);
+                float end = part == 1 ? 0.44 : 0.34;
+                rib = 0.5 + 0.5 * sin(l.x * 66.0);
+                float up = l.y + end;
+                band = max(body.ease(0.065, 0.055, abs(up - 0.150) + 0.03), body.ease(0.055, 0.045, up));
+            } else if (part == 3) {
+                float3 l = hung(q, -0.62);
+                l.xy = turned(l.xy, -0.35);
+                band = 0.0;
+                rib = 0.5 + 0.5 * sin(l.x * 62.0);
+            }
+            k.colour = mix(red, cream, band) * (0.80 + 0.20 * rib);
+            k.gloss = 0.02;
+            k.cloth = 1.0;
+        } else if (what == WEAR_BOW_TIE) {
+            float3 teal = float3(0.05, 0.50, 0.52);
+            k.colour = teal;
+            k.gloss = 0.30;
+            k.cloth = 0.6;
+            if (part == 0) {
+                float2 c = float2(abs(q.x) * 11.0, (q.y - w.neck.x) * 11.0);
+                float row = floor(c.y + 0.5);
+                c.x += 0.5 * (row - 2.0 * floor(row * 0.5));
+                c = c - float2(floor(c.x + 0.5), floor(c.y + 0.5));
+                k.colour = mix(teal, float3(1.0, 0.84, 0.46), body.ease(0.27, 0.20, length(c)));
+            } else if (part == 1) {
+                k.colour = teal * 0.85;
+            } else {
+                k.colour = teal * 0.62;
+            }
+        } else if (what == WEAR_CAPE) {
+            k.colour = part == 0 ? float3(0.90, 0.13, 0.27) : float3(0.40, 0.16, 0.62);
+            k.gloss = 0.16;
+            k.cloth = 0.7;
+            if (part == 1) { k.colour = float3(0.80, 0.10, 0.24); }
+            if (part == 2) {
+                k.colour = gold;
+                k.gloss = 1.0;
+                k.metal = 1.0;
+                k.cloth = 0.0;
+            }
+        } else if (what == WEAR_PIGGY) {
+            float3 p = toPiggy(q);
+            k.colour = float3(1.0, 0.56, 0.68);
+            k.gloss = 0.85;
+            if (part == 0) {
+                // Rosy cheeks, a lighter snout.
+                float3 c = float3(abs(p.x) - 0.47, p.y - 1.02, p.z - 0.86);
+                k.colour = mix(k.colour, float3(1.0, 0.36, 0.52), 0.65 * exp(-dot(c, c) * 34.0));
+                k.colour = mix(k.colour, float3(1.0, 0.68, 0.76), body.ease(1.10, 1.17, p.z));
+                // The slot round the coin.
+                float2 s = float2(p.x, max(abs(p.z + 0.12) - 0.30, 0.0));
+                k.colour *= 1.0 - 0.75 * body.ease(0.075, 0.055, length(s)) * step(1.5, p.y);
+            } else if (part == 1) {
+                k.colour = float3(0.10, 0.07, 0.16);
+                k.gloss = 1.0;
+            } else if (part == 2) {
+                k.colour = float3(0.80, 0.28, 0.42);
+                k.gloss = 0.1;
+            } else {
+                k.colour = gold;
+                k.metal = 1.0;
+                k.gloss = 1.0;
+            }
         } else {
             float span;
             float3 l = toFace(q, span);
@@ -606,13 +946,15 @@ struct GlassWear {
         float hit = 1000.0;
         float near = 10.0;
         float nearAt = start;
+        // Cloth and wool met at a slant: near enough is there.
+        float enough = int(w.what.x + 0.5) >= WEAR_SCARF ? max(px * 0.4, 0.0015) : 0.0015;
         for (int i = 0; i < 56; i++) {
             float d = distanceTo(ro + rd * t);
             if (d < near) {
                 near = d;
                 nearAt = t;
             }
-            if (d < 0.0015) {
+            if (d < enough) {
                 hit = t;
                 break;
             }
@@ -620,15 +962,22 @@ struct GlassWear {
             if (t > end) { break; }
         }
         float cover = 1.0;
+        // The steps ran out beside a fold: it is there.
+        if (hit > 999.0 && t <= end && near < 0.03) { hit = nearAt; }
         if (hit > 999.0) {
             cover = body.ease(px * 1.2, 0.0, near);
             if (cover > 0.0) { hit = nearAt; }
         }
 
-        // The body, near it.
+        // Neither the thing nor its shadow comes near this pixel.
+        bool isBeside = int(w.what.x + 0.5) == WEAR_PIGGY;
+        if (hit > 999.0 && near > 0.38 && !isBeside) { return none; }
+
+        // The body, near it: up to the thing, if that is what shows.
         float wall = 1000.0;
-        t = start;
-        for (int i = 0; i < 40; i++) {
+        t = isBeside ? end + 1.0 : start;
+        if (cover >= 1.0) { end = min(end, hit); }
+        for (int i = 0; i < 40 && t <= end; i++) {
             float d = body.distanceTo(ro + rd * t);
             if (d < 0.003) {
                 wall = t;
@@ -639,6 +988,16 @@ struct GlassWear {
         }
 
         float4 col = none;
+        if (isBeside) {
+            // Its own shadow on the floor.
+            if (rd.y < -0.001 && hit > 999.0) {
+                float3 g = ro + rd * (-ro.y / rd.y);
+                float2 o = (g.xz - w.stand.xy) / (w.stand.z * 1.05);
+                float r2 = dot(o, o);
+                float sh = 0.34 * exp(-r2 * 1.5) * body.ease(1.9, 1.0, length(o)) * w.what.y;
+                col = float4(u.tone0.xyz * (0.20 * (1.0 - dark) * sh), sh);
+            }
+        }
         if (wall < 999.0 && (wall < hit || cover < 1.0)) {
             // Its shadow on the body: close under it, and away from the sun.
             float3 p = ro + rd * wall;
@@ -656,7 +1015,7 @@ struct GlassWear {
         if (hit < 999.0 && cover > 0.0) {
             float3 p = ro + rd * hit;
             float3 n = normalAt(p);
-            float3 bp = body.toBody(p);
+            float3 bp = own(p);
             int part = at_part(bp);
             WearLook k = lookOf(bp, part);
             float3 c = shade(p, n, rd, k);
@@ -671,11 +1030,26 @@ struct GlassWear {
                 a *= 0.07 + 0.22 * streak;
                 c = float3(1.0, 1.0, 1.0);
             }
+            if (what == WEAR_STAR_GLASSES && part == 1) {
+                float span;
+                float3 l = toFace(bp, span);
+                a *= 0.17 + 0.30 * body.ease(0.05, 0.03, abs(l.x - l.y * 0.55 + span * 0.62) - 0.01);
+            }
             if (wall < hit - 0.02) {
                 // Behind the wall: seen through clear glass, hidden by jelly and fire.
 #if BODY == 0 || BODY == 1
                 // A hat's far edge only just shows, or it would read as a shadow on the brow.
-                a *= what < WEAR_HEADPHONES ? 0.14 : (what == WEAR_HEADPHONES ? 0.24 : 0.42);
+                float back = what == WEAR_HEADPHONES ? 0.24 : 0.42;
+                if (isHat(what)) { back = 0.14; }
+                if (what == WEAR_SCARF || what == WEAR_BOW_TIE) { back = 0.07; }
+                if (what == WEAR_CAPE) {
+                    // Clear behind the face, so the eyes read.
+                    float3 o = body.toBody(ro + rd * wall);
+                    back = 0.40 * body.ease(0.62, 0.98, length(o)) * body.ease(0.10, 0.75, abs(o.x));
+                    back *= body.ease(w.head.x + 0.12, w.head.x - 0.40, o.y);
+                    if (BODY == 1) { back *= 0.5; }
+                }
+                a *= back;
                 c = mix(c, u.tone1.xyz, 0.30);
 #else
                 a = 0.0;
