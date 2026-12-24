@@ -142,7 +142,8 @@ struct PagePaletteTests {
     func environment() throws {
         let palette = PagePalette(values: try #require(Math.values(pixels: Self.night, isDarkMode: true)), isPictureTopLight: false)
         var environment = EnvironmentValues()
-        #expect(AccentOnPage().resolve(in: environment) == AppColors.Text.action)
+        // A new dynamic colour on each read: compare what they draw.
+        #expect(AccentOnPage().resolve(in: environment).resolve(in: environment) == AppColors.Text.action.resolve(in: environment))
         environment.pagePalette = palette
         #expect(AccentOnPage().resolve(in: environment) == palette.accent)
         #expect(environment.surfaceBackground == palette.page)
