@@ -63,6 +63,8 @@ PATTERNS = {
     # With or without the dot: inside an app's own View extension the call has no receiver.
     ".heroBackground": [r"(?<!\w)\.?heroBackground\((?!\s*(?:picture|clearHeight):)", r"(?<!\w)\.?heroScrollEdge\b"],
     ".heroBackground(picture:)": [r"(?<!\w)\.?heroBackground\s*(?:\{|\(\s*(?:picture|clearHeight):)"],
+    # Not the creature's `.ripple` gesture.
+    ".ripple · .rippleOnTap": [r"(?<!\w)\.?ripple\(\s*trigger:", r"(?<!\w)\.?rippleOnTap\b"],
 }
 
 COMMENT = re.compile(r"//.*")
