@@ -132,7 +132,7 @@ final class CreatureGlassUIView: UIView {
             gate.signal()
             let time = finished.gpuEndTime - finished.gpuStartTime
             CreatureGlassLoad.shared.add(time, at: finished.gpuEndTime)
-            if isBody { CreatureGlassMeter.onFrame?(time) }
+            if isBody { CreatureGlassMeter.onFrame?(time) } else { CreatureGlassMeter.onWear?(time) }
         }
         commands.commit()
         // With the face's own drawing, in one transaction.

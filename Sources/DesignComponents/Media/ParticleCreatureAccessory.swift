@@ -14,6 +14,9 @@
 //  paper, gold, wool, velvet, plastic, satin, made for each body: CreatureGlassWear.swift. There
 //  the avatar wears all eight.
 //
+//  Seven more and a place for each (vNext): a top hat, a scholar's cap, star glasses, a scarf, a
+//  bow tie, a cape, a piggy bank beside it. One in each place at once: `accessories:`.
+//
 
 import SwiftUI
 
@@ -35,13 +38,55 @@ public enum CreatureAccessory: String, CaseIterable, Hashable, Sendable {
     case sunglasses
     /// A mask over the eyes with closed eyes drawn on it: sleep.
     case sleepMask
+    /// A silk hat with a ribbon, a little askew (vNext): a month well spent.
+    case topHat
+    /// A square board with a tassel (vNext): learning.
+    case scholarCap
+    /// Star-shaped glasses (vNext): a party, a long streak.
+    case starGlasses
+    /// A knitted scarf with its ends to the side (vNext): winter, with the beanie.
+    case scarf
+    /// A dotted bow tie (vNext): dressed up.
+    case bowTie
+    /// A cape on a ribbon with a clasp (vNext): a hero.
+    case cape
+    /// A piggy bank that stands beside it (vNext): saving.
+    case piggyBank
 
-    /// A hat sits on the head; the rest on the face.
-    public var isOnHead: Bool {
+    /// Where a thing goes (vNext): one in each at once, in the order they are drawn.
+    public enum Place: String, CaseIterable, Hashable, Sendable {
+        /// Behind it: a cape.
+        case back
+        /// On the floor beside it; not in the compact style.
+        case beside
+        /// Under the mouth.
+        case neck
+        /// On the eyes.
+        case face
+        /// On the head.
+        case head
+    }
+
+    public var place: Place {
         switch self {
-        case .partyHat, .crown, .beanie, .taqiya, .headphones: true
-        case .glasses, .sunglasses, .sleepMask: false
+        case .partyHat, .crown, .beanie, .taqiya, .headphones, .topHat, .scholarCap: .head
+        case .glasses, .sunglasses, .sleepMask, .starGlasses: .face
+        case .scarf, .bowTie: .neck
+        case .cape: .back
+        case .piggyBank: .beside
         }
+    }
+
+    /// A hat sits on the head; the rest does not.
+    public var isOnHead: Bool { place == .head }
+
+    /// Neither a hat nor on the eyes.
+    var isOnBody: Bool { place != .head && place != .face }
+
+    /// What is worn of `things` (vNext): one in each place, the later of two, in the order they
+    /// are drawn.
+    public static func outfit(_ things: [CreatureAccessory]) -> [CreatureAccessory] {
+        Place.allCases.compactMap { place in things.last { $0.place == place } }
     }
 }
 
@@ -67,7 +112,8 @@ enum CreatureAccessoryMetrics {
 }
 
 /// The drawing of an accessory: polylines in its own units round its origin, y down. A hat's
-/// units are the sphere's outline radius, its origin the sphere's centre; a face piece's are the
+/// units are the sphere's outline radius, its origin the sphere's centre, and so are those of what
+/// is round the neck, behind and beside; a face piece's are the
 /// face's radius, its origin the face's anchor, so it follows the eyes.
 struct CreatureAccessoryDrawing {
     /// Outlined, with a soft fill when closed.
@@ -190,6 +236,79 @@ struct CreatureAccessoryDrawing {
                     d.marks.append([foot, foot.offset(k * 0.03, 0.05)])
                 }
             }
+        case .topHat:
+            let pivot = CGPoint(x: 0, y: -0.88)
+            let turn = 0.12
+            var tall = [CGPoint(x: -0.29, y: -0.9), CGPoint(x: -0.32, y: -1.34)]
+            tall += arc(center: CGPoint(x: 0, y: -1.34), rx: 0.32, ry: 0.04, from: .pi, to: 2 * .pi, steps: 8)
+            tall.append(CGPoint(x: 0.29, y: -0.9))
+            let brim = arc(center: CGPoint(x: 0, y: -0.88), rx: 0.5, ry: 0.075, from: 0, to: 2 * .pi, steps: 24)
+            d.shapes = [rotate(tall, by: turn, around: pivot), rotate(Array(brim.dropLast()), by: turn, around: pivot)]
+            d.solids = [rotate([
+                CGPoint(x: -0.29, y: -0.94), CGPoint(x: -0.3, y: -1.04), CGPoint(x: 0.3, y: -1.04), CGPoint(x: 0.29, y: -0.94),
+            ], by: turn, around: pivot)]
+        case .scholarCap:
+            let board = [
+                CGPoint(x: 0, y: -1.3), CGPoint(x: 0.66, y: -1.14), CGPoint(x: 0, y: -0.98), CGPoint(x: -0.66, y: -1.14),
+            ]
+            var cap = [CGPoint(x: -0.42, y: -1.08), CGPoint(x: 0, y: -0.98), CGPoint(x: 0.42, y: -1.08)]
+            cap += arc(center: CGPoint(x: 0, y: -0.84), rx: 0.42, ry: 0.06, from: 0, to: .pi, steps: 10)
+            d.shapes = [board, cap]
+            d.lines = [[CGPoint(x: 0, y: -1.14), CGPoint(x: 0.5, y: -1.1), CGPoint(x: 0.5, y: -0.88)]]
+            d.solids = [roundedRect(CGRect(x: 0.46, y: -0.9, width: 0.08, height: 0.14), radius: 0.03)]
+        case .starGlasses:
+            let l = CGPoint(x: face.left.x, y: face.left.y)
+            let r = CGPoint(x: face.right.x, y: face.right.y)
+            let reach = 0.25
+            d.shapes = [star(center: l, radius: reach), star(center: r, radius: reach)]
+            d.lines = [
+                [CGPoint(x: l.x + reach * 0.62, y: l.y - 0.03), CGPoint(x: r.x - reach * 0.62, y: r.y - 0.03)],
+                [CGPoint(x: l.x - reach * 0.95, y: l.y - 0.07), CGPoint(x: l.x - reach - 0.18, y: l.y - 0.09)],
+                [CGPoint(x: r.x + reach * 0.95, y: r.y - 0.07), CGPoint(x: r.x + reach + 0.18, y: r.y - 0.09)],
+            ]
+        case .scarf:
+            var band = arc(center: CGPoint(x: 0, y: 0.5), rx: 0.86, ry: 0.13, from: .pi, to: 0, steps: 18)
+            band += arc(center: CGPoint(x: 0, y: 0.68), rx: 0.78, ry: 0.16, from: 0, to: .pi, steps: 18)
+            let knot = CGPoint(x: -0.42, y: 0.72)
+            func end(_ size: CGSize, _ turn: Double) -> [CGPoint] {
+                let strip = CGRect(x: knot.x - size.width / 2, y: knot.y, width: size.width, height: size.height)
+                return rotate(roundedRect(strip, radius: 0.03), by: turn, around: knot)
+            }
+            d.shapes = [band, end(CGSize(width: 0.2, height: 0.44), 0.2), end(CGSize(width: 0.2, height: 0.34), -0.2)]
+            d.solids = [circle(center: knot, radius: 0.1)]
+        case .bowTie:
+            let y = 0.7
+            d.shapes = [-1.0, 1.0].map { (side: Double) -> [CGPoint] in
+                [CGPoint(x: side * 0.03, y: y - 0.04), CGPoint(x: side * 0.32, y: y - 0.17),
+                 CGPoint(x: side * 0.36, y: y), CGPoint(x: side * 0.32, y: y + 0.17), CGPoint(x: side * 0.03, y: y + 0.04)]
+            }
+            d.lines = [
+                arc(center: CGPoint(x: 0, y: 0.58), rx: 0.8, ry: 0.12, from: .pi, to: .pi * 0.64, steps: 6),
+                arc(center: CGPoint(x: 0, y: 0.58), rx: 0.8, ry: 0.12, from: .pi * 0.36, to: 0, steps: 6),
+            ]
+            d.solids = [circle(center: CGPoint(x: 0, y: y), radius: 0.06)]
+        case .cape:
+            let wing: [(Double, Double)] = [
+                (0.86, -0.52), (1.02, -0.2), (1.14, 0.3), (1.34, 0.98), (1.18, 0.88), (1.04, 0.96), (0.88, 0.84),
+                (0.62, 0.86), (0.82, 0.6), (0.97, 0.26), (1.0, -0.06),
+            ]
+            d.shapes = [-1.0, 1.0].map { (side: Double) -> [CGPoint] in wing.map { CGPoint(x: side * $0.0, y: $0.1) } }
+            d.lines = [arc(center: CGPoint(x: 0, y: 0.6), rx: 0.8, ry: 0.13, from: .pi, to: 0, steps: 18)]
+            d.solids = [circle(center: CGPoint(x: 0, y: 0.73), radius: 0.06)]
+        case .piggyBank:
+            let c = CGPoint(x: 1.14, y: 0.78)
+            let legs = [-0.1, 0.1].map { roundedRect(CGRect(x: c.x + $0 - 0.035, y: c.y + 0.13, width: 0.07, height: 0.1), radius: 0.03) }
+            let ears = [-1.0, 1.0].map { (side: Double) -> [CGPoint] in
+                [CGPoint(x: c.x + side * 0.15, y: c.y - 0.13), CGPoint(x: c.x + side * 0.17, y: c.y - 0.25),
+                 CGPoint(x: c.x + side * 0.06, y: c.y - 0.17)]
+            }
+            d.shapes = [oval(center: c, rx: 0.21, ry: 0.18)] + legs + ears
+            d.lines = [[CGPoint(x: c.x, y: c.y - 0.2), CGPoint(x: c.x, y: c.y - 0.31)]]
+            d.solids = [
+                oval(center: CGPoint(x: c.x, y: c.y + 0.03), rx: 0.075, ry: 0.055),
+                circle(center: CGPoint(x: c.x - 0.1, y: c.y - 0.04), radius: 0.018),
+                circle(center: CGPoint(x: c.x + 0.1, y: c.y - 0.04), radius: 0.018),
+            ]
         }
         return d
     }
@@ -227,6 +346,18 @@ struct CreatureAccessoryDrawing {
 
     private static func circle(center: CGPoint, radius: Double) -> [CGPoint] {
         Array(arc(center: center, rx: radius, ry: radius, from: 0, to: 2 * .pi, steps: 20).dropLast())
+    }
+
+    private static func oval(center: CGPoint, rx: Double, ry: Double) -> [CGPoint] {
+        Array(arc(center: center, rx: rx, ry: ry, from: 0, to: 2 * .pi, steps: 20).dropLast())
+    }
+
+    private static func star(center: CGPoint, radius: Double) -> [CGPoint] {
+        (0..<10).map { k in
+            let a = -Double.pi / 2 + Double(k) * .pi / 5
+            let r = k.isMultiple(of: 2) ? radius : radius * 0.6
+            return CGPoint(x: center.x + r * cos(a), y: center.y + r * sin(a))
+        }
     }
 
     private static func roundedRect(_ rect: CGRect, radius: Double) -> [CGPoint] {

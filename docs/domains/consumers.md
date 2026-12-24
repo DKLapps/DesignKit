@@ -70,7 +70,7 @@ checkout, so a change that would break one fails here first (manual runs take `d
 - Since 4.10.0 Ten speaks in words of light and gestures (`speech:`, `.creatureGesture`), since
   4.11.0 it lives on its own and thinks pictures (`.creatureAmbience`,
   `CreatureSpeech(symbol:label:)`), since 4.12.0 it wears accessories (`accessory:`: holidays, a
-  crown, its wardrobe), since 4.13.0 it stands in its empty lists (`EmptyState(…) { artwork }`, a
+  crown, its wardrobe; an outfit with `accessories:` since vNext), since 4.13.0 it stands in its empty lists (`EmptyState(…) { artwork }`, a
   line and a point at the button).
 - Since 4.14.0 the last generic views it drew itself: `AmountEntrySheet` (money towards a goal or a
   debt), `ListCard` (its assistant's cards; `FormSection(style: .glass)` since 5.0.0), `NoticeCard`

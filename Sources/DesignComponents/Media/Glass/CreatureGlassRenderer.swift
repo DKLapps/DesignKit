@@ -52,6 +52,8 @@ struct CreatureGlassParticle {
 @_spi(Gallery)
 public enum CreatureGlassMeter {
     nonisolated(unsafe) public static var onFrame: (@Sendable (_ gpuTime: Double) -> Void)?
+    /// The same of what it wears, drawn in a layer of its own (vNext).
+    nonisolated(unsafe) public static var onWear: (@Sendable (_ gpuTime: Double) -> Void)?
 }
 
 /// How finely a frame is drawn.
@@ -167,6 +169,8 @@ final class CreatureGlassRenderer {
     private var pipelines: [CreatureGlassKind: Pipelines] = [:]
     private var asked: Set<CreatureGlassKind> = []
     private let pictures = NSCache<PictureKey, UIImage>()
+    /// How long the GPU worked on the last picture, seconds: the tests compare what things cost.
+    private(set) var pictureTime: Double = 0
 
     private init?() {
         #if targetEnvironment(simulator)
@@ -381,6 +385,7 @@ final class CreatureGlassRenderer {
         blit.endEncoding()
         commands.commit()
         commands.waitUntilCompleted()
+        pictureTime = commands.gpuEndTime - commands.gpuStartTime
         guard commands.status == .completed, let space = CGColorSpace(name: CGColorSpace.sRGB),
               let provider = CGDataProvider(data: Data(bytes: pixels.contents(), count: rowBytes * side) as CFData)
         else { return nil }
