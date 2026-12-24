@@ -437,6 +437,7 @@ private struct ParticleCreaturePage: View {
     @State private var picture = 0
     @State private var fidgets = true
     @State private var dreams = false
+    @State private var thinks = false
     @State private var worn: [CreatureAccessory.Place: CreatureAccessory] = [:]
     @State private var doze = 0
     @State private var work = 0.4
@@ -480,7 +481,16 @@ private struct ParticleCreaturePage: View {
         ("Nod", .nod), ("Shake", .shake), ("Hop", .hop), ("Shrug", .shrug), ("Flinch", .flinch),
         ("Perk", .perk), ("Wave", .wave), ("Point →", .point(.trailing)), ("Point ←", .point(.leading)),
         ("Point ↑", .point(.up)), ("Point ↓", .point(.down)), ("Coin ₸", .coin("₸")),
-    ]
+    ] + CreatureHabit.allCases.map { habit -> (String, CreatureGesture) in (habitName(habit), .habit(habit)) }
+
+    /// "followFish" → "Follow fish".
+    private static func habitName(_ habit: CreatureHabit) -> String {
+        let words = habit.rawValue.reduce(into: "") { name, letter in
+            name += letter.isUppercase ? " " + letter.lowercased() : String(letter)
+        }
+        return words.prefix(1).uppercased() + words.dropFirst()
+    }
+    private static let thoughts = ["One speck is out of place", "What was I counting?"]
 
     private static let moods: [(String, ParticleCreature.Mood)] = [
         ("Idle", .idle), ("Listening", .listening), ("Thinking", .thinking), ("Answering", .answering),
@@ -545,6 +555,10 @@ private struct ParticleCreaturePage: View {
                 "Accessories (4.12.0): accessory: .partyHat, .crown, .beanie, .taqiya, .headphones (on the head, moving with the sphere), .glasses, .sunglasses, .sleepMask (on the eyes, following the gaze). On a body of glass (9.21.0) each is a thing in the round, of its own material, made for that body: it turns, leans and squashes with it, lags behind a hop, drops onto the head when put on, and the avatar wears all of them. On the sphere of particles it is drawn in its own light: a soft fill, an outline and dots of light that gather from the sphere and scatter; its avatar wears hats only.",
                 "An outfit (9.22.0): accessories: [.beanie, .scarf] dresses it in several things, one in each CreatureAccessory.Place: .head, .face, .neck, .back, .beside; of two in one place the later stays (CreatureAccessory.outfit(_:) says which). New with it: .topHat, .scholarCap, .starGlasses, .scarf, .bowTie, .cape, and a .piggyBank that stands beside the hero (an avatar has no room for it). A change of one leaves the others as they are. Several at once, or a cape, are drawn as finely as the body, not finer, so an outfit costs the GPU about what one thing does.",
                 "A life of its own (4.11.0): .creatureAmbience(CreatureAmbience(dozesAfter: 40)) makes an idle hero look round, stretch, rock or bounce now and then, doze off after a quiet spell (sleepy, then asleep) and daydream of the pictures it is given (daydreams:, about every 30 to 60 s); a touch, a line, a gesture or a new mood wakes it. Off by default.",
+                "Manners and habits (vNext): each body does the gestures its own way: the slime crouches deep and sways, the flame is quick and hops high, the bowl keeps its water level, and those three wave and point with all of themselves, with no hand. Among what it does by itself are habits only that body has (CreatureBody.habits): a drop falls on the Drop, the slime melts into a puddle, the Aquarium loses count of its fish, the Spark darts aside. Play one with .creatureGesture(.habit(.melt), trigger:).",
+                "What a thing brings (vNext): CreatureAccessory.habit. In a top hat it lifts it, in headphones it nods to a beat, it peers over glasses, bows in a bow tie, shivers in a scarf. They come by themselves among its fidgets, or on request, .habit(.doff).",
+                "The piggy is alive (vNext) on a body of glass: it breathes, blinks, looks about and at the creature, sniffs, trots, sneezes its coin out and catches it; it listens with its ears up, sleeps when the creature sleeps and hops after it. Pet it with a tap: hearts, and the creature looks at it. A .coin falls into it. .onCreatureEvent tells the app (a tap, .petted, .sneezed, .caughtCoin), for a line of its own. The creature stands a little aside for it; under Reduce Motion it stands still.",
+                "Thoughts in words (vNext): CreatureAmbience(thoughts:) gives it short lines to think by itself, in turn with the pictures of daydreams:; hidden from VoiceOver.",
                 "Light mode (4.6.1): everything in ink, deeper colours with normal blending (light added to white is lost); the core a ball of colour that gives the swarm a body on white, the glow a faint haze, a soft shadow under it. On a dark surface in light mode, set .environment(\\.colorScheme, .dark) on it.",
                 "On white (8.22.0): every colour is inked to a luminance cap, so a particle of middle depth is at least 3.2:1 on white in every mood (2.1 to 3.1 before); the outline holds all round, the sphere is a faint disc of its colour, the hero's dots are a fifth larger (the avatar's a little lighter, so its face leads), the haze closer and stronger, the shadow deeper. Under Increase Contrast stronger still (5.1:1, a firmer outline and body).",
             ],
@@ -574,7 +588,14 @@ private struct ParticleCreaturePage: View {
                     )
                     .creatureGesture(Self.gestures[gesture].1, trigger: played, haptic: haptic)
                     .creatureAmbience(CreatureAmbience(fidgets: fidgets, dozesAfter: Self.dozes[doze].1,
-                                                       daydreams: dreams ? Self.pictures.map(\.1) : []))
+                                                       daydreams: dreams ? Self.pictures.map(\.1) : [],
+                                                       thoughts: thinks ? Self.thoughts : []))
+                    .onCreatureEvent { event in
+                        // What the app says to it is the app's; here a line for a sneeze.
+                        guard case .sneezed = event else { return }
+                        said += 1
+                        speech = CreatureSpeech("Bless you!", id: said)
+                    }
                     .creatureFollowsTilt(followsTilt)
                 }
             }
@@ -613,6 +634,7 @@ private struct ParticleCreaturePage: View {
             }
             ToggleControl("Fidgets", isOn: $fidgets)
             ToggleControl("Daydreams", isOn: $dreams)
+            ToggleControl("Thoughts", isOn: $thinks)
             ForEach(Self.racks) { rack in
                 ChoiceControl(rack.name, selection: thing(rack.id), options: rack.things)
             }
@@ -715,6 +737,7 @@ private struct ParticleCreaturePage: View {
         case .wave: return ".wave"
         case .point(let direction): return ".point(.\(direction))"
         case .coin(let sign): return ".coin(" + SwiftCode.string(sign) + ")"
+        case .habit(let habit): return ".habit(.\(habit))"
         }
     }
 
@@ -739,8 +762,9 @@ private struct ParticleCreaturePage: View {
     /// The life of its own the controls give it; nil when it stands still, the default.
     private var ambienceCode: String? {
         let dozesAfter = Self.dozes[doze].1
-        if !fidgets && dozesAfter == nil && !dreams { return nil }
-        if fidgets && dozesAfter == nil && !dreams { return ".lively" }
+        let isPlain = dozesAfter == nil && !dreams && !thinks
+        if !fidgets && isPlain { return nil }
+        if fidgets && isPlain { return ".lively" }
         let pictures = Self.pictures.map { SwiftCode.string($0.1) }
         let dozing: SwiftCode.Argument? = dozesAfter.map {
             SwiftCode.Argument.labeled("dozesAfter", SwiftCode.number($0))
@@ -749,6 +773,7 @@ private struct ParticleCreaturePage: View {
             .flag("fidgets", fidgets, default: true),
             dozing,
             dreams ? .labeled("daydreams", SwiftCode.array(pictures)) : nil,
+            thinks ? .labeled("thoughts", SwiftCode.array(Self.thoughts.map { SwiftCode.string($0) })) : nil,
         ])
     }
 

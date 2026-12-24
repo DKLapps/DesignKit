@@ -249,6 +249,13 @@ final class CreatureGlassModel {
     private var glow = GlassSpring(0.55, stiffness: 60, damping: 9)
     /// How high the flame stands.
     private var flame: Float = 0.96
+    /// A gesture's burst of it, and how much livelier the wall is (vNext).
+    private var fire = GlassSpring(stiffness: 150, damping: 16)
+    private var stir: Float = 0
+    /// The sparks went this much faster while it burst.
+    private var rush: Float = 0
+    private var tiltWas: Float = 0
+    private var hasDripped = false
     /// What lives in the bowl.
     private(set) var water = CreatureGlassWater()
     private var turning: Float = 0
@@ -423,6 +430,8 @@ final class CreatureGlassModel {
         leanZ.set(pose.lean.y)
         y = build.floating
         liveliness = 0
+        stir = 0
+        fire.set(0)
         glow.set(wantedGlow)
         flame = wantedFlame
         if kind == .aquarium { water.settle(pose) }
@@ -551,6 +560,7 @@ final class CreatureGlassModel {
         gazeX.to = coin.stage == .falling ? 0 : input.gaze.x * 0.13
         gazeX.step(dt)
         landFromGesture()
+        followMotion(dt)
 
         moveCoin(dt)
 
@@ -573,11 +583,28 @@ final class CreatureGlassModel {
         wasInAir = isInAir
     }
 
+    /// What a gesture does to what only this body has: the fire in it, its wall, a drop on it.
+    private func followMotion(_ dt: Float) {
+        let motion = input.motion
+        fire.to = Float(motion.fire)
+        fire.step(dt)
+        stir += (Float(motion.stir) - stir) * min(1, dt * 14)
+        rush += dt * max(fire.x, 0) * 0.45
+        let hasMet = motion.drip >= 1
+        if hasMet, !hasDripped { startRipple([0, 1, 0], 0.042) }
+        hasDripped = hasMet
+    }
+
     private func moveWater(_ dt: Float) {
+        // The bowl tips with a gesture, and the water in it.
+        let tilt = Float(input.motion.tilt) * 1.6
+        let tipping = (tilt - tiltWas) / dt * 0.75
+        tiltWas = tilt
+        let visit = SIMD3<Float>(Float(input.motion.visit.x), Float(input.motion.visit.y), Float(input.motion.visit.z))
         let landed = water.step(dt, CreatureGlassWater.Around(
-            time: time, mood: pose, bodyY: y, falling: vy, leanX: leanX.x, leanSpeed: leanX.v,
+            time: time, mood: pose, bodyY: y, falling: vy, leanX: leanX.x + tilt, leanSpeed: leanX.v + tipping,
             yawSpeed: yawSpeed, touch: GlassMath.clamp(touch.x, 0, 1), finger: dentDirection,
-            work: pose == .working ? input.work : nil
+            work: pose == .working ? input.work : nil, visit: visit
         ))
         if landed { coinIsIn() }
     }
@@ -768,7 +795,7 @@ final class CreatureGlassModel {
                 let force: SIMD3<Float> = (goal - lights[i].p) * pull - lights[i].v * drag
                 lights[i].v += force * dt
                 lights[i].p += lights[i].v * dt
-                lights[i].radius += (radius - lights[i].radius) * (1 - exp(-dt * 8))
+                lights[i].radius += (radius * (1 + 0.35 * max(fire.x, 0)) - lights[i].radius) * (1 - exp(-dt * 8))
             } else {
                 lights[i].p = goal
                 lights[i].v = .zero
@@ -1072,7 +1099,7 @@ final class CreatureGlassModel {
         case .working: (pace, rise) = (0.18 + 0.34 * input.work, 1.3 + 1.6 * input.work)
         default: (pace, rise) = (0.27, 2.5)
         }
-        let f = GlassMath.fraction(bit.u + t * pace * (0.6 + 0.8 * bit.q))
+        let f = GlassMath.fraction(bit.u + (t * pace + rush) * (0.6 + 0.8 * bit.q))
         let h: Float = rise * f - 0.85
         let narrows: Float = h < 0 ? 1 : 1 + 1.1 * h + 0.5 * h * h
         var reach: Float = 0.74 / narrows * GlassMath.fraction(bit.phase * 7.3).squareRoot()
@@ -1200,7 +1227,8 @@ final class CreatureGlassModel {
         var metal: SIMD4<Float> = [0, coin.y, 0, there]
         var facing = coinFacing
         var press = GlassMath.clamp(dent.x, -0.25, 0.45)
-        var light = max(glow.x, 0)
+        var light = max(glow.x + 0.8 * fire.x, 0)
+        var tongue = flame
         if kind == .aquarium {
             press *= 0.25
             metal.w *= 0.62
@@ -1213,7 +1241,8 @@ final class CreatureGlassModel {
         if kind == .spark {
             let flicker: Float = isStill ? 1 : 1 + 0.05 * sin(time * 7.1) * sin(time * 4.3)
             let hot: Float = pose == .working ? 0.62 + 0.45 * input.work : pose.fire
-            light = hot * flicker
+            light = hot * flicker + 0.18 * fire.x
+            tongue = GlassMath.clamp(flame + 0.20 * fire.x, 0.40, 1.32)
         }
         let s = stance
         return CreatureGlassUniforms(
@@ -1228,14 +1257,14 @@ final class CreatureGlassModel {
             tone3: four(tones[3]),
             base: [s.x, s.y, 0, s.yaw],
             shape: [s.squash, s.twist, s.leanX, s.leanZ],
-            wobble: four(point(wobble[0].x, wobble[1].x, wobble[2].x) * build.softness, liveliness),
+            wobble: four(point(wobble[0].x, wobble[1].x, wobble[2].x) * build.softness, liveliness + stir),
             dent: four(dentDirection, press),
             ripple: four(ripple, ripplePhase),
             coin: metal,
             coinNormal: four(facing),
             touch: four(dentDirection, GlassMath.clamp(touch.x, 0, 1.2)),
             gold: [gold.x, gold.y, rippleHeight, pose == .glyph ? 0.12 : 1],
-            options: [isDark ? 1 : 0, Float(rays), flame, light],
+            options: [isDark ? 1 : 0, Float(rays), tongue, light],
             lights: (inside[0], inside[1], inside[2], inside[3], inside[4], inside[5], inside[6])
         )
     }

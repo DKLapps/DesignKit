@@ -38,6 +38,8 @@ struct CreatureGlassWater {
         var finger: SIMD3<Float>
         /// The work done, 0…1, while it works: the fish stays under the water.
         var work: Float?
+        /// Where the character sends the fish, aside and up, and how much (vNext).
+        var visit = SIMD3<Float>.zero
     }
 
     private(set) var fish: SIMD3<Float> = [0, -0.1, -0.5]
@@ -152,17 +154,22 @@ struct CreatureGlassWater {
             finger.y = GlassMath.clamp(finger.y, -0.42, 0.26)
             goal += (finger - goal) * touch
         }
+        let visit = around.visit
+        if visit.z > 0.02 {
+            goal += (SIMD3(visit.x, visit.y, 0.36) - goal) * min(visit.z, 1)
+        }
         if let sinking {
             let height = GlassMath.clamp(sinking.y - around.bodyY - CreatureGlassModel.center, -0.42, 0.30)
             goal = SIMD3(0.26 * cos(around.time * 3), height, 0.26 * sin(around.time * 3))
         } else {
             // Under the face: up only by the walls.
             let aside = GlassMath.smooth((abs(fish.x) - 0.50) / 0.20)
-            goal.y = min(goal.y, GlassMath.mix(-0.42, -0.02, aside))
+            goal.y = min(goal.y, GlassMath.mix(-0.42, visit.z > 0.02 ? -0.18 : -0.02, aside))
             if let work = around.work { goal.y = min(goal.y, Self.level(work) - 0.14) }
         }
         let isDrawn = touch > 0.02 || sinking != nil
-        let v = (goal - fish) * (isDrawn ? 3.2 : 1.9)
+        let pull: Float = visit.z > 0.02 ? 5.2 : (isDrawn ? 3.2 : 1.9)
+        let v = (goal - fish) * pull
         speed = simd_length(v)
         fish += v * dt
         guard speed > 0.06 else { return }

@@ -90,6 +90,8 @@ public struct CreatureSpeech: Equatable {
     public let duration: Duration
     let id: AnyHashable
     let action: (() -> Void)?
+    /// A thought of the creature's own (`.creatureAmbience(_:)`), not for VoiceOver.
+    var isMusing = false
 
     /// - Parameters:
     ///   - id: Tells two lines with the same text apart, so the same words can be said again.
@@ -140,6 +142,18 @@ public struct CreatureSpeech: Equatable {
         self.duration = duration
         self.id = id ?? AnyHashable(symbol)
         self.action = action
+    }
+
+    /// What it thinks of by itself (`CreatureAmbience`).
+    init(musing: CreatureAmbience.Musing, id: AnyHashable) {
+        switch musing {
+        case .picture(let symbol):
+            self.init(symbol: symbol, label: "", emotion: .thought,
+                      duration: .seconds(CreatureAmbienceMetrics.daydreamLength), id: id)
+        case .words(let text):
+            self.init(text, emotion: .thought, id: id)
+        }
+        isMusing = true
     }
 
     public static func == (a: CreatureSpeech, b: CreatureSpeech) -> Bool {
@@ -317,7 +331,7 @@ struct CreatureSpeechWords: View {
         .accessibilityLabel(speech.text)
         .accessibilityAddTraits(speech.action == nil ? [] : .isButton)
         // A picture with no label (a daydream) is decoration, like the creature.
-        .accessibilityHidden(speech.text.isEmpty)
+        .accessibilityHidden(speech.text.isEmpty || speech.isMusing)
     }
 
     private func words(elapsed: Double?, schedule: [Double]) -> some View {

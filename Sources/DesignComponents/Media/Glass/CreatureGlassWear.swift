@@ -22,6 +22,11 @@ struct CreatureWearUniforms: Equatable {
     var bound: SIMD4<Float>
     var neck: SIMD4<Float>
     var stand: SIMD4<Float>
+    /// Who lives beside it (CreatureCompanion.swift); all 0: it stands still.
+    var pet: SIMD4<Float> = .zero
+    var petHead: SIMD4<Float> = .zero
+    var petFace: SIMD4<Float> = .zero
+    var petParts: SIMD4<Float> = .zero
 }
 
 enum CreatureWearMetrics {
@@ -36,6 +41,9 @@ enum CreatureWearMetrics {
     static let bounce: Float = 0.09
     /// Taken off, it rises this far.
     static let rise: Float = 0.6
+    /// A lifted hat (`CreatureHabit.doff`): how high, and how far aside it tips.
+    static let doffed: Float = 0.36
+    static let tipped: Float = 0.20
 
     /// Thin parts are drawn thicker on a small body.
     static func bold(_ side: CGFloat) -> Float { side < 90 ? 1.5 : (side < 150 ? 1.2 : 1) }
@@ -46,7 +54,7 @@ enum CreatureWearMetrics {
     static func resolution(of worn: [CreatureAccessory], side: CGFloat, load: Int) -> CGFloat {
         switch load {
         case 0:
-            let weight = worn.reduce(0) { $0 + $1.weight }
+            let weight = worn.reduce(0) { $0 + $1.traits.weight }
             return side < 90 || weight < 2 ? 3 : 2
         case 1: return 2
         default: return 1.5
@@ -71,137 +79,106 @@ enum CreatureWearMetrics {
     }
 }
 
-extension CreatureAccessory {
-    /// Its number in Shaders/CreatureWear.h.
-    var shape: Int {
-        switch self {
-        case .partyHat: 0
-        case .crown: 1
-        case .beanie: 2
-        case .taqiya: 3
-        case .headphones: 4
-        case .glasses: 5
-        case .sunglasses: 6
-        case .sleepMask: 7
-        case .topHat: 8
-        case .scholarCap: 9
-        case .starGlasses: 10
-        case .scarf: 11
-        case .bowTie: 12
-        case .cape: 13
-        case .piggyBank: 14
-        }
-    }
-
-    /// What it costs the GPU: 1, or 2 for the cape, twice as much as any other.
-    var weight: Int { self == .cape ? 2 : 1 }
-
-    /// Nothing of the eyes is seen through it.
-    var coversEyes: Bool { self == .sunglasses || self == .sleepMask }
-
-    /// How much it swings when the body moves: aside, and up.
-    var looseness: SIMD2<Float> {
-        switch self {
-        case .partyHat: [1.2, 1]
-        case .crown: [0.9, 1]
-        case .beanie: [0.35, 0.3]
-        case .topHat: [1, 1]
-        case .taqiya, .scholarCap: [0.7, 0.8]
-        case .headphones: [0.3, 0.35]
-        case .glasses, .sunglasses, .starGlasses: [0, 0.35]
-        case .bowTie: [0.6, 0]
-        case .cape: [0.8, 0.2]
-        case .sleepMask, .scarf, .piggyBank: [0, 0]
-        }
-    }
-
-    /// What it does to the flame's tongue: presses it down, and keeps it to the middle.
-    var flamePress: SIMD2<Float> {
-        switch self {
-        case .partyHat, .beanie, .taqiya, .topHat, .scholarCap: [1, 1]
-        case .crown: [0, 0.8]
-        case .headphones: [0.75, 0.8]
-        case .glasses, .sunglasses, .sleepMask, .starGlasses, .scarf, .bowTie, .cape, .piggyBank: [0, 0]
-        }
-    }
-}
-
 extension CreatureGlassModel {
     /// Where one thing sits this moment.
-    /// - Parameter look: Where the eyes are, `eyesOnBall(_:apart:)`'s, one for all it wears.
+    /// - Parameters:
+    ///   - look: Where the eyes are, `eyesOnBall(_:apart:)`'s, one for all it wears.
+    ///   - companion: How who is beside it stands, if it lives.
     func wear(_ accessory: CreatureAccessory, on: Double?, off: Double?, look: SIMD4<Float>,
-              bold: Float) -> CreatureWearUniforms {
+              bold: Float, companion: CreatureCompanion.Pose? = nil) -> CreatureWearUniforms {
         let fit = build.wear
+        let traits = accessory.traits
         let placing = CreatureWearMetrics.placing(on: on, off: off)
-        let loose = accessory.looseness
-        let lift = placing.lift + wearSwing.z * loose.y
-        let ball: SIMD2<Float>
-        switch accessory {
-        case .partyHat: ball = [fit.cone.x, fit.cone.y]
-        case .crown: ball = fit.crown
-        case .taqiya, .scholarCap: ball = fit.skullcap
-        case .topHat: ball = fit.hat
-        default: ball = fit.cap
-        }
+        let loose = traits.looseness
+        let doff = accessory.isHat ? Float(input.motion.doff) : 0
+        let lift = placing.lift + wearSwing.z * loose.y + CreatureWearMetrics.doffed * doff
+        let tip = CreatureWearMetrics.tipped * doff
 
-        // A ball round all of it, so a pixel beside it costs nothing.
-        var middle: SIMD3<Float>
-        var reach: Float
-        switch accessory {
-        case .partyHat, .crown, .taqiya:
-            middle = [0, ball.x + ball.y * 1.12, 0]
-            reach = ball.y * 0.82
-        case .beanie:
-            middle = [0, ball.x + ball.y * 0.92, 0]
-            reach = ball.y * 1.16
-        case .topHat:
-            middle = [0, ball.x + ball.y * 1.16, 0]
-            reach = ball.y * 0.92
-        case .scholarCap:
-            middle = [0, ball.x + ball.y * 0.98, 0]
-            reach = ball.y * 1.13
-        case .headphones:
+        // What it sits on, and a ball round all of it, so a pixel beside it costs nothing.
+        var ball = fit.cap
+        var middle = SIMD3<Float>.zero
+        var reach: Float = 1
+        func onHead(_ head: SIMD2<Float>, _ up: Float, _ far: Float) {
+            ball = head
+            middle = [0, head.x + head.y * up, 0]
+            reach = head.y * far
+        }
+        switch traits.seat {
+        case .cone(let up, let far): onHead([fit.cone.x, fit.cone.y], up, far)
+        case .crown(let up, let far): onHead(fit.crown, up, far)
+        case .skullcap(let up, let far): onHead(fit.skullcap, up, far)
+        case .hat(let up, let far): onHead(fit.hat, up, far)
+        case .cap(let up, let far): onHead(fit.cap, up, far)
+        case .ears:
             middle = [0, fit.ears.y + fit.ears.z * 0.4, 0]
             reach = fit.ears.x + 0.44
-        case .glasses, .sunglasses, .sleepMask, .starGlasses:
+        case .eyes(let past):
             middle = [0, build.faceLift, 0]
-            // The stars' tips go a little further out than round frames.
-            reach = build.faceSize * max(fit.front, fit.side) + (accessory == .starGlasses ? 0.20 : 0.16)
-        case .scarf:
-            middle = [0, fit.neck.x - 0.12, 0]
-            reach = max(fit.neck.y, fit.neck.z) + 0.40
-        case .bowTie:
-            middle = [0, fit.neck.x, 0]
-            reach = max(fit.neck.y, fit.neck.z) + 0.26
-        case .cape:
+            reach = build.faceSize * max(fit.front, fit.side) + past
+        case .neck(let under, let past):
+            middle = [0, fit.neck.x - under, 0]
+            reach = max(fit.neck.y, fit.neck.z) + past
+        case .back:
             middle = [0, -0.46, -0.06]
             reach = 1.66 * max(fit.side * build.faceSize, 0.95)
-        case .piggyBank:
-            // On the floor, whatever the body does.
-            middle = .zero
-            reach = fit.stand.z * 1.82 + lift * 0.3
+        case .floor:
+            return beside(accessory, placing: placing, look: look, bold: bold, pose: companion ?? CreatureCompanion.Pose())
         }
         middle.y += lift * 0.5
         let tall = 1 + stance.squash
-        if accessory != .piggyBank {
-            // Round the neck and behind, it comes from all sides, not from above.
-            let from: Float = accessory.place == .neck || accessory.place == .back ? 0.9 : 0.6
-            reach = reach * 1.04 * max(tall, 1 / tall.squareRoot()) + lift * from + abs(stance.leanX) * 0.4
-        }
+        // Round the neck and behind, it comes from all sides, not from above.
+        let from: Float = traits.place == .neck || traits.place == .back ? 0.9 : 0.6
+        reach = reach * 1.04 * max(tall, 1 / tall.squareRoot()) + lift * from + abs(stance.leanX) * 0.4 + tip * 0.5
 
         return CreatureWearUniforms(
-            what: [Float(accessory.shape), placing.there, bold, time],
+            what: [Float(traits.number), placing.there, bold, time],
             head: [0, ball.x, 0, ball.y],
             ears: fit.ears,
             eyes: look,
             face: [build.faceLift, build.faceSize, fit.front, fit.side],
-            sway: [wearSwing.x * loose.x, wearSwing.y * loose.x, lift, fit.cone.z],
-            bound: accessory == .piggyBank
-                ? [fit.stand.x, fit.stand.z + lift * 0.3, fit.stand.y, reach]
-                : SIMD4(toWorld(middle + [0, Self.center, 0]), reach),
+            sway: [wearSwing.x * loose.x + tip, wearSwing.y * loose.x, lift, fit.cone.z],
+            bound: SIMD4(toWorld(middle + [0, Self.center, 0]), reach),
             neck: fit.neck,
             stand: fit.stand
         )
+    }
+
+    /// Who stands on the floor beside it, whatever the body does.
+    private func beside(_ accessory: CreatureAccessory, placing: (lift: Float, there: Float), look: SIMD4<Float>,
+                        bold: Float, pose: CreatureCompanion.Pose) -> CreatureWearUniforms {
+        let fit = build.wear
+        var stand = fit.stand
+        stand.w += pose.yaw
+        let size = stand.z
+        // Its coin goes high over it, and it hops.
+        let coin = max(pose.parts.w, 0) * size
+        let up = pose.body.y * size
+        let reach: Float = size * 1.95 + (coin + up) * 0.6 + placing.lift * 0.3
+        let middle: Float = size + coin * 0.55 + up * 0.5 + placing.lift * 0.3
+        return CreatureWearUniforms(
+            what: [Float(accessory.traits.number), placing.there, bold, time],
+            head: [0, fit.cap.x, 0, fit.cap.y],
+            ears: fit.ears,
+            eyes: look,
+            face: [build.faceLift, build.faceSize, fit.front, fit.side],
+            sway: [0, 0, placing.lift, fit.cone.z],
+            bound: [stand.x, middle, stand.y, reach],
+            neck: fit.neck,
+            stand: stand,
+            pet: pose.body,
+            petHead: pose.head,
+            petFace: pose.face,
+            petParts: pose.parts
+        )
+    }
+
+    /// Where who is beside it shows in a picture `side` points square: its middle, and its radius.
+    func companionPlace(side: CGFloat) -> (center: CGPoint, radius: CGFloat) {
+        let stand = build.wear.stand
+        let middle = SIMD3<Float>(stand.x, stand.z, stand.y)
+        let away = max(Self.distance - middle.z, 1)
+        let radius = CGFloat(stand.z / (away * Self.fieldOfView)) * side / 2
+        return (flat(middle, side: side), radius)
     }
 
     /// The square of a picture `side` points wide, `room` larger than the body's, that holds a ball

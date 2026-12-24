@@ -229,6 +229,62 @@ extension ComponentSnapshots {
             )
         }
 
+        /// What only this body does by itself, and how it says hello and points (vNext).
+        @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func habits(body: CreatureBody) async {
+            var rows = body.habits.filter { $0.body == body }.map { habit in
+                Take(habit.rawValue, at: Self.moments(habit.duration)) { act in act.gesture(.habit(habit), at: 0.3) }
+            }
+            rows.append(Take("Wave", at: Self.moments(2)) { act in act.gesture(.wave, at: 0.3) })
+            rows.append(Take("Point", at: Self.moments(2)) { act in act.gesture(.point(.leading), at: 0.3) })
+            rows.append(Take("Hop", at: Self.moments(0.9)) { act in act.gesture(.hop, at: 0.3) })
+            await assertComponentSnapshot(
+                Film(rows: rows.map { $0.film(body, isDark: false, room: 30) }), appearances: [.light],
+                testName: "habits.\(body.rawValue)"
+            )
+        }
+
+        /// What the things it wears bring (vNext).
+        @Test func habitsOfThings() async {
+            let rows = CreatureAccessory.allCases.filter { $0 != .piggyBank }.compactMap { thing in
+                thing.habit.map { habit in
+                    Take("\(thing.rawValue): \(habit.rawValue)", at: Self.moments(habit.duration), in: [thing]) { act in
+                        act.gesture(.habit(habit), at: 0.3)
+                    }
+                }
+            }
+            await assertComponentSnapshot(
+                Film(rows: rows.map { $0.film(.drop, isDark: false, room: 40) }), appearances: [.light]
+            )
+        }
+
+        /// The piggy beside it (vNext): by itself, petted, with a coin, and with the creature's moods.
+        @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func piggy(body: CreatureBody) async {
+            await assertComponentSnapshot(
+                Film(rows: Self.piggy.map { $0.film(body, isDark: false, room: 40) }), appearances: [.light],
+                testName: "piggy.\(body.rawValue)"
+            )
+        }
+
+        /// Six moments of a movement `duration` long that begins at 0.3.
+        private static func moments(_ duration: Double) -> [Double] {
+            [0.08, 0.25, 0.42, 0.6, 0.78, 0.95].map { 0.3 + $0 * duration }
+        }
+
+        private static let piggy: [Take] = [
+            Take("Peeks, sniffs", at: [2.6, 3.2, 3.9, 8.0, 8.8, 9.4], in: [.piggyBank]) { _ in },
+            Take("Petted", at: [0.42, 0.55, 0.75, 1.0, 1.4, 2.6], in: [.piggyBank]) { act in act.pet(at: 0.3) },
+            Take("A coin", at: [0.5, 0.8, 1.15, 1.45, 1.8, 3.2], in: [.piggyBank]) { act in act.gesture(.coin("₸"), at: 0.3) },
+            Take("Celebrates", at: [0.45, 0.6, 0.8, 1.0, 1.5, 2.1], in: [.piggyBank]) { act in act.mood(.celebrating, at: 0.3) },
+            Take("Listens, is sad", at: [0.5, 0.9, 1.4, 1.7, 2.1, 2.8], in: [.piggyBank]) { act in
+                act.mood(.listening, at: 0.3)
+                act.mood(.sad, at: 1.5)
+            },
+            Take("Falls asleep, wakes", at: [0.5, 1.0, 2.0, 2.4, 2.7, 3.4], in: [.piggyBank]) { act in
+                act.mood(.asleep, at: 0.3)
+                act.mood(.happy, at: 2.2)
+            },
+        ]
+
         private static let touches: [Take] = [
             Take("Tap", at: [0.45, 0.6, 0.75, 1.0, 1.6, 3.2]) { act in
                 act.press(at: 0.5)
@@ -379,6 +435,7 @@ private struct Take {
             }
             steps.append((end + 0.01, { $0.release() }))
         }
+        func pet(at time: Double) { steps.append((time, { $0.engine.companion?.poke() })) }
         func gesture(_ gesture: CreatureGesture, at time: Double) {
             steps.append((time, { $0.engine.perform(gesture, date: $0.date) }))
         }
@@ -441,7 +498,7 @@ private final class Stagehand {
     func release() {
         guard let pressed else { return }
         let moved = hypot(last.x - pressed.point.x, last.y - pressed.point.y)
-        if engine.endTouch(moved: moved, after: time - pressed.at) { engine.poke(at: last, date: date) }
+        if engine.endTouch(moved: moved, after: time - pressed.at) == .tap { engine.poke(at: last, date: date) }
         self.pressed = nil
     }
 

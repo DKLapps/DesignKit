@@ -25,6 +25,15 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
         }
     }
 
+    var body: CreatureBody {
+        switch self {
+        case .drop: return .drop
+        case .aquarium: return .aquarium
+        case .slime: return .slime
+        case .spark: return .spark
+        }
+    }
+
     /// Its functions in the shaders' library: `creatureDropVertex` and so on.
     var shaderName: String {
         switch self {
@@ -87,7 +96,7 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
         var neck: SIMD4<Float> = [-0.62, 0.785, 0.785, 0.10]
         /// What stands beside it: aside and ahead of its middle on the floor, its size, which way
         /// it looks.
-        var stand: SIMD4<Float> = [1.17, 0.72, 0.30, -0.38]
+        var stand: SIMD4<Float> = [1.30, 0.70, 0.42, -0.38]
     }
 
     var build: Build {
@@ -106,14 +115,14 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
                          heroDrop: 0.05,
                          wear: Fit(cap: [-0.44, 1], skullcap: [-0.44, 1], crown: [-0.44, 1], cone: [-0.44, 1, 0.22],
                                     hat: [-0.44, 1], ears: [1, -0.34, 0.92, 0.95], front: 1.035, side: 1.10,
-                                    neck: [-0.735, 0.975, 0.915, 0.55], stand: [1.33, 0.80, 0.30, -0.38]))
+                                    neck: [-0.735, 0.975, 0.915, 0.55], stand: [1.54, 0.80, 0.42, -0.38]))
         case .spark:
             return Build(stiffness: 130, damping: 9, softness: 0.8, particles: 420, top: 1.30,
                          faceLift: -0.36, faceSize: 0.84, inkDepth: 0.82, avatarDrop: -0.03, avatarRoom: 1.06,
                          heroDrop: -0.03,
                          wear: Fit(cap: [-0.08, 0.72], skullcap: [-0.08, 0.72], crown: [-0.08, 0.72], cone: [-0.08, 0.72, 0.18],
                                     hat: [0.02, 0.72], ears: [0.76, -0.28, 0.94, 0.8], front: 0.95, side: 0.89,
-                                    neck: [-0.72, 0.60, 0.60, 0.12], stand: [1.02, 0.72, 0.30, -0.38]))
+                                    neck: [-0.72, 0.60, 0.60, 0.12], stand: [1.14, 0.72, 0.42, -0.38]))
         }
     }
 

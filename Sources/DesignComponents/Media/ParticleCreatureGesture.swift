@@ -34,7 +34,12 @@ public enum CreatureGesture: Hashable, Sendable {
     case point(Direction)
     /// A coin with a currency's sign falls in, the swarm draws the sign, and the creature is glad
     /// (9.18.0): money saved, a goal topped up. A hop in `.compact`.
+    ///
+    /// With a piggy bank beside it (vNext) the coin falls into the piggy instead, both glad of it.
     case coin(String)
+    /// A movement of its own (vNext): `.habit(.doff)` lifts its hat, `.habit(.melt)` is the slime's.
+    /// One of another body is a look round. A perk in `.compact`.
+    case habit(CreatureHabit)
 
     /// Where `.point` points, in the layout's direction.
     public enum Direction: Hashable, Sendable {
@@ -52,6 +57,7 @@ public enum CreatureGesture: Hashable, Sendable {
         case .wave: 1.8
         case .point: 2.0
         case .coin: CreatureCoin.length
+        case .habit(let habit): habit.duration
         }
     }
 
@@ -60,7 +66,7 @@ public enum CreatureGesture: Hashable, Sendable {
         guard style == .compact else { return self }
         switch self {
         case .wave, .coin: return .hop
-        case .point: return .perk
+        case .point, .habit: return .perk
         default: return self
         }
     }
@@ -105,7 +111,7 @@ public extension CreatureGesture {
         case .nod, .wave, .perk: .tap
         case .hop, .coin: .confirm
         case .shake, .flinch: .warn
-        case .shrug, .point: .select
+        case .shrug, .point, .habit: .select
         }
     }
 }
@@ -126,6 +132,9 @@ enum CreatureCoin {
     static let sign: Double = 3.0
     static let glad: Double = 1.4
     static let length: Double = sign + glad
+    /// Into the piggy beside it: it falls this long, and they are glad until then.
+    static let caught: Double = CreatureCompanionMetrics.caught
+    static let shared: Double = 2.65
 }
 
 // MARK: - Motion
@@ -152,6 +161,21 @@ struct CreatureMotion {
     /// 0 open … 1 shut.
     var blink = 0.0
     var hand: CreatureHand?
+    // What only a body of glass has (vNext).
+    /// How much higher and brighter the fire in it is: 1 a burst, under 0 it sinks.
+    var fire = 0.0
+    /// How much livelier its wall is.
+    var stir = 0.0
+    /// Where the fish swims to: aside and up, in the bowl's radius, and how much it wants to.
+    var visit = SIMD3<Double>.zero
+    /// How far its hat is lifted.
+    var doff = 0.0
+    /// How far a drop over it has fallen; 1: it has met the glass.
+    var drip = 0.0
+    /// The mouth open by itself, 0…1.
+    var mouth: Double?
+    /// Over a half, the eyes smile.
+    var smile = 0.0
 
     static let none = CreatureMotion()
 
@@ -163,6 +187,8 @@ struct CreatureMotion {
         let p = min(max(p, 0), 1)
         let trailing: Double = isRTL ? -1 : 1
         switch gesture {
+        case .habit(let habit):
+            m = .habit(habit, progress: p, side: trailing)
         case .coin:
             // A mood for its time (`CreatureCoin`): nothing moves the sphere besides.
             break
@@ -222,6 +248,7 @@ struct CreatureMotion {
             let reach = Self.smooth(p / 0.22) * Self.smooth((1 - p) / 0.2)
             let u = min(max((p - 0.18) / 0.67, 0), 1)
             let swing = 0.42 * sin(2 * .pi * 3 * u) * sin(.pi * u)
+            // How a body without a hand does it: ParticleCreatureHabit.swift.
             m.hand = CreatureHand(shape: .open, x: 1.3 * trailing, y: -0.42, angle: swing * trailing,
                                   reach: reach, mirrored: isRTL)
             m.tilt = 0.04 * reach * trailing

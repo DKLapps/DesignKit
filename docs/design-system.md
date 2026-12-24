@@ -2852,8 +2852,8 @@ creature's square by about a seventh of its side: leave it room.
 
 *(9.22.0)* An outfit: one thing in each `CreatureAccessory.Place` at once,
 `ParticleCreature(accessories: [.beanie, .scarf])`. The places, in the order they are drawn: `.back`
-(`.cape`, on a ribbon with a gold clasp), `.beside` (`.piggyBank`, on the floor, still while the
-creature hops; not in the compact style), `.neck` (`.scarf`, `.bowTie`), `.face` (the glasses, the
+(`.cape`, on a ribbon with a gold clasp), `.beside` (`.piggyBank`, on the floor, alive; not in the
+compact style), `.neck` (`.scarf`, `.bowTie`), `.face` (the glasses, the
 mask, `.starGlasses`), `.head` (the hats, the headphones, `.topHat`, `.scholarCap`). Of two things
 in one place the later stays (`CreatureAccessory.outfit(_:)`). They keep clear of the eyes, of each
 other and of the bowl's fish. A change puts on and takes off only what changed: hats drop from
@@ -2861,6 +2861,35 @@ above, a scarf, a bow tie and a cape close round the body, the piggy bank lands 
 is drawn 3 pixels a point; several, or a cape, 2, as the glass (`CreatureWearMetrics.resolution`),
 so an outfit costs the GPU about what one thing does. The Gallery's Bodies and their cost shows it
 on a phone.
+
+*(vNext)* Each body has its manner (`CreatureManner`, ParticleCreatureHabit.swift). The slime crouches
+deep, hops low, lands wide and takes a fifth longer; the flame is quick and hops highest, its fire
+flaring up with it; the bowl barely leaves the floor and its water tips. The slime, the bowl and the
+flame have no hand: they wave and point with all of themselves (the slime sways, the fish swims to
+the glass, the flame waves its tongue). While idle with `.creatureAmbience(_:)` a body also does what
+only it can, `CreatureBody.habits`: `.ripple` and `.speck` (the Drop: a drop falls on it; it follows
+one mote), `.melt` and `.jiggle` (the slime), `.followFish` and `.bubble` (the bowl), `.dart`,
+`.flicker` and `.flare` (the flame); and what the things it wears bring, `CreatureAccessory.habit`:
+a top hat is lifted (`.doff`), headphones have a beat (`.groove`), it peers over glasses (`.peer`),
+bows in a bow tie and a taqiya (`.bow`), shivers in a beanie and a scarf (`.shiver`), poses in a
+crown, a cape and dark glasses (`.pose`). A body's own and its things' come twice as often as those
+of any body, never the same twice running. `.creatureGesture(.habit(_:), trigger:)` plays one on
+request.
+
+The piggy bank is alive on a body of glass *(vNext, `CreatureCompanion.swift`)*: it breathes, blinks,
+looks about, at the creature and at the person, and now and then peeks round, sniffs the floor, trots
+on the spot, shakes itself or sneezes its coin out and catches it. It takes up the creature's mood:
+ears up while it listens, eyes on it while it thinks, asleep with it, ears down when it is sad, and
+it hops a moment after it. A tap on it is its own: it jumps, squints with joy, hearts go up and the
+creature turns to look. With it there `.coin(_:)` falls into the piggy instead of the creature, and
+both are glad. `.onCreatureEvent(_:)` tells the app what happened (`.tapped`, `.petted`, `.sneezed`,
+`.caughtCoin`), for a line of its own. The creature stands aside for it by 0.16 of its radius. Still
+under Reduce Motion, awake and smiling; on the sphere of particles it is the drawing it was.
+
+A new thing is one case of `CreatureAccessory`, one line in its `traits` (its place, what it sits on,
+how it swings, what it brings the creature to do, whether it lives), its shape in
+`Shaders/CreatureWear.h` under the number the line gives and its outline for the sphere of particles
+in `CreatureAccessoryDrawing.of`. Nothing else names the things one by one.
 
 A hand beside a body of glass is solid, dark glasses and the mask cover the eyes whole, and the
 hearts, the z's and the question mark stand clear of it. The swarm keeps clear of the face, so no dot reads as a
@@ -3042,7 +3071,8 @@ eyes wide), `.wave` and `.point(.leading / .trailing / .up / .down)`: about 32 p
 sphere, gather into a mitten beside it (no arm) with a soft fill and an outline of the mood's
 colours, wave three times or point and poke, and flow back. The sphere moves, turns and squashes
 round its bottom with all on it; its shadow stays on the ground and shrinks in a hop. 0.55 to
-2 s, then back to the mood; `.coin(_:)` *(9.18.0)* gives it a coin with that sign (4.4 s, all told).
+2 s, then back to the mood; `.coin(_:)` *(9.18.0)* gives it a coin with that sign (4.4 s, all told),
+`.habit(_:)` *(vNext)* plays one of its own movements (see Bodies above).
 `.compact` hops for a wave or a coin and perks for a point. Nothing plays on
 appear, under Reduce Motion or with `.designKitMotion(false)`;
 `.creatureGestureFrame(_:progress:)` holds a gesture in a still frame (posters, snapshots).
@@ -3062,7 +3092,8 @@ first after 6 s of quiet and then one in about every 11 s; with `dozesAfter:` it
 after that many quiet seconds and falls asleep 5 s later; with `daydreams:` (SF Symbols, the app's
 choice of what is on the person's mind) it thinks one of them, taking turns, about every 30 to
 60 s while idle and awake with nothing said, for 3.5 s (a picture thought with no label, hidden
-from VoiceOver; a daydream does not end the quiet). A touch, a line, a gesture or a new mood ends
+from VoiceOver; a daydream does not end the quiet), and with `thoughts:` *(vNext)* short lines in words,
+in turn with the pictures and hidden from VoiceOver as they are. A touch, a line, a gesture or a new mood ends
 the quiet and wakes it. Nothing under Reduce Motion or `.designKitMotion(false)`; a picture with an
 empty `label:` is hidden from VoiceOver.
 
