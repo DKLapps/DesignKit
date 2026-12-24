@@ -13,6 +13,7 @@ import Foundation
 import Metal
 import SwiftUI
 import simd
+import DesignTokens
 @testable import DesignComponents
 
 private let square = CGSize(width: 240, height: 240)
