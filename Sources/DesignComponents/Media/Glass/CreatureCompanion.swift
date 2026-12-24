@@ -27,6 +27,8 @@ enum CreatureCompanionMetrics {
     static let makesRoom: Double = 0.5
     /// Where a finger meets it: a circle round its middle, in its size, a little larger than it is.
     static let reach: Float = 1.25
+    /// How far past the creature's frame a finger still meets it, a share of the frame's side.
+    static let past: CGFloat = 0.22
     /// The creature turns to it for this long when something happens to it.
     static let attention: Double = 2.2
 }
@@ -148,11 +150,11 @@ final class CreatureCompanion {
 
     /// A finger petted it.
     func poke() {
+        events.append(.petted(thing))
         guard !isStill else { return }
         pokedAt = time
         hops.append((time + 0.02, 1.9))
         ears.v += 6
-        events.append(.petted(thing))
     }
 
     /// A coin for it.

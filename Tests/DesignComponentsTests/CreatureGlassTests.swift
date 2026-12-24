@@ -522,6 +522,19 @@ struct CreatureGlassTests {
         still.frame(still: true)
         #expect(first.petFace.x == 0 && first.pet.y == 0)
         #expect(still.stage!.wear[0].petHead == first.petHead && still.stage!.wear[0].petParts == first.petParts)
+        still.engine.companion!.poke()
+        #expect(still.engine.companion!.takeEvents() == [.petted(.piggyBank)], "petted, it still tells the app")
+    }
+
+    @Test("A finger reaches all of the piggy, past the creature's frame too", arguments: CreatureGlassKind.allCases)
+    func piggyIsReached(kind: CreatureGlassKind) {
+        let puppet = Self.withPiggy(kind)
+        let stage = puppet.stage!
+        let place = puppet.model.companionPlace(side: stage.placement.side)
+        let right = stage.placement.origin.x + place.center.x + place.radius
+        let bottom = stage.placement.origin.y + place.center.y
+        #expect(right < stage.size.width * (1 + CreatureCompanionMetrics.past))
+        #expect(bottom > stage.size.height / 2 && bottom < stage.size.height)
     }
 
     @Test("The creature stands aside for it, and back when it has left")

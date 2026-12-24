@@ -265,6 +265,11 @@ public struct ParticleCreature: View {
         return renderer.uiImage
     }
 
+    /// Who lives beside the body, drawn past the right edge of its frame.
+    private var companion: CreatureAccessory? {
+        glassKind == nil ? nil : accessories.last { $0.traits.isAlive }
+    }
+
     /// Motion of its own: off under Reduce Motion and `.designKitMotion(false)`.
     private var moves: Bool { designKitMotion && !reduceMotion }
 
@@ -282,7 +287,7 @@ public struct ParticleCreature: View {
                 canvas(time: nil)
             }
         }
-        .contentShape(Rectangle())
+        .contentShape(CreatureTouchArea(hasCompanion: companion != nil))
         .gesture(touchGesture, including: isInteractive && style == .hero ? .all : .none)
         .accessibilityHidden(true)
         .overlay {
@@ -303,7 +308,12 @@ public struct ParticleCreature: View {
         .onDisappear { holdTilt(false) }
         .onChange(of: gestureRequest) { _, request in
             guard let request else { return }
-            if moves { engine.perform(request.gesture, date: Date()) }
+            if moves {
+                engine.perform(request.gesture, date: Date())
+            } else if case .coin = request.gesture, let companion {
+                // Nothing falls, but the app still hears that it got the coin.
+                events?.action(.caughtCoin(companion))
+            }
             stirs += 1
             // Not motion: it plays under Reduce Motion too (5.3.0).
             if request.haptic { HapticManager.play(request.gesture.hapticCue) }
@@ -679,6 +689,23 @@ public struct ParticleCreature: View {
             // Whom, the companion tells itself.
             HapticManager.play(.tap)
         }
+    }
+}
+
+/// Where a finger meets the creature: its frame, and past the frame's right edge who stands there.
+private struct CreatureTouchArea: Shape {
+    let hasCompanion: Bool
+
+    /// The companion is on the right in every language.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect)
+        if hasCompanion {
+            let past = min(rect.width, rect.height) * CreatureCompanionMetrics.past
+            path.addRect(CGRect(x: rect.maxX, y: rect.midY, width: past, height: rect.height / 2))
+        }
+        return path
     }
 }
 

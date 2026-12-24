@@ -141,16 +141,22 @@ extension CreatureHabit {
         guard quiet >= first, !pool.isEmpty else { return nil }
         let u = quiet - first
         let k = (u / period).rounded(.down)
-        var habit = pick(k, from: pool)
-        if k > 0, habit == pick(k - 1, from: pool), let other = pool.first(where: { $0 != habit }) { habit = other }
+        let habit = shown(Int(k), from: pool)
         let start = noise(k * 78.233 + 4.1) * (period - habit.duration - 1)
         let progress = (u - k * period - start) / habit.duration
         guard progress >= 0, progress < 1 else { return nil }
         return (habit, progress, noise(k * 39.425 + 7.7) < 0.5 ? 1 : -1)
     }
 
-    private static func pick(_ k: Double, from pool: [CreatureHabit]) -> CreatureHabit {
-        pool[min(pool.count - 1, Int(noise(k * 12.9898 + 1.3) * Double(pool.count)))]
+    /// The `k`-th of a quiet spell: a pick of its own, or the next in the pool if that was just shown.
+    private static func shown(_ k: Int, from pool: [CreatureHabit]) -> CreatureHabit {
+        var last: CreatureHabit?
+        for i in 0...k {
+            let at = min(pool.count - 1, Int(noise(Double(i) * 12.9898 + 1.3) * Double(pool.count)))
+            let next = (0..<pool.count).lazy.map { pool[(at + $0) % pool.count] }.first { $0 != last }
+            last = next ?? pool[at]
+        }
+        return last ?? pool[0]
     }
 
     /// 0…1, the same for the same input.
