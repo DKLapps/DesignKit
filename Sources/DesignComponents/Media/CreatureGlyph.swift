@@ -8,9 +8,9 @@
 //  5.2.0 (the owner's variant B): a filled core in a ring of twelve dots, the two capsule eyes
 //  cut out of the core. The ring and the eyes alone were too light beside a tab bar's filled
 //  symbols.
-//  9.18.0: it follows the creature's body: a ball of glass with a glint for the Drop (and the
-//  Aquarium and the Spark), a dome of jelly for the Slime, the core in its ring for the sphere of
-//  particles.
+//  9.18.0: it follows the creature's body: a ball of glass with a glint for the Drop, a dome of
+//  jelly for the Slime, the core in its ring for the sphere of particles; since vNext a bowl with a
+//  rim for the Aquarium and a flame for the Spark.
 //
 
 import SwiftUI
@@ -18,7 +18,8 @@ import UIKit
 import DesignTokens
 
 /// ParticleCreature as a still, one-colour glyph with two capsule eyes cut out of it: a ball with a
-/// glint, a dome for the Slime, or a core in a ring of twelve dots for the sphere of particles
+/// glint, a dome for the Slime, a bowl for the Aquarium, a flame for the Spark (vNext), or a core in a
+/// ring of twelve dots for the sphere of particles
 /// (9.18.0: by the app's `DesignKitTheme.creature`; the ring only before).
 ///
 /// ```swift
@@ -39,7 +40,9 @@ public struct CreatureGlyph: Shape {
         switch creature {
         case .particles: Self.particles(in: rect)
         case .slime: Self.slime(in: rect)
-        case .drop, .aquarium, .spark: Self.drop(in: rect)
+        case .drop: Self.drop(in: rect)
+        case .aquarium: Self.aquarium(in: rect)
+        case .spark: Self.spark(in: rect)
         }
     }
 
@@ -73,24 +76,46 @@ public struct CreatureGlyph: Shape {
         return path.subtracting(cut).subtracting(glint)
     }
 
-    /// The Slime: a dome on a soft foot, its eyes cut out.
-    private static func slime(in rect: CGRect) -> Path {
+    /// A closed outline of cubic curves: a start, then two controls and an end each, x and y in turn
+    /// as fractions of the square.
+    private static func outline(_ points: [CGFloat], in rect: CGRect) -> Path {
         let side = min(rect.width, rect.height)
         let origin = CGPoint(x: rect.midX - side / 2, y: rect.midY - side / 2)
         func at(_ i: Int) -> CGPoint {
-            CGPoint(x: origin.x + CreatureGlyphMetrics.slimeOutline[i * 2] * side,
-                    y: origin.y + CreatureGlyphMetrics.slimeOutline[i * 2 + 1] * side)
+            CGPoint(x: origin.x + points[i * 2] * side, y: origin.y + points[i * 2 + 1] * side)
         }
         var path = Path()
         path.move(to: at(0))
-        for k in stride(from: 1, to: CreatureGlyphMetrics.slimeOutline.count / 2, by: 3) {
+        for k in stride(from: 1, to: points.count / 2, by: 3) {
             path.addCurve(to: at(k + 2), control1: at(k), control2: at(k + 1))
         }
         path.closeSubpath()
-        return path.subtracting(eyes(
-            center: CGPoint(x: rect.midX, y: origin.y + side * CreatureGlyphMetrics.slimeEyeHeightAt), side: side,
-            width: CreatureGlyphMetrics.eyeWidth, height: CreatureGlyphMetrics.eyeHeight, offset: CreatureGlyphMetrics.slimeEyeOffset
-        ))
+        return path
+    }
+
+    /// Two eyes with their middle at `height`, a fraction of the square.
+    private static func eyes(at height: CGFloat, offset: CGFloat, in rect: CGRect) -> Path {
+        let side = min(rect.width, rect.height)
+        return eyes(center: CGPoint(x: rect.midX, y: rect.midY + side * (height - 0.5)), side: side,
+                    width: CreatureGlyphMetrics.eyeWidth, height: CreatureGlyphMetrics.eyeHeight, offset: offset)
+    }
+
+    /// The Slime: a dome on a soft foot, its eyes cut out.
+    private static func slime(in rect: CGRect) -> Path {
+        outline(CreatureGlyphMetrics.slimeOutline, in: rect)
+            .subtracting(eyes(at: CreatureGlyphMetrics.slimeEyeHeightAt, offset: CreatureGlyphMetrics.slimeEyeOffset, in: rect))
+    }
+
+    /// The Aquarium: a bowl under its rim, its eyes cut out (vNext).
+    private static func aquarium(in rect: CGRect) -> Path {
+        outline(CreatureGlyphMetrics.aquariumOutline, in: rect)
+            .subtracting(eyes(at: CreatureGlyphMetrics.aquariumEyeHeightAt, offset: CreatureGlyphMetrics.aquariumEyeOffset, in: rect))
+    }
+
+    /// The Spark: a flame, its eyes cut out (vNext).
+    private static func spark(in rect: CGRect) -> Path {
+        outline(CreatureGlyphMetrics.sparkOutline, in: rect)
+            .subtracting(eyes(at: CreatureGlyphMetrics.sparkEyeHeightAt, offset: CreatureGlyphMetrics.sparkEyeOffset, in: rect))
     }
 
     /// The sphere of particles: a core with its eyes cut out, in a ring of dots (5.2.0).
@@ -127,7 +152,9 @@ public struct CreatureGlyph: Shape {
         switch body {
         case .particles: Image("designkit.creature", bundle: .module)
         case .slime: Image("designkit.creature.slime", bundle: .module)
-        case .drop, .aquarium, .spark: Image("designkit.creature.drop", bundle: .module)
+        case .drop: Image("designkit.creature.drop", bundle: .module)
+        case .aquarium: Image("designkit.creature.aquarium", bundle: .module)
+        case .spark: Image("designkit.creature.spark", bundle: .module)
         }
     }
 
@@ -179,6 +206,33 @@ public enum CreatureGlyphMetrics {
     ]
     static let slimeEyeOffset: CGFloat = 0.15
     static let slimeEyeHeightAt: CGFloat = 0.56
+    /// The Aquarium's bowl with its rim (vNext), as the Slime's outline.
+    static let aquariumOutline: [CGFloat] = [
+        0.23, 0.08,
+        0.41, 0.08, 0.59, 0.08, 0.77, 0.08,
+        0.84, 0.08, 0.84, 0.17, 0.77, 0.17,
+        0.75, 0.17, 0.75, 0.20, 0.77, 0.22,
+        0.89, 0.30, 0.96, 0.43, 0.96, 0.58,
+        0.96, 0.81, 0.78, 0.96, 0.50, 0.96,
+        0.22, 0.96, 0.04, 0.81, 0.04, 0.58,
+        0.04, 0.43, 0.11, 0.30, 0.23, 0.22,
+        0.25, 0.20, 0.25, 0.17, 0.23, 0.17,
+        0.16, 0.17, 0.16, 0.08, 0.23, 0.08,
+    ]
+    static let aquariumEyeOffset: CGFloat = 0.15
+    static let aquariumEyeHeightAt: CGFloat = 0.59
+    /// The Spark's flame (vNext), as the Slime's outline.
+    static let sparkOutline: [CGFloat] = [
+        0.57, 0.03,
+        0.60, 0.21, 0.89, 0.34, 0.89, 0.62,
+        0.89, 0.84, 0.72, 0.97, 0.50, 0.97,
+        0.28, 0.97, 0.11, 0.84, 0.11, 0.62,
+        0.11, 0.45, 0.22, 0.37, 0.25, 0.21,
+        0.32, 0.25, 0.36, 0.30, 0.38, 0.36,
+        0.49, 0.29, 0.56, 0.17, 0.57, 0.03,
+    ]
+    static let sparkEyeOffset: CGFloat = 0.14
+    static let sparkEyeHeightAt: CGFloat = 0.65
     /// A tab bar item's image.
     public static let tabIconSize: CGFloat = 26
 }

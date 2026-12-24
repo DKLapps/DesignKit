@@ -21,18 +21,24 @@ import UIKit
 ///     CreatureTabLabel(title: String(localized: "tab.assistant"))
 /// }
 /// ```
+///
+/// An app whose character can change its body while the app runs passes `body:` (vNext), so the tab
+/// changes with it.
 public struct CreatureTabLabel: View {
     let title: String
+    let creature: CreatureBody
 
-    public init(title: String) {
+    /// - Parameter body: Whose glyph; the app's (`DesignKitTheme.creature`) by default (vNext).
+    public init(title: String, body: CreatureBody = DesignKitTheme.creature) {
         self.title = title
+        creature = body
     }
 
     public var body: some View {
         Label {
             Text(title)
         } icon: {
-            CreatureGlyph.symbol
+            CreatureGlyph.symbol(of: creature)
         }
     }
 }

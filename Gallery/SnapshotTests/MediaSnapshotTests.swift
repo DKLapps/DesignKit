@@ -568,6 +568,8 @@ extension ComponentSnapshots {
                     CreatureTabLabel(title: "Assistant")
                         .foregroundStyle(AppColors.accent)
                     CreatureGlyph(body: .slime).fill(AppColors.accent).frame(width: 44, height: 44)
+                    CreatureGlyph(body: .aquarium).fill(AppColors.accent).frame(width: 44, height: 44)
+                    CreatureGlyph(body: .spark).fill(AppColors.accent).frame(width: 44, height: 44)
                     CreatureGlyph(body: .particles).fill(AppColors.accent).frame(width: 44, height: 44)
                 }
                 .padding(AppSpacing.lg),

@@ -840,6 +840,7 @@ private struct CreatureGlyphPage: View {
                 "A Shape: fill it with any colour. For where the live creature cannot go: a tab bar item (CreatureTabLabel) and sizes under 24 pt.",
                 "CreatureGlyph.symbol is the glyph as a symbol for a tab or a label; CreatureGlyph.templateImage(size:) a template UIImage for a UIKit button.",
                 "9.18.0: it follows the app's body (DesignKitTheme.creature); CreatureGlyph(body:) and symbol(of:) draw another's.",
+                "vNext: a bowl with its rim for the Aquarium and a flame for the Spark, in place of the Drop's ball.",
                 "5.2.0: filled (the owner's variant B), so it weighs as much as the tab bar's filled symbols; the ring and the eyes alone before.",
             ],
             code: glyphCode,
