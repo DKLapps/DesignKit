@@ -9,6 +9,7 @@ A whole page in a picture's colour, as an album's page in Apple Music: the page,
 - `PagePalette.make(from:colorScheme:)` for a `CGImage`; `.load(key:url:colorScheme:)` and `.cached(key:colorScheme:)` for a photo shown by key, through `DesignKitPhotoLoader`, the answer kept; `reads(_:)` tells whether a cut-out title logo reads on the page.
 - `.pagePalette(_:)` draws a screen with it: `DSButton`, filter chips, `ChipPicker`, `LinearProgressBar`, `SectionHeader`, an accent `Icon`, `.surfaceBackground`, frosted cards, the tab bar. Nil changes nothing. `EnvironmentValues.pagePalette` reads it.
 - `.accentOnPage`: a shape style, the palette's accent on such a page and `AppColors.Text.action` elsewhere.
+- `DesignKitTheme.secondaryText = .readable`: `AppColors.Text.secondary` a step darker in light mode, 4.5:1 on the page and on a card, where the system's grey is 3.4:1. The default, `.system`, draws as before.
 
 ### Changed
 

@@ -151,6 +151,18 @@ struct PagePaletteTests {
         #expect(PagePalette.accent(AppColors.Status.negative, on: palette) == AppColors.Status.negative)
     }
 
+    @Test("Readable secondary text is 4.5:1 on the page and a card, on a light page of a picture's colour too")
+    func readableSecondary() throws {
+        let tone = AppColors.Text.readableSecondary
+        #expect(AppColors.contrastRatio(tone, .white) >= 4.5)
+        let meadow = PagePalette(values: try #require(Math.values(pixels: Self.meadow, isDarkMode: false)), isPictureTopLight: true)
+        for depth in 0...1 {
+            #expect(AppColors.contrastRatio(tone, meadow.surface(depth: depth)) >= 4.5)
+        }
+        #expect(DesignKitTheme.secondaryText == .system)
+        #expect(AppColors.Text.secondary == Color.secondary)
+    }
+
     @Test("The wash over a hero's picture only grows, inside the picture, and ends nearly whole")
     func wash() throws {
         for (height, clearEnd) in [(700.0, 350.0), (400.0, 90.0), (300.0, 420.0)] {

@@ -1676,7 +1676,7 @@ private struct AchievementProgressRowPage: View {
             name: "AchievementProgressRow",
             summary: "The achievement closest to being earned: “Up next:”, its title, the progress and a bar.",
             since: "1.12.0",
-            apps: [.dalada, .platina],
+            apps: [.dalada],
             canvas: .fill,
             code: rowCode,
             cases: rowCases
