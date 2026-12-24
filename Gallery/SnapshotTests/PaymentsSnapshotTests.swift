@@ -109,6 +109,18 @@ extension ComponentSnapshots {
             )
         }
 
+        /// Both ends as buttons that pick another account (vNext).
+        @Test func transferRoutePicks() async {
+            await assertComponentSnapshot(
+                TransferRoute(from: .init(title: "Kaspi Gold", iconSource: .sfSymbol("creditcard.fill"),
+                                          amount: 412_300, currency: "KZT"),
+                              to: .init(title: "Savings for the house", iconSource: .sfSymbol("banknote.fill"),
+                                        amount: 1_250_000, currency: "KZT"),
+                              onSwap: {}, onSelectFrom: {}, onSelectTo: {}),
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
         @Test func quickAmountChips() async {
             await assertComponentSnapshot(
                 QuickAmountChips([5_000, 10_000, 20_000], currency: "KZT", maximum: 12_000, selection: 10_000) { _ in },

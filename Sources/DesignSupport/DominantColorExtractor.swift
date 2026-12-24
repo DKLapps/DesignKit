@@ -54,6 +54,13 @@ public enum DominantColorExtractor {
         return Color(uiColor: extracted)
     }
 
+    /// The colour `accentColor(forBrand:)` already found for the brand, at once (vNext): `nil`
+    /// until it has been asked for, or when the logo has none.
+    public static func cachedAccentColor(forBrand brandName: String) -> Color? {
+        let key = brandName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() as NSString
+        return cache.object(forKey: key).map { Color(uiColor: $0) }
+    }
+
     // MARK: - Extraction (off-MainActor)
 
     /// Downsample side — 576 pixels is plenty for a dominant-bucket vote.
