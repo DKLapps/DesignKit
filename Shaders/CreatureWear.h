@@ -546,7 +546,9 @@ struct GlassWear {
         k = nearer(k, oval(c, float3(0.085, 0.085, 0.040)), 2);
         // The cloth: over the back from the shoulders, close to the body there, wider and in soft
         // folds towards the floor.
-        float c0 = w.head.x;
+        // From the body's middle, on every body: from the head's height it would hang from the foot
+        // of a low one.
+        float c0 = 0.0;
         float up = max(q.y - c0, 0.0) / (w.head.w * 1.07);
         float close = sqrt(max(1.0 - up * up, 0.04));
         float t = body.unit((c0 + 0.10 - q.y) / (c0 + 1.16));
@@ -1046,7 +1048,7 @@ struct GlassWear {
                     // Clear behind the face, so the eyes read.
                     float3 o = body.toBody(ro + rd * wall);
                     back = 0.40 * body.ease(0.62, 0.98, length(o)) * body.ease(0.10, 0.75, abs(o.x));
-                    back *= body.ease(w.head.x + 0.12, w.head.x - 0.40, o.y);
+                    back *= body.ease(0.12, -0.40, o.y);
                     if (BODY == 1) { back *= 0.5; }
                 }
                 a *= back;
