@@ -33,7 +33,11 @@ struct CreatureGlassTests {
         var style = ParticleCreature.Style.hero
         var mood = ParticleCreature.Mood.idle
         var ambience = CreatureAmbience.still
-        var accessory: CreatureAccessory?
+        var accessories: [CreatureAccessory] = []
+        var accessory: CreatureAccessory? {
+            get { accessories.first }
+            set { accessories = newValue.map { [$0] } ?? [] }
+        }
         var time = 0.0
         private(set) var stage: CreatureGlassStage?
 
@@ -49,7 +53,7 @@ struct CreatureGlassTests {
             stage = engine.glassStage(
                 kind: kind, size: style == .hero ? square : CGSize(width: 40, height: 40), mood: mood, style: style, level: nil,
                 time: still ? nil : start + time, runs: true, onLight: true, still: nil, isRTL: false,
-                ambience: ambience, accessory: accessory
+                ambience: ambience, accessories: accessories
             )
         }
 
@@ -277,7 +281,7 @@ struct CreatureGlassTests {
         let engine = ParticleCreatureEngine()
         func frame(_ mood: ParticleCreature.Mood, _ time: Double, runs: Bool) -> CreatureGlassStage {
             engine.glassStage(kind: .drop, size: square, mood: mood, style: .hero, level: nil, time: start + time,
-                              runs: runs, onLight: true, still: nil, isRTL: false, ambience: .still, accessory: nil)!
+                              runs: runs, onLight: true, still: nil, isRTL: false, ambience: .still, accessories: [])!
         }
         _ = frame(.idle, 0, runs: true)
         let before = frame(.idle, 0.03, runs: true).model.bits.map(\.p)
@@ -292,7 +296,7 @@ struct CreatureGlassTests {
         let engine = ParticleCreatureEngine()
         func frame(_ mood: ParticleCreature.Mood, runs: Bool) -> CreatureGlassStage {
             engine.glassStage(kind: kind, size: square, mood: mood, style: .hero, level: nil, time: start,
-                              runs: runs, onLight: true, still: nil, isRTL: false, ambience: .still, accessory: nil)!
+                              runs: runs, onLight: true, still: nil, isRTL: false, ambience: .still, accessories: [])!
         }
         _ = frame(.happy, runs: true)
         #expect(frame(.sad, runs: false).moment.face.left.color == CreatureFace.of(.sad).left.color)
@@ -330,12 +334,12 @@ struct CreatureGlassTests {
     // MARK: What it wears
 
     private static func isFine(_ wear: CreatureWearUniforms) -> Bool {
-        let all = [wear.what, wear.head, wear.ears, wear.eyes, wear.face, wear.sway, wear.bound]
+        let all = [wear.what, wear.head, wear.ears, wear.eyes, wear.face, wear.sway, wear.bound, wear.neck, wear.stand]
         guard all.allSatisfy({ $0.x.isFinite && $0.y.isFinite && $0.z.isFinite && $0.w.isFinite }) else { return false }
         return wear.bound.w > 0.3 && wear.bound.w < 3.5 && abs(wear.eyes.x) < 1 && abs(wear.eyes.z) < 1 && abs(wear.sway.z) < 1
     }
 
-    @Test("Each of the eight sits on every body in every mood, through a hop and a turn", arguments: CreatureGlassKind.allCases)
+    @Test("Each thing sits on every body in every mood, through a hop and a turn", arguments: CreatureGlassKind.allCases)
     func wears(kind: CreatureGlassKind) {
         for accessory in CreatureAccessory.allCases {
             let puppet = Puppet(kind)
@@ -378,10 +382,62 @@ struct CreatureGlassTests {
         #expect(puppet.stage!.wear.isEmpty)
     }
 
+    @Test("One thing in each place: of two in one place the later stays, in the order they are drawn")
+    func outfits() {
+        #expect(CreatureAccessory.outfit([.crown, .scarf, .beanie, .cape]) == [.cape, .scarf, .beanie])
+        #expect(CreatureAccessory.outfit([]).isEmpty)
+        for place in CreatureAccessory.Place.allCases {
+            #expect(CreatureAccessory.allCases.contains { $0.place == place }, "\(place)")
+        }
+        #expect(Set(CreatureAccessory.allCases.map(\.shape)).count == CreatureAccessory.allCases.count)
+        #expect(ParticleCreature(style: .compact, accessories: [.piggyBank, .crown]).accessories == [.crown],
+                "an avatar has no room beside it")
+        #expect(ParticleCreature(accessory: .crown).accessories == [.crown])
+    }
+
+    @Test("Several at once: each comes and goes by itself", arguments: CreatureGlassKind.allCases)
+    func wearsSeveral(kind: CreatureGlassKind) {
+        let puppet = Puppet(kind)
+        puppet.accessories = CreatureAccessory.outfit([.topHat, .starGlasses, .bowTie, .cape, .piggyBank])
+        puppet.frame()
+        #expect(puppet.stage!.wear.count == 5)
+        #expect(puppet.stage!.wear.allSatisfy { $0.what.y == 1 }, "it starts dressed")
+        // The hat is changed: the other four stay as they are.
+        puppet.accessories = CreatureAccessory.outfit([.crown, .starGlasses, .bowTie, .cape, .piggyBank])
+        puppet.run(0.1)
+        #expect(puppet.stage!.wear.count == 6)
+        #expect(puppet.stage!.wear.filter { $0.what.y == 1 }.count == 4)
+        puppet.run(1.4)
+        var bad = 0
+        for mood in Self.moods {
+            puppet.mood = mood
+            puppet.run(0.3) { if !puppet.stage!.wear.allSatisfy(Self.isFine) { bad += 1 } }
+        }
+        #expect(bad == 0)
+        #expect(puppet.stage!.wear.map(\.what.x) == [.cape, .piggyBank, .bowTie, .starGlasses, .crown].map {
+            (thing: CreatureAccessory) in Float(thing.shape)
+        })
+        puppet.accessories = []
+        puppet.run(1)
+        #expect(puppet.stage!.wear.isEmpty)
+    }
+
+    @Test("What stands beside it stays on the floor while it hops")
+    func besideStays() {
+        let puppet = Puppet(.drop)
+        puppet.accessory = .piggyBank
+        puppet.frame()
+        let stood = puppet.stage!.wear[0].bound
+        puppet.engine.perform(.hop, date: puppet.date)
+        puppet.run(1) { #expect(puppet.stage!.wear[0].bound == stood) }
+    }
+
     @Test("No hat is cut off by its picture: put on, through a celebration, a hop, a tap", arguments: CreatureGlassKind.allCases)
     func hatsFit(kind: CreatureGlassKind) {
         /// The top of each on a head of radius 1.
-        let tops: [CreatureAccessory: Float] = [.partyHat: 1.60, .crown: 1.36, .beanie: 1.52, .taqiya: 1.24]
+        let tops: [CreatureAccessory: Float] = [
+            .partyHat: 1.60, .crown: 1.36, .beanie: 1.52, .taqiya: 1.24, .topHat: 1.58, .scholarCap: 1.22,
+        ]
         for (accessory, top) in tops {
             let puppet = Puppet(kind)
             puppet.frame()
@@ -467,6 +523,49 @@ struct CreatureGlassTests {
         }
     }
 
+    @Test("An outfit is drawn as finely as the glass, one thing finer")
+    func wearResolution() {
+        let one = CreatureWearMetrics.resolution(of: [.beanie], side: 240, load: 0)
+        #expect(one == 3)
+        #expect(CreatureWearMetrics.resolution(of: [.scarf, .beanie], side: 240, load: 0) == 2)
+        #expect(CreatureWearMetrics.resolution(of: [.cape], side: 240, load: 0) == 2)
+        #expect(CreatureWearMetrics.resolution(of: [.cape, .beanie], side: 40, load: 0) == 3, "an avatar has few pixels")
+        #expect(CreatureWearMetrics.resolution(of: [.beanie], side: 240, load: 2) < 2)
+    }
+
+    /// Each as it is drawn on the hero: one thing three pixels a point, an outfit two.
+    @Test("What an outfit costs the GPU next to the heaviest single thing", arguments: CreatureGlassKind.allCases)
+    func wearCost(kind: CreatureGlassKind) throws {
+        let renderer = try #require(CreatureGlassRenderer.shared)
+        let side: CGFloat = 280
+        func cost(_ things: [CreatureAccessory]) -> Double {
+            let puppet = Puppet(kind)
+            puppet.accessories = CreatureAccessory.outfit(things)
+            puppet.frame()
+            let scale = CreatureWearMetrics.resolution(of: puppet.accessories, side: side, load: 0)
+            return (0..<8).map { k in
+                _ = renderer.picture(puppet.model, side: side * CreatureWearMetrics.room, scale: scale, isDark: false,
+                                     wear: puppet.stage!.wear,
+                                     key: CreatureGlassRenderer.PictureKey(["\(kind) \(things) cost \(k)"]))
+                return renderer.pictureTime
+            }.min() ?? 0
+        }
+        let single = CreatureAccessory.allCases.map { ($0, cost([$0])) }
+        let outfits: [[CreatureAccessory]] = [
+            [.beanie, .scarf], [.topHat, .starGlasses, .bowTie], [.scholarCap, .glasses, .bowTie, .piggyBank],
+            [.crown, .sunglasses, .cape], [.crown, .sunglasses, .scarf, .cape, .piggyBank],
+        ]
+        func line(_ name: String, _ time: Double) -> String { "\(name) \(String(format: "%.2f", time * 1000))" }
+        print("CreatureWear \(kind), ms: " + single.map { line($0.0.rawValue, $0.1) }.joined(separator: ", "))
+        let heaviest = single.filter { $0.0.weight == 1 }.map(\.1).max() ?? 0
+        for outfit in outfits {
+            let time = cost(outfit)
+            print("CreatureWear \(kind), " + line(outfit.map(\.rawValue).joined(separator: "+"), time))
+            // Loose: a CI machine shares its GPU.
+            if heaviest > 0.0001 { #expect(time < heaviest * 4, "\(outfit)") }
+        }
+    }
+
     @Test("The shaders the package ships draw every body")
     func pictures() throws {
         try #require(MTLCreateSystemDefaultDevice() != nil)
@@ -492,7 +591,7 @@ struct CreatureGlassTests {
     func layout() {
         #expect(MemoryLayout<CreatureGlassUniforms>.stride == 26 * 16)
         #expect(MemoryLayout<CreatureGlassParticle>.stride == 3 * 16)
-        #expect(MemoryLayout<CreatureWearUniforms>.stride == 7 * 16)
+        #expect(MemoryLayout<CreatureWearUniforms>.stride == 9 * 16)
     }
 
     @Test("Many bodies, or a slow GPU, are drawn more cheaply; when it is calm again, finely")

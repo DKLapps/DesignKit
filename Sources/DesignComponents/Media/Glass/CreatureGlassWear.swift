@@ -2,9 +2,10 @@
 //  CreatureGlassWear.swift
 //  DesignKit
 //
-//  What a body of glass wears (9.21.0): a solid thing of its own material, drawn in Metal over the
-//  body and its face (Shaders/CreatureWear.h). Here is where it sits on each body, how it is put on
-//  and taken off, and how it lags behind a body that hops, leans or turns.
+//  What a body of glass wears (9.21.0): solid things of their own materials, one in each place
+//  since vNext, drawn in Metal over the body and its face (Shaders/CreatureWear.h). Here is where
+//  each sits on each body, how it is put on and taken off, how it lags behind a body that hops,
+//  leans or turns, and how finely it is drawn.
 //
 
 import SwiftUI
@@ -19,6 +20,8 @@ struct CreatureWearUniforms: Equatable {
     var face: SIMD4<Float>
     var sway: SIMD4<Float>
     var bound: SIMD4<Float>
+    var neck: SIMD4<Float>
+    var stand: SIMD4<Float>
 }
 
 enum CreatureWearMetrics {
@@ -37,8 +40,18 @@ enum CreatureWearMetrics {
     /// Thin parts are drawn thicker on a small body.
     static func bold(_ side: CGFloat) -> Float { side < 90 ? 1.5 : (side < 150 ? 1.2 : 1) }
 
-    /// How finely: the edges of a solid thing need more than the glass does.
-    static func resolution(load: Int) -> CGFloat { load == 0 ? 3 : (load == 1 ? 2 : 1.5) }
+    /// How finely, pixels per point: the edges of a solid thing need more than the glass does. A
+    /// whole outfit, or a cape alone, is as fine as the glass (vNext): it costs the GPU about what
+    /// one thing drawn finer does. A small body has few pixels: always fine.
+    static func resolution(of worn: [CreatureAccessory], side: CGFloat, load: Int) -> CGFloat {
+        switch load {
+        case 0:
+            let weight = worn.reduce(0) { $0 + $1.weight }
+            return side < 90 || weight < 2 ? 3 : 2
+        case 1: return 2
+        default: return 1.5
+        }
+    }
 
     /// How far it is lifted and how much of it is there: `on` and `off` as `wardrobe(at:)` has them.
     static func placing(on: Double?, off: Double?) -> (lift: Float, there: Float) {
@@ -70,8 +83,18 @@ extension CreatureAccessory {
         case .glasses: 5
         case .sunglasses: 6
         case .sleepMask: 7
+        case .topHat: 8
+        case .scholarCap: 9
+        case .starGlasses: 10
+        case .scarf: 11
+        case .bowTie: 12
+        case .cape: 13
+        case .piggyBank: 14
         }
     }
+
+    /// What it costs the GPU: 1, or 2 for the cape, twice as much as any other.
+    var weight: Int { self == .cape ? 2 : 1 }
 
     /// Nothing of the eyes is seen through it.
     var coversEyes: Bool { self == .sunglasses || self == .sleepMask }
@@ -82,30 +105,31 @@ extension CreatureAccessory {
         case .partyHat: [1.2, 1]
         case .crown: [0.9, 1]
         case .beanie: [0.35, 0.3]
-        case .taqiya: [0.7, 0.8]
+        case .topHat: [1, 1]
+        case .taqiya, .scholarCap: [0.7, 0.8]
         case .headphones: [0.3, 0.35]
-        case .glasses, .sunglasses: [0, 0.35]
-        case .sleepMask: [0, 0]
+        case .glasses, .sunglasses, .starGlasses: [0, 0.35]
+        case .bowTie: [0.6, 0]
+        case .cape: [0.8, 0.2]
+        case .sleepMask, .scarf, .piggyBank: [0, 0]
         }
     }
 
     /// What it does to the flame's tongue: presses it down, and keeps it to the middle.
     var flamePress: SIMD2<Float> {
         switch self {
-        case .partyHat, .beanie, .taqiya: [1, 1]
+        case .partyHat, .beanie, .taqiya, .topHat, .scholarCap: [1, 1]
         case .crown: [0, 0.8]
         case .headphones: [0.75, 0.8]
-        case .glasses, .sunglasses, .sleepMask: [0, 0]
+        case .glasses, .sunglasses, .sleepMask, .starGlasses, .scarf, .bowTie, .cape, .piggyBank: [0, 0]
         }
     }
 }
 
 extension CreatureGlassModel {
     /// Where one thing sits this moment.
-    /// - Parameters:
-    ///   - eyes: Between the eyes, in the face's own units, `spot(_:_:side:)`'s.
-    ///   - apart: Half of what is between them.
-    func wear(_ accessory: CreatureAccessory, on: Double?, off: Double?, eyes: SIMD2<Double>, apart: Double,
+    /// - Parameter look: Where the eyes are, `eyesOnBall(_:apart:)`'s, one for all it wears.
+    func wear(_ accessory: CreatureAccessory, on: Double?, off: Double?, look: SIMD4<Float>,
               bold: Float) -> CreatureWearUniforms {
         let fit = build.wear
         let placing = CreatureWearMetrics.placing(on: on, off: off)
@@ -115,10 +139,10 @@ extension CreatureGlassModel {
         switch accessory {
         case .partyHat: ball = [fit.cone.x, fit.cone.y]
         case .crown: ball = fit.crown
-        case .taqiya: ball = fit.skullcap
+        case .taqiya, .scholarCap: ball = fit.skullcap
+        case .topHat: ball = fit.hat
         default: ball = fit.cap
         }
-        let look = eyesOnBall(eyes, apart: apart)
 
         // A ball round all of it, so a pixel beside it costs nothing.
         var middle: SIMD3<Float>
@@ -130,16 +154,39 @@ extension CreatureGlassModel {
         case .beanie:
             middle = [0, ball.x + ball.y * 0.92, 0]
             reach = ball.y * 1.16
+        case .topHat:
+            middle = [0, ball.x + ball.y * 1.16, 0]
+            reach = ball.y * 0.92
+        case .scholarCap:
+            middle = [0, ball.x + ball.y * 0.98, 0]
+            reach = ball.y * 1.13
         case .headphones:
             middle = [0, fit.ears.y + fit.ears.z * 0.4, 0]
             reach = fit.ears.x + 0.44
-        case .glasses, .sunglasses, .sleepMask:
+        case .glasses, .sunglasses, .sleepMask, .starGlasses:
             middle = [0, build.faceLift, 0]
             reach = build.faceSize * max(fit.front, fit.side) + 0.16
+        case .scarf:
+            middle = [0, fit.neck.x - 0.12, 0]
+            reach = max(fit.neck.y, fit.neck.z) + 0.40
+        case .bowTie:
+            middle = [0, fit.neck.x, 0]
+            reach = max(fit.neck.y, fit.neck.z) + 0.26
+        case .cape:
+            middle = [0, -0.46, -0.06]
+            reach = 1.66 * max(fit.side * build.faceSize, 0.95)
+        case .piggyBank:
+            // On the floor, whatever the body does.
+            middle = .zero
+            reach = fit.stand.z * 1.82 + lift * 0.3
         }
         middle.y += lift * 0.5
         let tall = 1 + stance.squash
-        reach = reach * 1.04 * max(tall, 1 / tall.squareRoot()) + lift * 0.6 + abs(stance.leanX) * 0.4
+        if accessory != .piggyBank {
+            // Round the neck and behind, it comes from all sides, not from above.
+            let from: Float = accessory.place == .neck || accessory.place == .back ? 0.9 : 0.6
+            reach = reach * 1.04 * max(tall, 1 / tall.squareRoot()) + lift * from + abs(stance.leanX) * 0.4
+        }
 
         return CreatureWearUniforms(
             what: [Float(accessory.shape), placing.there, bold, time],
@@ -148,7 +195,11 @@ extension CreatureGlassModel {
             eyes: look,
             face: [build.faceLift, build.faceSize, fit.front, fit.side],
             sway: [wearSwing.x * loose.x, wearSwing.y * loose.x, lift, fit.cone.z],
-            bound: SIMD4(toWorld(middle + [0, Self.center, 0]), reach)
+            bound: accessory == .piggyBank
+                ? [fit.stand.x, fit.stand.z + lift * 0.3, fit.stand.y, reach]
+                : SIMD4(toWorld(middle + [0, Self.center, 0]), reach),
+            neck: fit.neck,
+            stand: fit.stand
         )
     }
 
@@ -167,7 +218,10 @@ extension CreatureGlassModel {
 
     /// The eyes on the face's ball, so that frames in the round stand where the flat eyes are
     /// drawn: the camera looks a little from above, and what is near is larger.
-    private func eyesOnBall(_ eyes: SIMD2<Double>, apart: Double) -> SIMD4<Float> {
+    /// - Parameters:
+    ///   - eyes: Between the eyes, in the face's own units, `spot(_:_:side:)`'s.
+    ///   - apart: Half of what is between them.
+    func eyesOnBall(_ eyes: SIMD2<Double>, apart: Double) -> SIMD4<Float> {
         let fit = build.wear
         let unit = Float(CreatureFace.scale / 1.2)
         let near = 1 - fit.front * build.faceSize * cos(elevation) / Self.distance

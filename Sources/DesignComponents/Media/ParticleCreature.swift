@@ -145,7 +145,8 @@ public struct ParticleCreature: View {
     let level: Double?
     let isInteractive: Bool
     let speech: CreatureSpeech?
-    let accessory: CreatureAccessory?
+    /// What it wears, one in each place, in the order they are drawn.
+    let accessories: [CreatureAccessory]
 
     @Environment(\.designKitMotion) private var designKitMotion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -182,7 +183,7 @@ public struct ParticleCreature: View {
     ///     one on screen; `nil` takes it away.
     ///   - accessory: What it wears (4.12.0), drawn in its own light: a change puts the new one
     ///     on (its dots gather from the sphere) and takes the old one off (they scatter). The
-    ///     compact style wears hats only.
+    ///     compact sphere of particles wears hats only. Several at once: `accessories:`.
     public init(
         mood: Mood = .idle,
         style: Style = .hero,
@@ -191,12 +192,29 @@ public struct ParticleCreature: View {
         speech: CreatureSpeech? = nil,
         accessory: CreatureAccessory? = nil
     ) {
+        self.init(mood: mood, style: style, level: level, isInteractive: isInteractive, speech: speech,
+                  accessories: accessory.map { [$0] } ?? [])
+    }
+
+    /// Dressed in several things at once (vNext): `ParticleCreature(accessories: [.beanie, .scarf])`.
+    /// - Parameter accessories: What it wears, one in each `CreatureAccessory.Place`: of two in one
+    ///   place the later stays. A change puts on what is new and takes off what is gone; the rest
+    ///   stays as it is. What stands beside it is left out of the compact style: an avatar has no
+    ///   room for it. The other parameters are as above.
+    public init(
+        mood: Mood = .idle,
+        style: Style = .hero,
+        level: Double? = nil,
+        isInteractive: Bool = false,
+        speech: CreatureSpeech? = nil,
+        accessories: [CreatureAccessory]
+    ) {
         self.mood = mood
         self.style = style
         self.level = level.map { min(max($0, 0), 1) }
         self.isInteractive = isInteractive
         self.speech = speech
-        self.accessory = accessory
+        self.accessories = CreatureAccessory.outfit(accessories).filter { style == .hero || $0.place != .beside }
     }
 
     /// The creature as a still picture (5.3.0), for where a view cannot move or live: a
@@ -219,8 +237,23 @@ public struct ParticleCreature: View {
         scale: CGFloat = 3,
         body: CreatureBody = DesignKitTheme.creature
     ) -> UIImage? {
+        image(mood: mood, style: style, accessories: accessory.map { [$0] } ?? [], side: side, colorScheme: colorScheme,
+              scale: scale, body: body)
+    }
+
+    /// The still picture of a creature that wears several things (vNext).
+    @MainActor
+    public static func image(
+        mood: Mood = .idle,
+        style: Style = .hero,
+        accessories: [CreatureAccessory],
+        side: CGFloat,
+        colorScheme: ColorScheme = .light,
+        scale: CGFloat = 3,
+        body: CreatureBody = DesignKitTheme.creature
+    ) -> UIImage? {
         let renderer = ImageRenderer(content:
-            ParticleCreature(mood: mood, style: style, accessory: accessory)
+            ParticleCreature(mood: mood, style: style, accessories: accessories)
                 .frame(width: side, height: side)
                 .designKitMotion(false)
                 .creatureBody(body)
@@ -328,7 +361,7 @@ public struct ParticleCreature: View {
         return engine.glassStage(
             kind: kind, size: size, mood: mood, style: style, level: level, time: time, runs: runs,
             onLight: colorScheme == .light, still: time == nil ? gestureFrame : nil,
-            isRTL: layoutDirection == .rightToLeft, ambience: moves ? ambience : .still, accessory: accessory,
+            isRTL: layoutDirection == .rightToLeft, ambience: moves ? ambience : .still, accessories: accessories,
             ink: isStrong ? .increased : .standard
         )
     }
@@ -351,7 +384,8 @@ public struct ParticleCreature: View {
                 if !stage.wear.isEmpty {
                     let room = side * CreatureWearMetrics.liveRoom
                     CreatureGlassLayer(model: stage.model, frame: stage.number, isDark: colorScheme == .dark, isStrong: isStrong,
-                                       quality: CreatureGlassQuality(resolution: CreatureWearMetrics.resolution(load: load), rays: 1),
+                                       quality: CreatureGlassQuality(
+                                           resolution: CreatureWearMetrics.resolution(of: accessories, side: side, load: load), rays: 1),
                                        wear: stage.wear)
                         .frame(width: room, height: room)
                         .position(stage.placement.center)
@@ -414,7 +448,7 @@ public struct ParticleCreature: View {
         if case .working(let progress) = mood { shown = .working(progress: (progress * 50).rounded() / 50) }
         let frame = gestureFrame.map { "\($0.gesture) \($0.progress)" } ?? ""
         // A hat presses the flame down; the other bodies are the same under it.
-        let worn = isWear || kind == .spark ? accessory : nil
+        let worn = isWear || kind == .spark ? accessories : []
         return CreatureGlassRenderer.PictureKey([kind, shown, style, side, displayScale, colorScheme == .dark, isStrong, frame, isWear,
                                                  worn])
     }
@@ -595,13 +629,13 @@ public struct ParticleCreature: View {
         let still = time == nil ? gestureFrame : nil
         let isRTL = layoutDirection == .rightToLeft
         let ambience = moves ? ambience : .still
-        let accessory = accessory
+        let accessories = accessories
         let tilt = holdsTilt && time != nil ? CreatureTilt.shared.gaze : nil
         return Canvas { context, size in
             engine.tilt = tilt
             engine.render(in: &context, size: size, mood: mood, style: style, level: level, time: time,
                           onLight: onLight, ink: ink, still: still, isRTL: isRTL, ambience: ambience,
-                          accessory: accessory)
+                          accessories: accessories)
         }
     }
 
@@ -882,7 +916,7 @@ final class ParticleCreatureEngine {
         still: CreatureGestureFrame? = nil,
         isRTL: Bool = false,
         ambience: CreatureAmbience = .still,
-        accessory: CreatureAccessory? = nil,
+        accessories: [CreatureAccessory] = [],
         swarm: Int? = nil,
         settles: Bool = false
     ) -> Moment? {
@@ -900,7 +934,7 @@ final class ParticleCreatureEngine {
         }
         self.ambience = style == .hero ? ambience : .still
         builtForHero = style == .hero
-        dress(accessory, t: t, animated: animated)
+        dress(accessories, t: t, animated: animated)
         if pointer != nil { quietSince = t }
 
         let mapped = Self.map(mood, style: style)
@@ -1028,10 +1062,10 @@ final class ParticleCreatureEngine {
         still: CreatureGestureFrame? = nil,
         isRTL: Bool = false,
         ambience: CreatureAmbience = .still,
-        accessory: CreatureAccessory? = nil
+        accessories: [CreatureAccessory] = []
     ) {
         guard let moment = advance(size: size, mood: mood, style: style, level: level, time: time, onLight: onLight,
-                                   ink: ink, still: still, isRTL: isRTL, ambience: ambience, accessory: accessory)
+                                   ink: ink, still: still, isRTL: isRTL, ambience: ambience, accessories: accessories)
         else { return }
         let geo = moment.geo
         let animated = moment.animated
@@ -1094,40 +1128,45 @@ final class ParticleCreatureEngine {
 
     // MARK: Accessories
 
-    /// What it wears (4.12.0): the accessory on it and when it was put on, and the one being
-    /// taken off; the first frame dresses it without a change.
-    private var worn: CreatureAccessory?
-    private var wornAt: Double = -100
-    private var shed: CreatureAccessory?
-    private var shedAt: Double = -100
-    private var dressed = false
-
-    private func dress(_ accessory: CreatureAccessory?, t: Double, animated: Bool) {
-        guard accessory != worn || !dressed else { return }
-        if dressed && animated {
-            shed = worn
-            shedAt = t
-            worn = accessory
-            wornAt = t
-        } else {
-            shed = nil
-            worn = accessory
-            wornAt = -100
-        }
-        dressed = true
+    /// Something it wears, or has just taken off, and since when.
+    private struct Worn {
+        let accessory: CreatureAccessory
+        let since: Double
     }
 
-    /// The pieces to draw now: the one worn (with how far it is on, `nil` all the way) and the one
-    /// leaving (with how far it has gone).
+    /// What it wears (4.12.0), by place since vNext: the thing there and when it was put on, and
+    /// the one being taken off; the first frame dresses it without a change.
+    private var worn: [CreatureAccessory.Place: Worn] = [:]
+    private var shed: [CreatureAccessory.Place: Worn] = [:]
+    private var outfit: [CreatureAccessory]?
+
+    private func dress(_ accessories: [CreatureAccessory], t: Double, animated: Bool) {
+        guard accessories != outfit else { return }
+        let changes = animated && outfit != nil
+        outfit = accessories
+        for place in CreatureAccessory.Place.allCases {
+            let new = accessories.last { $0.place == place }
+            let old = worn[place]?.accessory
+            guard new != old else { continue }
+            shed[place] = changes ? old.map { Worn(accessory: $0, since: t) } : nil
+            worn[place] = new.map { Worn(accessory: $0, since: changes ? t : -100) }
+        }
+    }
+
+    /// The pieces to draw now, place by place: the one leaving (with how far it has gone) and the
+    /// one worn (with how far it is on, `nil` all the way).
     func wardrobe(at t: Double) -> [(accessory: CreatureAccessory, on: Double?, off: Double?)] {
         var pieces: [(accessory: CreatureAccessory, on: Double?, off: Double?)] = []
-        if let shed {
-            let off = (t - shedAt) / CreatureAccessoryMetrics.shed
-            if off < 1 { pieces.append((shed, nil, max(off, 0))) } else { self.shed = nil }
-        }
-        if let worn {
-            let on = (t - wornAt) / CreatureAccessoryMetrics.wear
-            pieces.append((worn, on < 1 ? max(on, 0) : nil, nil))
+        guard !worn.isEmpty || !shed.isEmpty else { return pieces }
+        for place in CreatureAccessory.Place.allCases {
+            if let old = shed[place] {
+                let off = (t - old.since) / CreatureAccessoryMetrics.shed
+                if off < 1 { pieces.append((old.accessory, nil, max(off, 0))) } else { shed[place] = nil }
+            }
+            if let new = worn[place] {
+                let on = (t - new.since) / CreatureAccessoryMetrics.wear
+                pieces.append((new.accessory, on < 1 ? max(on, 0) : nil, nil))
+            }
         }
         return pieces
     }
@@ -2073,8 +2112,17 @@ final class ParticleCreatureEngine {
                      lineWidth: max(1, 1.5 * geo.scale), onLight: onLight)
         }
 
-        // A hat (4.12.0) on the top of the sphere, moving with it.
         let pieces = wardrobe(at: t)
+        // Behind it, beside it and round its neck (vNext); the hero only.
+        if hero {
+            for piece in pieces where piece.accessory.isOnBody {
+                drawAccessory(piece.accessory, on: piece.on, off: piece.off, in: body, origin: center, unit: shellRadius,
+                              sphere: center, geo: geo, face: face, palette: palette, hero: hero, strength: shell, t: t,
+                              onLight: onLight)
+            }
+        }
+
+        // A hat (4.12.0) on the top of the sphere, moving with it.
         // The avatar's hat is a little smaller, its brim still on the top of the sphere.
         let hatScale = hero ? 1 : CreatureAccessoryMetrics.compactHat
         let hatOrigin = CGPoint(x: center.x, y: center.y - shellRadius * CreatureAccessoryMetrics.brim * (1 - hatScale))
@@ -2099,7 +2147,7 @@ final class ParticleCreatureEngine {
 
         // Glasses and masks (4.12.0) on the eyes, following the gaze; the hero only.
         if hero {
-            for piece in pieces where !piece.accessory.isOnHead {
+            for piece in pieces where piece.accessory.place == .face {
                 drawAccessory(piece.accessory, on: piece.on, off: piece.off, in: faceLayer, origin: face.anchor,
                               unit: r0 * CreatureFace.scale, sphere: center, geo: geo, face: face, palette: palette,
                               hero: hero, strength: 1, t: t, onLight: onLight)

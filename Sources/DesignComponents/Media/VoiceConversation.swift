@@ -59,7 +59,7 @@ public struct VoiceConversation<Accessory: View>: View {
     let phase: Phase
     let level: Double?
     let words: String
-    let creatureAccessory: CreatureAccessory?
+    let creatureAccessories: [CreatureAccessory]
     let stopLabel: String
     let onStop: () -> Void
     let accessory: Accessory
@@ -75,10 +75,29 @@ public struct VoiceConversation<Accessory: View>: View {
     ///     speaking. `nil` breathes on its own.
     ///   - words: what is being said: the person's words as they are recognised, then the reply.
     ///     Empty shows the phase's name.
-    ///   - creatureAccessory: what the creature wears.
+    ///   - creatureAccessories: what the creature wears, one in each place (vNext).
     ///   - stopLabel: the stop orb's VoiceOver label (key `common.stop`).
     ///   - onStop: ends the conversation.
     ///   - accessory: a row over the stop orb, for the app's own buttons (a keyboard, a mute).
+    public init(
+        phase: Phase,
+        level: Double? = nil,
+        words: String = "",
+        creatureAccessories: [CreatureAccessory],
+        stopLabel: String = String(localized: "common.stop", defaultValue: "Stop"),
+        onStop: @escaping () -> Void,
+        @ViewBuilder accessory: () -> Accessory
+    ) {
+        self.phase = phase
+        self.level = level.map { min(max($0, 0), 1) }
+        self.words = words
+        self.creatureAccessories = creatureAccessories
+        self.stopLabel = stopLabel
+        self.onStop = onStop
+        self.accessory = accessory()
+    }
+
+    /// The creature wears one thing, or nothing.
     public init(
         phase: Phase,
         level: Double? = nil,
@@ -88,13 +107,8 @@ public struct VoiceConversation<Accessory: View>: View {
         onStop: @escaping () -> Void,
         @ViewBuilder accessory: () -> Accessory
     ) {
-        self.phase = phase
-        self.level = level.map { min(max($0, 0), 1) }
-        self.words = words
-        self.creatureAccessory = creatureAccessory
-        self.stopLabel = stopLabel
-        self.onStop = onStop
-        self.accessory = accessory()
+        self.init(phase: phase, level: level, words: words, creatureAccessories: creatureAccessory.map { [$0] } ?? [],
+                  stopLabel: stopLabel, onStop: onStop, accessory: accessory)
     }
 
     private var moves: Bool { designKitMotion && !reduceMotion }
@@ -120,7 +134,7 @@ public struct VoiceConversation<Accessory: View>: View {
                 ParticleCreature(
                     mood: phase.mood,
                     level: phase == .listening ? level : nil,
-                    accessory: creatureAccessory
+                    accessories: creatureAccessories
                 )
                 .frame(width: creatureSize, height: creatureSize)
                 .scaleEffect(swell)
@@ -169,6 +183,19 @@ extension VoiceConversation where Accessory == EmptyView {
         onStop: @escaping () -> Void
     ) {
         self.init(phase: phase, level: level, words: words, creatureAccessory: creatureAccessory,
+                  stopLabel: stopLabel, onStop: onStop) { EmptyView() }
+    }
+
+    /// With only the stop orb at the foot, the creature in several things (vNext).
+    public init(
+        phase: Phase,
+        level: Double? = nil,
+        words: String = "",
+        creatureAccessories: [CreatureAccessory],
+        stopLabel: String = String(localized: "common.stop", defaultValue: "Stop"),
+        onStop: @escaping () -> Void
+    ) {
+        self.init(phase: phase, level: level, words: words, creatureAccessories: creatureAccessories,
                   stopLabel: stopLabel, onStop: onStop) { EmptyView() }
     }
 }

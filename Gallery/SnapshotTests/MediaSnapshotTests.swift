@@ -515,8 +515,8 @@ extension ComponentSnapshots {
             )
         }
 
-        /// 4.12.0: the eight accessories, worn by a happy hero (hats and headphones on the head,
-        /// glasses and masks on the eyes), and hats on the avatar.
+        /// 4.12.0: the accessories, worn by a happy hero (hats and headphones on the head, glasses
+        /// and masks on the eyes; fifteen since vNext), and hats on the avatar.
         @Test func particleCreatureAccessories() async {
             await assertComponentSnapshot(
                 VStack(spacing: AppSpacing.md) {
@@ -527,7 +527,7 @@ extension ComponentSnapshots {
                         }
                     }
                     HStack(spacing: AppSpacing.lg) {
-                        ForEach([CreatureAccessory.partyHat, .crown, .beanie, .taqiya], id: \.self) { accessory in
+                        ForEach([CreatureAccessory.partyHat, .crown, .beanie, .taqiya, .topHat, .scholarCap], id: \.self) { accessory in
                             ParticleCreature(mood: .happy, style: .compact, accessory: accessory)
                                 .frame(width: 40, height: 40)
                         }

@@ -70,7 +70,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// What it wears (9.21.0): all eight on every body, and on its avatar.
+        /// What it wears (9.21.0; fifteen things since vNext): each on every body, and on its avatar.
         @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func wear(body: CreatureBody) async {
             await assertComponentSnapshot(
                 VStack(spacing: AppSpacing.lg) {
@@ -81,7 +81,7 @@ extension ComponentSnapshots {
                         }
                     }
                     ForEach([40, 24], id: \.self) { side in
-                        HStack(spacing: CGFloat(44 - side)) {
+                        LazyVGrid(columns: Array(repeating: GridItem(.fixed(44), spacing: 0), count: 8), spacing: AppSpacing.sm) {
                             ForEach(CreatureAccessory.allCases, id: \.self) { accessory in
                                 ParticleCreature(mood: .happy, style: .compact, accessory: accessory)
                                     .frame(width: CGFloat(side), height: CGFloat(side))
@@ -94,6 +94,32 @@ extension ComponentSnapshots {
                 named: body.rawValue
             )
         }
+
+        /// Several at once (vNext), one in each place: they keep clear of the eyes and of each other.
+        @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func outfits(body: CreatureBody) async {
+            await assertComponentSnapshot(
+                VStack(spacing: AppSpacing.xl) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(170), spacing: 0), count: 2), spacing: AppSpacing.xl) {
+                        ForEach(Self.outfits, id: \.self) { outfit in
+                            ParticleCreature(mood: .happy, accessories: outfit).frame(width: 150, height: 150)
+                        }
+                    }
+                    HStack(spacing: AppSpacing.xl) {
+                        ForEach(Self.outfits, id: \.self) { outfit in
+                            ParticleCreature(mood: .happy, style: .compact, accessories: outfit).frame(width: 40, height: 40)
+                        }
+                    }
+                }
+                .padding(.vertical, 40)
+                .creatureBody(body),
+                named: body.rawValue
+            )
+        }
+
+        private static let outfits: [[CreatureAccessory]] = [
+            [.beanie, .scarf], [.topHat, .starGlasses, .bowTie], [.crown, .sunglasses, .cape],
+            [.scholarCap, .glasses, .bowTie, .piggyBank],
+        ]
 
         /// Large, as a wardrobe shows them.
         @Test func wearLarge() async {
@@ -116,32 +142,65 @@ extension ComponentSnapshots {
             )
         }
 
-        private static let wearing: [Take] = [
-            Take("Puts a party hat on", at: [0.35, 0.5, 0.6, 0.75, 0.9, 1.6]) { act in act.wear(.partyHat, at: 0.3) },
-            Take("Celebrates in a crown", at: [0.3, 0.5, 0.65, 0.8, 1.0, 2.0], in: .crown) { act in
+        /// An outfit (vNext): put on together, through a hop, a turn, and each thing changed by itself.
+        @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func outfitMoves(body: CreatureBody) async {
+            await assertComponentSnapshot(
+                Film(rows: Self.dressing.map { $0.film(body, isDark: false, room: 54) }), appearances: [.light],
+                testName: "outfitMoves.\(body.rawValue)"
+            )
+        }
+
+        private static let dressing: [Take] = [
+            Take("Puts on a hat, a bow tie, a piggy bank", at: [0.35, 0.5, 0.6, 0.75, 0.9, 1.6]) { act in
+                act.wear([.piggyBank, .bowTie, .topHat], at: 0.3)
+            },
+            Take("Celebrates in a cape and a crown", at: [0.3, 0.5, 0.65, 0.8, 1.0, 2.0], in: [.cape, .sunglasses, .crown]) { act in
                 act.mood(.celebrating, at: 0.3)
             },
-            Take("Hops in a beanie", at: [0.3, 0.4, 0.55, 0.7, 0.95, 1.4], in: .beanie) { act in act.gesture(.hop, at: 0.3) },
-            Take("Three taps in a taqiya", at: [0.5, 1.0, 1.3, 1.8, 2.6, 4.0], in: .taqiya) { act in
+            Take("Hops in a scarf and a beanie", at: [0.3, 0.4, 0.55, 0.7, 0.95, 1.4], in: [.scarf, .beanie]) { act in
+                act.gesture(.hop, at: 0.3)
+            },
+            Take("Turns in star glasses and a cape", at: [0.45, 0.6, 0.75, 1.0, 1.7, 3.6], in: [.cape, .starGlasses]) { act in
+                act.drag(from: 0.5, to: 0.85, by: 100)
+            },
+            Take("Changes the scarf for a bow tie", at: [0.3, 0.45, 0.6, 0.75, 1.0, 1.6], in: [.scarf, .scholarCap]) { act in
+                act.wear([.bowTie, .scholarCap], at: 0.35)
+            },
+            Take("Three taps in all five", at: [0.5, 1.0, 1.3, 1.8, 2.6, 4.0],
+                 in: [.cape, .piggyBank, .scarf, .starGlasses, .scholarCap]) { act in
                 for k in 0..<3 {
                     act.press(at: 0.4 + Double(k) * 0.2)
                     act.release(at: 0.5 + Double(k) * 0.2)
                 }
             },
-            Take("Turns in headphones", at: [0.45, 0.6, 0.75, 1.0, 1.7, 3.6], in: .headphones) { act in
+        ]
+
+        private static let wearing: [Take] = [
+            Take("Puts a party hat on", at: [0.35, 0.5, 0.6, 0.75, 0.9, 1.6]) { act in act.wear([.partyHat], at: 0.3) },
+            Take("Celebrates in a crown", at: [0.3, 0.5, 0.65, 0.8, 1.0, 2.0], in: [.crown]) { act in
+                act.mood(.celebrating, at: 0.3)
+            },
+            Take("Hops in a beanie", at: [0.3, 0.4, 0.55, 0.7, 0.95, 1.4], in: [.beanie]) { act in act.gesture(.hop, at: 0.3) },
+            Take("Three taps in a taqiya", at: [0.5, 1.0, 1.3, 1.8, 2.6, 4.0], in: [.taqiya]) { act in
+                for k in 0..<3 {
+                    act.press(at: 0.4 + Double(k) * 0.2)
+                    act.release(at: 0.5 + Double(k) * 0.2)
+                }
+            },
+            Take("Turns in headphones", at: [0.45, 0.6, 0.75, 1.0, 1.7, 3.6], in: [.headphones]) { act in
                 act.drag(from: 0.5, to: 0.85, by: 100)
             },
-            Take("Reads in glasses", at: [0.4, 0.8, 1.2, 1.7, 2.2, 3.0], in: .glasses) { act in
+            Take("Reads in glasses", at: [0.4, 0.8, 1.2, 1.7, 2.2, 3.0], in: [.glasses]) { act in
                 act.mood(.surprised, at: 0.5)
                 act.mood(.sad, at: 1.3)
                 act.gesture(.nod, at: 2.1)
             },
-            Take("Turns in sunglasses", at: [0.45, 0.6, 0.75, 1.0, 1.7, 3.6], in: .sunglasses) { act in
+            Take("Turns in sunglasses", at: [0.45, 0.6, 0.75, 1.0, 1.7, 3.6], in: [.sunglasses]) { act in
                 act.drag(from: 0.5, to: 0.85, by: 100)
             },
-            Take("Sleeps in a mask", at: [0.3, 0.8, 1.4, 2.4, 2.8, 3.4], in: .sleepMask) { act in
+            Take("Sleeps in a mask", at: [0.3, 0.8, 1.4, 2.4, 2.8, 3.4], in: [.sleepMask]) { act in
                 act.mood(.asleep, at: 0.4)
-                act.wear(nil, at: 2.6)
+                act.wear([], at: 2.6)
                 act.mood(.happy, at: 2.7)
             },
         ]
@@ -291,12 +350,12 @@ private struct Take {
     let title: String
     let moments: [Double]
     let act: Act
-    let accessory: CreatureAccessory?
+    let accessories: [CreatureAccessory]
 
-    init(_ title: String, at moments: [Double], in accessory: CreatureAccessory? = nil, _ write: (Act) -> Void) {
+    init(_ title: String, at moments: [Double], in accessories: [CreatureAccessory] = [], _ write: (Act) -> Void) {
         self.title = title
         self.moments = moments
-        self.accessory = accessory
+        self.accessories = accessories
         act = Act()
         write(act)
     }
@@ -324,7 +383,7 @@ private struct Take {
             steps.append((time, { $0.engine.perform(gesture, date: $0.date) }))
         }
         func mood(_ mood: ParticleCreature.Mood, at time: Double) { steps.append((time, { $0.mood = mood })) }
-        func wear(_ accessory: CreatureAccessory?, at time: Double) { steps.append((time, { $0.accessory = accessory })) }
+        func wear(_ accessories: [CreatureAccessory], at time: Double) { steps.append((time, { $0.accessories = accessories })) }
         func say(_ line: String, at time: Double) {
             steps.append((time, { $0.engine.speak(CreatureSpeech(line), date: $0.date) }))
         }
@@ -333,7 +392,7 @@ private struct Take {
     /// - Parameter room: Round the creature's square, for a hat on one that hops.
     func film(_ body: CreatureBody, isDark: Bool, room: CGFloat = 0) -> Film.Row {
         let hand = Stagehand(body, dozesAfter: act.dozesAfter)
-        hand.accessory = accessory
+        hand.accessories = accessories
         var steps = act.steps.sorted { $0.at < $1.at }
         var pictures: [UIImage] = []
         for moment in moments {
@@ -360,7 +419,7 @@ private final class Stagehand {
     let kind: CreatureGlassKind
     let ambience: CreatureAmbience
     var mood = ParticleCreature.Mood.idle
-    var accessory: CreatureAccessory?
+    var accessories: [CreatureAccessory] = []
     private(set) var time = 0.0
     private var stage: CreatureGlassStage?
     private var pressed: (at: Double, point: CGPoint)?
@@ -390,7 +449,7 @@ private final class Stagehand {
         time += 1.0 / 30
         stage = engine.glassStage(
             kind: kind, size: CGSize(width: Self.side, height: Self.side), mood: mood, style: .hero, level: nil,
-            time: 1_000 + time, runs: true, onLight: !isDark, still: nil, isRTL: false, ambience: ambience, accessory: accessory
+            time: 1_000 + time, runs: true, onLight: !isDark, still: nil, isRTL: false, ambience: ambience, accessories: accessories
         )
     }
 

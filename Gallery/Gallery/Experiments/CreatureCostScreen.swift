@@ -26,6 +26,7 @@ struct CreatureCostScreen: View {
     @State private var gesture: CreatureGesture = .coin("₸")
     @State private var played = 0
     @State private var minutes = 5
+    @State private var outfit = 0
     @State private var watch = CreatureWatch()
 
     private static let stageHeight: CGFloat = 300
@@ -37,6 +38,15 @@ struct CreatureCostScreen: View {
         ("Surprised", .surprised), ("Love", .love), ("Proud", .proud), ("Wink", .wink), ("Confused", .confused),
         ("Determined", .determined), ("Worried", .worried), ("Sad", .sad), ("Sleepy", .sleepy),
         ("Asleep", .asleep), ("Glyph ₸", .glyph("₸")),
+    ]
+
+    /// What it wears: nothing, the heaviest one of before vNext, outfits of two to five things.
+    private static let outfits: [(name: String, things: [CreatureAccessory])] = [
+        ("Nothing on", []), ("Beanie", [.beanie]), ("Beanie, scarf", [.beanie, .scarf]),
+        ("Top hat, stars, bow tie", [.topHat, .starGlasses, .bowTie]),
+        ("Cap, glasses, bow tie, piggy bank", [.scholarCap, .glasses, .bowTie, .piggyBank]),
+        ("Crown, sunglasses, cape", [.crown, .sunglasses, .cape]),
+        ("All five places", [.crown, .sunglasses, .scarf, .cape, .piggyBank]),
     ]
 
     private static let gestures: [(name: String, gesture: CreatureGesture)] = [
@@ -96,7 +106,7 @@ struct CreatureCostScreen: View {
     }
 
     private func figure(_ body: CreatureBody) -> some View {
-        ParticleCreature(mood: shownMood, isInteractive: true)
+        ParticleCreature(mood: shownMood, isInteractive: true, accessories: Self.outfits[outfit].things)
             .creatureGesture(gesture, trigger: played, haptic: true)
             .creatureBody(body)
             .aspectRatio(1, contentMode: .fit)
@@ -111,6 +121,8 @@ struct CreatureCostScreen: View {
                        selection: Binding(get: { creature }, set: { creature = $0 ?? .drop })) { $0.rawValue.capitalized }
             ChipPicker(options: Array(Self.moods.indices),
                        selection: Binding(get: { mood }, set: { mood = $0 ?? 0 })) { Self.moods[$0].name }
+            ChipPicker(options: Array(Self.outfits.indices),
+                       selection: Binding(get: { outfit }, set: { outfit = $0 ?? 0 })) { Self.outfits[$0].name }
             FormSection(footer: "Tap it, hold a finger on it, turn it. Three quick taps make it dizzy.") {
                 UniversalRow("Gesture", icon: "hand.wave", accessory: .menu($gesture, options: Self.gestures.map {
                     (label: $0.name, value: $0.gesture)
@@ -139,6 +151,9 @@ struct CreatureCostScreen: View {
             if let gpu = watch.reading.gpu, let peak = watch.reading.gpuPeak {
                 UniversalRow("GPU a frame", accessory: .info("\(CreatureRunResult.one(gpu)) ms, 95 % under \(CreatureRunResult.one(peak))"))
             }
+            if let wear = watch.reading.wear {
+                UniversalRow("GPU for what it wears", accessory: .info("\(CreatureRunResult.one(wear)) ms a frame"))
+            }
             UniversalRow("Processor", accessory: .info("\(Int(watch.reading.processor.rounded())) % of a core"))
             UniversalRow("Heat", accessory: .info(watch.reading.heat.word))
             UniversalRow("Battery", accessory: .info(battery))
@@ -157,11 +172,11 @@ struct CreatureCostScreen: View {
     }
 
     private var costNote: String {
-        "It is drawn 30 times a second at rest and 60 while something happens. The run shows every mood in turn: unplug the phone, start it for a body, then for the sphere of particles, and compare. The screen's own meter costs a little too."
+        "It is drawn 30 times a second at rest and 60 while something happens. The run shows every mood in turn: unplug the phone, start it for a body, then for the sphere of particles or for an outfit, and compare. The screen's own meter costs a little too."
     }
 
     private func startRun() {
-        watch.run(minutes: minutes, subject: creature.rawValue.capitalized, settings: "")
+        watch.run(minutes: minutes, subject: creature.rawValue.capitalized, settings: outfit == 0 ? "" : Self.outfits[outfit].name)
     }
 
     private var running: some View {

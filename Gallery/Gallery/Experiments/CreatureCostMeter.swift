@@ -15,6 +15,7 @@ import UIKit
 final class CreatureMeter: @unchecked Sendable {
     private let lock = NSLock()
     private var gpu: [Double] = []
+    private var wear: [Double] = []
 
     /// A frame the GPU finished, seconds.
     func add(gpu seconds: Double) {
@@ -23,12 +24,20 @@ final class CreatureMeter: @unchecked Sendable {
         lock.unlock()
     }
 
-    /// Everything since the last call.
-    func take() -> [Double] {
+    /// What it wears in a frame, seconds.
+    func add(wear seconds: Double) {
+        lock.lock()
+        wear.append(seconds)
+        lock.unlock()
+    }
+
+    /// Everything since the last call: the bodies' frames, and those of what they wear.
+    func take() -> (gpu: [Double], wear: [Double]) {
         lock.lock()
         defer { lock.unlock() }
-        let taken = gpu
+        let taken = (gpu, wear)
         gpu.removeAll(keepingCapacity: true)
+        wear.removeAll(keepingCapacity: true)
         return taken
     }
 }
@@ -42,6 +51,8 @@ struct CreatureReading {
     /// `nil` for the sphere of particles, which draws through SwiftUI.
     var gpu: Double?
     var gpuPeak: Double?
+    /// The same for what it wears, on top of the body's; `nil` when it wears nothing.
+    var wear: Double?
     /// The app's use of the processor: 100 is one core.
     var processor: Double = 0
     var heat = ProcessInfo.ThermalState.nominal
@@ -70,6 +81,7 @@ struct CreatureRunResult: Identifiable {
     let late: Double
     let gpu: Double?
     let gpuPeak: Double?
+    let wear: Double?
     let processor: Double
     let heatBefore: ProcessInfo.ThermalState
     let heatAfter: ProcessInfo.ThermalState
@@ -94,6 +106,9 @@ struct CreatureRunResult: Identifiable {
         all.append(Line(name: "Late frames", value: "\(Self.one(late * 100)) %"))
         if let gpu, let gpuPeak {
             all.append(Line(name: "GPU a frame", value: "\(Self.one(gpu)) ms, 95 % under \(Self.one(gpuPeak)) ms"))
+        }
+        if let wear {
+            all.append(Line(name: "GPU for what it wears", value: "\(Self.one(wear)) ms a frame"))
         }
         all.append(Line(name: "Processor", value: "\(Int(processor.rounded())) % of a core"))
         all.append(Line(name: "Heat", value: "\(heatBefore.word) → \(heatAfter.word)"))
@@ -152,6 +167,7 @@ final class CreatureWatch {
         lastRead = CACurrentMediaTime()
         _ = meter.take()
         CreatureGlassMeter.onFrame = { [meter] in meter.add(gpu: $0) }
+        CreatureGlassMeter.onWear = { [meter] in meter.add(wear: $0) }
         let link = CADisplayLink(target: CreatureTick(self), selector: #selector(CreatureTick.tick(_:)))
         link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 60, preferred: 60)
         link.add(to: .main, forMode: .common)
@@ -162,6 +178,7 @@ final class CreatureWatch {
         link?.invalidate()
         link = nil
         CreatureGlassMeter.onFrame = nil
+        CreatureGlassMeter.onWear = nil
         cancelRun()
         UIDevice.current.isBatteryMonitoringEnabled = false
     }
@@ -192,7 +209,7 @@ final class CreatureWatch {
 
     private func read(_ now: CFTimeInterval) {
         let span = now - lastRead
-        let taken = meter.take()
+        let (taken, worn) = meter.take()
         let work = Self.work()
         var next = CreatureReading()
         next.frames = countsGlass ? Double(taken.count) / span : 0
@@ -202,6 +219,7 @@ final class CreatureWatch {
             next.gpu = taken.reduce(0, +) / Double(taken.count) * 1000
             next.gpuPeak = sorted[min(sorted.count - 1, sorted.count * 95 / 100)] * 1000
         }
+        if countsGlass, !worn.isEmpty { next.wear = worn.reduce(0, +) / Double(worn.count) * 1000 }
         next.processor = (work - lastWork) / span * 100
         next.heat = ProcessInfo.processInfo.thermalState
         next.battery = Double(UIDevice.current.batteryLevel)
@@ -240,6 +258,7 @@ final class CreatureWatch {
             late: average(\.late),
             gpu: hasGPU ? average { $0.gpu ?? 0 } : nil,
             gpuPeak: hasGPU ? counted.compactMap(\.gpuPeak).max() : nil,
+            wear: counted.contains { $0.wear != nil } ? average { $0.wear ?? 0 } : nil,
             processor: average(\.processor),
             heatBefore: first.heat,
             heatAfter: last.heat,

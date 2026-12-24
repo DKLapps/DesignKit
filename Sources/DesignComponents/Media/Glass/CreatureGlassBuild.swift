@@ -74,12 +74,20 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
         var crown: SIMD2<Float> = [0, 1]
         /// The ball a paper cone stands on, and how askew.
         var cone: SIMD3<Float> = [0, 1, 0.22]
+        /// The ball a hat with a brim stands on.
+        var hat: SIMD2<Float> = [0, 1]
         /// Half of its width at the ears, their height, how far its top is over them, the size of
         /// the cups.
         var ears: SIMD4<Float> = [0.99, 0.02, 0.98, 1]
         /// How far it stands out of the face's ball in front and at the side.
         var front: Float = 1
         var side: Float = 1
+        /// Under the mouth: the height, half of the width and of the depth there, how far what
+        /// hangs from it stands out.
+        var neck: SIMD4<Float> = [-0.62, 0.785, 0.785, 0.10]
+        /// What stands beside it: aside and ahead of its middle on the floor, its size, which way
+        /// it looks.
+        var stand: SIMD4<Float> = [1.17, 0.72, 0.30, -0.38]
     }
 
     var build: Build {
@@ -90,19 +98,22 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
             return Build(stiffness: 240, damping: 13, softness: 0.5, floating: 0, particles: 200, top: 0.86,
                          faceLift: 0.12, faceSize: 0.92, avatarDrop: 0.025, avatarRoom: 1.02,
                          wear: Fit(cap: [-0.12, 1.06], skullcap: [-0.17, 1.14], crown: [-0.13, 1.17], cone: [-0.28, 1.30, 0.08],
-                                    ears: [0.99, 0.02, 1.06, 1], front: 1.08, side: 1.08))
+                                    hat: [-0.13, 1.17], ears: [0.99, 0.02, 1.06, 1], front: 1.08, side: 1.08,
+                                    neck: [-0.70, 0.715, 0.715, 0.12]))
         case .slime:
             return Build(stiffness: 105, damping: 5.2, softness: 1.25, floating: 0, particles: 260, top: 0.50,
                          faceLift: -0.36, faceSize: 0.90, inkDepth: 0.80, avatarDrop: 0.11, avatarRoom: 1.12,
                          heroDrop: 0.05,
                          wear: Fit(cap: [-0.44, 1], skullcap: [-0.44, 1], crown: [-0.44, 1], cone: [-0.44, 1, 0.22],
-                                    ears: [1, -0.34, 0.92, 0.95], front: 1.035, side: 1.10))
+                                    hat: [-0.44, 1], ears: [1, -0.34, 0.92, 0.95], front: 1.035, side: 1.10,
+                                    neck: [-0.735, 0.975, 0.915, 0.55], stand: [1.33, 0.80, 0.30, -0.38]))
         case .spark:
             return Build(stiffness: 130, damping: 9, softness: 0.8, particles: 420, top: 1.30,
                          faceLift: -0.36, faceSize: 0.84, inkDepth: 0.82, avatarDrop: -0.03, avatarRoom: 1.06,
                          heroDrop: -0.03,
                          wear: Fit(cap: [-0.08, 0.72], skullcap: [-0.08, 0.72], crown: [-0.08, 0.72], cone: [-0.08, 0.72, 0.18],
-                                    ears: [0.76, -0.28, 0.94, 0.8], front: 0.95, side: 0.89))
+                                    hat: [0.02, 0.72], ears: [0.76, -0.28, 0.94, 0.8], front: 0.95, side: 0.89,
+                                    neck: [-0.72, 0.60, 0.60, 0.12], stand: [1.02, 0.72, 0.30, -0.38]))
         }
     }
 

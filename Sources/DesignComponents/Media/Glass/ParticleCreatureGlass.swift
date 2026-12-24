@@ -110,14 +110,14 @@ extension ParticleCreatureEngine {
         still: CreatureGestureFrame?,
         isRTL: Bool,
         ambience: CreatureAmbience,
-        accessory: CreatureAccessory?,
+        accessories: [CreatureAccessory],
         ink: CreatureInkStrength = .standard
     ) -> CreatureGlassStage? {
         let build = kind.build
         let side = min(size.width, size.height)
         let count = CreatureGlassMetrics.particles(side: side, style: style, build: build)
         guard let moment = advance(size: size, mood: mood, style: style, level: level, time: time, onLight: onLight,
-                                   ink: ink, still: still, isRTL: isRTL, ambience: ambience, accessory: accessory,
+                                   ink: ink, still: still, isRTL: isRTL, ambience: ambience, accessories: accessories,
                                    swarm: count, settles: !runs)
         else { return nil }
         let isStill = time == nil
@@ -153,8 +153,8 @@ extension ParticleCreatureEngine {
     private func wear(_ pieces: [(accessory: CreatureAccessory, on: Double?, off: Double?)], on model: CreatureGlassModel,
                       at moment: Moment, side: CGFloat) -> [CreatureWearUniforms] {
         guard !pieces.isEmpty else { return [] }
-        // It meets the body: the body feels it.
-        let on = pieces.compactMap { $0.on }.first
+        // It meets the body: the body feels it. Of several, the last to come.
+        let on = pieces.compactMap { $0.on }.min()
         if let on, let before = wearOn, before < Double(CreatureWearMetrics.landing), on >= Double(CreatureWearMetrics.landing) {
             model.catchHat()
         }
@@ -165,9 +165,8 @@ extension ParticleCreatureEngine {
         // The frames are as wide in every mood; the eyes move in them.
         let eyes = SIMD2((face.left.x + face.right.x) / 2 * grow + shift.x, (face.left.y + face.right.y) / 2 * grow + shift.y)
         let bold = CreatureWearMetrics.bold(side)
-        return pieces.map {
-            model.wear($0.accessory, on: $0.on, off: $0.off, eyes: eyes, apart: CreatureFace().right.x * grow, bold: bold)
-        }
+        let look = model.eyesOnBall(eyes, apart: CreatureFace().right.x * grow)
+        return pieces.map { model.wear($0.accessory, on: $0.on, off: $0.off, look: look, bold: bold) }
     }
 
     /// What a hat does to the flame, as far as it is on.
