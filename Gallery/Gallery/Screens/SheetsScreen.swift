@@ -67,7 +67,7 @@ private struct PromptSheetPage: View {
             name: "PromptSheet",
             summary: "A short question or a permission request in a sheet: a symbol on a disc, a title, a message, the main answer and a second one.",
             since: "1.5.0",
-            apps: [.tenra, .dalada],
+            apps: [.tenra, .dalada, .platina],
             notes: [
                 "A permission primer is a PromptSheet (PermissionPrimerView before 2.0): onPrimary is async, the main button shows a spinner while it runs.",
                 "The sheet is .medium by default and closes after either answer; detent: nil and dismissesOnAnswer: false leave both to the app.",
@@ -172,7 +172,7 @@ private struct OnboardingPagerPage: View {
             name: "OnboardingPager",
             summary: "Onboarding pages with dots, Skip where allowed and each page's own buttons.",
             since: "0.7.0",
-            apps: [.dalada, .platina],
+            apps: [.dalada],
             notes: [
                 "Parallax (2.3.0): as a page swipes, its HeroSymbol moves slower than the text and shrinks and fades a little. Off under Reduce Motion.",
             ],
@@ -215,7 +215,7 @@ private struct OnboardingPagePage: View {
             name: "OnboardingPage",
             summary: "One onboarding page: a hero symbol or the app's own picture, a title, a message and an accessory.",
             since: "0.7.0",
-            apps: [.dalada, .platina],
+            apps: [.dalada],
             canvas: .tall(minHeight: 420),
             code: pageCode,
             cases: pageCases

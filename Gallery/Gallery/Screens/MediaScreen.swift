@@ -1267,7 +1267,6 @@ private struct UnlockMedalPage: View {
             name: "UnlockMedal",
             summary: "The hero of an unlock: a metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's rays.",
             since: "9.5.0",
-            apps: [.platina],
             canvas: .fill,
             notes: [
                 "Made for MomentOverlay's hero: the overlay dims the screen and brings the title and the button.",
@@ -1369,7 +1368,6 @@ private struct TrophyCupPage: View {
             name: "TrophyCup",
             summary: "A trophy cup as a 3D object: drag it to turn it round, tap to spin it; the light stays on the metal while the handles, the flutes and the symbol turn.",
             since: "9.8.0",
-            apps: [.platina],
             canvas: .fill,
             notes: [
                 "A real 3D object drawn by DesignKit's own Metal renderer: the outline turned on a lathe, fluted metal and a lacquered plinth reflecting a studio, built in code, no model files. It draws a frame only when it turns and leans with the phone without SwiftUI doing any work.",
@@ -1479,7 +1477,6 @@ private struct TrophyShelfPage: View {
             name: "TrophyShelf",
             summary: "A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.",
             since: "9.6.0",
-            apps: [.platina],
             canvas: .fill,
             notes: [
                 "style: .cup puts trophy cups on plinths on the shelf (TrophyCup), as a games tracker's trophies; .medal round medals.",
@@ -1676,7 +1673,7 @@ private struct AchievementProgressRowPage: View {
             name: "AchievementProgressRow",
             summary: "The achievement closest to being earned: “Up next:”, its title, the progress and a bar.",
             since: "1.12.0",
-            apps: [.dalada, .platina],
+            apps: [.dalada],
             canvas: .fill,
             code: rowCode,
             cases: rowCases

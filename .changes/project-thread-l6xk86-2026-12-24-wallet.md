@@ -17,4 +17,5 @@ An account as a card in its bank's colour, a stack whose cards open, and a trans
 
 ### Gallery and tooling
 
+- The pages' app badges follow the apps again (Platina shows its own cups now).
 - WalletCard has a page; CardStack's page shows it, with a switch for opening a screen, and TransferRoute's has one for picking accounts.
