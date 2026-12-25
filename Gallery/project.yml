@@ -39,6 +39,7 @@ targets:
     scheme:
       testTargets:
         - GallerySnapshotTests
+        - PressProbeTests
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dakacom.DesignKitGallery
@@ -103,3 +104,17 @@ targets:
         BUNDLE_LOADER: "$(TEST_HOST)"
         DEVELOPMENT_TEAM: SY2L2VMQP7
         CODE_SIGN_STYLE: Automatic
+
+  PressProbeTests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - PressProbeTests
+    dependencies:
+      - target: Gallery
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dakacom.DesignKitGallery.PressProbeTests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"

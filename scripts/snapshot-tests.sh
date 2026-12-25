@@ -42,6 +42,10 @@ for runtime in runtimes:
 DEVICE_ID="${DEVICE%%|*}"
 echo "Snapshot device: ${DEVICE#*|} · $(xcodebuild -version | awk 'NR == 1') · record=$RECORD"
 
+# PROBE
+xcodebuild test -project Gallery.xcodeproj -scheme Gallery -destination "id=$DEVICE_ID" -derivedDataPath build \
+  -parallel-testing-enabled NO -only-testing:PressProbeTests CODE_SIGNING_ALLOWED=NO 2>&1 | grep -aE "error:|PRESS|\*\* TEST" || true
+mkdir -p SnapshotTests/__Snapshots__/PressProbe && cp /tmp/press-probe/*.png SnapshotTests/__Snapshots__/PressProbe/ || true
 ONLY=()
 for suite in ${SNAPSHOT_SUITES:-}; do
   ONLY+=("-only-testing:GallerySnapshotTests/ComponentSnapshots/$suite")
