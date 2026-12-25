@@ -71,6 +71,20 @@ public enum DesignKitTheme {
     /// ```
     nonisolated(unsafe) public static var macTextScale: CGFloat = 1
 
+    /// How dark `AppColors.Text.secondary` is (9.23.0): `.system` (the default), the system's grey,
+    /// 3.4:1 on white, or `.readable`, the same grey a step darker in light mode, 4.5:1 on the page
+    /// and on a grey card, on a light page of a picture's colour (`.pagePalette(_:)`) too. Dark mode
+    /// is the same in both.
+    ///
+    /// Set it once, next to the accent, before any view renders, and in each extension:
+    /// ```swift
+    /// init() {
+    ///     DesignKitTheme.accent = .teal
+    ///     DesignKitTheme.secondaryText = .readable
+    /// }
+    /// ```
+    nonisolated(unsafe) public static var secondaryText: SecondaryTextTone = .system
+
     /// What the app's character, `ParticleCreature`, is made of (9.18.0): `.drop` (the default), a
     /// drop of glass, `.slime` (Platina), `.aquarium`, `.spark`, or `.particles`, the sphere of
     /// particles it was before. Everything else about it stays: the moods, the face, the
@@ -79,4 +93,12 @@ public enum DesignKitTheme {
     /// Set it once, next to the accent, before any view renders, and in each extension that
     /// shows the character. A subtree can differ with `.creatureBody(_:)`.
     nonisolated(unsafe) public static var creature: CreatureBody = .drop
+}
+
+/// How dark DesignKit's secondary text is (9.23.0): `DesignKitTheme.secondaryText`.
+public enum SecondaryTextTone: Hashable, Sendable {
+    /// The system's grey.
+    case system
+    /// At least 4.5:1 in light mode too.
+    case readable
 }
