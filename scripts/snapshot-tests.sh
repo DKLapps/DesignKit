@@ -43,9 +43,18 @@ DEVICE_ID="${DEVICE%%|*}"
 echo "Snapshot device: ${DEVICE#*|} · $(xcodebuild -version | awk 'NR == 1') · record=$RECORD"
 
 # PROBE
+rm -rf /tmp/press-screen; mkdir -p /tmp/press-screen
+xcrun simctl bootstatus "$DEVICE_ID" -b >/dev/null 2>&1 || true
+( for i in $(seq 1000 1900); do
+    if [ -f /tmp/press-probe/held-0.png ]; then
+      t=$(ls /tmp/press-probe | sed -n 's/held-\([0-9]*\).png/\1/p' | sort -n | tail -1)
+      xcrun simctl io "$DEVICE_ID" screenshot "/tmp/press-screen/new.png" >/dev/null 2>&1 && mv /tmp/press-screen/new.png "/tmp/press-screen/screen-$t.png"
+    fi; sleep 0.3
+  done ) & SHOTS=$!
 xcodebuild test -project Gallery.xcodeproj -scheme Gallery -destination "id=$DEVICE_ID" -derivedDataPath build \
   -parallel-testing-enabled NO -only-testing:PressProbeTests CODE_SIGNING_ALLOWED=NO 2>&1 | grep -aE "error:|PRESS|\*\* TEST" || true
-mkdir -p SnapshotTests/__Snapshots__/PressProbe && cp /tmp/press-probe/*.png SnapshotTests/__Snapshots__/PressProbe/ || true
+mkdir -p SnapshotTests/__Snapshots__/PressProbe && kill $SHOTS; rm -f /tmp/press-screen/new.png
+cp /tmp/press-probe/*.png /tmp/press-screen/*.png SnapshotTests/__Snapshots__/PressProbe/ || true
 ONLY=()
 for suite in ${SNAPSHOT_SUITES:-}; do
   ONLY+=("-only-testing:GallerySnapshotTests/ComponentSnapshots/$suite")

@@ -106,6 +106,23 @@ extension ComponentSnapshots {
             )
         }
 
+        /// A label of its own that takes the width and wraps: it starts and breaks at the same
+        /// place in all three.
+        @Test func wrappedLabels() async {
+            await assertComponentSnapshot(
+                VStack(spacing: AppSpacing.md) {
+                    ForEach(Self.appearances, id: \.self) { appearance in
+                        Button {} label: {
+                            Text(verbatim: "Continue without signing in to your account on this phone")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .dsButton(appearance)
+                    }
+                },
+                appearances: [.light, .largeText]
+            )
+        }
+
         /// A flat button where the apps put it: a section's header, under a text in a card, at the
         /// end of a line.
         @Test func flatInContent() async {

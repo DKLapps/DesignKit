@@ -6,11 +6,11 @@ final class PressProbeTests: XCTestCase {
         app.launchArguments = ["-PressProbe"]
         app.launch()
         sleep(3)
-        for index in 0..<5 {
+        for index in 0..<7 {
             let button = app.buttons["b\(index)"]
             XCTAssertTrue(button.waitForExistence(timeout: 10))
             // Near the left end of the frame: the padding takes the tap too.
-            button.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.5)).press(forDuration: 1.5)
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.5)).press(forDuration: 3)
             sleep(1)
             print("SNAPSHOT-RESIZED PRESS b\(index) \(button.frame) \(app.staticTexts.allElementsBoundByIndex.map(\.label).filter { $0.hasPrefix("taps") })")
         }

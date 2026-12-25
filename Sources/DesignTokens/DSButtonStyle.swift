@@ -117,12 +117,51 @@ private struct DSButtonStyleModifier: ViewModifier {
                 .tint(tint)
                 .controlSize(size.controlSize)
         case .flat:
-            // The glass button without its glass: `.borderless` has no padding, and a padding of
-            // our own went apart from the system's at the accessibility text sizes (vNext).
             content
-                .buttonStyle(.glass(.identity))
+                .buttonStyle(FlatButtonStyle())
                 .tint(tint)
                 .controlSize(size.controlSize)
         }
+    }
+}
+
+/// `.borderless` in the room of a glass button (vNext).
+///
+/// The system's borderless style has no padding, and SwiftUI does not tell what a glass button's
+/// is: it depends on the control size and, at the accessibility text sizes, on the text size. So
+/// the button is laid out by a hidden glass one with the same label, and the borderless one, which
+/// is seen and tapped, puts its label exactly where that one has it. The glass style alone with
+/// `Glass.identity` takes the same room, but its label goes out while a finger is on it.
+private struct FlatButtonStyle: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role) {} label: {
+            configuration.label
+                .anchorPreference(key: FlatLabelBounds.self, value: .bounds) { $0 }
+        }
+        .buttonStyle(.glass(.identity))
+        .hidden()
+        .overlayPreferenceValue(FlatLabelBounds.self) { bounds in
+            GeometryReader { proxy in
+                let label = bounds.map { proxy[$0] } ?? CGRect(origin: .zero, size: proxy.size)
+                Button(role: configuration.role) {
+                    configuration.trigger()
+                } label: {
+                    configuration.label
+                        .frame(width: label.width, height: label.height)
+                        .position(x: label.midX, y: label.midY)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+            }
+        }
+    }
+}
+
+/// Where the hidden glass button has its label.
+private struct FlatLabelBounds: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
     }
 }

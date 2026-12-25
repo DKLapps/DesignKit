@@ -10,12 +10,14 @@ struct PressProbe: View {
     private let clock = Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        VStack(spacing: 32) {
+        VStack(spacing: 20) {
             Button("borderless") { taps += 1 }.buttonStyle(.borderless).controlSize(.large).accessibilityIdentifier("b0")
             Button("glass") { taps += 1 }.buttonStyle(.glass).controlSize(.large).accessibilityIdentifier("b1")
             Button("prominent") { taps += 1 }.dsButton().accessibilityIdentifier("b2")
             Button("flat style") { taps += 1 }.dsButton(.flat).accessibilityIdentifier("b3")
             DSButton("flat button", systemImage: "link", appearance: .flat) { taps += 1 }.accessibilityIdentifier("b4")
+            Button("identity") { taps += 1 }.buttonStyle(.glass(.identity)).controlSize(.large).accessibilityIdentifier("b5")
+            Button("identity still") { taps += 1 }.buttonStyle(.glass(.identity.interactive(false))).controlSize(.large).accessibilityIdentifier("b6")
             Button("disabled") {}.dsButton(.flat, disabled: true)
             Text("taps \(taps)")
         }
