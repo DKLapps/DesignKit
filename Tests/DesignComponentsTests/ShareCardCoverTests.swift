@@ -2,7 +2,7 @@
 //  ShareCardCoverTests.swift
 //  DesignKit
 //
-//  A share card led by a picture (vNext): which picture leads it, that its text reads on any of
+//  A share card led by a picture (9.27.0): which picture leads it, that its text reads on any of
 //  them, that the blur has no dark rim and is the right way up, and the size of the drawn card.
 //
 

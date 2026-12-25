@@ -2612,7 +2612,7 @@ The brand line (8.16.0) can say which app the picture is from: `brandIcon:` puts
 (`.rounded`, the default). An app icon set cannot be read as an image: the app adds its icon as
 an image set too. Tenra: the year in review's picture, its icon and its name in Inter.
 
-A card led by a picture (vNext): `ShareCardFrame(…, caption:, cover:)`, with the cover from
+A card led by a picture (9.27.0): `ShareCardFrame(…, caption:, cover:)`, with the cover from
 `ShareCard.Cover.make(art:picture:standIn:)` in the sheet's `load` (its colours and blur are worked
 out once, off the main thread). Art at least 1.2 times wider than tall runs from edge to edge at the
 top and melts, over its last 84 pt (66 on a post), into `PagePalette`'s page, a little deeper towards the

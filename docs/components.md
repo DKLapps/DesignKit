@@ -3045,7 +3045,7 @@ init(_ items: [Item], selection: Item.ID, closeTitle: String = String(localized:
 
 ### ShareCardFrame
 
-A picture to share in Stories or a chat: a photo under a dark gradient (or a gradient alone), the content from the top, the brand and the site at the bottom.
+A picture to share in Stories or a chat: led by a picture in its own colour, or a photo under a dark gradient (or a gradient alone); the content, and the brand at the foot.
 
 Since 2.8.0 · Apps: Dalada, Platina, Tenra
 
@@ -3054,11 +3054,17 @@ Since 2.8.0 · Apps: Dalada, Platina, Tenra
 
 ```swift
 init(format: ShareCard.Format, brand: String, brandIcon: UIImage? = nil, site: String? = nil, photo: UIImage? = nil, style: ShareCard.Style = .standard, @ViewBuilder content: () -> Content)
+init(format: ShareCard.Format, brand: String, brandIcon: UIImage? = nil, caption: String? = nil, cover: ShareCard.Cover, style: ShareCard.Style = .standard, @ViewBuilder content: () -> Content)
 ```
 
 - An image, not a screen: fixed point sizes (360 wide, rendered at 3× to 1080 px), the same colours in light and dark.
 - ShareCardSheet renders it, lets the person pick Stories or post, and shares it.
 - 8.16.0: brandIcon puts the app's icon before its name, in the home screen's rounded square, and ShareCard.Style(brandTypeface: .inter) sets the name in Inter, so a shared picture says which app it is from.
+- 9.27.0: cover: leads the card with a picture, from ShareCard.Cover.make: wide art melts into the page of its colour (PagePalette), a square cover lies on its own blur, and a stand-in is drawn when there is neither. Text is black or white by the picture, at least 4.5:1; Stories keep clear of what Instagram draws over them.
+- ShareCard.font(_:weight:) sets a card's text in Inter at a fixed size.
+
+- Do: Make the cover in ShareCardSheet's load: its colours and blur are worked out once, off the main thread.
+- Don't: Put a Spacer in the content of a card with a cover: the picture takes the room the content leaves.
 
 ## Content & Layout
 

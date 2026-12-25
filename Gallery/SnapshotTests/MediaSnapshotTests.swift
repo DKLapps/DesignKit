@@ -316,7 +316,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// A card led by a picture (vNext): wide art, dark and light, a square cover on its blur, and
+        /// A card led by a picture (9.27.0): wide art, dark and light, a square cover on its blur, and
         /// no picture at all, with a long name.
         @Test func shareCardFrameCover() async {
             let cards: [(name: String, title: String, cover: ShareCard.Cover)] = [

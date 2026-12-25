@@ -2,7 +2,7 @@
 //  ShareCardCover.swift
 //  DesignKit
 //
-//  What a share card led by a picture is made of (vNext): the wide art that opens it, or a square
+//  What a share card led by a picture is made of (9.27.0): the wide art that opens it, or a square
 //  cover on its own blur, and the colours the card takes from them (`PagePalette`). Platina: a
 //  game's art over its trophies. Everything heavy is done once, off the main thread, by `make`;
 //  `ShareCardFrame(cover:)` only draws.
@@ -15,7 +15,7 @@ import DesignTokens
 import DesignSupport
 
 public extension ShareCard {
-    /// The picture a share card opens with, ready to draw (vNext).
+    /// The picture a share card opens with, ready to draw (9.27.0).
     ///
     /// ```swift
     /// let cover = await ShareCard.Cover.make(art: art, picture: icon, standIn: cup)

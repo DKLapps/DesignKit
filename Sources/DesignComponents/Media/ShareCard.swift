@@ -14,7 +14,7 @@
 //  8.16.0 (Tenra's year in review, the founder: a shared picture should say which app it is):
 //  the app's icon before its name in the brand line, and the name in Inter as well as rounded.
 //
-//  vNext (Platina's game cards, the founder: a card should show the game, not a dark gradient): a card
+//  9.27.0 (Platina's game cards, the founder: a card should show the game, not a dark gradient): a card
 //  led by a picture, `ShareCardFrame(cover:)`, in the picture's own colour.
 //
 
@@ -55,7 +55,7 @@ public enum ShareCard {
         public static let scale: CGFloat = 3
     }
 
-    /// Inter at a fixed size, for a card's text (vNext): a card is an image, so its type follows
+    /// Inter at a fixed size, for a card's text (9.27.0): a card is an image, so its type follows
     /// neither Dynamic Type nor the larger steps of an iPad.
     public static func font(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         .custom(AppInterFont.family, fixedSize: size).weight(weight)
@@ -111,7 +111,7 @@ enum ShareCardMetrics {
     static let brandIconCorner: CGFloat = 0.225
     static let brandIconGap: CGFloat = 10
 
-    // A card led by a picture (vNext).
+    // A card led by a picture (9.27.0).
     /// What Instagram lays over a story, kept clear: 250 px at the top, 300 px at the foot.
     static let storyTop: CGFloat = 84
     static let storyBottom: CGFloat = 100
@@ -181,7 +181,7 @@ public struct ShareCardFrame<Content: View>: View {
         self.content = content()
     }
 
-    /// A card led by a picture (vNext): wide art from edge to edge at the top, melting into the page
+    /// A card led by a picture (9.27.0): wide art from edge to edge at the top, melting into the page
     /// of its colour, or a square cover on its own blur; the content under it, centred, black or
     /// white by the picture (`Color.primary`); the brand at the foot. On a Stories card everything but the art
     /// keeps clear of what Instagram draws over it.
@@ -473,8 +473,8 @@ public struct ShareCardStat: View {
     let typeface: ShareCard.BrandTypeface
 
     /// - Parameters:
-    ///   - alignment: `.center` on a card led by a picture, whose content is centred (vNext).
-    ///   - typeface: `.inter` beside text in `ShareCard.font` (vNext).
+    ///   - alignment: `.center` on a card led by a picture, whose content is centred (9.27.0).
+    ///   - typeface: `.inter` beside text in `ShareCard.font` (9.27.0).
     public init(
         value: String,
         title: String,
