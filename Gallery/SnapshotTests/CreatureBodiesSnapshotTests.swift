@@ -244,7 +244,8 @@ extension ComponentSnapshots {
         }
 
         /// What the things it wears bring (vNext).
-        @Test func habitsOfThings() async {
+        /// Two films: all of the things in one are taller than the screen the tests run on.
+        @Test(arguments: [0, 1]) func habitsOfThings(half: Int) async {
             let rows = CreatureAccessory.allCases.filter { $0 != .piggyBank }.compactMap { thing in
                 thing.habit.map { habit in
                     Take("\(thing.rawValue): \(habit.rawValue)", at: Self.moments(habit.duration), in: [thing]) { act in
@@ -252,8 +253,10 @@ extension ComponentSnapshots {
                     }
                 }
             }
+            let middle = (rows.count + 1) / 2
             await assertComponentSnapshot(
-                Film(rows: rows.map { $0.film(.drop, isDark: false, room: 40) }), appearances: [.light]
+                Film(rows: (half == 0 ? rows.prefix(middle) : rows.dropFirst(middle)).map { $0.film(.drop, isDark: false, room: 40) }),
+                appearances: [.light], testName: "habitsOfThings.\(half + 1)"
             )
         }
 
