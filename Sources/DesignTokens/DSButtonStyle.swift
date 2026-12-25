@@ -116,6 +116,11 @@ private struct DSButtonStyleModifier: ViewModifier {
                 .buttonStyle(.glass)
                 .tint(tint)
                 .controlSize(size.controlSize)
+        case .flat where ProcessInfo.processInfo.arguments.contains("-OldFlat"):
+            content
+                .buttonStyle(.borderless)
+                .tint(tint)
+                .controlSize(size.controlSize)
         case .flat:
             // The glass button without its glass: `.borderless` has no padding, and a padding of
             // our own went apart from the system's at the accessibility text sizes (vNext).
