@@ -158,6 +158,7 @@ public struct ParticleCreature: View {
     @Environment(\.creatureAmbience) private var ambience
     @Environment(\.creatureFollowsTilt) private var followsTilt
     @Environment(\.creatureBody) private var chosenBody
+    @Environment(\.creatureEvents) private var events
     @Environment(\.displayScale) private var displayScale
     @State private var engine = ParticleCreatureEngine()
     /// Whether this creature holds the shared tilt sensor (5.3.0).
@@ -264,6 +265,11 @@ public struct ParticleCreature: View {
         return renderer.uiImage
     }
 
+    /// Who lives beside the body, drawn past the right edge of its frame.
+    private var companion: CreatureAccessory? {
+        glassKind == nil ? nil : accessories.last { $0.traits.isAlive }
+    }
+
     /// Motion of its own: off under Reduce Motion and `.designKitMotion(false)`.
     private var moves: Bool { designKitMotion && !reduceMotion }
 
@@ -281,7 +287,7 @@ public struct ParticleCreature: View {
                 canvas(time: nil)
             }
         }
-        .contentShape(Rectangle())
+        .contentShape(CreatureTouchArea(hasCompanion: companion != nil))
         .gesture(touchGesture, including: isInteractive && style == .hero ? .all : .none)
         .accessibilityHidden(true)
         .overlay {
@@ -302,7 +308,12 @@ public struct ParticleCreature: View {
         .onDisappear { holdTilt(false) }
         .onChange(of: gestureRequest) { _, request in
             guard let request else { return }
-            if moves { engine.perform(request.gesture, date: Date()) }
+            if moves {
+                engine.perform(request.gesture, date: Date())
+            } else if case .coin = request.gesture, let companion {
+                // Nothing falls, but the app still hears that it got the coin.
+                events?.action(.caughtCoin(companion))
+            }
             stirs += 1
             // Not motion: it plays under Reduce Motion too (5.3.0).
             if request.haptic { HapticManager.play(request.gesture.hapticCue) }
@@ -321,7 +332,7 @@ public struct ParticleCreature: View {
             if !Task.isCancelled { isLively = false }
         }
         .task(id: shownSpeech?.id) { await dismissSpeechWhenDone() }
-        .task(id: daydreams) { await daydream() }
+        .task(id: musings) { await daydream() }
     }
 
     // MARK: Glass
@@ -358,6 +369,7 @@ public struct ParticleCreature: View {
 
     private func glassStage(_ kind: CreatureGlassKind, size: CGSize, time: Double?, runs: Bool) -> CreatureGlassStage? {
         engine.tilt = holdsTilt && time != nil ? CreatureTilt.shared.gaze : nil
+        engine.onEvent = events?.action
         return engine.glassStage(
             kind: kind, size: size, mood: mood, style: style, level: level, time: time, runs: runs,
             onLight: colorScheme == .light, still: time == nil ? gestureFrame : nil,
@@ -502,23 +514,22 @@ public struct ParticleCreature: View {
         }
     }
 
-    /// The pictures it may daydream of now (4.11.0): while it moves, idle, in the hero style.
-    private var daydreams: [String] {
-        moves && style == .hero && mood == .idle ? ambience.daydreams : []
+    /// What it may think of by itself now (4.11.0; words since vNext): while it moves, idle, in the hero
+    /// style.
+    private var musings: [CreatureAmbience.Musing] {
+        moves && style == .hero && mood == .idle ? ambience.musings : []
     }
 
-    /// Now and then a picture it daydreams of, when nothing is said and it is awake.
+    /// Now and then a picture or a line of its own, when nothing is said and it is awake.
     private func daydream() async {
-        let symbols = daydreams
-        guard !symbols.isEmpty else { return }
+        let musings = musings
+        guard !musings.isEmpty else { return }
         var turn = 0
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(CreatureAmbienceMetrics.daydreamWait(turn)))
             guard !Task.isCancelled else { return }
             if shownSpeech == nil, !engine.isDozing(at: Date()) {
-                say(CreatureSpeech(symbol: symbols[turn % symbols.count], label: "", emotion: .thought,
-                                   duration: .seconds(CreatureAmbienceMetrics.daydreamLength), id: "daydream-\(turn)"),
-                    stirs: false)
+                say(CreatureSpeech(musing: musings[turn % musings.count], id: "daydream-\(turn)"), stirs: false)
             }
             turn += 1
         }
@@ -554,7 +565,8 @@ public struct ParticleCreature: View {
         case .above:
             alignment = .bottom
             anchor = .bottom
-            tip = CGPoint(x: geo.cx, y: geo.restY - rim)
+            let bare = geo.restY - rim
+            tip = CGPoint(x: geo.cx, y: hatTop(geo).map { min(bare, $0 - CreatureSpeechMetrics.overHat) } ?? bare)
             center = CGPoint(x: tip.x, y: tip.y - room / 2)
             headward = layoutDirection == .rightToLeft ? -1 : 1
         case .trailing, .leading:
@@ -595,6 +607,16 @@ public struct ParticleCreature: View {
         .transition(.opacity)
         .position(center)
         .id(line.id)
+    }
+
+    /// Where the top of what it has on its head is, in the creature's square; `nil`: nothing there.
+    private func hatTop(_ geo: CreatureGeometry) -> CGFloat? {
+        guard let kind = glassKind, let hat = accessories.last(where: { $0.place == .head }),
+              let head = kind.build.wear.head(of: hat)
+        else { return nil }
+        let radius = CGFloat(geo.radius) * 1.2
+        let middle = CGFloat(geo.restY) - radius / CreatureGlassModel.radius(in: 1) * CGFloat(kind.build.heroDrop)
+        return middle - CGFloat(head.x + hat.traits.top * head.y) * radius
     }
 
     /// The mood's four colours as the creature wears them (9.7.0), for a glow or an aurora
@@ -660,17 +682,41 @@ public struct ParticleCreature: View {
         isTouching = false
         stirs += 1
         let moved = value.map { hypot($0.translation.width, $0.translation.height) } ?? .infinity
-        let isTap: Bool
+        let end: CreatureTouchEnd
         if glassKind != nil {
-            isTap = engine.endTouch(moved: moved, after: value?.time.timeIntervalSince(engine.touchStart) ?? .infinity)
+            end = engine.endTouch(moved: moved, after: value?.time.timeIntervalSince(engine.touchStart) ?? .infinity)
         } else {
             engine.pointer = nil
-            isTap = moved < ParticleCreatureMetrics.tapSlop
+            end = moved < ParticleCreatureMetrics.tapSlop ? .tap : .none
         }
-        if isTap, let value {
-            engine.poke(at: value.location, date: Date())
+        switch end {
+        case .none:
+            break
+        case .tap:
+            if let value { engine.poke(at: value.location, date: Date()) }
+            HapticManager.play(.tap)
+            events?.action(.tapped)
+        case .petted:
+            // Whom, the companion tells itself.
             HapticManager.play(.tap)
         }
+    }
+}
+
+/// Where a finger meets the creature: its frame, and past the frame's right edge who stands there.
+private struct CreatureTouchArea: Shape {
+    let hasCompanion: Bool
+
+    /// The companion is on the right in every language.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect)
+        if hasCompanion {
+            let past = min(rect.width, rect.height) * CreatureCompanionMetrics.past
+            path.addRect(CGRect(x: rect.maxX, y: rect.midY, width: past, height: rect.height / 2))
+        }
+        return path
     }
 }
 
@@ -742,6 +788,11 @@ final class ParticleCreatureEngine {
     var touchLast: CGPoint?
     var touchStart = Date.distantPast
     var touchesGlass = false
+    /// Who lives beside it (vNext, CreatureCompanion.swift), whether the finger is on it, and whom to
+    /// tell what happened.
+    var companion: CreatureCompanion?
+    var touchesCompanion = false
+    var onEvent: (@MainActor (CreatureEvent) -> Void)?
 
     private var particles: [Particle] = []
     private var builtStyle: ParticleCreature.Style?
@@ -841,8 +892,18 @@ final class ParticleCreatureEngine {
         if case .coin(let sign) = gesture, let origin {
             coinAt = gestureStart - origin
             coinSign = sign
+            companion?.give()
         }
+        if gesture == .hop { companion?.hopAlong() }
         stir(date)
+    }
+
+    /// Tells the app after this frame: a view may not change while it is drawn.
+    func tell(_ events: [CreatureEvent]) {
+        guard !events.isEmpty, let onEvent else { return }
+        Task { @MainActor in
+            for event in events { onEvent(event) }
+        }
     }
 
     /// Whether it has dozed off by `date` (4.11.0).
@@ -918,7 +979,8 @@ final class ParticleCreatureEngine {
         ambience: CreatureAmbience = .still,
         accessories: [CreatureAccessory] = [],
         swarm: Int? = nil,
-        settles: Bool = false
+        settles: Bool = false,
+        body: CreatureBody = .particles
     ) -> Moment? {
         let geo = CreatureGeometry(size: size, style: style)
         guard geo.radius > 1 else { return nil }
@@ -978,19 +1040,34 @@ final class ParticleCreatureEngine {
         var motion = CreatureMotion.none
         if let time, let gesture {
             let shown = gesture.shown(in: style)
-            let progress = (time - gestureStart) / shown.duration
+            let progress = (time - gestureStart) / shown.duration(on: body)
             if progress >= 1 {
                 self.gesture = nil
             } else if progress >= 0 {
-                motion = .of(shown, progress: progress, isRTL: isRTL)
+                motion = .of(shown, on: body, progress: progress, isRTL: isRTL)
             }
         } else if time == nil, let still {
-            motion = .of(still.gesture.shown(in: style), progress: still.progress, isRTL: isRTL)
+            motion = .of(still.gesture.shown(in: style), on: body, progress: still.progress, isRTL: isRTL)
         }
-        // Its own life (4.11.0): now and then a fidget while it is idle and quiet.
+        // Its own life (4.11.0): now and then a habit of its body or its things while it is idle and
+        // quiet.
         if animated, self.ambience.fidgets, self.gesture == nil, pose == .idle, pointer == nil,
-           let fidget = CreatureFidget.at(quiet: t - quietSince) {
-            motion = .fidget(fidget.fidget, progress: fidget.progress, side: isRTL ? -fidget.side : fidget.side)
+           let own = CreatureHabit.at(quiet: t - quietSince, from: CreatureHabit.pool(body, wearing: accessories)) {
+            motion = .habit(own.habit, progress: own.progress, side: isRTL ? -own.side : own.side)
+        }
+        // Who is beside it (vNext): it looks when something happens to it, and starts at a sneeze.
+        if animated, body != .particles, pointer == nil, let companion {
+            let look = companion.attention
+            if look > 0 {
+                var turned = CreatureMotion()
+                turned.gazeX = CreatureCompanion.side.x
+                turned.gazeY = companion.isCoinFalling ? -0.1 : CreatureCompanion.side.y
+                turned.gazeWeight = look
+                turned.turn = 0.42 * look
+                motion.add(turned)
+            }
+            let since = companion.sinceSneeze / CreatureGesture.flinch.duration
+            if since >= 0, since < 1, self.gesture == nil { motion.add(.of(.flinch, progress: since, isRTL: isRTL)) }
         }
         prepareBusy(t: animated ? t : Self.stillMoment(pose), mt: mt, animated: animated, style: style)
 
@@ -1004,6 +1081,9 @@ final class ParticleCreatureEngine {
         lastFace = face
         var shownFace = animated ? living(face, geo, t: t, gaze: gaze, level: level) : face
         shownFace = Self.apply(motion, to: shownFace)
+        if let open = motion.mouth {
+            shownFace.mouth = CreatureMouth(form: .open, y: shownFace.mouth.y, width: 0.05 + 0.05 * open, open: 1)
+        }
         // Answering (5.3.0): it talks on its own, in phrases; a line being said takes over.
         if pose == .answering {
             shownFace.mouth = CreatureMouth(form: .open, y: shownFace.mouth.y, width: CreatureFace.talkWidth,
@@ -1290,8 +1370,14 @@ final class ParticleCreatureEngine {
 
     /// What a gesture does to the face: where the eyes look, how wide they are, a blink.
     private static func apply(_ motion: CreatureMotion, to face: CreatureFace) -> CreatureFace {
-        guard motion.gazeWeight > 0 || motion.eyeScale != 1 || motion.blink > 0 else { return face }
+        guard motion.gazeWeight > 0 || motion.eyeScale != 1 || motion.blink > 0 || motion.smile > 0 else { return face }
         var face = face
+        if motion.smile > 0.5, face.left.form == .lens, face.right.form == .lens {
+            let glad = CreatureFace.of(.happy)
+            let anchor = face.anchor
+            face = glad
+            face.anchor = anchor
+        }
         let shiftX = motion.gazeX * 0.1 * motion.gazeWeight
         let shiftY = motion.gazeY * 0.07 * motion.gazeWeight
         for side in [\CreatureFace.left, \CreatureFace.right] {
@@ -1455,7 +1541,10 @@ final class ParticleCreatureEngine {
         if t < dizzyUntil { return .dizzy }
         // A coin (9.18.0): its sign, then glad of it.
         let sinceCoin = t - coinAt
-        if sinceCoin >= 0, sinceCoin < CreatureCoin.length, builtForHero {
+        if sinceCoin >= 0, builtForHero, companion != nil {
+            // Into the piggy beside it (vNext): glad once it has caught it.
+            if sinceCoin >= CreatureCoin.caught, sinceCoin < CreatureCoin.shared { return .happy }
+        } else if sinceCoin >= 0, sinceCoin < CreatureCoin.length, builtForHero {
             return sinceCoin < CreatureCoin.sign ? .glyph : .happy
         }
         let cheerable: [CreaturePose] = [.idle, .listening, .asleep, .sleepy, .sad, .worried]
@@ -2337,7 +2426,7 @@ final class ParticleCreatureEngine {
         Color(.sRGB, red: rgb.x / 255, green: rgb.y / 255, blue: rgb.z / 255, opacity: alpha)
     }
 
-    private static func heart(at point: CGPoint, scale: Double) -> Path {
+    static func heart(at point: CGPoint, scale: Double) -> Path {
         var path = Path()
         for k in 0...24 {
             let a = Double(k) / 24 * 2 * .pi

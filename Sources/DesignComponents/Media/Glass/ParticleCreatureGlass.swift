@@ -22,14 +22,15 @@ struct CreatureGlassPlacement: Equatable {
     var origin: CGPoint { CGPoint(x: center.x - side / 2, y: center.y - side / 2) }
 
     /// The body takes the place of the sphere of particles: its outline is 1.2 of its radius.
-    init(geo: CreatureGeometry, style: ParticleCreature.Style, build: CreatureGlassKind.Build) {
+    /// - Parameter aside: How far it stands aside for who is beside it, a share of its radius.
+    init(geo: CreatureGeometry, style: ParticleCreature.Style, build: CreatureGlassKind.Build, aside: CGFloat = 0) {
         let radius = geo.radius * 1.2
         let whole = radius / CreatureGlassModel.radius(in: 1)
         let float = CGFloat(build.floating) * radius
         switch style {
         case .hero:
             side = whole
-            center = CGPoint(x: geo.cx, y: geo.restY + float - whole * build.heroDrop)
+            center = CGPoint(x: geo.cx - aside * radius, y: geo.restY + float - whole * build.heroDrop)
         case .compact:
             side = whole / build.avatarRoom
             let shift = build.avatarDrop == 0 ? float / build.avatarRoom : -side * build.avatarDrop
@@ -80,6 +81,16 @@ enum CreatureGlassMetrics {
     }
 }
 
+/// How a touch ended.
+enum CreatureTouchEnd {
+    /// Not a tap: it was held, turned or lost.
+    case none
+    /// A tap on the creature.
+    case tap
+    /// Who is beside it was petted.
+    case petted
+}
+
 /// A body and where it stands, kept by the engine from frame to frame.
 struct CreatureGlassStage {
     let model: CreatureGlassModel
@@ -118,7 +129,7 @@ extension ParticleCreatureEngine {
         let count = CreatureGlassMetrics.particles(side: side, style: style, build: build)
         guard let moment = advance(size: size, mood: mood, style: style, level: level, time: time, onLight: onLight,
                                    ink: ink, still: still, isRTL: isRTL, ambience: ambience, accessories: accessories,
-                                   swarm: count, settles: !runs)
+                                   swarm: count, settles: !runs, body: kind.body)
         else { return nil }
         let isStill = time == nil
         let model: CreatureGlassModel
@@ -131,23 +142,47 @@ extension ParticleCreatureEngine {
             glassTime = nil
         }
         let isNew = glassTime == nil
+        let pieces = wardrobe(at: moment.t)
+        let companion = self.companion(among: pieces, isStill: isStill)
         let before = model.input
         let new = input(for: moment, level: level)
-        let pieces = wardrobe(at: moment.t)
         model.flamePress = Self.press(of: pieces)
         model.follow(new, runs: runs)
         let changed = before.pose != new.pose || before.work != new.work || model.pose != new.pose
         if isStill || isNew || (!runs && changed) {
             model.settle()
+            companion?.settle(pose)
         } else if runs, let last = glassTime {
             model.step(Float(moment.t - last))
+            companion?.step(Float(moment.t - last), mood: pose)
         }
         glassTime = moment.t
-        let placement = CreatureGlassPlacement(geo: moment.geo, style: style, build: build)
+        if let companion { tell(companion.takeEvents()) }
+        let placement = CreatureGlassPlacement(geo: moment.geo, style: style, build: build, aside: aside(pieces))
         glassPlacement = placement
         glassFrames += 1
         return CreatureGlassStage(model: model, placement: placement, size: size, moment: moment, number: glassFrames,
                                   wear: wear(pieces, on: model, at: moment, side: placement.side))
+    }
+
+    /// Who lives beside it now: made when it is put there, gone when it has left.
+    private func companion(among pieces: [(accessory: CreatureAccessory, on: Double?, off: Double?)], isStill: Bool) -> CreatureCompanion? {
+        let thing = pieces.last { $0.accessory.traits.isAlive }?.accessory
+        if let companion, companion.thing == thing, companion.isStill == isStill { return companion }
+        companion = thing.map { CreatureCompanion($0, isStill: isStill) }
+        return companion
+    }
+
+    /// How far the body stands aside for it, a share of the radius.
+    private func aside(_ pieces: [(accessory: CreatureAccessory, on: Double?, off: Double?)]) -> CGFloat {
+        var share = 0.0
+        for piece in pieces where piece.accessory.traits.isAlive {
+            let lasts = piece.off == nil ? CreatureAccessoryMetrics.wear : CreatureAccessoryMetrics.shed
+            let since = (piece.on ?? piece.off ?? 1) * lasts / CreatureCompanionMetrics.makesRoom
+            let eased = CreatureMotion.ease(since)
+            share = max(share, piece.off == nil ? eased : 1 - eased)
+        }
+        return CreatureCompanionMetrics.room * share
     }
 
     private func wear(_ pieces: [(accessory: CreatureAccessory, on: Double?, off: Double?)], on model: CreatureGlassModel,
@@ -166,7 +201,10 @@ extension ParticleCreatureEngine {
         let eyes = SIMD2((face.left.x + face.right.x) / 2 * grow + shift.x, (face.left.y + face.right.y) / 2 * grow + shift.y)
         let bold = CreatureWearMetrics.bold(side)
         let look = model.eyesOnBall(eyes, apart: CreatureFace().right.x * grow)
-        return pieces.map { model.wear($0.accessory, on: $0.on, off: $0.off, look: look, bold: bold) }
+        return pieces.map { piece in
+            model.wear(piece.accessory, on: piece.on, off: piece.off, look: look, bold: bold,
+                       companion: companion?.thing == piece.accessory ? companion?.pose : nil)
+        }
     }
 
     /// What a hat does to the flame, as far as it is on.
@@ -176,7 +214,7 @@ extension ParticleCreatureEngine {
             var share: Float = 1
             if let on = piece.on { share = GlassMath.smooth(Float(on) / CreatureWearMetrics.landing) }
             if let off = piece.off { share = 1 - GlassMath.smooth(Float(off)) }
-            press = simd_max(press, piece.accessory.flamePress * share)
+            press = simd_max(press, piece.accessory.traits.flamePress * share)
         }
         return press
     }
@@ -215,6 +253,16 @@ extension ParticleCreatureEngine {
         guard let glass, let glassPlacement else { return }
         let origin = glassPlacement.origin
         let inside = CGPoint(x: point.x - origin.x, y: point.y - origin.y)
+        if touchLast == nil, companion != nil {
+            // Who is beside it is petted, not the body.
+            let place = glass.companionPlace(side: glassPlacement.side)
+            let reach = place.radius * CGFloat(CreatureCompanionMetrics.reach)
+            touchesCompanion = hypot(inside.x - place.center.x, inside.y - place.center.y) < reach
+        }
+        if touchesCompanion {
+            touchLast = point
+            return
+        }
         let direction = glass.direction(at: inside, side: glassPlacement.side)
         guard let last = touchLast else {
             touchLast = point
@@ -232,17 +280,24 @@ extension ParticleCreatureEngine {
         touchLast = point
     }
 
-    /// - Returns: Whether it was a tap on the body.
-    func endTouch(moved: Double, after time: Double) -> Bool {
+    /// - Returns: Whom it tapped, if it was a tap.
+    func endTouch(moved: Double, after time: Double) -> CreatureTouchEnd {
         pointer = nil
         let isTap = moved < ParticleCreatureMetrics.tapSlop && time < CreatureGlassMetrics.tap
+        if touchesCompanion {
+            touchesCompanion = false
+            touchLast = nil
+            guard isTap else { return .none }
+            companion?.poke()
+            return .petted
+        }
         if let glass {
             let wasTurned = glass.isDragging
             if touchesGlass || wasTurned { glass.release(tap: isTap && !wasTurned) }
         }
         touchLast = nil
         touchesGlass = false
-        return isTap
+        return isTap ? .tap : .none
     }
 
     // MARK: Over the body
@@ -286,7 +341,7 @@ extension ParticleCreatureEngine {
         let ink = build.inkDepth ?? (onLight ? faceDepth : 0)
         // Dark glasses and a mask cover the eyes: nothing of them looks out round the edge.
         var covered = 0.0
-        for piece in wardrobe(at: moment.t) where piece.accessory.coversEyes {
+        for piece in wardrobe(at: moment.t) where piece.accessory.traits.coversEyes {
             var share = 1.0
             if let on = piece.on { share *= CreatureBusyMath.smooth((on - 0.4) / 0.2) }
             if let off = piece.off { share *= 1 - CreatureBusyMath.smooth(off / 0.3) }
@@ -303,10 +358,51 @@ extension ParticleCreatureEngine {
         }
 
         guard hero else { return }
+        if moment.motion.drip > 0, moment.motion.drip < 1 {
+            drawDrip(moment.motion.drip, in: body, model: model, side: side, tone: palette[0], onLight: onLight)
+        }
+        if let companion, let way = companion.hearts {
+            drawHearts(way, in: body, at: model.companionPlace(side: side), onLight: onLight)
+        }
         let middle = model.silhouette(0, 0, side: side)
         if pose != .answering || model.kind == .drop || model.kind == .aquarium {
             drawExtras(in: &context, geo: geo, t: moment.t, cy: origin.y + middle.y, onLight: onLight,
                        away: CreatureGlassMetrics.signsAway, grow: CreatureGlassMetrics.signsGrow)
+        }
+    }
+
+    /// A drop on its way to the glass (`CreatureHabit.ripple`).
+    private func drawDrip(_ fallen: Double, in context: GraphicsContext, model: CreatureGlassModel, side: CGFloat, tone: RGB, onLight: Bool) {
+        let radius = Double(CreatureGlassModel.radius(in: side))
+        let top = model.silhouette(0, -1, side: side)
+        let size = radius * 0.052 * CreatureMotion.ease(fallen / 0.3)
+        let y = top.y - radius * 0.72 * (1 - fallen * fallen) - size
+        var drop = Path()
+        drop.move(to: CGPoint(x: top.x, y: y - size * 2.5))
+        drop.addQuadCurve(to: CGPoint(x: top.x + size, y: y), control: CGPoint(x: top.x + size * 0.45, y: y - size))
+        drop.addArc(center: CGPoint(x: top.x, y: y), radius: size, startAngle: .zero, endAngle: .degrees(180), clockwise: false)
+        drop.addQuadCurve(to: CGPoint(x: top.x, y: y - size * 2.5), control: CGPoint(x: top.x - size * 0.45, y: y - size))
+        let colour = onLight ? tone * 0.75 : tone + (RGB(repeating: 255) - tone) * 0.35
+        context.fill(drop, with: .color(CreatureFaceRenderer.color(colour, 0.85)))
+    }
+
+    /// Hearts go up from who is petted.
+    private func drawHearts(_ way: Double, in context: GraphicsContext, at place: (center: CGPoint, radius: CGFloat), onLight: Bool) {
+        var layer = context
+        let radius = Double(place.radius)
+        let lasts = CreatureCompanionMetrics.hearts
+        for k in 0..<3 {
+            let own = (way * lasts - 0.12 * Double(k)) / 1.2
+            guard own > 0, own < 1 else { continue }
+            let n = Double(k)
+            let sway: Double = 0.10 * sin(own * 7 + n)
+            let aside: Double = -0.12 + 0.36 * n + 0.33 * own + sway
+            let x = Double(place.center.x) + radius * aside
+            let y = Double(place.center.y) - radius * (0.95 + 1.3 * own)
+            let size: Double = radius * (0.0125 - 0.0018 * n) * CreatureMotion.ease(own / 0.2)
+            layer.opacity = 1 - CreatureMotion.ease((own - 0.6) / 0.4)
+            let heart = Self.heart(at: CGPoint(x: x, y: y), scale: size)
+            layer.fill(heart, with: .color(CreatureFaceRenderer.color(onLight ? CreatureInk.heart : CreaturePalette.heart, 1)))
         }
     }
 

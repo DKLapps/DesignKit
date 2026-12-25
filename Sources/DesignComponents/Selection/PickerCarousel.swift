@@ -41,6 +41,7 @@ public struct PickerCarousel<Item: Identifiable, Picture: View>: View {
     let chosen: Item.ID?
     let title: (Item) -> String
     let condition: (Item) -> String?
+    let about: (Item) -> String?
     let lockedLabel: String
     let pictureSize: CGFloat
     let picture: (Item) -> Picture
@@ -49,6 +50,7 @@ public struct PickerCarousel<Item: Identifiable, Picture: View>: View {
     ///   - focused: The card in the middle; scrolling and a tap on a card change it.
     ///   - chosen: The option in use: an accent outline and an accent name.
     ///   - condition: What opens a closed option ("7 days in a row"); nil for an open one.
+    ///   - about: A few words about an open option, under its name (vNext); nil for none.
     ///   - lockedLabel: VoiceOver's word for a closed option ("Locked").
     ///   - pictureSize: The side of each card's picture.
     ///   - picture: An option's picture, filling `pictureSize`; closed ones are dimmed.
@@ -58,6 +60,7 @@ public struct PickerCarousel<Item: Identifiable, Picture: View>: View {
         chosen: Item.ID?,
         title: @escaping (Item) -> String,
         condition: @escaping (Item) -> String?,
+        about: @escaping (Item) -> String? = { _ in nil },
         lockedLabel: String = String(localized: "common.locked", defaultValue: "Locked"),
         pictureSize: CGFloat = PickerCarouselMetrics.pictureSize,
         @ViewBuilder picture: @escaping (Item) -> Picture
@@ -67,6 +70,7 @@ public struct PickerCarousel<Item: Identifiable, Picture: View>: View {
         self.chosen = chosen
         self.title = title
         self.condition = condition
+        self.about = about
         self.lockedLabel = lockedLabel
         self.pictureSize = pictureSize
         self.picture = picture
@@ -99,6 +103,12 @@ public struct PickerCarousel<Item: Identifiable, Picture: View>: View {
                     Label { Text(verbatim: opensWith) } icon: { Icon("lock.fill", size: AppIconSize.md) }
                         .font(AppTypography.bodyEmphasis)
                         .foregroundStyle(AppColors.Text.action)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let words = focusedItem.flatMap(about) {
+                    Text(verbatim: words)
+                        .font(AppTypography.body)
+                        .foregroundStyle(AppColors.Text.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }

@@ -50,7 +50,8 @@ public enum CreatureAccessory: String, CaseIterable, Hashable, Sendable {
     case bowTie
     /// A cape on a ribbon with a clasp (9.22.0): a hero.
     case cape
-    /// A piggy bank that stands beside it (9.22.0): saving.
+    /// A piggy bank that stands beside it (9.22.0): saving. In a body of glass it is alive (vNext): it
+    /// looks about, takes up the creature's mood, is glad to be petted and catches a coin.
     case piggyBank
 
     /// Where a thing goes (9.22.0): one in each at once, in the order they are drawn.
@@ -67,15 +68,11 @@ public enum CreatureAccessory: String, CaseIterable, Hashable, Sendable {
         case head
     }
 
-    public var place: Place {
-        switch self {
-        case .partyHat, .crown, .beanie, .taqiya, .headphones, .topHat, .scholarCap: .head
-        case .glasses, .sunglasses, .sleepMask, .starGlasses: .face
-        case .scarf, .bowTie: .neck
-        case .cape: .back
-        case .piggyBank: .beside
-        }
-    }
+    public var place: Place { traits.place }
+
+    /// What it brings with it (vNext): a movement the creature does by itself while it wears it, and on
+    /// `.creatureGesture(.habit(_:), trigger:)`; `nil`: none.
+    public var habit: CreatureHabit? { traits.habit }
 
     /// A hat sits on the head; the rest does not.
     public var isOnHead: Bool { place == .head }
@@ -87,6 +84,103 @@ public enum CreatureAccessory: String, CaseIterable, Hashable, Sendable {
     /// are drawn.
     public static func outfit(_ things: [CreatureAccessory]) -> [CreatureAccessory] {
         Place.allCases.compactMap { place in things.last { $0.place == place } }
+    }
+}
+
+extension CreatureAccessory {
+    /// All a thing is besides its two drawings: a new thing is a case, a line here, its shape in
+    /// Shaders/CreatureWear.h (`number`) and its outline in `CreatureAccessoryDrawing`.
+    struct Traits {
+        var place: Place
+        /// Its number in Shaders/CreatureWear.h.
+        var number: Int
+        /// What it sits on.
+        var seat: Seat
+        /// What it brings the creature to do.
+        var habit: CreatureHabit?
+        /// How much it swings when the body moves: aside, and up.
+        var looseness: SIMD2<Float> = [0, 0]
+        /// What it does to the flame's tongue: presses it down, and keeps it to the middle.
+        var flamePress: SIMD2<Float> = [0, 0]
+        /// What it costs the GPU: 1, or 2.
+        var weight = 1
+        /// Nothing of the eyes is seen through it.
+        var coversEyes = false
+        /// How high its top stands over the head it is on, in that head's radius: the words go over it.
+        var top: Float = 1
+        /// It lives (CreatureCompanion.swift).
+        var isAlive = false
+    }
+
+    /// Where it sits, and the ball round all of it, in what it sits on: the middle's height and the
+    /// radius, so a pixel beside it costs nothing.
+    enum Seat {
+        /// On the head: which of the body's balls (`CreatureGlassKind.Fit`), and the ball round it.
+        case cone(middle: Float, reach: Float)
+        case crown(middle: Float, reach: Float)
+        case skullcap(middle: Float, reach: Float)
+        case hat(middle: Float, reach: Float)
+        case cap(middle: Float, reach: Float)
+        /// Over the head and at its sides.
+        case ears
+        /// Round the eyes: how far past the face's ball it reaches.
+        case eyes(past: Float)
+        /// Under the mouth: how far under the neck its middle is, and how far it reaches past it.
+        case neck(under: Float, past: Float)
+        case back
+        /// On the floor beside it.
+        case floor
+    }
+
+    var traits: Traits {
+        let presses: SIMD2<Float> = [1, 1]
+        switch self {
+        case .partyHat:
+            return Traits(place: .head, number: 0, seat: .cone(middle: 1.12, reach: 0.82), habit: .bounce,
+                          looseness: [1.2, 1], flamePress: presses, top: 1.60)
+        case .crown:
+            return Traits(place: .head, number: 1, seat: .crown(middle: 1.12, reach: 0.82), habit: .pose,
+                          looseness: [0.9, 1], flamePress: [0, 0.8], top: 1.36)
+        case .beanie:
+            return Traits(place: .head, number: 2, seat: .cap(middle: 0.92, reach: 1.16), habit: .shiver,
+                          looseness: [0.35, 0.3], flamePress: presses, top: 1.52)
+        case .taqiya:
+            return Traits(place: .head, number: 3, seat: .skullcap(middle: 1.12, reach: 0.82), habit: .bow,
+                          looseness: [0.7, 0.8], flamePress: presses, top: 1.24)
+        case .headphones:
+            return Traits(place: .head, number: 4, seat: .ears, habit: .groove,
+                          looseness: [0.3, 0.35], flamePress: [0.75, 0.8])
+        case .glasses:
+            return Traits(place: .face, number: 5, seat: .eyes(past: 0.16), habit: .peer, looseness: [0, 0.35])
+        case .sunglasses:
+            return Traits(place: .face, number: 6, seat: .eyes(past: 0.16), habit: .pose, looseness: [0, 0.35],
+                          coversEyes: true)
+        case .sleepMask:
+            return Traits(place: .face, number: 7, seat: .eyes(past: 0.16), coversEyes: true)
+        case .topHat:
+            return Traits(place: .head, number: 8, seat: .hat(middle: 1.16, reach: 0.92), habit: .doff,
+                          looseness: [1, 1], flamePress: presses, top: 1.58)
+        case .scholarCap:
+            return Traits(place: .head, number: 9, seat: .skullcap(middle: 0.98, reach: 1.13), habit: .peer,
+                          looseness: [0.7, 0.8], flamePress: presses, top: 1.22)
+        case .starGlasses:
+            // The stars' tips go a little further out than round frames.
+            return Traits(place: .face, number: 10, seat: .eyes(past: 0.20), habit: .pose, looseness: [0, 0.35])
+        case .scarf:
+            return Traits(place: .neck, number: 11, seat: .neck(under: 0.12, past: 0.40), habit: .shiver)
+        case .bowTie:
+            return Traits(place: .neck, number: 12, seat: .neck(under: 0, past: 0.26), habit: .bow, looseness: [0.6, 0])
+        case .cape:
+            return Traits(place: .back, number: 13, seat: .back, habit: .pose, looseness: [0.8, 0.2], weight: 2)
+        case .piggyBank:
+            return Traits(place: .beside, number: 14, seat: .floor, habit: .glance, isAlive: true)
+        }
+    }
+
+    /// Lifted by `CreatureHabit.doff`: a hat, not headphones.
+    var isHat: Bool {
+        if case .ears = traits.seat { return false }
+        return place == .head
     }
 }
 

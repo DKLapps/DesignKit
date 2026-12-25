@@ -90,6 +90,8 @@ public struct CreatureSpeech: Equatable {
     public let duration: Duration
     let id: AnyHashable
     let action: (() -> Void)?
+    /// A thought of the creature's own (`.creatureAmbience(_:)`), not for VoiceOver.
+    var isMusing = false
 
     /// - Parameters:
     ///   - id: Tells two lines with the same text apart, so the same words can be said again.
@@ -142,6 +144,18 @@ public struct CreatureSpeech: Equatable {
         self.action = action
     }
 
+    /// What it thinks of by itself (`CreatureAmbience`).
+    init(musing: CreatureAmbience.Musing, id: AnyHashable) {
+        switch musing {
+        case .picture(let symbol):
+            self.init(symbol: symbol, label: "", emotion: .thought,
+                      duration: .seconds(CreatureAmbienceMetrics.daydreamLength), id: id)
+        case .words(let text):
+            self.init(text, emotion: .thought, id: id)
+        }
+        isMusing = true
+    }
+
     public static func == (a: CreatureSpeech, b: CreatureSpeech) -> Bool {
         a.id == b.id && a.text == b.text && a.symbol == b.symbol && a.emotion == b.emotion
             && a.placement == b.placement && a.maxWidth == b.maxWidth && a.duration == b.duration
@@ -180,6 +194,8 @@ public enum CreatureSpeechMetrics {
     /// The gap between the words and the sphere's outline (`rim` × its radius).
     static let gap: CGFloat = 8
     static let rim: Double = 1.2
+    /// The gap between the words and the top of a hat.
+    static let overHat: CGFloat = 4
     /// The mouth under the sphere's centre, in its radius: where the letters come from.
     static let mouth: Double = 0.3
     /// Where a thought comes from (4.11.0): the edge of the head (`head` × its radius from the
@@ -317,7 +333,7 @@ struct CreatureSpeechWords: View {
         .accessibilityLabel(speech.text)
         .accessibilityAddTraits(speech.action == nil ? [] : .isButton)
         // A picture with no label (a daydream) is decoration, like the creature.
-        .accessibilityHidden(speech.text.isEmpty)
+        .accessibilityHidden(speech.text.isEmpty || speech.isMusing)
     }
 
     private func words(elapsed: Double?, schedule: [Double]) -> some View {

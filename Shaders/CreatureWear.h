@@ -23,6 +23,13 @@ struct WearUniforms {
     float4 neck;        // under the mouth: the height, half of the width, half of the depth; w: how
                         // far what hangs from it stands out
     float4 stand;       // what stands beside: x, z in the world, its size; w: which way it looks
+    // How a companion lives (CreatureCompanion.swift); all 0: it stands still.
+    float4 pet;         // squash, how high it hops, its roll; w: a coin's turn
+    float4 petHead;     // the head's turn, its nod, its tilt; w: the ears, -1 hanging to 1 pricked up
+    float4 petFace;     // how far the eyes are shut, 0 to 1; how glad they are, 0 to 1; the mouth
+                        // open, 0 to 1; w: the snout's sniff
+    float4 petParts;    // the tail's wag; the trot's phase and its height; w: how far the coin is over
+                        // its place in the slot
 };
 
 #define WEAR_PARTY_HAT 0
@@ -568,41 +575,65 @@ struct GlassWear {
     // MARK: Beside, on the floor
 
     float3 toPiggy(float3 p) {
-        p -= float3(w.stand.x, w.sway.z * 0.6, w.stand.y);
+        p -= float3(w.stand.x, w.sway.z * 0.6 + w.pet.y * w.stand.z, w.stand.y);
         p.xz = turned(p.xz, w.stand.w);
-        return p / w.stand.z;
+        p /= w.stand.z;
+        p.xy = turned(p.xy, w.pet.z);
+        float sy = 1.0 + w.pet.x;
+        return p * float3(sqrt(sy), 1.0 / sy, sqrt(sy));
     }
 
-    // A piggy bank: a fat body, a snout, ears, four feet, a coin in its slot. In its own radius.
+    // The head turns, nods and tilts round the neck.
+    float3 toPiggyHead(float3 p) {
+        float3 c = float3(0.0, 0.98, 0.10);
+        p -= c;
+        p.xz = turned(p.xz, w.petHead.x);
+        p.yz = turned(p.yz, w.petHead.y);
+        p.xy = turned(p.xy, w.petHead.z);
+        return p + c;
+    }
+
+    // One of its eyes, in the eye's own radius: x out, y up.
+    float3 toPiggyEye(float3 h) { return (float3(abs(h.x), h.y, h.z) - float3(0.285, 1.235, 0.935)) / 0.098; }
+
+    // A piggy bank that lives: a fat body, a head with a snout and ears, four feet that trot, a coin
+    // in its slot. In its own radius.
     WearPoint piggy(float3 q) {
         WearPoint k = {1000.0, 0};
         float3 p = toPiggy(q);
-        float3 m = float3(abs(p.x), p.y, p.z);
+        float3 h = toPiggyHead(p);
+        float3 m = float3(abs(h.x), h.y, h.z);
         float d = oval(p - float3(0.0, 0.98, -0.10), float3(0.86, 0.80, 0.98));
-        d = join(d, oval(p - float3(0.0, 1.05, 0.42), float3(0.66, 0.62, 0.60)), 0.18);
+        d = join(d, oval(h - float3(0.0, 1.05, 0.42), float3(0.66, 0.62, 0.60)), 0.18);
         // The snout.
-        float3 s = p - float3(0.0, 0.96, 1.06);
-        float sn = length(max(float2(length(s.xy * float2(0.86, 1.0)) - 0.19, abs(s.z) - 0.10), float2(0.0, 0.0))) - 0.06;
+        float3 s = h - float3(0.0, 0.96 + 0.03 * w.petFace.w, 1.06);
+        float sn = length(max(float2(length(s.xy * float2(0.86 + 0.06 * w.petFace.w, 1.0)) - 0.19, abs(s.z) - 0.10), float2(0.0, 0.0))) - 0.06;
         d = join(d, sn, 0.07);
-        float feet = capsule(float3(m.x, p.y, abs(p.z + 0.06)), float3(0.42, 0.14, 0.46), float3(0.40, 0.50, 0.42), 0.17);
+        // The feet: across from each other they step together.
+        float beat = sin(w.petParts.y) * (p.x * (p.z + 0.06) > 0.0 ? 1.0 : -1.0);
+        float up = max(beat, 0.0) * w.petParts.z;
+        float feet = capsule(float3(abs(p.x), p.y, abs(p.z + 0.06)), float3(0.42, 0.14 + up, 0.46), float3(0.40, 0.50, 0.42), 0.17);
         d = join(d, feet, 0.08);
-        // The ears: leaves that lean forward.
-        float3 e = m - float3(0.43, 1.62, 0.34);
-        e.xy = turned(e.xy, 0.45);
-        e.yz = turned(e.yz, 0.35);
+        // The ears: leaves that lean forward, hang when it is sad and stand when it listens.
+        float ears = w.petHead.w;
+        float3 e = m - float3(0.43 + 0.05 * max(-ears, 0.0), 1.62 - 0.10 * max(-ears, 0.0) + 0.03 * max(ears, 0.0), 0.34);
+        e.xy = turned(e.xy, 0.45 + 0.85 * max(-ears, 0.0) - 0.20 * max(ears, 0.0));
+        e.yz = turned(e.yz, 0.35 - 0.20 * ears);
         float ear = oval(e, float3(0.19, 0.27, 0.075));
         d = join(d, ear, 0.05);
         k = nearer(k, d * 0.85, 0);
         // A curl of a tail.
-        float3 t = p - float3(0.0, 1.10, -1.10);
-        k = nearer(k, length(float2(length(t.xy) - 0.10, t.z)) - 0.045, 0);
-        k = nearer(k, length(m - float3(0.275, 1.23, 0.955)) - 0.078, 1);
-        k = nearer(k, oval(m - float3(0.075, 0.97, 1.215), float3(0.036, 0.062, 0.030)), 2);
-        // The coin, half in.
-        float3 c = p - float3(0.0, 1.93, -0.12);
+        float3 t = p - float3(0.10 * w.petParts.x, 1.14, -1.10);
+        k = nearer(k, length(float2(length(t.xy) - 0.12, t.z)) - 0.050, 0);
+        // The eyes: shut, they sink in and the skin is over them.
+        k = nearer(k, (length(toPiggyEye(h)) - 1.0 + 0.10 * w.petFace.x) * 0.098, 1);
+        k = nearer(k, oval(float3(m.x, s.y, m.z) - float3(0.075, 0.01, 1.215), float3(0.036, 0.062, 0.030)), 2);
+        // The coin, half in; the slot takes it down.
+        float3 c = p - float3(0.0, 1.93 + w.petParts.w, -0.12);
+        c.xz = turned(c.xz, w.pet.w);
         float coin = length(max(float2(length(c.yz) - 0.30, abs(c.x) - 0.022), float2(0.0, 0.0))) - 0.020;
         k = nearer(k, coin, 3);
-        k.d *= w.stand.z;
+        k.d *= w.stand.z * min(1.0, 1.0 + w.pet.x);
         return k;
     }
 
@@ -840,19 +871,52 @@ struct GlassWear {
             }
         } else if (what == WEAR_PIGGY) {
             float3 p = toPiggy(q);
-            k.colour = float3(1.0, 0.56, 0.68);
+            float3 h = toPiggyHead(p);
+            float3 skin = float3(1.0, 0.56, 0.68);
+            float glad = w.petFace.y;
+            k.colour = skin;
             k.gloss = 0.85;
             if (part == 0) {
-                // Rosy cheeks, a lighter snout.
-                float3 c = float3(abs(p.x) - 0.47, p.y - 1.02, p.z - 0.86);
-                k.colour = mix(k.colour, float3(1.0, 0.36, 0.52), 0.65 * exp(-dot(c, c) * 34.0));
-                k.colour = mix(k.colour, float3(1.0, 0.68, 0.76), body.ease(1.10, 1.17, p.z));
+                // Rosy cheeks, more so when glad, a lighter snout, the inside of the ears.
+                float3 c = float3(abs(h.x) - 0.47, h.y - 1.02, h.z - 0.86);
+                k.colour = mix(k.colour, float3(1.0, 0.36, 0.52), (0.65 + 0.25 * glad) * exp(-dot(c, c) * (34.0 - 10.0 * glad)));
+                k.colour = mix(k.colour, float3(1.0, 0.68, 0.76), body.ease(1.10, 1.17, h.z));
                 // The slot round the coin.
                 float2 s = float2(p.x, max(abs(p.z + 0.12) - 0.30, 0.0));
                 k.colour *= 1.0 - 0.75 * body.ease(0.075, 0.055, length(s)) * step(1.5, p.y);
+                // The mouth under the snout: a smile, or open.
+                if (h.z > 0.70 && h.y < 0.78) {
+                    float2 o = float2(h.x, h.y - 0.655);
+                    float open = w.petFace.z;
+                    float smile = abs(length(o - float2(0.0, 0.17)) - 0.17) - 0.013;
+                    smile = max(smile, o.y - 0.045 - 0.02 * glad);
+                    float gape = (length(o / float2(0.095, 0.02 + 0.085 * open)) - 1.0) * 0.05;
+                    float line = body.ease(0.010, -0.004, smile) * (1.0 - open);
+                    float hole = body.ease(0.010, -0.006, gape) * body.ease(0.05, 0.25, open);
+                    k.colour = mix(k.colour, float3(0.66, 0.20, 0.36), max(line * 0.85, hole));
+                    k.gloss *= 1.0 - max(line, hole);
+                }
             } else if (part == 1) {
+                float3 e = toPiggyEye(h);
+                float outward = e.x;
+                e.x *= h.x < 0.0 ? -1.0 : 1.0;
                 k.colour = float3(0.10, 0.07, 0.16);
-                k.gloss = 1.0;
+                k.gloss = 0.35;
+                // Two glints: it is awake.
+                float glint = body.ease(0.34, 0.24, length(e.xy - float2(-0.32, 0.38)))
+                    + 0.7 * body.ease(0.20, 0.12, length(e.xy - float2(0.34, -0.32)));
+                k.colour = mix(k.colour, float3(1.0, 1.0, 1.0), min(glint, 1.0));
+                // The lid comes down over it, its outer end lower when the ears hang (sad, not cross);
+                // shut, a line is left: an arch when glad.
+                float shut = w.petFace.x;
+                float droop = clamp(-w.petHead.w, 0.0, 1.0) * (1.0 - shut);
+                float lid = body.ease(-0.10, 0.10, e.y + 0.9 * droop * outward - 1.15 + 2.3 * shut);
+                k.colour = mix(k.colour, skin * 0.97, lid);
+                k.gloss = mix(k.gloss, 0.25, lid);
+                float way = glad > 0.5 ? 1.0 : -1.0;
+                float2 a = float2(e.x, e.y * way + 0.62);
+                float lash = max(abs(length(a) - 0.86) - 0.20, 0.30 - a.y);
+                k.colour = mix(k.colour, float3(0.13, 0.05, 0.13), body.ease(0.05, -0.05, lash) * body.ease(0.80, 0.96, shut));
             } else if (part == 2) {
                 k.colour = float3(0.80, 0.28, 0.42);
                 k.gloss = 0.1;
@@ -996,7 +1060,7 @@ struct GlassWear {
                 float3 g = ro + rd * (-ro.y / rd.y);
                 float2 o = (g.xz - w.stand.xy) / (w.stand.z * 1.05);
                 float r2 = dot(o, o);
-                float sh = 0.34 * exp(-r2 * 1.5) * body.ease(1.9, 1.0, length(o)) * w.what.y;
+                float sh = 0.34 * exp(-r2 * 1.5) * body.ease(1.9, 1.0, length(o)) * w.what.y / (1.0 + 1.4 * max(w.pet.y, 0.0));
                 col = float4(u.tone0.xyz * (0.20 * (1.0 - dark) * sh), sh);
             }
         }
