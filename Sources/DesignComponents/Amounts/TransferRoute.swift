@@ -4,7 +4,8 @@
 //
 //  Where money goes (9.19.0): two accounts side by side, each with its icon, name and balance,
 //  and between them a round button that swaps them (turning half a turn) or a plain arrow when
-//  they cannot swap. Above a transfer's amount. And QuickAmountChips: a row of ready amounts
+//  they cannot swap. An end that can be changed is a button with a chevron (vNext). Above a
+//  transfer's amount. And QuickAmountChips: a row of ready amounts
 //  and "All" under an amount being typed. The accounts and what a swap does stay in the app.
 //
 
@@ -47,36 +48,63 @@ public struct TransferRoute: View {
     let from: Endpoint
     let to: Endpoint
     let onSwap: (() -> Void)?
+    let onSelectFrom: (() -> Void)?
+    let onSelectTo: (() -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
     @State private var turns: Double = 0
 
-    /// - Parameter onSwap: Swaps the two ends; `nil` shows an arrow instead of the button.
-    public init(from: Endpoint, to: Endpoint, onSwap: (() -> Void)? = nil) {
+    /// - Parameters:
+    ///   - onSwap: Swaps the two ends; `nil` shows an arrow instead of the button.
+    ///   - onSelectFrom: A tap on the first end, to pick another account (vNext): the end
+    ///     becomes a button with a chevron by its name.
+    ///   - onSelectTo: The same for the second end.
+    public init(from: Endpoint, to: Endpoint, onSwap: (() -> Void)? = nil,
+                onSelectFrom: (() -> Void)? = nil, onSelectTo: (() -> Void)? = nil) {
         self.from = from
         self.to = to
         self.onSwap = onSwap
+        self.onSelectFrom = onSelectFrom
+        self.onSelectTo = onSelectTo
     }
 
     public var body: some View {
         HStack(alignment: .center, spacing: AppSpacing.sm) {
-            endpoint(from)
+            end(from, onSelect: onSelectFrom)
             middle
-            endpoint(to)
+            end(to, onSelect: onSelectTo)
         }
         .padding(AppSpacing.lg)
         .cardStyle()
     }
 
-    private func endpoint(_ endpoint: Endpoint) -> some View {
+    @ViewBuilder private func end(_ endpoint: Endpoint, onSelect: (() -> Void)?) -> some View {
+        if let onSelect {
+            Button(action: onSelect) {
+                self.endpoint(endpoint, showsChevron: true)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.bounce)
+        } else {
+            self.endpoint(endpoint, showsChevron: false)
+        }
+    }
+
+    private func endpoint(_ endpoint: Endpoint, showsChevron: Bool) -> some View {
         VStack(spacing: AppSpacing.xxs) {
             icon(endpoint)
                 .padding(.bottom, AppSpacing.xs)
-            Text(endpoint.title)
-                .font(AppTypography.bodySmall.weight(.semibold))
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
+            HStack(spacing: AppSpacing.xxs) {
+                Text(endpoint.title)
+                    .font(AppTypography.bodySmall.weight(.semibold))
+                    .foregroundStyle(AppColors.Text.primary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                if showsChevron {
+                    Icon("chevron.down", size: AppIconSize.xs, tint: .monochrome(AppColors.Text.secondary))
+                }
+            }
             if let amount = endpoint.amount, let currency = endpoint.currency {
                 FormattedAmountText(amount: amount, currency: currency, fontSize: AppTypography.caption,
                                     fontWeight: .regular, color: AppColors.Text.secondary)
