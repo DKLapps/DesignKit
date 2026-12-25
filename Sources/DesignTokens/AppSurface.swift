@@ -3,8 +3,8 @@
 //  DesignKit
 //
 //  8.12.0: how the design system draws its surfaces, Liquid Glass or a grey fill. An app on the
-//  white page that wants less glass (Platina) sets `DesignKitTheme.surface = .fill` once; Tenra and
-//  Dalada keep the glass, the default.
+//  white page that wants less glass sets `DesignKitTheme.surface = .fill` once, as Tenra, Dalada and
+//  Platina do; glass is the default.
 //
 
 import SwiftUI
@@ -18,7 +18,7 @@ import SwiftUI
 /// over content (`MessageComposer`, `GlassActionMenu`, the system's bars) and glass drawn as an
 /// effect on a coloured hero (`.glassBar`, `OrbChart`) stay Liquid Glass under both.
 public enum SurfaceStyle: Hashable, Sendable {
-    /// Liquid Glass (the default): Tenra's look.
+    /// Liquid Glass (the default).
     case glass
     /// A light translucent grey (`FillLayer`: `#F4F4F5` on the white page, `#18181A` on black, a
     /// step further from what it lies on in a sheet or in another card), with no glass. The

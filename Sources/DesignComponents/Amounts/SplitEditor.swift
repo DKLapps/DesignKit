@@ -166,8 +166,6 @@ public struct SplitEditor: View {
             : AnyLayout(HStackLayout(spacing: AppSpacing.md))
         return HStack(spacing: AppSpacing.md) {
             Avatar(name: person.name, size: AppIconSize.xxl)
-                // The circle keeps its size, so its letters do too.
-                .dynamicTypeSize(...DynamicTypeSize.large)
                 .opacity(person.isIncluded ? 1 : SplitEditorMetrics.excludedOpacity)
             layout {
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {

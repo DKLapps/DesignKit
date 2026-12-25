@@ -1,10 +1,12 @@
 ---
-status: ready
+status: done
 type: bug
 priority: 3
 size: s
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-25
+branch: claude/designkit-small-bugs-upo019
+pr: 206
 ---
 # A currency's sign in a small creature is hard to read
 

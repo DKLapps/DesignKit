@@ -70,7 +70,7 @@ struct RootView: View {
                         Picker("App", selection: Binding(get: { settings.theme }, set: { settings.select($0) })) {
                             ForEach(GalleryTheme.allCases) { Text($0.rawValue).tag($0) }
                         }
-                        Button("Custom accent…", systemImage: "paintpalette") { showsCustom = true }
+                        Button("Custom accent and surfaces…", systemImage: "paintpalette") { showsCustom = true }
                         if settings.changesCanvas {
                             Button("Reset the canvas", systemImage: "arrow.uturn.backward") { settings.resetCanvas() }
                         }
@@ -227,7 +227,7 @@ struct RootView: View {
                     Text("Frosted").tag(SurfaceStyle.frosted)
                 }
             }
-            .navigationTitle("Custom accent")
+            .navigationTitle("Custom preset")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

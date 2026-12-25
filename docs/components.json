@@ -2135,7 +2135,9 @@
     "section": "Cards: Money",
     "summary": "The payments ahead by day: a strip of the next seven days with a dot on each day that has a payment, then the days down a dashed line with their payments.",
     "since": "9.19.0",
-    "apps": [],
+    "apps": [
+      "Tenra"
+    ],
     "styles": [],
     "notes": [
       "Today and Tomorrow are named; other days show their date. A day of several payments in one currency shows their sum.",
@@ -2737,7 +2739,9 @@
     "section": "Charts",
     "summary": "A budget's pace: what is left to spend, a line of what was left each day falling from the limit, and a dashed even pace from the limit to zero. Above the dashed line the period is on track.",
     "since": "9.17.0",
-    "apps": [],
+    "apps": [
+      "Tenra"
+    ],
     "styles": [],
     "notes": [
       "spent: is the running total at the end of each day so far, today last; days: is the period's length.",
@@ -4389,7 +4393,9 @@
     "section": "Media & Identity",
     "summary": "A spoken conversation with the assistant over the whole screen: the creature listens with its whole body, the edges glow in its mood's colours, the words appear under it.",
     "since": "9.7.0",
-    "apps": [],
+    "apps": [
+      "Tenra"
+    ],
     "styles": [],
     "notes": [
       "Listening: the creature swells and ripples with the person's voice, the glow widens with it. Thinking: it thinks, the glow breathes. Speaking: it talks, the glow follows its voice.",
@@ -6402,7 +6408,9 @@
     "section": "Effects",
     "summary": "A whole page in a picture's colour, as an album's page in Apple Music: the page takes the picture's own colour, muted, buttons and progress its most vivid one, and the text is white or black by contrast. A picture hero flows straight into it.",
     "since": "9.23.0",
-    "apps": [],
+    "apps": [
+      "Platina"
+    ],
     "styles": [],
     "notes": [
       "PagePalette.load(key:url:colorScheme:) reads the photo RemotePhoto shows, through the app's loader and cache; .cached(key:colorScheme:) answers at once when the photo is held; .make(from:colorScheme:) takes any CGImage. Nil without a picture: the page stays the app's own.",

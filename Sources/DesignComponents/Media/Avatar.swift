@@ -20,6 +20,8 @@ import DesignSupport
 /// ```
 ///
 /// Initials are the first letters of the first two words, upper-cased; an empty name shows "?".
+/// The circle keeps its size at every text size, and so do its letters (9.26.1); two wide ones in a
+/// small circle are drawn smaller, never "…".
 /// The avatar is decorative for VoiceOver: the row next to it carries the name. A status
 /// (8.27.0) is a dot on its lower trailing edge, and VoiceOver reads it ("Online").
 public struct Avatar: View {
@@ -56,6 +58,7 @@ public struct Avatar: View {
                         Text(verbatim: Self.initials(from: name))
                             .font(size > 48 ? AppTypography.h3 : AppTypography.bodyEmphasis)
                             .foregroundStyle(tint)
+                            .fittedInAvatar(size)
                     }
             }
         }
@@ -71,6 +74,24 @@ public struct Avatar: View {
         let letters = words.compactMap(\.first).map(String.init).joined().uppercased()
         return letters.isEmpty ? "?" : letters
     }
+}
+
+extension View {
+    /// The letters of an avatar `size` points wide, or a group's "+N" (9.26.1): the circle does not
+    /// grow with the text size, so they do not either, and what is wider than the circle is drawn
+    /// smaller.
+    func fittedInAvatar(_ size: CGFloat) -> some View {
+        lineLimit(1)
+            .minimumScaleFactor(AvatarMetrics.smallestLetters)
+            .frame(width: size * AvatarMetrics.lettersWidth)
+            .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+}
+
+enum AvatarMetrics {
+    /// The letters' room, a share of the circle: its width at the height of a capital's corners.
+    static let lettersWidth: CGFloat = 0.84
+    static let smallestLetters: CGFloat = 0.3
 }
 
 // MARK: - Skeleton

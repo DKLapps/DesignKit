@@ -1230,6 +1230,7 @@ private struct UpcomingPaymentsPage: View {
             name: "UpcomingPayments",
             summary: "The payments ahead by day: a strip of the next seven days with a dot on each day that has a payment, then the days down a dashed line with their payments.",
             since: "9.19.0",
+            apps: [.tenra],
             notes: [
                 "Today and Tomorrow are named; other days show their date. A day of several payments in one currency shows their sum.",
                 "A paid payment is ticked and greyed (isPaid:).",
