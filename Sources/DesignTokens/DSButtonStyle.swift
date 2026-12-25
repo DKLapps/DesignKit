@@ -15,7 +15,8 @@ public enum DSButtonAppearance: Hashable, Sendable {
     case primary
     /// A secondary action next to the main one: clear Liquid Glass (`.glass`).
     case secondary
-    /// A text button with no container (`.borderless`): an action inside content.
+    /// A text button with no container (`.borderless`): an action inside content. It takes the
+    /// same room as the other two, so buttons in a row or a column line up (vNext).
     case flat
 }
 
@@ -117,9 +118,39 @@ private struct DSButtonStyleModifier: ViewModifier {
                 .controlSize(size.controlSize)
         case .flat:
             content
-                .buttonStyle(.borderless)
+                .buttonStyle(FlatButtonStyle(size: size))
                 .tint(tint)
                 .controlSize(size.controlSize)
+        }
+    }
+}
+
+/// `.borderless` with the room a glass button keeps round its label (vNext): the system's
+/// borderless style has none, so a flat button was smaller than the ones beside it.
+private struct FlatButtonStyle: PrimitiveButtonStyle {
+    let size: DSButtonSize
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role) {
+            configuration.trigger()
+        } label: {
+            configuration.label
+                .padding(size.labelInsets)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+    }
+}
+
+extension DSButtonSize {
+    /// What `.glass` and `.glassProminent` keep round their label at this control size, the same
+    /// at every text size. SwiftUI does not tell it: `ButtonsSnapshotTests` compares the three
+    /// appearances and fails when the system's numbers move.
+    var labelInsets: EdgeInsets {
+        switch self {
+        case .large: return EdgeInsets(top: 15, leading: 20, bottom: 15, trailing: 20)
+        case .medium: return EdgeInsets(top: 7, leading: 12, bottom: 7, trailing: 12)
+        case .small: return EdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10)
         }
     }
 }
