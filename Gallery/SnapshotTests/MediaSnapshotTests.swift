@@ -33,6 +33,36 @@ private enum SampleAppIcon {
     }()
 }
 
+/// Stand-in art for a card led by a picture: a dark scene, a white one, wide and square, and a cup.
+@MainActor
+private enum SampleArt {
+    static let night = draw(CGSize(width: 480, height: 270), [.black, .indigo, .purple], light: .orange, land: .black)
+    static let square = draw(CGSize(width: 300, height: 300), [.black, .indigo, .purple], light: .orange, land: .black)
+    static let snow = draw(CGSize(width: 480, height: 270), [Color(white: 0.9), .white, .white], light: .yellow, land: Color(white: 0.84))
+    static let snowSquare = draw(CGSize(width: 300, height: 300), [Color(white: 0.9), .white, .white], light: .yellow, land: Color(white: 0.84))
+    static let cup: UIImage? = {
+        let renderer = ImageRenderer(content:
+            Image(systemName: "trophy.fill").font(.system(size: 90)).foregroundStyle(.cyan)
+        )
+        renderer.scale = 3
+        return renderer.uiImage
+    }()
+
+    private static func draw(_ size: CGSize, _ sky: [Color], light: Color, land: Color) -> UIImage? {
+        let renderer = ImageRenderer(content:
+            ZStack(alignment: .bottom) {
+                LinearGradient(colors: sky, startPoint: .top, endPoint: .bottom)
+                Circle().fill(light).frame(width: 90, height: 90).offset(x: 60, y: -size.height * 0.35)
+                Ellipse().fill(land).frame(width: size.width * 1.3, height: size.height * 0.6).offset(y: size.height * 0.2)
+            }
+            .frame(width: size.width, height: size.height)
+            .clipped()
+        )
+        renderer.scale = 3
+        return renderer.uiImage
+    }
+}
+
 private struct SamplePhoto: Identifiable {
     let id: Int
     let colors: [Color]
@@ -284,6 +314,49 @@ extension ComponentSnapshots {
                 width: ShareCard.Format.post.width,
                 appearances: [.light]
             )
+        }
+
+        /// A card led by a picture (vNext): wide art, dark and light, a square cover on its blur, and
+        /// no picture at all, with a long name.
+        @Test func shareCardFrameCover() async {
+            let cards: [(name: String, title: String, cover: ShareCard.Cover)] = [
+                ("night", "Neon Rally Zero", await .make(art: SampleArt.night, picture: nil)),
+                ("snow", "The Lord of the Rings: The Return of the King, Extended Edition", await .make(art: SampleArt.snow, picture: nil)),
+                ("square", "Neon Rally Zero", await .make(art: nil, picture: SampleArt.square)),
+                ("snowSquare", "First Snow", await .make(art: nil, picture: SampleArt.snowSquare)),
+                ("none", "Warhammer 40,000: Space Marine 2", await .make(art: nil, picture: nil, standIn: SampleArt.cup)),
+            ]
+            for card in cards {
+                for format in ShareCard.Format.allCases {
+                    await assertComponentSnapshot(
+                        ShareCardFrame(
+                            format: format, brand: "Platina", brandIcon: SampleAppIcon.image,
+                            caption: "1,204 h played", cover: card.cover,
+                            style: ShareCard.Style(
+                                top: ShareCard.Style.standard.top, bottom: ShareCard.Style.standard.bottom,
+                                accent: .cyan, brandTypeface: .inter
+                            )
+                        ) {
+                            Text("Platinum!")
+                                .font(ShareCard.font(format == .story ? 40 : 36, weight: .bold))
+                            Text(card.title)
+                                .font(ShareCard.font(format == .story ? 28 : 24, weight: .semibold))
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.6)
+                                .padding(.top, 6)
+                            HStack(alignment: .top, spacing: 12) {
+                                ShareCardStat(value: "12/12", title: "Gold", alignment: .center, typeface: .inter)
+                                ShareCardStat(value: "34/34", title: "Silver", alignment: .center, typeface: .inter)
+                                ShareCardStat(value: "127/127", title: "Bronze", alignment: .center, typeface: .inter)
+                            }
+                            .padding(.top, 20)
+                        },
+                        named: "\(card.name)-\(format.rawValue)",
+                        width: format.width,
+                        appearances: [.light]
+                    )
+                }
+            }
         }
 
         @Test func downloadRows() async {

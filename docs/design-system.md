@@ -2595,7 +2595,7 @@ text white, its parts rising in one after another (`.cascadeIn`); `StoryNumber(v
 counts up from zero in display type; `StoryRanking` is a top three. `StoryPlayerSkeleton(count:)`
 while the recap is computed. Key: `common.close`.
 
-#### `ShareCardFrame`, `ShareCardStat`, `ShareCard.Format`, `ShareCard.Style`
+#### `ShareCardFrame`, `ShareCardStat`, `ShareCard.Format`, `ShareCard.Style`, `ShareCard.Cover`
 A picture to share (`ShareCard` is a namespace, so an app's own `ShareCardFormat` does not
 clash): `ShareCard.Format.story` (360 × 640) or `.post` (360 × 450), rendered at 3×
 (1080 px). The frame lays the content out from the top, padded 28, in white, with the brand
@@ -2611,6 +2611,18 @@ The brand line (8.16.0) can say which app the picture is from: `brandIcon:` puts
 `ShareCard.Style(…, brandTypeface: .inter)` sets the name in Inter bold instead of rounded heavy
 (`.rounded`, the default). An app icon set cannot be read as an image: the app adds its icon as
 an image set too. Tenra: the year in review's picture, its icon and its name in Inter.
+
+A card led by a picture (vNext): `ShareCardFrame(…, caption:, cover:)`, with the cover from
+`ShareCard.Cover.make(art:picture:standIn:)` in the sheet's `load` (its colours and blur are worked
+out once, off the main thread). Art at least 1.2 times wider than tall runs from edge to edge at the
+top and melts, over its last 84 pt (66 on a post), into `PagePalette`'s page, a little deeper towards the
+foot; narrower art only colours the card, and the square `picture` lies sharp on a blur of it; with
+neither, `standIn` is drawn in a soft light of the style's accent on the style's gradient. The
+content is centred, takes the room it needs, and the picture gets the rest, so it holds no
+`Spacer`. Text is `Color.primary` (black on a light picture's page, white on a dark one's, whatever
+the app's mode), in `ShareCard.font(_:weight:)`; the caption is it at 78 %, at least 4.5:1 on every
+picture. Stories keep 84 pt at the top and 100 pt at the foot clear of what Instagram draws there; the
+art alone goes under the top.
 
 #### `ShareCardSheet`
 `ShareCardSheet(previewTitle:formats:load:message:card:)`: a segmented format picker

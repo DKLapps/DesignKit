@@ -2236,43 +2236,86 @@ private struct ShareCardFramePage: View {
     @State private var hasPhoto = false
     @State private var hasIcon = false
     @State private var typeface: ShareCard.BrandTypeface = .rounded
+    /// 0: a photo or a gradient under the content; 1: led by wide art; 2: by a square cover; 3: no picture.
+    @State private var lead = 0
+    @State private var covers: [Int: ShareCard.Cover] = [:]
 
     var body: some View {
         ComponentPage(
             name: "ShareCardFrame",
-            summary: "A picture to share in Stories or a chat: a photo under a dark gradient (or a gradient alone), the content from the top, the brand and the site at the bottom.",
+            summary: "A picture to share in Stories or a chat: led by a picture in its own colour, or a photo under a dark gradient (or a gradient alone); the content, and the brand at the foot.",
             since: "2.8.0",
             apps: [.tenra, .dalada, .platina],
             notes: [
                 "An image, not a screen: fixed point sizes (360 wide, rendered at 3× to 1080 px), the same colours in light and dark.",
                 "ShareCardSheet renders it, lets the person pick Stories or post, and shares it.",
                 "8.16.0: brandIcon puts the app's icon before its name, in the home screen's rounded square, and ShareCard.Style(brandTypeface: .inter) sets the name in Inter, so a shared picture says which app it is from.",
+                "vNext: cover: leads the card with a picture, from ShareCard.Cover.make: wide art melts into the page of its colour (PagePalette), a square cover lies on its own blur, and a stand-in is drawn when there is neither. Text is black or white by the picture, at least 4.5:1; Stories keep clear of what Instagram draws over them.",
+                "ShareCard.font(_:weight:) sets a card's text in Inter at a fixed size.",
+            ],
+            dos: [
+                "Make the cover in ShareCardSheet's load: its colours and blur are worked out once, off the main thread.",
+            ],
+            donts: [
+                "Put a Spacer in the content of a card with a cover: the picture takes the room the content leaves.",
             ],
             code: frameCode,
             cases: frameCases
         ) {
+            specimen
+            .scaleEffect(0.6)
+            .frame(width: format.width * 0.6, height: format.height * 0.6)
+            .task {
+                covers = [
+                    1: await .make(art: GallerySharePhoto.wide, picture: nil),
+                    2: await .make(art: nil, picture: GallerySharePhoto.square),
+                    3: await .make(art: nil, picture: nil, standIn: GalleryAppIcon.symbol),
+                ]
+            }
+        } controls: {
+            ChoiceControl("Format", selection: $format, options: ShareCard.Format.allCases.map { ($0.title, $0) })
+            ChoiceControl("Led by", selection: $lead, options: [("Nothing", 0), ("Art", 1), ("Cover", 2), ("Stand-in", 3)])
+            if lead == 0 {
+                ToggleControl("Photo", isOn: $hasPhoto)
+            }
+            ToggleControl("App icon", isOn: $hasIcon)
+            ChoiceControl("Name", selection: $typeface, options: [("Rounded", .rounded), ("Inter", .inter)])
+        }
+    }
+
+    private var style: ShareCard.Style {
+        ShareCard.Style(
+            top: ShareCard.Style.standard.top,
+            bottom: ShareCard.Style.standard.bottom,
+            accent: ShareCard.Style.standard.accent,
+            brandTypeface: typeface
+        )
+    }
+
+    @ViewBuilder
+    private var specimen: some View {
+        if let cover = covers[lead] {
+            ShareCardFrame(
+                format: format,
+                brand: "Dalada",
+                brandIcon: hasIcon ? GalleryAppIcon.image : nil,
+                caption: "12 May 2026",
+                cover: cover,
+                style: style
+            ) {
+                GalleryCoverCardContent(format: format)
+            }
+        } else {
             ShareCardFrame(
                 format: format,
                 brand: "Dalada",
                 brandIcon: hasIcon ? GalleryAppIcon.image : nil,
                 site: "dalada.kz",
                 photo: hasPhoto ? GallerySharePhoto.image : nil,
-                style: ShareCard.Style(
-                    top: ShareCard.Style.standard.top,
-                    bottom: ShareCard.Style.standard.bottom,
-                    accent: ShareCard.Style.standard.accent,
-                    brandTypeface: typeface
-                )
+                style: style
             ) {
                 GalleryShareCardContent(format: format)
             }
-            .scaleEffect(0.6)
-            .frame(width: format.width * 0.6, height: format.height * 0.6)
-        } controls: {
-            ChoiceControl("Format", selection: $format, options: ShareCard.Format.allCases.map { ($0.title, $0) })
-            ToggleControl("Photo", isOn: $hasPhoto)
-            ToggleControl("App icon", isOn: $hasIcon)
-            ChoiceControl("Name", selection: $typeface, options: [("Rounded", .rounded), ("Inter", .inter)])
         }
     }
 
@@ -2284,8 +2327,9 @@ private struct ShareCardFramePage: View {
             .labeled("format", formatCode),
             .text("brand", "Dalada"),
             hasIcon ? .labeled("brandIcon", iconCode) : nil,
-            .text("site", "dalada.kz"),
-            hasPhoto ? .labeled("photo", "photo") : nil,
+            lead == 0 ? .text("site", "dalada.kz") : .text("caption", "12 May 2026"),
+            lead > 0 ? .labeled("cover", "cover") : nil,
+            lead == 0 && hasPhoto ? .labeled("photo", "photo") : nil,
             typeface == .inter ? .labeled("style", interStyleCode) : nil,
         ]
         return SwiftCode.call("ShareCardFrame", arguments, trailing: frameContentCode)
@@ -2307,6 +2351,10 @@ private struct ShareCardFramePage: View {
         let titleText = "Text(" + SwiftCode.string("Kapchagay weekend") + ")"
         let titleFont = ".system(size: " + String(titleSize) + ", weight: .bold)"
         let titleLine = SwiftCode.modifier(titleText, "font", [.positional(titleFont)])
+        if lead > 0 {
+            let coverFont = "ShareCard.font(" + String(format == .story ? 32 : 28) + ", weight: .bold)"
+            return SwiftCode.modifier(titleText, "font", [.positional(coverFont)])
+        }
         let stat = SwiftCode.call("ShareCardStat", [.text("value", "12.4 km"), .text("title", "Distance")])
         return [titleLine, "Spacer(minLength: 0)", stat].joined(separator: "\n")
     }
@@ -2314,17 +2362,23 @@ private struct ShareCardFramePage: View {
     /// Share pictures as the apps make them.
     private var frameCases: [SpecimenCase] {
         [
+            SpecimenCase("Led by art") {
+                format = .story; lead = 1; hasIcon = true; typeface = .inter
+            },
+            SpecimenCase("Led by a cover") {
+                format = .post; lead = 2; hasIcon = true; typeface = .inter
+            },
             SpecimenCase("With photo") {
-                format = .story; hasPhoto = true; hasIcon = true; typeface = .rounded
+                format = .story; lead = 0; hasPhoto = true; hasIcon = true; typeface = .rounded
             },
             SpecimenCase("No photo") {
-                format = .story; hasPhoto = false; hasIcon = false; typeface = .rounded
+                format = .story; lead = 0; hasPhoto = false; hasIcon = false; typeface = .rounded
             },
             SpecimenCase("Post") {
-                format = .post; hasPhoto = true; hasIcon = false; typeface = .rounded
+                format = .post; lead = 0; hasPhoto = true; hasIcon = false; typeface = .rounded
             },
             SpecimenCase("Inter name") {
-                format = .post; hasPhoto = false; hasIcon = true; typeface = .inter
+                format = .post; lead = 0; hasPhoto = false; hasIcon = true; typeface = .inter
             },
         ]
     }
@@ -2355,6 +2409,23 @@ struct GalleryShareCardContent: View {
     }
 }
 
+/// A sample card's content under a picture: centred, in the card's own type.
+struct GalleryCoverCardContent: View {
+    let format: ShareCard.Format
+
+    var body: some View {
+        Text("Kapchagay weekend")
+            .font(ShareCard.font(format == .story ? 32 : 28, weight: .bold))
+            .lineLimit(2)
+        HStack(alignment: .top, spacing: 12) {
+            ShareCardStat(value: "12.4 km", title: "Distance", alignment: .center, typeface: .inter)
+            ShareCardStat(value: "5 h 12 min", title: "Time", alignment: .center, typeface: .inter)
+            ShareCardStat(value: "320 m", title: "Elevation", alignment: .center, typeface: .inter)
+        }
+        .padding(.top, 20)
+    }
+}
+
 /// A stand-in app icon for the brand line: a symbol on the accent's gradient, square (the frame
 /// rounds it).
 @MainActor
@@ -2376,16 +2447,31 @@ enum GalleryAppIcon {
         renderer.scale = 3
         return renderer.uiImage
     }()
+
+    /// A cut-out symbol, for a share card with no picture.
+    static let symbol: UIImage? = {
+        let renderer = ImageRenderer(content:
+            Image(systemName: "paintpalette.fill").font(.system(size: 90)).foregroundStyle(.white)
+        )
+        renderer.scale = 3
+        return renderer.uiImage
+    }()
 }
 
 /// A photo for the share card specimens, drawn once from a `GalleryPhoto`.
 @MainActor
 enum GallerySharePhoto {
     static let image: UIImage? = {
-        let renderer = ImageRenderer(content: GalleryPhotoView(photo: GalleryPhoto.samples[1]).frame(width: 360, height: 640))
+        draw(width: 360, height: 640)
+    }()
+    static let wide: UIImage? = { draw(width: 480, height: 270) }()
+    static let square: UIImage? = { draw(width: 300, height: 300) }()
+
+    private static func draw(width: CGFloat, height: CGFloat) -> UIImage? {
+        let renderer = ImageRenderer(content: GalleryPhotoView(photo: GalleryPhoto.samples[1]).frame(width: width, height: height))
         renderer.scale = 2
         return renderer.uiImage
-    }()
+    }
 }
 
 #Preview { NavigationStack { MediaScreen() } }

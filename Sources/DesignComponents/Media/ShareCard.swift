@@ -14,6 +14,9 @@
 //  8.16.0 (Tenra's year in review, the founder: a shared picture should say which app it is):
 //  the app's icon before its name in the brand line, and the name in Inter as well as rounded.
 //
+//  vNext (Platina's game cards, the founder: a card should show the game, not a dark gradient): a card
+//  led by a picture, `ShareCardFrame(cover:)`, in the picture's own colour.
+//
 
 import SwiftUI
 import UIKit
@@ -50,6 +53,12 @@ public enum ShareCard {
 
         /// The rendering scale: 360 points become 1080 pixels.
         public static let scale: CGFloat = 3
+    }
+
+    /// Inter at a fixed size, for a card's text (vNext): a card is an image, so its type follows
+    /// neither Dynamic Type nor the larger steps of an iPad.
+    public static func font(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        .custom(AppInterFont.family, fixedSize: size).weight(weight)
     }
 
     /// How the brand line sets the app's name (8.16.0).
@@ -101,6 +110,19 @@ enum ShareCardMetrics {
     static let brandIconSize: CGFloat = 30
     static let brandIconCorner: CGFloat = 0.225
     static let brandIconGap: CGFloat = 10
+
+    // A card led by a picture (vNext).
+    /// What Instagram lays over a story, kept clear: 250 px at the top, 300 px at the foot.
+    static let storyTop: CGFloat = 84
+    static let storyBottom: CGFloat = 100
+    /// Between the content and the brand line, and between a square cover and the content.
+    static let footGap: CGFloat = 22
+    static let captionSize: CGFloat = 16
+    static let coverCorner: CGFloat = 20
+    static let standInHeight: CGFloat = 112
+
+    /// The last part of the art, where it melts into the page.
+    static func artFade(_ format: ShareCard.Format) -> CGFloat { format == .story ? 84 : 66 }
 }
 
 /// A share card's frame: the photo or gradient, the content from the top, and the brand line.
@@ -129,6 +151,8 @@ public struct ShareCardFrame<Content: View>: View {
     let site: String?
     let photo: UIImage?
     let style: ShareCard.Style
+    let cover: ShareCard.Cover?
+    let caption: String?
     let content: Content
 
     /// - Parameters:
@@ -152,10 +176,60 @@ public struct ShareCardFrame<Content: View>: View {
         self.site = site
         self.photo = photo
         self.style = style
+        self.cover = nil
+        self.caption = nil
+        self.content = content()
+    }
+
+    /// A card led by a picture (vNext): wide art from edge to edge at the top, melting into the page
+    /// of its colour, or a square cover on its own blur; the content under it, centred, black or
+    /// white by the picture (`Color.primary`); the brand at the foot. On a Stories card everything but the art
+    /// keeps clear of what Instagram draws over it.
+    ///
+    /// ```swift
+    /// ShareCardFrame(
+    ///     format: format, brand: "Platina", brandIcon: UIImage(named: "AppIconImage"),
+    ///     caption: "51 h played", cover: cover
+    /// ) {
+    ///     Text("Platinum!").font(ShareCard.font(40, weight: .bold))
+    /// }
+    /// ```
+    ///
+    /// The picture takes the room the content leaves, so give the content no `Spacer`.
+    ///
+    /// - Parameters:
+    ///   - caption: A quiet line: over the brand on a Stories card, at its right on a post.
+    ///   - cover: The picture and its colours, from `ShareCard.Cover.make`.
+    ///   - style: The gradient of a card with no picture, and the brand's typeface.
+    public init(
+        format: ShareCard.Format,
+        brand: String,
+        brandIcon: UIImage? = nil,
+        caption: String? = nil,
+        cover: ShareCard.Cover,
+        style: ShareCard.Style = .standard,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.format = format
+        self.brand = brand
+        self.brandIcon = brandIcon
+        self.site = nil
+        self.photo = nil
+        self.style = style
+        self.cover = cover
+        self.caption = caption
         self.content = content()
     }
 
     public var body: some View {
+        if let cover {
+            coverCard(cover)
+        } else {
+            photoCard
+        }
+    }
+
+    private var photoCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             content
             brandLine
@@ -190,19 +264,183 @@ public struct ShareCardFrame<Content: View>: View {
         }
     }
 
+    // MARK: Led by a picture
+
+    private func coverCard(_ cover: ShareCard.Cover) -> some View {
+        VStack(spacing: 0) {
+            coverPicture(cover)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            VStack(spacing: ShareCardMetrics.footGap) {
+                VStack(spacing: 0) { content }
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                coverFoot
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, ShareCardMetrics.padding)
+            .padding(.bottom, format == .story ? ShareCardMetrics.storyBottom : ShareCardMetrics.padding)
+        }
+        .frame(width: format.width, height: format.height)
+        .foregroundStyle(Color.primary)
+        .background { coverBackground(cover) }
+        .clipped()
+        .environment(\.colorScheme, cover.colorScheme)
+    }
+
+    @ViewBuilder
+    private func coverPicture(_ cover: ShareCard.Cover) -> some View {
+        switch cover.kind {
+        case .art(let art):
+            Color.clear
+                .overlay {
+                    Image(uiImage: art)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFill()
+                }
+                .clipped()
+                .mask {
+                    VStack(spacing: 0) {
+                        Color.black
+                        // Eased at both ends, so no line shows where the art starts to go.
+                        LinearGradient(
+                            stops: (0...8).map { step in
+                                let place = Double(step) / 8
+                                return .init(color: .black.opacity(1 - place * place * (3 - 2 * place)), location: place)
+                            },
+                            startPoint: .top, endPoint: .bottom
+                        )
+                        .frame(height: ShareCardMetrics.artFade(format))
+                    }
+                }
+        case .picture(let picture, _):
+            Image(uiImage: picture)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .clipShape(coverShape)
+                .overlay {
+                    coverShape.strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.67)
+                }
+                .shadow(color: .black.opacity(cover.colorScheme == .dark ? 0.45 : 0.26), radius: 18, y: 10)
+                .padding(.top, coverTop)
+                .padding(.bottom, ShareCardMetrics.footGap)
+        case .standIn(let image):
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(maxHeight: ShareCardMetrics.standInHeight)
+                    .background {
+                        let glow = ShareCardMetrics.standInHeight * 2.2
+                        RadialGradient(
+                            colors: [style.accent.opacity(0.4), style.accent.opacity(0)],
+                            center: .center, startRadius: 0, endRadius: glow / 2
+                        )
+                        .frame(width: glow, height: glow)
+                    }
+                    .padding(.top, coverTop)
+                    .padding(.bottom, ShareCardMetrics.footGap)
+            } else {
+                Color.clear
+            }
+        }
+    }
+
+    private var coverShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: ShareCardMetrics.coverCorner, style: .continuous)
+    }
+
+    private var coverTop: CGFloat {
+        format == .story ? ShareCardMetrics.storyTop : ShareCardMetrics.padding
+    }
+
+    @ViewBuilder
+    private func coverBackground(_ cover: ShareCard.Cover) -> some View {
+        switch cover.kind {
+        case .picture(_, let backdrop):
+            Image(uiImage: backdrop)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFill()
+        case .art, .standIn:
+            if let palette = cover.palette {
+                palette.page
+                    .overlay {
+                        LinearGradient(
+                            stops: [
+                                .init(color: .black.opacity(0), location: 0.4),
+                                .init(color: .black.opacity(palette.isDark ? 0.22 : 0.06), location: 1),
+                            ],
+                            startPoint: .top, endPoint: .bottom
+                        )
+                    }
+            } else {
+                LinearGradient(colors: [style.top, style.bottom], startPoint: .top, endPoint: .bottom)
+            }
+        }
+    }
+
+    /// Stories: the caption, then the brand, centred. A post: the brand at the left, the caption at
+    /// the right.
+    @ViewBuilder
+    private var coverFoot: some View {
+        if format == .story {
+            VStack(spacing: ShareCardMetrics.footGap) {
+                coverCaption
+                brandName
+            }
+        } else {
+            HStack(spacing: AppSpacing.sm) {
+                brandName
+                Spacer(minLength: 0)
+                coverCaption
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var coverCaption: some View {
+        if let caption {
+            Text(verbatim: caption)
+                .font(ShareCard.font(ShareCardMetrics.captionSize, weight: .medium))
+                .opacity(ShareCardBackdrop.captionOpacity)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+    }
+
+    private var brandName: some View {
+        HStack(spacing: ShareCardMetrics.brandIconGap) {
+            brandIconView
+            Text(verbatim: brand)
+                .font(brandFont)
+                .lineLimit(1)
+                .fixedSize()
+        }
+    }
+
+    // MARK: The brand
+
+    @ViewBuilder
+    private var brandIconView: some View {
+        if let brandIcon {
+            Image(uiImage: brandIcon)
+                .resizable()
+                .scaledToFill()
+                .frame(width: ShareCardMetrics.brandIconSize, height: ShareCardMetrics.brandIconSize)
+                .clipShape(RoundedRectangle(
+                    cornerRadius: ShareCardMetrics.brandIconSize * ShareCardMetrics.brandIconCorner,
+                    style: .continuous
+                ))
+                .accessibilityHidden(true)
+        }
+    }
+
     private var brandLine: some View {
         HStack(spacing: ShareCardMetrics.brandIconGap) {
-            if let brandIcon {
-                Image(uiImage: brandIcon)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: ShareCardMetrics.brandIconSize, height: ShareCardMetrics.brandIconSize)
-                    .clipShape(RoundedRectangle(
-                        cornerRadius: ShareCardMetrics.brandIconSize * ShareCardMetrics.brandIconCorner,
-                        style: .continuous
-                    ))
-                    .accessibilityHidden(true)
-            }
+            brandIconView
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: brand)
                     .font(brandFont)
@@ -231,25 +469,52 @@ public struct ShareCardFrame<Content: View>: View {
 public struct ShareCardStat: View {
     let value: String
     let title: String
+    let alignment: HorizontalAlignment
+    let typeface: ShareCard.BrandTypeface
 
-    public init(value: String, title: String) {
+    /// - Parameters:
+    ///   - alignment: `.center` on a card led by a picture, whose content is centred (vNext).
+    ///   - typeface: `.inter` beside text in `ShareCard.font` (vNext).
+    public init(
+        value: String,
+        title: String,
+        alignment: HorizontalAlignment = .leading,
+        typeface: ShareCard.BrandTypeface = .rounded
+    ) {
         self.value = value
         self.title = title
+        self.alignment = alignment
+        self.typeface = typeface
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: alignment, spacing: 2) {
             Text(verbatim: value)
-                .font(.system(size: ShareCardMetrics.statValueSize, weight: .bold, design: .rounded))
+                .font(valueFont)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(verbatim: title)
-                .font(.system(size: ShareCardMetrics.statTitleSize, weight: .medium))
-                .opacity(0.7)
+                .font(titleFont)
+                .opacity(typeface == .inter ? ShareCardBackdrop.captionOpacity : 0.7)
                 .lineLimit(1)
+                .minimumScaleFactor(typeface == .inter ? 0.7 : 1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
+    }
+
+    private var valueFont: Font {
+        switch typeface {
+        case .rounded: .system(size: ShareCardMetrics.statValueSize, weight: .bold, design: .rounded)
+        case .inter: ShareCard.font(ShareCardMetrics.statValueSize, weight: .bold)
+        }
+    }
+
+    private var titleFont: Font {
+        switch typeface {
+        case .rounded: .system(size: ShareCardMetrics.statTitleSize, weight: .medium)
+        case .inter: ShareCard.font(ShareCardMetrics.statTitleSize, weight: .medium)
+        }
     }
 }
 
