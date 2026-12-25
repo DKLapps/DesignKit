@@ -239,6 +239,8 @@ struct TrophyStill: View {
 
     @Environment(\.displayScale) private var displayScale
     @State private var image: CGImage?
+    /// Who waits, in `TrophyModelScene.awaited`.
+    @State private var id = UUID()
 
     var body: some View {
         let canvas = size * TrophyModelScene.canvasScale
@@ -284,6 +286,11 @@ enum TrophyModelScene {
         var systemImage: String?
         var pixels: Int
     }
+
+    /// The stills on the screen whose picture is not there yet, for a snapshot to wait for.
+    static var awaited: [UUID: StillKey] = [:]
+    /// Holds each picture back this long: a test's slow machine.
+    static var stillDelay: Duration = .zero
 
     private static var stills: [StillKey: CGImage] = [:]
     private static var stillOrder: [StillKey] = []
@@ -380,14 +387,18 @@ enum TrophyModelScene {
         stillTasks[key] = task
         let image = await task.value
         stillTasks[key] = nil
-        if let image, stills[key] == nil {
-            stills[key] = image
-            stillOrder.append(key)
-            if stillOrder.count > stillCacheLimit {
-                stills[stillOrder.removeFirst()] = nil
-            }
-        }
+        if let image { keep(image, for: key) }
         return image
+    }
+
+    /// Into the cache, the oldest out of it.
+    static func keep(_ image: CGImage, for key: StillKey) {
+        guard stills[key] == nil else { return }
+        stills[key] = image
+        stillOrder.append(key)
+        if stillOrder.count > stillCacheLimit {
+            stills[stillOrder.removeFirst()] = nil
+        }
     }
 
     /// A kind's meshes (live and still), built once away from the main thread.
@@ -410,6 +421,7 @@ enum TrophyModelScene {
 
     private static func renderStill(_ key: StillKey) async -> CGImage? {
         guard key.pixels > 0 else { return nil }
+        if stillDelay > .zero { try? await Task.sleep(for: stillDelay) }
         var look = TrophyModelLook.still(key.tier)
         if let systemImage = key.systemImage {
             look.symbol = symbolMask(systemImage)

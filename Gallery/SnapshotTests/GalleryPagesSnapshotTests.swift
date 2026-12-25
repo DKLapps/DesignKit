@@ -118,9 +118,9 @@ private func assertPageSnapshot<V: View>(
         return
     }
     // In Phosphor, as the apps draw it (assertComponentSnapshot's symbols:).
-    let savedSymbols = DesignKitTheme.symbols
-    DesignKitTheme.symbols = .phosphor
-    defer { DesignKitTheme.symbols = savedSymbols }
+    let restoreTheme = pinTheme()
+    defer { restoreTheme() }
+    StillPictures.reset()
     let window = UIWindow(windowScene: scene)
     window.windowLevel = .alert + 1
     window.frame = CGRect(x: 0, y: 0, width: 440, height: 956)
@@ -136,6 +136,10 @@ private func assertPageSnapshot<V: View>(
     window.isHidden = false
     // Long enough for the TabView to land on the page and the scroll views to settle.
     try? await Task.sleep(for: .seconds(3))
+    if !StillPictures.areDrawn {
+        await StillPictures.waitOrFail(label: testName)
+        try? await Task.sleep(for: .milliseconds(400))
+    }
     let format = UIGraphicsImageRendererFormat()
     format.scale = 2
     format.opaque = true

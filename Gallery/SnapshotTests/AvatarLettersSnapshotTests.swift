@@ -1,0 +1,68 @@
+//
+//  AvatarLettersSnapshotTests.swift
+//  DesignKit Gallery snapshot tests
+//
+//  The initials of `Avatar` and the "+N" of `AvatarGroup` (vNext): two letters show in every size of
+//  the circle at every text size, the widest pairs too.
+//
+
+import SwiftUI
+import Testing
+import DesignTokens
+import DesignComponents
+
+extension ComponentSnapshots {
+    @MainActor
+    @Suite("Avatar letters")
+    struct AvatarLetters {
+        private struct TextSize {
+            let size: DynamicTypeSize
+            let label: String
+        }
+
+        private static let textSizes = [
+            TextSize(size: .xSmall, label: "xS"), TextSize(size: .large, label: "L"), TextSize(size: .xxxLarge, label: "XXXL"),
+            TextSize(size: .accessibility2, label: "AX2"), TextSize(size: .accessibility5, label: "AX5"),
+        ]
+        private static let circles: [CGFloat] = [24, 32, 40, 56, 80]
+
+        @Test(arguments: ["usual", "wide"]) func avatarLetters(pair: String) async {
+            let name = pair == "wide" ? "Жанна Шарипова" : "Ayan Seitkali"
+            await assertComponentSnapshot(
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
+                    ForEach(Self.textSizes, id: \.label) { text in
+                        HStack(spacing: AppSpacing.md) {
+                            Text(verbatim: text.label).font(.system(size: 12)).frame(width: 40, alignment: .leading)
+                            ForEach(Self.circles, id: \.self) { side in
+                                Avatar(name: name, size: side)
+                            }
+                        }
+                        .dynamicTypeSize(text.size)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading),
+                named: pair,
+                appearances: [.light]
+            )
+        }
+
+        @Test func groupLetters() async {
+            let people: [String?] = ["Ayan Seitkali", "Dana Omarova", "Marat", "Aru"]
+            let names = Array(repeating: people, count: 4).flatMap { $0 }
+            await assertComponentSnapshot(
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
+                    ForEach(Self.textSizes, id: \.label) { text in
+                        HStack(spacing: AppSpacing.md) {
+                            Text(verbatim: text.label).font(.system(size: 12)).frame(width: 40, alignment: .leading)
+                            AvatarGroup(names: Array(names.prefix(6)), size: 32)
+                            AvatarGroup(names: names, maxVisible: 2, size: 44)
+                        }
+                        .dynamicTypeSize(text.size)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading),
+                appearances: [.light]
+            )
+        }
+    }
+}

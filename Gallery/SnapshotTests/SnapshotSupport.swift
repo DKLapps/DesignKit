@@ -14,7 +14,7 @@ import UIKit
 import Testing
 import SnapshotTesting
 import DesignTokens
-import DesignComponents
+@testable import DesignComponents
 
 /// The ways a component is drawn. Every snapshot test picks a subset.
 enum SnapshotAppearance: String, CaseIterable {
@@ -72,9 +72,8 @@ func assertComponentSnapshot<V: View>(
 ) async {
     // Tolerates anti-aliasing noise; a moved edge, a new colour or other text fails.
     let strategy: Snapshotting<UIImage, UIImage> = .image(precision: 0.995, perceptualPrecision: 0.98)
-    let savedSymbols = DesignKitTheme.symbols
-    DesignKitTheme.symbols = symbols
-    defer { DesignKitTheme.symbols = savedSymbols }
+    let restoreTheme = pinTheme(symbols: symbols)
+    defer { restoreTheme() }
     for appearance in appearances {
         let name = named.map { "\($0).\(appearance.rawValue)" } ?? appearance.rawValue
         let label = "\(testName).\(name)"
@@ -113,6 +112,57 @@ func assertComponentSnapshot<V: View>(
             line: line,
             column: column
         )
+    }
+}
+
+/// The theme a snapshot is drawn with, whatever preset the Gallery hosting the tests opens on: glass
+/// surfaces (a test of the grey ones says `.surfaceStyle(.fill)`) and `symbols`.
+/// - Returns: Puts the Gallery's own back.
+@MainActor
+func pinTheme(symbols: SymbolSet = .phosphor) -> @MainActor () -> Void {
+    let saved = (symbols: DesignKitTheme.symbols, surface: DesignKitTheme.surface)
+    DesignKitTheme.symbols = symbols
+    DesignKitTheme.surface = .glass
+    return {
+        DesignKitTheme.symbols = saved.symbols
+        DesignKitTheme.surface = saved.surface
+    }
+}
+
+/// The still pictures of 3D trophies (`TrophyCup`, `TrophyShelf` and `UnlockMedal` with
+/// `isLive: false`) are drawn on the CPU after the view appears, seconds later on a busy machine,
+/// and the view holds still without them: a snapshot waits until each one on it is there.
+@MainActor
+enum StillPictures {
+    /// How long a snapshot waits before it fails.
+    static let patience: Duration = .seconds(90)
+
+    /// Forgets the views of the snapshot before.
+    static func reset() { TrophyModelScene.awaited = [:] }
+
+    static var areDrawn: Bool { TrophyModelScene.awaited.isEmpty }
+
+    /// Returns when every picture is drawn.
+    /// - Returns: Those that never came, "gold cup, star.fill"; empty when all did.
+    static func wait(upTo patience: Duration = patience, label: String = "") async -> [String] {
+        guard !areDrawn else { return [] }
+        let count = TrophyModelScene.awaited.count
+        let start = ContinuousClock.now
+        while !areDrawn, ContinuousClock.now - start < patience {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        print("SNAPSHOT-WAITED \(label): \(ContinuousClock.now - start) for \(count) pictures")
+        return TrophyModelScene.awaited.values.map { key in
+            ["\(key.tier.rawValue) \(key.kind)", key.systemImage].compactMap { $0 }.joined(separator: ", ")
+        }.sorted()
+    }
+
+    /// `wait`, and a failed test that names the pictures that never came.
+    static func waitOrFail(label: String) async {
+        let missing = await wait(label: label)
+        guard !missing.isEmpty else { return }
+        Issue.record("\(label): pictures of 3D trophies never came: \(missing.joined(separator: "; "))")
+        reset()
     }
 }
 
@@ -182,6 +232,7 @@ enum ComponentRenderer {
         size.width = fitting.width
         size.height = max(1, size.height.rounded(.up))
 
+        StillPictures.reset()
         let window = makeWindow()
         // Glass and its shadow render unpredictably where the window is off the screen.
         let screen = window.windowScene?.screen.bounds.size ?? .zero
@@ -239,16 +290,24 @@ enum ComponentRenderer {
         // Liquid Glass keeps animating its shadow for a moment after layout (a card that is
         // still changing, like a paging TabView, restarts it). Capture until several frames in
         // a row are identical, so the reference is the settled picture, not a phase of it.
-        var image = capture()
-        var identical = 1
-        var attempts = 0
-        while identical < stableCaptures, attempts < stabilityAttempts {
-            try? await Task.sleep(for: .milliseconds(400))
-            let next = capture()
-            identical = next.pngData() == image.pngData() ? identical + 1 : 1
-            image = next
-            attempts += 1
-        }
+        var image: UIImage
+        var identical: Int
+        var attempts: Int
+        repeat {
+            // A view without its picture holds still too: first the pictures, then the frames.
+            await StillPictures.waitOrFail(label: label)
+            image = capture()
+            identical = 1
+            attempts = 0
+            while identical < stableCaptures, attempts < stabilityAttempts {
+                try? await Task.sleep(for: .milliseconds(400))
+                let next = capture()
+                identical = next.pngData() == image.pngData() ? identical + 1 : 1
+                image = next
+                attempts += 1
+            }
+            // A slow machine may have shown the view only now.
+        } while !StillPictures.areDrawn
         if identical < stableCaptures {
             // Not an error by itself (the comparison decides), but the first suspect when a
             // snapshot fails in one run and passes in another: scripts/snapshot-tests.sh prints it.
