@@ -6,9 +6,10 @@
 //  docs/plans/2026-12-14-wow-ui.md; like Apple Wallet and Starling): each card shows its top edge
 //  over the one before it; pulling the stack down fans them apart like a deck in the hand and
 //  they spring back on release; a tap lifts a card to the top, the others fold into a deck at
-//  its foot; a tap on the lifted card or the deck puts it back.
+//  its foot; a tap on the lifted card or the deck puts it back. Or a tap opens the card's own
+//  screen and nothing lifts (`onOpen:`, 9.25.0).
 //
-//  The cards are the app's views (a `BalanceCard`, a `HoldingCard`, a picture of a bank card),
+//  The cards are the app's views (a `WalletCard`, a `BalanceCard`, a `HoldingCard`, a picture of a bank card),
 //  all of one height. Under Reduce Motion the stack does not fan and the cards move without a
 //  bounce.
 //
@@ -25,16 +26,20 @@ import DesignSupport
 ///     BankCardView(account)      // the app's card, 200 pt high
 /// }
 /// ```
+///
+/// With `onOpen:` a tap opens the account's own screen instead of lifting its card (9.25.0).
 public struct CardStack<Item: Identifiable, Card: View>: View {
     let items: [Item]
     @Binding var selection: Item.ID?
     let cardHeight: CGFloat
     let peek: CGFloat
+    let onOpen: ((Item) -> Void)?
     let card: (Item) -> Card
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
-    @State private var pull: CGFloat = 0
+    /// The gesture's own state: a pull a ScrollView takes over is reset too, not left hanging.
+    @GestureState(resetTransaction: Transaction(animation: AppAnimation.heroSpring)) private var pull: CGFloat = 0
 
     /// - Parameters:
     ///   - selection: the lifted card's id; `nil`: the stack.
@@ -52,6 +57,28 @@ public struct CardStack<Item: Identifiable, Card: View>: View {
         self._selection = selection
         self.cardHeight = cardHeight
         self.peek = peek
+        self.onOpen = nil
+        self.card = card
+    }
+
+    /// A stack whose cards open their own screens (9.25.0): a tap calls `onOpen`, no card lifts.
+    /// - Parameters:
+    ///   - cardHeight: every card's height.
+    ///   - peek: how much of each card shows over the one before it.
+    ///   - onOpen: the tapped card's item.
+    ///   - card: the card of an item, filling the width and `cardHeight`.
+    public init(
+        _ items: [Item],
+        cardHeight: CGFloat = CardStackMetrics.cardHeight,
+        peek: CGFloat = CardStackMetrics.peek,
+        onOpen: @escaping (Item) -> Void,
+        @ViewBuilder card: @escaping (Item) -> Card
+    ) {
+        self.items = items
+        self._selection = .constant(nil)
+        self.cardHeight = cardHeight
+        self.peek = peek
+        self.onOpen = onOpen
         self.card = card
     }
 
@@ -70,6 +97,10 @@ public struct CardStack<Item: Identifiable, Card: View>: View {
                 let place = CardStackLayout.place(of: index, count: items.count, selected: selectedIndex,
                                                   cardHeight: cardHeight, peek: peek, pull: pull)
                 Button {
+                    if let onOpen {
+                        onOpen(item)
+                        return
+                    }
                     withAnimation(animation) {
                         selection = (selection == item.id || (selectedIndex != nil && index != selectedIndex)) ? nil : item.id
                     }
@@ -97,13 +128,9 @@ public struct CardStack<Item: Identifiable, Card: View>: View {
     /// grows; letting go springs them back.
     private var fan: some Gesture {
         DragGesture(minimumDistance: 12)
-            .onChanged { value in
-                guard allowsMotion, selectedIndex == nil, value.translation.height > 0 else { return }
-                pull = CardStackLayout.rubber(value.translation.height)
-            }
-            .onEnded { _ in
-                guard pull != 0 else { return }
-                withAnimation(AppAnimation.heroSpring) { pull = 0 }
+            .updating($pull) { value, pull, _ in
+                guard allowsMotion, selectedIndex == nil else { return }
+                pull = CardStackLayout.rubber(max(0, value.translation.height))
             }
     }
 }

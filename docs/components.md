@@ -634,7 +634,7 @@ Since 9.19.0 · Apps: none yet
 
 ```swift
 init(title: String, iconSource: IconSource? = nil, amount: Double? = nil, currency: String? = nil, caption: String? = nil)
-init(from: Endpoint, to: Endpoint, onSwap: (() -> Void)? = nil)
+init(from: Endpoint, to: Endpoint, onSwap: (() -> Void)? = nil, onSelectFrom: (() -> Void)? = nil, onSelectTo: (() -> Void)? = nil)
 ```
 
 Anatomy:
@@ -644,6 +644,7 @@ Anatomy:
 3. To: icon, name, balance or caption (`to:`)
 
 - onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.
+- onSelectFrom:, onSelectTo: an end becomes a button with a chevron, to pick another account (9.25.0).
 - An end without an icon shows the name's avatar; without a balance, its caption (a card's digits, a person's bank).
 
 - Do: Put it above the amount of a transfer, with QuickAmountChips under the amount.
@@ -1019,7 +1020,7 @@ Anatomy:
 
 ### CardStack
 
-Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot.
+Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot, or opens its own screen.
 
 Since 9.6.0 · Apps: none yet
 
@@ -1028,6 +1029,7 @@ Since 9.6.0 · Apps: none yet
 
 ```swift
 init(_ items: [Item], selection: Binding<Item.ID?>, cardHeight: CGFloat = CardStackMetrics.cardHeight, peek: CGFloat = CardStackMetrics.peek, @ViewBuilder card: @escaping (Item) -> Card)
+init(_ items: [Item], cardHeight: CGFloat = CardStackMetrics.cardHeight, peek: CGFloat = CardStackMetrics.peek, onOpen: @escaping (Item) -> Void, @ViewBuilder card: @escaping (Item) -> Card)
 ```
 
 Anatomy:
@@ -1038,12 +1040,43 @@ Anatomy:
 
 - The cards are the app's views, all of one height (cardHeight:).
 - A tap on the lifted card or on the deck puts it back. The lift plays a selection tick.
+- onOpen: a tap opens the card's own screen instead of lifting it (9.25.0).
 - Under Reduce Motion the stack does not fan and the cards move without a bounce.
 
 - Do: Show what the person keeps as cards: accounts, bank cards, passes.
 - Do: Show the lifted card's details under the stack (its transactions, its actions).
 - Don't: Don't stack more than about eight: a long list of accounts is a CardList.
 - Don't: Don't mix card heights: the peeks stop lining up.
+
+### WalletCard
+
+An account as a card in the colour of its bank's logo: the logo and the name along the top, the balance large at the bottom, the logo once more, big and faint, at the side.
+
+Since 9.25.0 · Apps: none yet
+
+- `WalletCard` in `Sources/DesignComponents/Cards/WalletCard.swift`; skeleton `WalletCardSkeleton`
+  "Kaspi Gold / 412 300 ₸ / Tenge" on the colour of the bank's logo.
+
+```swift
+init(title: String, iconSource: IconSource? = nil, amount: Double, currency: String, caption: String? = nil, tint: Color? = nil, layout: WalletCardLayout = .whole)
+```
+
+Anatomy:
+
+1. Icon: the bank's logo or a symbol (`iconSource:`)
+2. Name: one line (`title:`)
+3. Balance: large at the bottom, or beside the name when covered (`amount:`, `currency:`)
+4. Caption: the currency's name or a card's digits (`caption:`)
+5. Mark: the same logo, big and faint, over the lower right corner
+
+- tint: nil takes the logo's colour (DominantColorExtractor); without a logo, the accent.
+- A light colour keeps its look under black text; any other is deepened until white text on it is 4.5:1.
+- layout: .covered is the card under another one in a CardStack: only its top edge shows, so the balance moves up beside the name.
+
+- Do: Use it as the card of a CardStack and as the hero of the account's own screen.
+- Do: Give an account with no logo a symbol.
+- Don't: Don't put buttons on it: a tap opens the account, its actions are there.
+- Don't: Don't use it for a bank card with its digits and network: that is a PaymentCard.
 
 ### PaymentCard
 
