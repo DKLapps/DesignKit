@@ -55,7 +55,7 @@ struct GalleryApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if PressProbe.isOn { PressProbe() } else { RootView() }
+            RootView()
         }
     }
 }
