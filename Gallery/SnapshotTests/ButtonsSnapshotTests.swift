@@ -32,28 +32,6 @@ extension ComponentSnapshots {
             abs(one.width - other.width) < 0.5 && abs(one.height - other.height) < 0.5
         }
 
-        @Test func probe() {
-            for textSize in Self.textSizes {
-                for size in Self.sizes {
-                    let c = size.controlSize
-                    let label = Text(verbatim: "Button")
-                    func say<V: View>(_ name: String, _ view: V) {
-                        let s = self.size(of: view, textSize: textSize)
-                        print("SNAPSHOT-RESIZED PROBE \(textSize) \(size) \(name) \(s.width) x \(s.height)")
-                    }
-                    say("borderless", Button {} label: { label }.buttonStyle(.borderless).controlSize(c))
-                    say("glass", Button {} label: { label }.buttonStyle(.glass).controlSize(c))
-                    say("prominent", Button {} label: { label }.buttonStyle(.glassProminent).controlSize(c))
-                    say("identity", Button {} label: { label }.buttonStyle(.glass(.identity)).controlSize(c))
-                    say("flat", Button {} label: { label }.dsButton(.flat, size: size))
-                    let icon = Image(systemName: "xmark")
-                    say("icon-borderless", Button {} label: { icon }.buttonStyle(.borderless).controlSize(c))
-                    say("icon-glass", Button {} label: { icon }.buttonStyle(.glass).controlSize(c))
-                    say("icon-flat", Button {} label: { icon }.dsButton(.flat, size: size))
-                }
-            }
-        }
-
         /// Every case of `DSButton`: size × icon × shape × full width × loading × disabled × text
         /// size. The bare `.borderless` below shows that the comparison sees a missing padding.
         @Test func appearancesTakeTheSameRoom() {
