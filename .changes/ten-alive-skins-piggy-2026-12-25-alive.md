@@ -15,6 +15,7 @@ wears bring theirs, and the piggy bank beside it is alive.
 - The Drop and the Spark jump for joy and hop a little lower: at the top of a jump their heads were cut off flat by the picture's edge.
 - The slime, the bowl and the flame do the shared gestures in their own manner, and wave and point with all of themselves instead of a hand beside them. The Drop and the sphere of particles keep the hand.
 - `CreatureGlyph` and its symbol have a shape of their own for the Aquarium (a bowl with its rim) and the Spark (a flame); both were the Drop's ball.
+- `ChipPicker` with one pick opens with the picked chip in sight, when it stands past the row's edge.
 - `CreatureGesture` has a new case, `.habit(_:)`: a `switch` over it in an app needs it.
 
 ### Gallery and tooling

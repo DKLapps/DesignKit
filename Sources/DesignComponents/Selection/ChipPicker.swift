@@ -98,34 +98,40 @@ public struct ChipPicker<Option: Hashable>: View {
                     .foregroundStyle(AppColors.Text.secondary)
                     .padding(.horizontal, inset)
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: AppSpacing.sm) {
-                    if let allTitle {
-                        let selected = isEmpty
-                        Button {
-                            clear()
-                            HapticManager.selection()
-                        } label: {
-                            Text(verbatim: allTitle)
+            ScrollViewReader { row in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: AppSpacing.sm) {
+                        if let allTitle {
+                            let selected = isEmpty
+                            Button {
+                                clear()
+                                HapticManager.selection()
+                            } label: {
+                                Text(verbatim: allTitle)
+                            }
+                            .buttonStyle(.plain)
+                            .filterChipStyle(isSelected: selected)
+                            .accessibilityAddTraits(selected ? .isSelected : [])
                         }
-                        .buttonStyle(.plain)
-                        .filterChipStyle(isSelected: selected)
-                        .accessibilityAddTraits(selected ? .isSelected : [])
-                    }
-                    ForEach(options, id: \.self) { option in
-                        let selected = isSelected(option)
-                        Button {
-                            toggle(option)
-                            HapticManager.selection()
-                        } label: {
-                            chipLabel(option)
+                        ForEach(options, id: \.self) { option in
+                            let selected = isSelected(option)
+                            Button {
+                                toggle(option)
+                                HapticManager.selection()
+                            } label: {
+                                chipLabel(option)
+                            }
+                            .buttonStyle(.plain)
+                            .filterChipStyle(isSelected: selected)
+                            .accessibilityAddTraits(selected ? .isSelected : [])
                         }
-                        .buttonStyle(.plain)
-                        .filterChipStyle(isSelected: selected)
-                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
+                    .padding(.vertical, AppSpacing.xxs)
                 }
-                .padding(.vertical, AppSpacing.xxs)
+                // Opened on a chip past the edge, the row shows it (vNext).
+                .onAppear {
+                    if case .single(let binding) = selection, let picked = binding.wrappedValue { row.scrollTo(picked) }
+                }
             }
             // The first chip starts at the inset; the row still scrolls to the edge.
             .modifier(ChipRowInset(inset: inset))
