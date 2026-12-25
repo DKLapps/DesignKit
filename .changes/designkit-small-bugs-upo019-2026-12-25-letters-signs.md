@@ -6,7 +6,7 @@ shelf that always get their picture.
 
 ### Changed
 - An avatar's initials and an `AvatarGroup`'s "+N" keep their size at every text size, as the circle does. At the large sizes a single letter was drawn up to the edge of the circle; it is now as large as at the default size.
-- The slime, the aquarium and the flame at any size, a small Drop and a small sphere of particles draw €, $ and ₽ in one row of dots along their strokes, with the bars further apart. The small sphere draws ₸ so too. Any other character is drawn from the typeface's thinnest weight. A large Drop and ₸ in the glass are as they were.
+- The slime, the aquarium and the flame at any size, a Drop under 140 pt and a sphere of particles under about 200 pt draw a sign as one line of dots of one weight: €, $, ₽ and ₸ in shapes with their bars apart, any other character from the typeface's thinnest weight. A larger Drop and a larger sphere fill the letter as before.
 
 ### Fixed
 - `Avatar`: two initials became "…" at the accessibility text sizes, and two wide letters in a small circle at any text size. "+N" of `AvatarGroup` did too.

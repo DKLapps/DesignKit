@@ -7,22 +7,15 @@
 //  bars, ₽'s, the middle of $). So the dots stand in one row along the middle of the strokes, one
 //  beside the other, and the shapes are drawn here with their bars further apart than a typeface has
 //  them. A character with no shape of its own is taken from the typeface's thinnest weight.
-//  A swarm large enough to fill a letter (the Drop from 140 pt) still does, and ₸ has bars of its own
-//  in the glass (`CreatureGlassModel.largeTenge`).
+//  A swarm large enough to fill a letter (the Drop from 140 pt, the sphere of particles from about
+//  200) still does.
 //
 
-import Foundation
+import UIKit
 import simd
 
 enum CreatureSign {
     typealias Point = SIMD2<Float>
-
-    /// The sign's dots, and the size of one so that they touch.
-    struct Drawing {
-        var points: [Point]
-        /// A dot's radius, a share of the body's.
-        var size: Float
-    }
 
     /// The middle of the sign's strokes, in shares of the body's radius: x to the right, y up.
     /// `nil`: the character has no shape here.
@@ -31,17 +24,41 @@ enum CreatureSign {
     /// `text` in no more than `count` dots, evenly along its strokes, each end of a stroke with a dot
     /// on it.
     /// - Parameter scale: How the body draws the sign's width and height: the dots are even there.
-    static func drawing(_ text: String, count: Int, scale: Point = [1, 1]) -> Drawing? {
+    static func drawing(_ text: String, count: Int, scale: Point = [1, 1]) -> [Point]? {
         guard let lines = strokes(text), count >= lines.count * 2 else { return nil }
         let lengths = lines.map { length($0, scale) }
         /// How many gaps a stroke has with the dots `gap` apart.
         func gaps(_ length: Float, _ gap: Float) -> Int { max(1, Int((length / gap).rounded())) }
         var gap = lengths.reduce(0, +) / Float(count - lines.count)
         while lengths.reduce(0, { $0 + gaps($1, gap) }) + lines.count > count { gap *= 1.01 }
-        let points = zip(lines, lengths).flatMap { line, length in
+        return zip(lines, lengths).flatMap { line, length in
             even(line, scale, gaps: gaps(length, gap), length: length)
         }
-        return Drawing(points: points, size: min(max(gap * 0.6, CreatureSignMetrics.thin), CreatureSignMetrics.thick))
+    }
+
+    /// `text` in a row of dots: along its strokes here, or, with no shape of its own, over the
+    /// typeface's thinnest weight, which is little more than the middle of its strokes.
+    static func line(_ text: String, count: Int, scale: Point = [1, 1]) -> [Point] {
+        drawing(text, count: count, scale: scale) ?? letter(text, count: count, weight: .ultraLight, step: 1)
+    }
+
+    /// The typeface's letter in no more than `count` points, as tall as the shapes here, each as far
+    /// from those before it as it can be: a few dots still draw the whole of it.
+    static func letter(_ text: String, count: Int, weight: UIFont.Weight, step: Int) -> [Point] {
+        let points = GlyphSampler.points(for: text, weight: weight, step: step).map { q in
+            Point(Float(q.x) * 1.09, Float(q.y) * -1.25 - 0.06)
+        }
+        guard points.count > count, let first = points.first else { return points }
+        var taken = [first]
+        var apart = points.map { simd_distance_squared($0, first) }
+        while taken.count < count {
+            var farthest = 0
+            for i in apart.indices where apart[i] > apart[farthest] { farthest = i }
+            let next = points[farthest]
+            taken.append(next)
+            for i in apart.indices { apart[i] = min(apart[i], simd_distance_squared(points[i], next)) }
+        }
+        return taken
     }
 
     private static func length(_ line: [Point], _ scale: Point) -> Float {
@@ -92,8 +109,8 @@ enum CreatureSign {
 
     private static let euro: [[Point]] = [
         arc(Point(0.07, middle), Point(0.29, half), from: 52, to: 308),
-        bar(from: -0.35, to: 0.13, at: middle + 0.095),
-        bar(from: -0.35, to: 0.13, at: middle - 0.095),
+        bar(from: -0.35, to: 0.13, at: middle + 0.11),
+        bar(from: -0.35, to: 0.13, at: middle - 0.11),
     ]
 
     /// Two arcs that meet in the middle, and the ends of the bar over and under them.
@@ -104,8 +121,8 @@ enum CreatureSign {
         let lower = arc(Point(0, middle - bend), belly, from: 90, to: -155)
         return [
             upper + lower.dropFirst(),
-            stem(from: middle + bend * 2, to: middle + half + 0.03, at: 0),
-            stem(from: middle - half - 0.03, to: middle - bend * 2, at: 0),
+            stem(from: middle + bend * 2, to: middle + half, at: 0),
+            stem(from: middle - half, to: middle - bend * 2, at: 0),
         ]
     }()
 
@@ -117,7 +134,7 @@ enum CreatureSign {
         return [
             stem(from: middle - half, to: top, at: -0.17),
             [Point(-0.17, top)] + round + [Point(-0.35, top - bowl.y * 2)],
-            bar(from: -0.35, to: 0.10, at: middle - 0.17),
+            bar(from: -0.35, to: 0.10, at: middle - 0.21),
         ]
     }()
 
@@ -129,9 +146,8 @@ enum CreatureSign {
 }
 
 enum CreatureSignMetrics {
-    /// A dot's radius, where there are enough of them for a line, and where they are few and far apart.
-    static let thin: Float = 0.030
-    static let thick: Float = 0.038
+    /// The radius of a dot of a row, a share of the body's: the fewest dots, the aquarium's 30, touch.
+    static let dot: Float = 0.036
     /// The sphere of particles draws a sign by its strokes with no more dots than this; more fill the
     /// letter.
     static let sphereLine = 120

@@ -887,9 +887,9 @@ final class ParticleCreatureEngine {
         glyphText = text
         // Few particles cannot fill a letter: they stand along its strokes.
         let count = particles.count - Self.coinRing(of: particles.count)
-        if count > 0, count <= CreatureSignMetrics.sphereLine, let drawing = CreatureSign.drawing(text, count: count) {
+        if count > 0, count <= CreatureSignMetrics.sphereLine {
             glyphIsLine = true
-            glyphPoints = drawing.points.map { CGPoint(x: Double($0.x), y: -Double($0.y)) }
+            glyphPoints = CreatureSign.line(text, count: count).map { CGPoint(x: Double($0.x), y: -Double($0.y)) }
         } else {
             glyphIsLine = false
             glyphPoints = GlyphSampler.points(for: text)
@@ -1434,8 +1434,8 @@ final class ParticleCreatureEngine {
             )
         }
         globe = CreatureGlobe.places(count: count)
-        // As many points as there are particles now.
-        if !glyphText.isEmpty { spell(glyphText, again: true) }
+        // As many points as there are particles now; a letter that is filled stays as it is.
+        if !glyphText.isEmpty, glyphIsLine || count - Self.coinRing(of: count) <= CreatureSignMetrics.sphereLine { spell(glyphText, again: true) }
         lastParts = []
         lastDepth = []
         blending = false
@@ -1738,8 +1738,9 @@ final class ParticleCreatureEngine {
                 y = sin(a) * rr
             } else if glyphIsLine {
                 let q = glyphPoints[(p.index - ringCount) % glyphPoints.count]
-                x = q.x * r0 * 1.15
-                y = q.y * r0 + r0 * 0.1
+                // One depth, which sets a dot's size and light: along a row a wave of it is a line
+                // that swells and thins.
+                return (CGPoint(x: cx + q.x * r0 * 1.15 * wobble, y: cy + q.y * r0 + r0 * 0.1), 0.85)
             } else {
                 // The golden-ratio sequence spreads the particles evenly over the sign's points
                 // (a stride through the scan order lined them up in stripes).

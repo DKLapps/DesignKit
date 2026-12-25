@@ -16,6 +16,9 @@ extension ComponentSnapshots {
     @MainActor
     @Suite("Creature signs")
     struct CreatureSigns {
+        /// One sign of six is half a percent of the picture.
+        private static let precision: Float = 0.999
+
         @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark, .particles]) func signs(body: CreatureBody) async {
             await assertComponentSnapshot(
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(100), spacing: AppSpacing.md), count: 3), spacing: AppSpacing.md) {
@@ -25,21 +28,25 @@ extension ComponentSnapshots {
                 }
                 .padding(.vertical, AppSpacing.lg)
                 .creatureBody(body),
-                named: body.rawValue
+                named: body.rawValue,
+                precision: Self.precision
             )
         }
 
         @Test func signsLarge() async {
             await assertComponentSnapshot(
-                LazyVGrid(columns: Array(repeating: GridItem(.fixed(170), spacing: AppSpacing.md), count: 2), spacing: AppSpacing.md) {
-                    ForEach([CreatureBody.slime, .aquarium, .spark], id: \.self) { body in
-                        ForEach(["€", "₽"], id: \.self) { sign in
-                            ParticleCreature(mood: .glyph(sign)).frame(width: 170, height: 170).creatureBody(body)
+                VStack(spacing: AppSpacing.md) {
+                    ForEach([CreatureBody.slime, .aquarium, .spark, .drop], id: \.self) { body in
+                        HStack(spacing: AppSpacing.md) {
+                            ForEach(["€", "₽"], id: \.self) { sign in
+                                ParticleCreature(mood: .glyph(sign)).frame(width: 170, height: 170).creatureBody(body)
+                            }
                         }
                     }
                 }
                 .padding(.vertical, AppSpacing.lg),
-                appearances: [.light]
+                appearances: [.light],
+                precision: Self.precision
             )
         }
     }

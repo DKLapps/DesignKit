@@ -2987,7 +2987,7 @@ sparkles), `.wink` (a tongue, a tilt), `.confused` (one lid lower, a tilt, "?"),
 `.sleepy` (half-closed lids, a yawn), `.asleep` (closed, dim, z's).
 
 *(vNext)* Where a body has few dots (the slime, the aquarium and the flame at any size, a Drop under
-140 pt), a sign is one row of them along the middle of its strokes: €, $, ₽ and ₸ in shapes of their
+140 pt, a sphere of particles under about 200 pt), a sign is one row of them along the middle of its strokes: €, $, ₽ and ₸ in shapes of their
 own with the bars further apart (`CreatureSign`), any other character from the typeface's thinnest
 weight. A larger Drop fills the letter.
 

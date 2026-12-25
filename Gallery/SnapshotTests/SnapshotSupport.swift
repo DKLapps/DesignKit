@@ -55,6 +55,7 @@ struct ComponentSnapshots {}
 /// - Parameter named: Tells several snapshots of one test apart (`<test>.<named>-<appearance>.png`).
 ///   Give each Liquid Glass card its own snapshot: glass reflects a card next to it, and whether
 ///   that reflection shows varies from run to run (docs/snapshots.md).
+/// - Parameter precision: The share of pixels that must match; more for small things on a large page.
 /// - Parameter symbols: The symbol set the view draws with. Phosphor by default, as every app
 ///   draws it since 9.0.0; `.apple` for a view that should show SF Symbols.
 @MainActor
@@ -64,6 +65,7 @@ func assertComponentSnapshot<V: View>(
     width: CGFloat = 360,
     appearances: [SnapshotAppearance] = lightAndDark,
     symbols: SymbolSet = .phosphor,
+    precision: Float = 0.995,
     fileID: StaticString = #fileID,
     file: StaticString = #filePath,
     testName: String = #function,
@@ -71,7 +73,7 @@ func assertComponentSnapshot<V: View>(
     column: UInt = #column
 ) async {
     // Tolerates anti-aliasing noise; a moved edge, a new colour or other text fails.
-    let strategy: Snapshotting<UIImage, UIImage> = .image(precision: 0.995, perceptualPrecision: 0.98)
+    let strategy: Snapshotting<UIImage, UIImage> = .image(precision: precision, perceptualPrecision: 0.98)
     let restoreTheme = pinTheme(symbols: symbols)
     defer { restoreTheme() }
     for appearance in appearances {

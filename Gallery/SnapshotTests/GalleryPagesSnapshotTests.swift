@@ -136,10 +136,9 @@ private func assertPageSnapshot<V: View>(
     window.isHidden = false
     // Long enough for the TabView to land on the page and the scroll views to settle.
     try? await Task.sleep(for: .seconds(3))
-    if !StillPictures.areDrawn {
-        await StillPictures.waitOrFail(label: testName)
-        try? await Task.sleep(for: .milliseconds(400))
-    }
+    await StillPictures.waitOrFail(label: testName)
+    // One that came just now is fading in.
+    try? await Task.sleep(for: .milliseconds(400))
     let format = UIGraphicsImageRendererFormat()
     format.scale = 2
     format.opaque = true
