@@ -50,7 +50,7 @@ public struct Icon: View {
     @ScaledMetric private var scaledSide: CGFloat
     /// Glass plates and the neutral plate follow it (8.12.0).
     @Environment(\.surfaceStyle) private var surface
-    /// On a page of a picture's colour (vNext) a tint in the app's accent is the page's accent.
+    /// On a page of a picture's colour (9.23.0) a tint in the app's accent is the page's accent.
     @Environment(\.pagePalette) private var palette
 
     // MARK: - Initializers

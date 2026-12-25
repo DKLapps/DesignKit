@@ -139,7 +139,7 @@ public struct DSButton: View {
     private var iconSize: CGFloat { size == .small ? AppIconSize.sm : AppIconSize.md }
 
     /// The content, in the colour that reads on the fill where the page has a picture's accent
-    /// (vNext): a bright one takes a dark label.
+    /// (9.23.0): a bright one takes a dark label.
     @ViewBuilder
     private var label: some View {
         if let palette, appearance == .primary, role == .normal {

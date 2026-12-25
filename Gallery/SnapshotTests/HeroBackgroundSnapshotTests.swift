@@ -10,7 +10,7 @@
 //  stay inside the arc (4.5.1); a hero on a photo (8.14.0, `.heroBackground(picture:)`), and on a
 //  backdrop with a figure in front of it (8.17.0, `.heroBackground(picture:subject:)`), and with
 //  a frosted card across its foot (8.28.0, `.heroFoot()`); a whole page in a picture's colour
-//  (vNext, `.pagePalette(_:)`).
+//  (9.23.0, `.pagePalette(_:)`).
 //
 
 import SwiftUI
@@ -121,7 +121,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// A page in its picture's colour (vNext, `.pagePalette(_:)`): the hero flowing into the
+        /// A page in its picture's colour (9.23.0, `.pagePalette(_:)`): the hero flowing into the
         /// page, a grey card, chips, a button, progress and an accent line on it. A dark picture
         /// (a night) makes a dark page in both modes, a light one (a wood) a light page in light
         /// mode and a dark one in dark mode.

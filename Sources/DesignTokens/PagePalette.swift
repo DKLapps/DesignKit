@@ -2,7 +2,7 @@
 //  PagePalette.swift
 //  DesignKit
 //
-//  A whole page in a picture's colour (vNext), as an album's page in Apple Music: the page takes the
+//  A whole page in a picture's colour (9.23.0), as an album's page in Apple Music: the page takes the
 //  picture's own colour, muted, the accent its most vivid one, and the text is white or black by
 //  contrast. The numbers are `PagePaletteMath`'s; here they are read from an image and handed to the
 //  views below (`.pagePalette(_:)`), where DesignKit's cards, buttons, chips and picture hero follow.
@@ -11,7 +11,7 @@
 import SwiftUI
 import CoreGraphics
 
-/// The colours a page takes from a picture (vNext): a game's cover, an album's, a place's photo.
+/// The colours a page takes from a picture (9.23.0): a game's cover, an album's, a place's photo.
 ///
 /// ```swift
 /// ScrollView { … }
@@ -135,12 +135,12 @@ private struct PictureSample {
 // MARK: - On the page
 
 public extension EnvironmentValues {
-    /// The palette of the page a view is on (vNext), from `.pagePalette(_:)`; nil on the app's own.
+    /// The palette of the page a view is on (9.23.0), from `.pagePalette(_:)`; nil on the app's own.
     @Entry var pagePalette: PagePalette? = nil
 }
 
 public extension View {
-    /// Draws a screen in a picture's colours (vNext). Below it, in light and dark mode alike:
+    /// Draws a screen in a picture's colours (9.23.0). Below it, in light and dark mode alike:
     ///
     /// - everything is in the palette's scheme (white text on a dark page, black on a light one), the
     ///   tab bar too, and the navigation bar with `.heroScrollEdge()` on the scroll view;
@@ -171,7 +171,7 @@ private struct PagePaletteModifier: ViewModifier {
     }
 }
 
-/// The accent where a view may lie on a page of a picture's colour (vNext): the palette's accent
+/// The accent where a view may lie on a page of a picture's colour (9.23.0): the palette's accent
 /// under `.pagePalette(_:)`, `AppColors.Text.action` on the app's own page. Text, icons, outlines
 /// and fills alike; a label on a fill of it is `PagePalette.onAccent`.
 ///

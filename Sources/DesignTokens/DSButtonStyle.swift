@@ -54,7 +54,7 @@ public extension View {
     /// A button with a title, an icon or a loading state is `DSButton`. `disabled: true` blocks
     /// taps and the glass dims itself.
     ///
-    /// Under `.pagePalette(_:)` (vNext) a primary button is filled with the palette's accent, which
+    /// Under `.pagePalette(_:)` (9.23.0) a primary button is filled with the palette's accent, which
     /// may be a light colour: `DSButton` draws its label to match, a label of your own takes
     /// `PagePalette.onAccent`.
     func dsButton(
@@ -89,7 +89,7 @@ public func dsButtonTint(_ appearance: DSButtonAppearance, role: DSButtonRole) -
     }
 }
 
-/// `dsButtonTint` on the page the button is on (vNext): the palette's accent in place of the app's.
+/// `dsButtonTint` on the page the button is on (9.23.0): the palette's accent in place of the app's.
 package func dsButtonTint(_ appearance: DSButtonAppearance, role: DSButtonRole, on palette: PagePalette?) -> Color? {
     if let palette, role == .normal, appearance != .secondary { return palette.accent }
     return dsButtonTint(appearance, role: role)

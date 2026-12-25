@@ -2,7 +2,7 @@
 //  PagePaletteMath.swift
 //  DesignKit
 //
-//  The arithmetic of `PagePalette` (vNext): from a picture's pixels to the page's colour, the accent
+//  The arithmetic of `PagePalette` (9.23.0): from a picture's pixels to the page's colour, the accent
 //  on it and the label on the accent. OKLCH, so a colour keeps its hue while its lightness moves
 //  until text on it reads. Foundation only: it runs, and is tested, with no screen and no UIKit.
 //

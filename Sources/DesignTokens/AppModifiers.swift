@@ -88,7 +88,7 @@ private struct CardSurface: ViewModifier {
     @Environment(\.cardDepth) private var depth
     @Environment(\.pagePalette) private var palette
 
-    /// The colour over the blur of a frosted card; on a page of a picture's colour (vNext) the
+    /// The colour over the blur of a frosted card; on a page of a picture's colour (9.23.0) the
     /// card's own there, as dense.
     private var frost: Color {
         let opacity = isFrosted ? 0.7 : 0.5

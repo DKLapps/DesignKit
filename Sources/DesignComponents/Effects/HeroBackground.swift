@@ -28,7 +28,7 @@
 //  The bar's buttons and the status bar are light while it is under them.
 //  `.heroScrollEdge(isHeroUnderBar:)` tells the screen while the hero is under the bar: a screen
 //  whose hero carries the title (a logo) keeps the bar's title empty until then.
-//  On a page of a picture's colour (vNext, `.pagePalette(_:)`) the picture flows into that page's
+//  On a page of a picture's colour (9.23.0, `.pagePalette(_:)`) the picture flows into that page's
 //  colour instead of black, and the hero, its text white or black, stands on it.
 //
 //  `.heroBackground(picture:subject:)` (8.17.0) lays a cut-out figure in front of the picture, as
@@ -234,7 +234,7 @@ public enum HeroPictureMetrics {
     static let blur: CGFloat = 40
     /// Black over the blurred picture: white text on it reads on a bright picture too.
     static let shade: Double = 0.55
-    /// On a page of a picture's colour (vNext) that colour takes over instead, nearly whole, so the
+    /// On a page of a picture's colour (9.23.0) that colour takes over instead, nearly whole, so the
     /// text's contrast is the page's.
     static let wash: Double = 0.92
     /// It comes in from this far above the end of the clear part, where a title logo stands on it…
@@ -403,7 +403,7 @@ private struct HeroPictureBackgroundModifier<Picture: View, Subject: View>: View
     @Environment(\.pagePalette) private var palette
 
     func body(content: Content) -> some View {
-        // On a light page (vNext) the hero is on a pale ground, its text black.
+        // On a light page (9.23.0) the hero is on a pale ground, its text black.
         let isDark = palette?.isDark ?? true
         content
             .frame(maxWidth: .infinity)
@@ -453,7 +453,7 @@ struct HeroPictureFill<Picture: View, Subject: View>: View {
     @Environment(\.heroBarInset) private var barInset
     /// How far the content has scrolled (`.heroScrollEdge()`).
     @Environment(\.heroScroll) private var scroll
-    /// The page's colour the picture flows into (vNext); nil: black.
+    /// The page's colour the picture flows into (9.23.0); nil: black.
     @Environment(\.pagePalette) private var palette
 
     var body: some View {
@@ -478,7 +478,7 @@ struct HeroPictureFill<Picture: View, Subject: View>: View {
                 stops: [.init(color: .black, location: blend.start), .init(color: .clear, location: blend.end)],
                 startPoint: .top, endPoint: .bottom
             )
-            // Black over it under the hero's text, or the page's colour (vNext).
+            // Black over it under the hero's text, or the page's colour (9.23.0).
             let shade: [Gradient.Stop] = if let page = palette?.page {
                 HeroPictureMetrics.washStops(page, height: proxy.size.height, clearEnd: barInset + stretch + clearHeight)
             } else {
@@ -692,7 +692,7 @@ private struct HeroScrollEdgeModifier: ViewModifier {
     @State private var colourIsUnderBar = false
 
     /// The bar's items and the status bar: light over a picture hero, the system's own after it. On a
-    /// page of a picture's colour (vNext) they read on what is under them: the top of the picture,
+    /// page of a picture's colour (9.23.0) they read on what is under them: the top of the picture,
     /// which may be light on a dark page, then the page.
     private var barScheme: ColorScheme? {
         let isOverPicture = heroIsDark && colourIsUnderBar

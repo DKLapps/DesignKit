@@ -703,7 +703,7 @@ private struct HeroPicturePage: View {
                 "Pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it moves at half the content's pace, behind it (8.15.0, with .heroScrollEdge(); no parallax under Reduce Motion). “Open as a screen” shows both.",
                 ".heroScrollEdge(isHeroUnderBar:) on the scroll view: the picture reaches the screen's top, the bar's buttons and the status bar are light while it is under them, and the screen knows when to show the bar's title. “Open as a screen” shows it.",
                 ".heroFoot() (8.28.0) on the hero's last view lays it across the foot: the picture fades into the page behind it, from its top to its foot, so it stands half on the picture and half on the page, and a card in it is frosted, its grey translucent over the picture blurred. The hero ends with it, with no foot of its own below. Turn on “Card across the foot”.",
-                "On a page in the picture's own colour (.pagePalette, vNext) the picture flows into that colour instead of black, and the hero's text is white or black by contrast.",
+                "On a page in the picture's own colour (.pagePalette, 9.23.0) the picture flows into that colour instead of black, and the hero's text is white or black by contrast.",
                 "subject: (8.17.0) a cut-out figure in front of the picture, as a game's hero before its world: a square as wide as the hero, or as tall as the hero below the bars where that is less, centred, its top at the bars' foot. Blurred and darkened with the picture under the text; scrolled up, it moves at three quarters of the content's pace, the picture behind it at half. Nothing stands in for it while it loads or if it fails (RemotePhotoLoading.hidden). Turn on “Figure”.",
             ],
             dos: [
@@ -879,7 +879,7 @@ private extension View {
     }
 }
 
-/// A whole screen in a picture's colours (vNext), as an album's page in Apple Music: a trip's photo,
+/// A whole screen in a picture's colours (9.23.0), as an album's page in Apple Music: a trip's photo,
 /// the page in its colour, the accent its most vivid one.
 private struct PagePalettePage: View {
     @State private var sample = 3
@@ -889,7 +889,7 @@ private struct PagePalettePage: View {
         ComponentPage(
             name: ".pagePalette",
             summary: "A whole page in a picture's colour, as an album's page in Apple Music: the page takes the picture's own colour, muted, buttons and progress its most vivid one, and the text is white or black by contrast. A picture hero flows straight into it.",
-            since: "vNext",
+            since: "9.23.0",
             apps: [.platina],
             canvas: .bleed,
             notes: [

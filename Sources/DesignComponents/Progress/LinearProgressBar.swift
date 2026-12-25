@@ -42,7 +42,7 @@ public struct LinearProgressBar: View {
     var projectedPercentage: Double? = nil
 
     @Environment(\.pagePalette) private var palette
-    /// The palette's accent in place of the app's on a page of a picture's colour (vNext).
+    /// The palette's accent in place of the app's on a page of a picture's colour (9.23.0).
     private var fill: Color { PagePalette.accent(color, on: palette) }
 
     @State private var displayPercentage: Double = 0

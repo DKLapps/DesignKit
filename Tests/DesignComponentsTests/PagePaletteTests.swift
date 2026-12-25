@@ -2,7 +2,7 @@
 //  PagePaletteTests.swift
 //  DesignKit
 //
-//  A page in a picture's colour (vNext): which picture makes which page, the contrast of every
+//  A page in a picture's colour (9.23.0): which picture makes which page, the contrast of every
 //  text and accent on it, and what follows the palette in the environment.
 //
 

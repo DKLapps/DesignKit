@@ -43,7 +43,7 @@ public struct LiveSessionBar: View {
     ///   - startedAt: When it started; the clock counts from it ("12:05", "1:02:34").
     ///   - isPaused: A pause sign instead of the recording dot.
     ///   - detail: After the clock, in the secondary colour ("3.2 km"); hidden at the accessibility
-    ///     text sizes, where the clock needs the room (vNext).
+    ///     text sizes, where the clock needs the room (9.23.0).
     public init(
         startedAt: Date?,
         isPaused: Bool = false,
@@ -84,7 +84,7 @@ public struct LiveSessionBar: View {
                     }
                 }
                 .monospacedDigit()
-                // One line in a bar of a fixed height, the clock first to the room (vNext); at the
+                // One line in a bar of a fixed height, the clock first to the room (9.23.0); at the
                 // accessibility sizes the detail leaves it all of it.
                 .lineLimit(1)
                 .layoutPriority(1)

@@ -2,7 +2,7 @@
 //  PagePalette+Photo.swift
 //  DesignKit
 //
-//  The palette of a photo shown by key (vNext): the picture comes from the app's cache through
+//  The palette of a photo shown by key (9.23.0): the picture comes from the app's cache through
 //  `DesignKitPhotoLoader`, as `RemotePhoto`'s does, so nothing is downloaded twice, and the answer
 //  is kept, so a screen opened again has its colour from the first frame.
 //

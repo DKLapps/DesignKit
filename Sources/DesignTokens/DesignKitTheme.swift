@@ -71,7 +71,7 @@ public enum DesignKitTheme {
     /// ```
     nonisolated(unsafe) public static var macTextScale: CGFloat = 1
 
-    /// How dark `AppColors.Text.secondary` is (vNext): `.system` (the default), the system's grey,
+    /// How dark `AppColors.Text.secondary` is (9.23.0): `.system` (the default), the system's grey,
     /// 3.4:1 on white, or `.readable`, the same grey a step darker in light mode, 4.5:1 on the page
     /// and on a grey card, on a light page of a picture's colour (`.pagePalette(_:)`) too. Dark mode
     /// is the same in both.
@@ -95,7 +95,7 @@ public enum DesignKitTheme {
     nonisolated(unsafe) public static var creature: CreatureBody = .drop
 }
 
-/// How dark DesignKit's secondary text is (vNext): `DesignKitTheme.secondaryText`.
+/// How dark DesignKit's secondary text is (9.23.0): `DesignKitTheme.secondaryText`.
 public enum SecondaryTextTone: Hashable, Sendable {
     /// The system's grey.
     case system
