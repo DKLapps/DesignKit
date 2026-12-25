@@ -890,6 +890,7 @@ private struct PagePalettePage: View {
             name: ".pagePalette",
             summary: "A whole page in a picture's colour, as an album's page in Apple Music: the page takes the picture's own colour, muted, buttons and progress its most vivid one, and the text is white or black by contrast. A picture hero flows straight into it.",
             since: "9.23.0",
+            apps: [.platina],
             canvas: .bleed,
             notes: [
                 "PagePalette.load(key:url:colorScheme:) reads the photo RemotePhoto shows, through the app's loader and cache; .cached(key:colorScheme:) answers at once when the photo is held; .make(from:colorScheme:) takes any CGImage. Nil without a picture: the page stays the app's own.",

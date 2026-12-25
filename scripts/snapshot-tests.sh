@@ -61,7 +61,7 @@ xcodebuild test \
   -parallel-testing-enabled NO \
   ${ONLY[@]+"${ONLY[@]}"} \
   CODE_SIGNING_ALLOWED=NO \
-  2>&1 | tee snapshot-test.log | grep -aE "error:|failed|[Cc]rash|Fatal error|precondition|recorded|SNAPSHOT-UNSETTLED|SNAPSHOT-RESIZED|SNAPSHOT-RETRY|Test run with|\*\* TEST (SUCCEEDED|FAILED)"
+  2>&1 | tee snapshot-test.log | grep -aE "error:|failed|[Cc]rash|Fatal error|precondition|recorded|SNAPSHOT-UNSETTLED|SNAPSHOT-RESIZED|SNAPSHOT-RETRY|SNAPSHOT-WAITED|Test run with|\*\* TEST (SUCCEEDED|FAILED)"
 set -e
 
 if grep -aq "\*\* TEST SUCCEEDED \*\*" snapshot-test.log; then

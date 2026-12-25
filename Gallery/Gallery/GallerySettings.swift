@@ -47,11 +47,11 @@ enum GalleryTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The app's surfaces: Tenra keeps Liquid Glass, Dalada and Platina draw grey cards.
+    /// The app's surfaces: all three draw grey cards (Tenra since its 1.13). Glass is the custom
+    /// preset's to show.
     var surface: SurfaceStyle? {
         switch self {
-        case .tenra: return .glass
-        case .dalada, .platina: return .fill
+        case .tenra, .dalada, .platina: return .fill
         case .custom: return nil
         }
     }
@@ -121,7 +121,7 @@ final class GallerySettings {
     /// The app whose accent and surfaces the components show.
     private(set) var theme: GalleryTheme = .tenra
     /// The surfaces of every page (8.12.0): the preset's, or the custom choice.
-    private(set) var surface: SurfaceStyle = .glass
+    private(set) var surface: SurfaceStyle = .fill
     /// The custom preset's accent (8.21.0).
     private(set) var customAccent: Color = .orange
     /// The icons every symbol draws with (8.29.0): the preset's, or the canvas's choice.
