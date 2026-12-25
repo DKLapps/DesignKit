@@ -615,7 +615,8 @@ final class CreatureGlassModel {
             hopIn -= dt
             if hopIn <= 0 {
                 vy = Self.hopSpeed * hopPower
-                squash.v += 4.4
+                // A lower jump stretches it less, so its top stays in the picture.
+                squash.v += 4.4 * min(1, hopPower)
             }
         }
         var rest = build.floating > 0 ? build.floating + sin(time * 1.5) * 0.035 : 0

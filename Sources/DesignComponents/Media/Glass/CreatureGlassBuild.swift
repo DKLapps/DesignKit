@@ -119,7 +119,7 @@ enum CreatureGlassKind: String, CaseIterable, Hashable, Sendable {
                                     hat: [-0.44, 1], ears: [1, -0.34, 0.92, 0.95], front: 1.035, side: 1.10,
                                     neck: [-0.735, 0.975, 0.915, 0.55], stand: [1.54, 0.80, 0.42, -0.38]))
         case .spark:
-            return Build(stiffness: 130, damping: 9, softness: 0.8, jump: 0.55, particles: 420, top: 1.30,
+            return Build(stiffness: 130, damping: 9, softness: 0.8, jump: 0.45, particles: 420, top: 1.30,
                          faceLift: -0.36, faceSize: 0.84, inkDepth: 0.82, avatarDrop: -0.03, avatarRoom: 1.06,
                          heroDrop: -0.03,
                          wear: Fit(cap: [-0.08, 0.72], skullcap: [-0.08, 0.72], crown: [-0.08, 0.72], cone: [-0.08, 0.72, 0.18],
