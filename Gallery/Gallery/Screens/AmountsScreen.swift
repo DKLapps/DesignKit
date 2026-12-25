@@ -739,6 +739,7 @@ private struct TransferRoutePage: View {
             name: "TransferRoute",
             summary: "The two ends of a transfer side by side, each with its icon, name and balance, and a round button between them that swaps them.",
             since: "9.19.0",
+            apps: [.tenra],
             notes: [
                 "onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.",
                 "onSelectFrom:, onSelectTo: an end becomes a button with a chevron, to pick another account (9.25.0).",
@@ -809,6 +810,7 @@ private struct QuickAmountChipsPage: View {
             name: "QuickAmountChips",
             summary: "Ready amounts in a row under an amount being typed, and “All” for the whole balance.",
             since: "9.19.0",
+            apps: [.tenra],
             notes: [
                 "maximum: adds “All” and dims the amounts above it.",
                 "selection: shows the chip of the amount now typed as selected.",
