@@ -47,6 +47,7 @@ public struct SectionHeader: View {
     let trailingSystemImage: String?
     /// Colour of both symbols; `nil` keeps the style's.
     let tint: Color?
+    @Environment(\.pagePalette) private var palette
     let style: Style
     /// The action at the end of the line, set in `bodySmall`; `nil` draws the title alone.
     let trailing: AnyView?
@@ -203,7 +204,7 @@ public struct SectionHeader: View {
             HStack(spacing: spacing) {
                 // 7.0.0: the symbols are Icons at the title's size (the leading one a step larger).
                 Icon(systemImage, size: leadingSize)
-                    .foregroundStyle(tint ?? leadingColor)
+                    .foregroundStyle(tint ?? PagePalette.accent(leadingColor, on: palette))
                 withTrailingSymbol(text, size: trailingSize)
             }
         } else {

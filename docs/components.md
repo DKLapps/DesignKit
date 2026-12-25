@@ -46,7 +46,7 @@ func dsButton(_ appearance: DSButtonAppearance = .primary, role: DSButtonRole = 
 
 Press feedback for something tappable that is not a button: it shrinks to 96% and darkens a little. Press and hold the card.
 
-Apps: Tenra
+Apps: Platina, Tenra
 
 - For cards and rows (Tenra: account cards, transaction rows, Finances tiles). A button is a DSButton.
 
@@ -344,7 +344,7 @@ init(rating: Binding<Int>, maximum: Int = 5, size: CGFloat = 32, color: Color = 
 
 The check circle of a selectable row: empty, or filled in its tint.
 
-Apps: Dalada, Tenra
+Apps: Dalada, Platina, Tenra
 
 - `SelectionIndicator` in `Sources/DesignComponents/Selection/SelectionIndicator.swift`
 
@@ -2504,7 +2504,7 @@ init(title: String)
 
 Something going on above the tabs: a recording dot (a pause sign when paused), the running time, a detail; a tap opens it.
 
-Since 2.8.0 · Apps: Dalada, Platina
+Since 2.8.0 · Apps: Dalada
 
 - `LiveSessionBar` in `Sources/DesignComponents/Navigation/LiveSessionBar.swift`; skeleton `LiveSessionBarSkeleton`
   A session in progress: its state, its running time, a detail; a tap opens it.
@@ -2747,7 +2747,7 @@ init(items: [PackedCircleItem], maxVisible: Int = 5, containerWidth: CGFloat = 1
 
 The hero of an unlock: a metal medal spins in, lands with a beat and a sweep of light, then leans with the phone in front of its tier's rays.
 
-Since 9.5.0 · Apps: Platina
+Since 9.5.0 · Apps: none yet
 
 - `UnlockMedal` in `Sources/DesignComponents/Media/UnlockMedal.swift`; skeleton `UnlockMedalSkeleton`
   A metal medal for the moment something is unlocked: it spins in, lands, and floats under the phone's tilt in front of its tier's light.
@@ -2780,7 +2780,7 @@ Anatomy:
 
 A trophy cup as a 3D object: drag it to turn it round, tap to spin it; the light stays on the metal while the handles, the flutes and the symbol turn.
 
-Since 9.8.0 · Apps: Platina
+Since 9.8.0 · Apps: none yet
 
 - `TrophyCup` in `Sources/DesignComponents/Media/TrophyCup.swift`; skeleton `TrophyCupSkeleton`
   A metal trophy cup you can turn with a finger: handles, flutes and a struck symbol turn while the light stays on the metal.
@@ -2812,7 +2812,7 @@ Anatomy:
 
 A collection of medals: how many are earned over a bar, the earned ones in their metal, the rest as locked silhouettes, the newest marked New. Tap one to open it.
 
-Since 9.6.0 · Apps: Platina
+Since 9.6.0 · Apps: none yet
 
 - `TrophyShelf` in `Sources/DesignComponents/Media/TrophyShelf.swift`; skeleton `TrophyShelfSkeleton`
   A shelf of medals: earned ones in their metal, the rest as locked silhouettes, the newest marked New, a tap to open one.
@@ -2869,7 +2869,7 @@ init(title: String, systemImage: String, color: Color, isEarned: Bool, medalSize
 
 The achievement closest to being earned: “Up next:”, its title, the progress and a bar.
 
-Since 1.12.0 · Apps: Dalada, Platina
+Since 1.12.0 · Apps: Dalada
 
 - `AchievementProgressRow` in `Sources/DesignComponents/Media/AchievementMedal.swift`; skeleton `AchievementProgressRowSkeleton`
   The achievement closest to being earned: a small grey medal, "Up next:" and its title, the progress text on the right and a bar under them.
@@ -3388,7 +3388,7 @@ Anatomy:
 
 A short question or a permission request in a sheet: a symbol on a disc, a title, a message, the main answer and a second one.
 
-Since 1.5.0 · Apps: Dalada, Tenra
+Since 1.5.0 · Apps: Dalada, Platina, Tenra
 
 - `PromptSheet` in `Sources/DesignComponents/Sheets/PromptSheet.swift`
   Symbol, title, message and two buttons.
@@ -3419,7 +3419,7 @@ init(onAllow: @escaping () async -> Void, onSkip: @escaping () -> Void)
 
 Onboarding pages with dots, Skip where allowed and each page's own buttons.
 
-Since 0.7.0 · Apps: Dalada, Platina
+Since 0.7.0 · Apps: Dalada
 
 - `OnboardingPager` in `Sources/DesignComponents/Sheets/OnboardingPager.swift`
   Paged onboarding. The app owns `selection` and moves it from the buttons.
@@ -3434,7 +3434,7 @@ init(pages: [Page], selection: Binding<Page>, skipTitle: String = String(localiz
 
 One onboarding page: a hero symbol or the app's own picture, a title, a message and an accessory.
 
-Since 0.7.0 · Apps: Dalada, Platina
+Since 0.7.0 · Apps: Dalada
 
 - `OnboardingPage` in `Sources/DesignComponents/Sheets/OnboardingPager.swift`
   One onboarding page: `HeroSymbol`, title, text and optional content under them.
@@ -3772,6 +3772,7 @@ func heroBackground<Picture: View, Subject: View>(clearHeight: CGFloat = HeroPic
 - Pulled down, the picture keeps to the screen's top and grows with the pull; scrolled up, it moves at half the content's pace, behind it (8.15.0, with .heroScrollEdge(); no parallax under Reduce Motion). “Open as a screen” shows both.
 - .heroScrollEdge(isHeroUnderBar:) on the scroll view: the picture reaches the screen's top, the bar's buttons and the status bar are light while it is under them, and the screen knows when to show the bar's title. “Open as a screen” shows it.
 - .heroFoot() (8.28.0) on the hero's last view lays it across the foot: the picture fades into the page behind it, from its top to its foot, so it stands half on the picture and half on the page, and a card in it is frosted, its grey translucent over the picture blurred. The hero ends with it, with no foot of its own below. Turn on “Card across the foot”.
+- On a page in the picture's own colour (.pagePalette, 9.23.0) the picture flows into that colour instead of black, and the hero's text is white or black by contrast.
 - subject: (8.17.0) a cut-out figure in front of the picture, as a game's hero before its world: a square as wide as the hero, or as tall as the hero below the bars where that is less, centred, its top at the bars' foot. Blurred and darkened with the picture under the text; scrolled up, it moves at three quarters of the content's pace, the picture behind it at half. Nothing stands in for it while it loads or if it fails (RemotePhotoLoading.hidden). Turn on “Figure”.
 
 - Do: Centre the hero's content over the picture: the logo or name, a line of facts, the buttons.
@@ -3782,6 +3783,33 @@ func heroBackground<Picture: View, Subject: View>(clearHeight: CGFloat = HeroPic
 - Don't: Lay a scrim or a gradient of your own over it.
 - Don't: Put a figure as subject: over a cover that already shows it: it stands twice.
 - Don't: Put .heroFoot() on anything but the hero's last view, or pad the hero under it.
+
+### .pagePalette
+
+A whole page in a picture's colour, as an album's page in Apple Music: the page takes the picture's own colour, muted, buttons and progress its most vivid one, and the text is white or black by contrast. A picture hero flows straight into it.
+
+Since 9.23.0 · Apps: Platina
+
+- `.pagePalette` in `Sources/DesignTokens/PagePalette.swift`
+  Draws a screen in a picture's colours (9.23.0). Below it, in light and dark mode alike:
+
+```swift
+func pagePalette(_ palette: PagePalette?) -> some View
+```
+
+- PagePalette.load(key:url:colorScheme:) reads the photo RemotePhoto shows, through the app's loader and cache; .cached(key:colorScheme:) answers at once when the photo is held; .make(from:colorScheme:) takes any CGImage. Nil without a picture: the page stays the app's own.
+- A light picture makes a light page in light mode and a dark one in dark mode, so it does not glare at night; a dark picture a dark page in both, a step darker in dark mode. Turn the canvas dark to see it.
+- The contrast is counted, not guessed: main text at least 7:1, the accent 4.5:1 on the page, on a card and on a container, the label on a button 4.5:1. Secondary text is 4.5:1 on a dark page; on a light one it is the system's grey, about 3.1:1 (3.4:1 on white).
+- What follows it: DSButton, filter chips and ChipPicker, LinearProgressBar, SectionHeader, an Icon in the accent, grey cards (they are translucent), knockouts and .surfaceBackground, .heroBackground(picture:), the status bar and the navigation bar's items with .heroScrollEdge(), the tab bar.
+- \u{201C}Open as a screen\u{201D} shows it with its bars.
+
+- Do: Put .background(.surfaceBackground) on the scroll view, inside .pagePalette(_:).
+- Do: Colour your own accents on such a page with .accentOnPage: the palette's accent there, AppColors.Text.action elsewhere.
+- Do: Ask palette.reads(logo) before you show a cut-out title logo: a white one is lost on a light page, so show the name as text.
+- Do: Keep the modifier on the screen from its first frame and hand it the palette when it comes, with .animation(_:value:).
+- Don't: Mix it with a page of fixed colours (Background.page, Background.card): they stay the app's.
+- Don't: Attach a sheet inside it: a sheet is a page of its own.
+- Don't: Colour a list of many things this way: one screen, one picture.
 
 ### .completionMoment
 

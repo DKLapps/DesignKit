@@ -488,7 +488,7 @@ private struct LiveSessionBarPage: View {
             name: "LiveSessionBar",
             summary: "Something going on above the tabs: a recording dot (a pause sign when paused), the running time, a detail; a tap opens it.",
             since: "2.8.0",
-            apps: [.dalada, .platina],
+            apps: [.dalada],
             canvas: .fill,
             notes: [
                 ".liveSessionAccessory(isEnabled:) puts it in the tab bar's bottom accessory (iOS 26.1). On iOS 26.0 nothing is shown: offer another way back (LiveSessionAccessory.isAvailable).",

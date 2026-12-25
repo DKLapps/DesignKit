@@ -86,6 +86,15 @@ private struct CardSurface: ViewModifier {
     @Environment(\.isCardFrosted) private var isFrosted
     /// How many cards lie under this one: 0 on the page.
     @Environment(\.cardDepth) private var depth
+    @Environment(\.pagePalette) private var palette
+
+    /// The colour over the blur of a frosted card; on a page of a picture's colour (9.23.0) the
+    /// card's own there, as dense.
+    private var frost: Color {
+        let opacity = isFrosted ? 0.7 : 0.5
+        if let palette { return palette.surface(depth: 1).opacity(opacity) }
+        return isFrosted ? CardFrost.heroFoot : CardFrost.surface
+    }
 
     func body(content: Content) -> some View {
         content
@@ -102,7 +111,7 @@ private struct CardSurface: ViewModifier {
                     // Frosted (8.28.0, `.heroFoot()`; 9.16.0, `SurfaceStyle.frosted`): what lies
                     // behind, blurred, under the card's grey made translucent.
                     Color.clear
-                        .background(isFrosted ? CardFrost.heroFoot : CardFrost.surface, in: .rect(cornerRadius: radius))
+                        .background(frost, in: .rect(cornerRadius: radius))
                         .background(.ultraThinMaterial, in: .rect(cornerRadius: radius))
                 } else {
                     switch surface {
@@ -123,18 +132,21 @@ private struct CardSurface: ViewModifier {
 private struct FilterChipSurface: ViewModifier {
     let isSelected: Bool
     @Environment(\.surfaceStyle) private var surface
+    @Environment(\.pagePalette) private var palette
+
+    private var accent: Color { PagePalette.accent(AppColors.accent, on: palette) }
 
     func body(content: Content) -> some View {
         switch surface {
         case .glass:
             content.glassEffect(
                 isSelected
-                ? .regular.tint(AppColors.accent.opacity(0.2)).interactive()
+                ? .regular.tint(accent.opacity(0.2)).interactive()
                 : .regular.interactive()
             )
         case .fill, .frosted:
             content.background(
-                isSelected ? AnyShapeStyle(AppColors.pale(AppColors.accent)) : AnyShapeStyle(AppColors.Background.container),
+                isSelected ? AnyShapeStyle(AppColors.pale(accent)) : AnyShapeStyle(AppColors.Background.container),
                 in: Capsule()
             )
         }

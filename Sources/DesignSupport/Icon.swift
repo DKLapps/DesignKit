@@ -50,6 +50,8 @@ public struct Icon: View {
     @ScaledMetric private var scaledSide: CGFloat
     /// Glass plates and the neutral plate follow it (8.12.0).
     @Environment(\.surfaceStyle) private var surface
+    /// On a page of a picture's colour (9.23.0) a tint in the app's accent is the page's accent.
+    @Environment(\.pagePalette) private var palette
 
     // MARK: - Initializers
 
@@ -194,12 +196,12 @@ public struct Icon: View {
         switch style.tint {
         case .monochrome(let color):
             image
-                .foregroundStyle(color)
+                .foregroundStyle(PagePalette.accent(color, on: palette))
 
         case .hierarchical(let color):
             image
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(color)
+                .foregroundStyle(PagePalette.accent(color, on: palette))
 
         case .palette(let colors):
             applyPalette(to: image, colors: colors)
