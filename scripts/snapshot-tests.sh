@@ -45,7 +45,7 @@ echo "Snapshot device: ${DEVICE#*|} · $(xcodebuild -version | awk 'NR == 1') ·
 # PROBE
 rm -rf /tmp/press-screen; mkdir -p /tmp/press-screen
 xcrun simctl bootstatus "$DEVICE_ID" -b >/dev/null 2>&1 || true
-( for i in $(seq 1000 1900); do
+( for i in $(seq 1 9000); do
     if [ -f /tmp/press-probe/held-0.png ]; then
       t=$(ls /tmp/press-probe | sed -n 's/held-\([0-9]*\).png/\1/p' | sort -n | tail -1)
       xcrun simctl io "$DEVICE_ID" screenshot "/tmp/press-screen/new.png" >/dev/null 2>&1 && mv /tmp/press-screen/new.png "/tmp/press-screen/screen-$t.png"
