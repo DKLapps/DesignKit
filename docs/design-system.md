@@ -1921,7 +1921,7 @@ Avatar(name: name, image: Image(uiImage: photo))
 Decorative for VoiceOver: put the name in the row next to it. Several faces in a cluster →
 `PackedCircleIcons`.
 
-*(vNext)* The circle keeps its size at every text size, so its letters do too, and a group's "+N":
+*(9.26.1)* The circle keeps its size at every text size, so its letters do too, and a group's "+N":
 nothing to cap at the call site. A wide pair in a small circle ("WM" in 24 pt) is drawn smaller.
 
 *(8.27.0)* `status:` puts a dot on the lower trailing edge, on the circle at 45°: `.online`
@@ -2986,7 +2986,7 @@ sparkles), `.wink` (a tongue, a tilt), `.confused` (one lid lower, a tilt, "?"),
 (lids slanted down to the middle), `.worried` (lids slanted up, amber), `.sad` (a frown, a tear),
 `.sleepy` (half-closed lids, a yawn), `.asleep` (closed, dim, z's).
 
-*(vNext)* Where a body has few dots (the slime, the aquarium and the flame at any size, a Drop under
+*(9.26.1)* Where a body has few dots (the slime, the aquarium and the flame at any size, a Drop under
 140 pt, a sphere of particles under about 200 pt), a sign is one row of them along the middle of its strokes: €, $, ₽ and ₸ in shapes of their
 own with the bars further apart (`CreatureSign`), any other character from the typeface's thinnest
 weight. A larger Drop fills the letter.

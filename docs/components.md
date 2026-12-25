@@ -1284,7 +1284,7 @@ init(title: String, message: String? = nil, caption: String? = nil, segments: [S
 
 The payments ahead by day: a strip of the next seven days with a dot on each day that has a payment, then the days down a dashed line with their payments.
 
-Since 9.19.0 · Apps: none yet
+Since 9.19.0 · Apps: Tenra
 
 - `UpcomingPayments` in `Sources/DesignComponents/Cards/UpcomingPayments.swift`; skeleton `UpcomingPaymentsSkeleton`
   "Mon Tue Wed … with dots / Today · Netflix 4 990 ₸ / 24 December · Rent 250 000 ₸".
@@ -1664,7 +1664,7 @@ init(sectionTitle: String, emptyTitle: String, action: (() -> Void)? = nil)
 
 A budget's pace: what is left to spend, a line of what was left each day falling from the limit, and a dashed even pace from the limit to zero. Above the dashed line the period is on track.
 
-Since 9.17.0 · Apps: none yet
+Since 9.17.0 · Apps: Tenra
 
 - `SpendPaceChart` in `Sources/DesignComponents/Charts/SpendPaceChart.swift`; skeleton `SpendPaceChartSkeleton`
   "800 left / a line falling from the limit / 24 a day · 28 days left": a budget's pace.
@@ -2610,7 +2610,7 @@ init(name: String?, image: Image? = nil, size: CGFloat = AppIconSize.xxl, tint: 
 
 A spoken conversation with the assistant over the whole screen: the creature listens with its whole body, the edges glow in its mood's colours, the words appear under it.
 
-Since 9.7.0 · Apps: none yet
+Since 9.7.0 · Apps: Tenra
 
 - `VoiceConversation` in `Sources/DesignComponents/Media/VoiceConversation.swift`; skeleton `VoiceConversationSkeleton`
   A voice conversation with the assistant, over the whole screen.
@@ -3826,7 +3826,7 @@ func heroBackground<Picture: View, Subject: View>(clearHeight: CGFloat = HeroPic
 
 A whole page in a picture's colour, as an album's page in Apple Music: the page takes the picture's own colour, muted, buttons and progress its most vivid one, and the text is white or black by contrast. A picture hero flows straight into it.
 
-Since 9.23.0 · Apps: none yet
+Since 9.23.0 · Apps: Platina
 
 - `.pagePalette` in `Sources/DesignTokens/PagePalette.swift`
   Draws a screen in a picture's colours (9.23.0). Below it, in light and dark mode alike:

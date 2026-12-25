@@ -2,7 +2,7 @@
 //  AvatarLettersSnapshotTests.swift
 //  DesignKit Gallery snapshot tests
 //
-//  The initials of `Avatar` and the "+N" of `AvatarGroup` (vNext): two letters show in every size of
+//  The initials of `Avatar` and the "+N" of `AvatarGroup` (9.26.1): two letters show in every size of
 //  the circle at every text size, the widest pairs too.
 //
 

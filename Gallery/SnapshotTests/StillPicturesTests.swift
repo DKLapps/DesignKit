@@ -2,7 +2,7 @@
 //  StillPicturesTests.swift
 //  DesignKit Gallery snapshot tests
 //
-//  A snapshot waits for the pictures of 3D trophies (vNext, `StillPictures`): on a slow machine two
+//  A snapshot waits for the pictures of 3D trophies (9.26.1, `StillPictures`): on a slow machine two
 //  cups of four were missing from one, and three medals of three from a recorded reference.
 //
 

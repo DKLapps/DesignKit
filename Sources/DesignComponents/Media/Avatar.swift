@@ -20,7 +20,7 @@ import DesignSupport
 /// ```
 ///
 /// Initials are the first letters of the first two words, upper-cased; an empty name shows "?".
-/// The circle keeps its size at every text size, and so do its letters (vNext); two wide ones in a
+/// The circle keeps its size at every text size, and so do its letters (9.26.1); two wide ones in a
 /// small circle are drawn smaller, never "…".
 /// The avatar is decorative for VoiceOver: the row next to it carries the name. A status
 /// (8.27.0) is a dot on its lower trailing edge, and VoiceOver reads it ("Online").
@@ -77,7 +77,7 @@ public struct Avatar: View {
 }
 
 extension View {
-    /// The letters of an avatar `size` points wide, or a group's "+N" (vNext): the circle does not
+    /// The letters of an avatar `size` points wide, or a group's "+N" (9.26.1): the circle does not
     /// grow with the text size, so they do not either, and what is wider than the circle is drawn
     /// smaller.
     func fittedInAvatar(_ size: CGFloat) -> some View {

@@ -2,7 +2,7 @@
 //  CreatureSignTests.swift
 //  DesignComponentsTests
 //
-//  The signs drawn with few dots (vNext): one row along the strokes, even, each stroke whole.
+//  The signs drawn with few dots (9.26.1): one row along the strokes, even, each stroke whole.
 //
 
 import Testing

@@ -2,7 +2,7 @@
 //  CreatureSignsSnapshotTests.swift
 //  DesignKit Gallery snapshot tests
 //
-//  The signs `ParticleCreature` draws with few dots (vNext): every body in a 100 pt hero, and the
+//  The signs `ParticleCreature` draws with few dots (9.26.1): every body in a 100 pt hero, and the
 //  bodies that have few at any size, large. €, $, ₽ and ₸ have shapes of their own
 //  (`CreatureSign`), £ and ¥ are taken from the typeface.
 //

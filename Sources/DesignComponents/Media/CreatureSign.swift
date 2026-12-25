@@ -2,7 +2,7 @@
 //  CreatureSign.swift
 //  DesignKit
 //
-//  A currency's sign for few dots (vNext). A small creature, and any slime, aquarium or flame, has
+//  A currency's sign for few dots (9.26.1). A small creature, and any slime, aquarium or flame, has
 //  30 to 140 dots for the sign of a coin: too few to fill a letter, whose strokes run together (€'s
 //  bars, ₽'s, the middle of $). So the dots stand in one row along the middle of the strokes, one
 //  beside the other, and the shapes are drawn here with their bars further apart than a typeface has
