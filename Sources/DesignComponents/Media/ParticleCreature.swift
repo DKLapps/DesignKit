@@ -514,7 +514,7 @@ public struct ParticleCreature: View {
         }
     }
 
-    /// What it may think of by itself now (4.11.0; words since vNext): while it moves, idle, in the hero
+    /// What it may think of by itself now (4.11.0; words since 9.24.0): while it moves, idle, in the hero
     /// style.
     private var musings: [CreatureAmbience.Musing] {
         moves && style == .hero && mood == .idle ? ambience.musings : []
@@ -788,7 +788,7 @@ final class ParticleCreatureEngine {
     var touchLast: CGPoint?
     var touchStart = Date.distantPast
     var touchesGlass = false
-    /// Who lives beside it (vNext, CreatureCompanion.swift), whether the finger is on it, and whom to
+    /// Who lives beside it (9.24.0, CreatureCompanion.swift), whether the finger is on it, and whom to
     /// tell what happened.
     var companion: CreatureCompanion?
     var touchesCompanion = false
@@ -1055,7 +1055,7 @@ final class ParticleCreatureEngine {
            let own = CreatureHabit.at(quiet: t - quietSince, from: CreatureHabit.pool(body, wearing: accessories)) {
             motion = .habit(own.habit, progress: own.progress, side: isRTL ? -own.side : own.side)
         }
-        // Who is beside it (vNext): it looks when something happens to it, and starts at a sneeze.
+        // Who is beside it (9.24.0): it looks when something happens to it, and starts at a sneeze.
         if animated, body != .particles, pointer == nil, let companion {
             let look = companion.attention
             if look > 0 {
@@ -1542,7 +1542,7 @@ final class ParticleCreatureEngine {
         // A coin (9.18.0): its sign, then glad of it.
         let sinceCoin = t - coinAt
         if sinceCoin >= 0, builtForHero, companion != nil {
-            // Into the piggy beside it (vNext): glad once it has caught it.
+            // Into the piggy beside it (9.24.0): glad once it has caught it.
             if sinceCoin >= CreatureCoin.caught, sinceCoin < CreatureCoin.shared { return .happy }
         } else if sinceCoin >= 0, sinceCoin < CreatureCoin.length, builtForHero {
             return sinceCoin < CreatureCoin.sign ? .glyph : .happy

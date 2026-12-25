@@ -50,7 +50,7 @@ public enum CreatureAccessory: String, CaseIterable, Hashable, Sendable {
     case bowTie
     /// A cape on a ribbon with a clasp (9.22.0): a hero.
     case cape
-    /// A piggy bank that stands beside it (9.22.0): saving. In a body of glass it is alive (vNext): it
+    /// A piggy bank that stands beside it (9.22.0): saving. In a body of glass it is alive (9.24.0): it
     /// looks about, takes up the creature's mood, is glad to be petted and catches a coin.
     case piggyBank
 
@@ -70,7 +70,7 @@ public enum CreatureAccessory: String, CaseIterable, Hashable, Sendable {
 
     public var place: Place { traits.place }
 
-    /// What it brings with it (vNext): a movement the creature does by itself while it wears it, and on
+    /// What it brings with it (9.24.0): a movement the creature does by itself while it wears it, and on
     /// `.creatureGesture(.habit(_:), trigger:)`; `nil`: none.
     public var habit: CreatureHabit? { traits.habit }
 

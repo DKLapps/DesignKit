@@ -229,7 +229,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// What only this body does by itself, and how it says hello and points (vNext).
+        /// What only this body does by itself, and how it says hello and points (9.24.0).
         @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func habits(body: CreatureBody) async {
             var rows = body.habits.filter { $0.body == body }.map { habit in
                 Take(habit.rawValue, at: Self.moments(habit.duration)) { act in act.gesture(.habit(habit), at: 0.3) }
@@ -243,7 +243,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// What the things it wears bring (vNext).
+        /// What the things it wears bring (9.24.0).
         /// Two films: all of the things in one are taller than the screen the tests run on.
         @Test(arguments: [0, 1]) func habitsOfThings(half: Int) async {
             let rows = CreatureAccessory.allCases.filter { $0 != .piggyBank }.compactMap { thing in
@@ -260,7 +260,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// The piggy beside it (vNext): by itself, petted, with a coin, and with the creature's moods.
+        /// The piggy beside it (9.24.0): by itself, petted, with a coin, and with the creature's moods.
         @Test(arguments: [CreatureBody.drop, .slime, .aquarium, .spark]) func piggy(body: CreatureBody) async {
             await assertComponentSnapshot(
                 Film(rows: Self.piggy.map { $0.film(body, isDark: false, room: 40) }), appearances: [.light],

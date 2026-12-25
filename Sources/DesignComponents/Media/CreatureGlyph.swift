@@ -9,7 +9,7 @@
 //  cut out of the core. The ring and the eyes alone were too light beside a tab bar's filled
 //  symbols.
 //  9.18.0: it follows the creature's body: a ball of glass with a glint for the Drop, a dome of
-//  jelly for the Slime, the core in its ring for the sphere of particles; since vNext a bowl with a
+//  jelly for the Slime, the core in its ring for the sphere of particles; since 9.24.0 a bowl with a
 //  rim for the Aquarium and a flame for the Spark.
 //
 
@@ -18,7 +18,7 @@ import UIKit
 import DesignTokens
 
 /// ParticleCreature as a still, one-colour glyph with two capsule eyes cut out of it: a ball with a
-/// glint, a dome for the Slime, a bowl for the Aquarium, a flame for the Spark (vNext), or a core in a
+/// glint, a dome for the Slime, a bowl for the Aquarium, a flame for the Spark (9.24.0), or a core in a
 /// ring of twelve dots for the sphere of particles
 /// (9.18.0: by the app's `DesignKitTheme.creature`; the ring only before).
 ///
@@ -106,13 +106,13 @@ public struct CreatureGlyph: Shape {
             .subtracting(eyes(at: CreatureGlyphMetrics.slimeEyeHeightAt, offset: CreatureGlyphMetrics.slimeEyeOffset, in: rect))
     }
 
-    /// The Aquarium: a bowl under its rim, its eyes cut out (vNext).
+    /// The Aquarium: a bowl under its rim, its eyes cut out (9.24.0).
     private static func aquarium(in rect: CGRect) -> Path {
         outline(CreatureGlyphMetrics.aquariumOutline, in: rect)
             .subtracting(eyes(at: CreatureGlyphMetrics.aquariumEyeHeightAt, offset: CreatureGlyphMetrics.aquariumEyeOffset, in: rect))
     }
 
-    /// The Spark: a flame, its eyes cut out (vNext).
+    /// The Spark: a flame, its eyes cut out (9.24.0).
     private static func spark(in rect: CGRect) -> Path {
         outline(CreatureGlyphMetrics.sparkOutline, in: rect)
             .subtracting(eyes(at: CreatureGlyphMetrics.sparkEyeHeightAt, offset: CreatureGlyphMetrics.sparkEyeOffset, in: rect))
@@ -206,7 +206,7 @@ public enum CreatureGlyphMetrics {
     ]
     static let slimeEyeOffset: CGFloat = 0.15
     static let slimeEyeHeightAt: CGFloat = 0.56
-    /// The Aquarium's bowl with its rim (vNext), as the Slime's outline.
+    /// The Aquarium's bowl with its rim (9.24.0), as the Slime's outline.
     static let aquariumOutline: [CGFloat] = [
         0.23, 0.08,
         0.41, 0.08, 0.59, 0.08, 0.77, 0.08,
@@ -221,7 +221,7 @@ public enum CreatureGlyphMetrics {
     ]
     static let aquariumEyeOffset: CGFloat = 0.15
     static let aquariumEyeHeightAt: CGFloat = 0.59
-    /// The Spark's flame (vNext), as the Slime's outline.
+    /// The Spark's flame (9.24.0), as the Slime's outline.
     static let sparkOutline: [CGFloat] = [
         0.57, 0.03,
         0.60, 0.21, 0.89, 0.34, 0.89, 0.62,
