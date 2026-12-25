@@ -437,7 +437,7 @@ removed in 3.0.0.
 
 | Call | Visual | Usage |
 |------|--------|-------|
-| `DSButton(_:systemImage:iconPlacement:appearance:role:size:shape:fullWidth:isLoading:isDisabled:action:)` | appearance `.primary` (`.glassProminent`) / `.secondary` (`.glass`) / `.flat` (`.borderless`) × role `.normal` (accent; none on secondary) / `.destructive` (`Status.negative`) / `.neutral` (`Text.primary`) × size `.large` / `.medium` / `.small` (control sizes); icon `.leading` / `.trailing` / `.top` (a tile) / `.only`; shape `.automatic` / `.capsule` / `.roundedRectangle` | Every button |
+| `DSButton(_:systemImage:iconPlacement:appearance:role:size:shape:fullWidth:isLoading:isDisabled:action:)` | appearance `.primary` (`.glassProminent`) / `.secondary` (`.glass`) / `.flat` (`.borderless` in a glass button's room, vNext) × role `.normal` (accent; none on secondary) / `.destructive` (`Status.negative`) / `.neutral` (`Text.primary`) × size `.large` / `.medium` / `.small` (control sizes); icon `.leading` / `.trailing` / `.top` (a tile) / `.only`; shape `.automatic` / `.capsule` / `.roundedRectangle` | Every button |
 | `.dsButton(_:role:size:disabled:)` | the same styles | A `Button` with a label of its own |
 | `.buttonStyle(.bounce)` | Scale 0.96 and a slight darkening on press | Not a button look: a tappable **card or row** (Tenra's account cards, transaction rows, Finances tiles) |
 
@@ -449,6 +449,12 @@ removed in 3.0.0.
 | `LoadingButtonLabel("Save", isLoading: saving)` in a label + `disabled: saving` | `DSButton("Save", isLoading: saving) { }` |
 | `BulkDeleteButton(count: n) { }` | `DSButton(String(format: String(localized: "bulk.deleteCount"), n), role: .destructive, shape: .capsule, fullWidth: true) { }` with the screen's own padding |
 | `EntityActionButton(title: "Edit", systemImage: "pencil") { }` | `DSButton("Edit", systemImage: "pencil", iconPlacement: .top) { }` |
+
+**The three appearances take the same room** *(vNext)*: at one size a `.flat` button is as wide and
+as high as a `.primary` or a `.secondary` one, whatever its icon, shape, state or text size, so
+buttons in a row or a column line up. Its label is therefore inset from its own frame (20 pt at
+the sides and 15 above and below when large, 12 and 7 medium, 10 and 5 small, more at the sides
+at the accessibility text sizes): under a text or at a card's edge it starts a little inside.
 
 The role is applied by the style, never overridden by a tint: `DSButton(role: .destructive)` is
 red in every appearance. (Before 1.7.0 `.primaryButton()` forced the accent tint over a
