@@ -6,7 +6,7 @@ size: s
 created: 2026-12-23
 updated: 2026-12-25
 branch: claude/designkit-small-bugs-upo019
-pr: PRNUM
+pr: 206
 ---
 # The Gallery's Tenra preset shows glass, Tenra draws a grey fill
 

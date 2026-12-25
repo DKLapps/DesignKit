@@ -6,7 +6,7 @@ size: s
 created: 2026-12-23
 updated: 2026-12-25
 branch: claude/designkit-small-bugs-upo019
-pr: PRNUM
+pr: 206
 ---
 # Snapshots of the 3D trophies wait until their pictures are drawn
 
