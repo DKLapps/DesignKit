@@ -153,6 +153,7 @@ private struct SpendPaceChartPage: View {
             name: "SpendPaceChart",
             summary: "A budget's pace: what is left to spend, a line of what was left each day falling from the limit, and a dashed even pace from the limit to zero. Above the dashed line the period is on track.",
             since: "9.17.0",
+            apps: [.tenra],
             notes: [
                 "spent: is the running total at the end of each day so far, today last; days: is the period's length.",
                 "The line is the accent while on track, amber when the money goes faster than the even pace, red over the limit.",
