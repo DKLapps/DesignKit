@@ -16,7 +16,7 @@ public enum DSButtonAppearance: Hashable, Sendable {
     /// A secondary action next to the main one: clear Liquid Glass (`.glass`).
     case secondary
     /// A text button with no container: an action inside content. It takes the same room as the
-    /// other two, so buttons in a row or a column line up (vNext; `.borderless` before).
+    /// other two, so buttons in a row or a column line up (9.26.0; `.borderless` before).
     case flat
 }
 
@@ -125,7 +125,7 @@ private struct DSButtonStyleModifier: ViewModifier {
     }
 }
 
-/// `.borderless` in the room of a glass button (vNext).
+/// `.borderless` in the room of a glass button (9.26.0).
 ///
 /// The system's borderless style has no padding, and SwiftUI does not tell what a glass button's
 /// is: it depends on the control size and, at the accessibility text sizes, on the text size. So

@@ -2,7 +2,7 @@
 //  ButtonsSnapshotTests.swift
 //  DesignKit Gallery snapshot tests
 //
-//  The three appearances of a button take the same room (vNext): their sizes compared in every
+//  The three appearances of a button take the same room (9.26.0): their sizes compared in every
 //  size, shape, icon placement, state and text size, and a picture of them side by side and in
 //  an app's content.
 //
@@ -74,7 +74,7 @@ extension ComponentSnapshots {
                     }
                     #expect(isSame(measured[2], measured[0]), "flat and primary, \(size) at \(textSize): \(measured)")
                     #expect(isSame(measured[2], measured[1]), "flat and secondary, \(size) at \(textSize): \(measured)")
-                    // The flat button before vNext: without its padding the comparison fails.
+                    // The flat button before 9.26.0: without its padding the comparison fails.
                     let bare = self.size(of: Button {} label: { label }.buttonStyle(.borderless).controlSize(size.controlSize),
                                          textSize: textSize)
                     #expect(!isSame(bare, measured[0]), "a borderless button without padding, \(size) at \(textSize)")
