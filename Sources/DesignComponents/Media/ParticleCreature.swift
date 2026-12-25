@@ -808,6 +808,9 @@ final class ParticleCreatureEngine {
     private var blending = false
     private(set) var glyphText = ""
     private var glyphPoints: [CGPoint] = [.zero]
+    /// The points are the character's strokes, one for each particle (`CreatureSign`), in place of
+    /// the whole letter.
+    private var glyphIsLine = false
     /// Working (5.3.0): the work done that was asked for, and the light shown, which follows it.
     private var workTarget: Double = 0
     private(set) var workShown: Double = 0
@@ -879,11 +882,22 @@ final class ParticleCreatureEngine {
     }
 
     /// The character the swarm draws.
-    private func spell(_ text: String) {
-        guard text != glyphText else { return }
+    private func spell(_ text: String, again: Bool = false) {
+        guard again || text != glyphText else { return }
         glyphText = text
-        glyphPoints = GlyphSampler.points(for: text)
+        // Few particles cannot fill a letter: they stand along its strokes.
+        let count = particles.count - Self.coinRing(of: particles.count)
+        if count > 0, count <= CreatureSignMetrics.sphereLine, let drawing = CreatureSign.drawing(text, count: count) {
+            glyphIsLine = true
+            glyphPoints = drawing.points.map { CGPoint(x: Double($0.x), y: -Double($0.y)) }
+        } else {
+            glyphIsLine = false
+            glyphPoints = GlyphSampler.points(for: text)
+        }
     }
+
+    /// How many particles draw the coin's rim, the rest its sign.
+    private static func coinRing(of count: Int) -> Int { Int(Double(count) * 0.38) }
 
     /// Plays `gesture` from `date` (4.10.0).
     func perform(_ gesture: CreatureGesture, date: Date) {
@@ -1420,6 +1434,8 @@ final class ParticleCreatureEngine {
             )
         }
         globe = CreatureGlobe.places(count: count)
+        // As many points as there are particles now.
+        if !glyphText.isEmpty { spell(glyphText, again: true) }
         lastParts = []
         lastDepth = []
         blending = false
@@ -1712,7 +1728,7 @@ final class ParticleCreatureEngine {
 
         case .glyph:
             let wobble = cos(0.5 * sin(t * 2.2))
-            let ringCount = Int(Double(particles.count) * 0.38)
+            let ringCount = Self.coinRing(of: particles.count)
             let x: Double
             let y: Double
             if p.index < ringCount {
@@ -1720,6 +1736,10 @@ final class ParticleCreatureEngine {
                 let rr = r0 * (p.index % 2 == 1 ? 0.96 : 0.86)
                 x = cos(a) * rr
                 y = sin(a) * rr
+            } else if glyphIsLine {
+                let q = glyphPoints[(p.index - ringCount) % glyphPoints.count]
+                x = q.x * r0 * 1.15
+                y = q.y * r0 + r0 * 0.1
             } else {
                 // The golden-ratio sequence spreads the particles evenly over the sign's points
                 // (a stride through the scan order lined them up in stripes).
@@ -2833,8 +2853,10 @@ enum CreaturePalette {
 /// The points of a character for `.glyph`, sampled once from a 160 pt rendering, as offsets
 /// from the centre in units of its size.
 enum GlyphSampler {
-    /// - Parameter weight: Lighter for a few points: they cannot fill a heavy stroke.
-    static func points(for text: String, weight: UIFont.Weight = .heavy) -> [CGPoint] {
+    /// - Parameters:
+    ///   - weight: Lighter for a few points: they cannot fill a heavy stroke.
+    ///   - step: How far apart the points are, in pixels of the rendering; 1 for a thin weight.
+    static func points(for text: String, weight: UIFont.Weight = .heavy, step: Int = 3) -> [CGPoint] {
         let side = 160
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -2860,8 +2882,8 @@ enum GlyphSampler {
         }
         guard drawn else { return [.zero] }
         var points: [CGPoint] = []
-        for y in stride(from: 0, to: height, by: 3) {
-            for x in stride(from: 0, to: width, by: 3) where pixels[(y * width + x) * 4 + 3] > 128 {
+        for y in stride(from: 0, to: height, by: step) {
+            for x in stride(from: 0, to: width, by: step) where pixels[(y * width + x) * 4 + 3] > 128 {
                 points.append(CGPoint(
                     x: (Double(x) - Double(width) / 2) / Double(width),
                     y: (Double(y) - Double(height) / 2) / Double(height)

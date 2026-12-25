@@ -190,12 +190,15 @@ enum ComponentRenderer {
     /// Glass shadows between stacked cards can hold still for one interval and move again.
     static let stableCaptures = 3
 
-    /// - Parameter label: Names the snapshot in the log line printed when it never settles.
+    /// - Parameters:
+    ///   - label: Names the snapshot in the log line printed when it never settles.
+    ///   - waitsForPictures: `false` only for the test that shows what the wait is for.
     static func render<V: View>(
         _ view: V,
         width: CGFloat,
         appearance: SnapshotAppearance,
-        label: String = ""
+        label: String = "",
+        waitsForPictures: Bool = true
     ) async -> UIImage {
         DesignKitFonts.registerIfNeeded()
         UIView.setAnimationsEnabled(false)
@@ -295,7 +298,7 @@ enum ComponentRenderer {
         var attempts: Int
         repeat {
             // A view without its picture holds still too: first the pictures, then the frames.
-            await StillPictures.waitOrFail(label: label)
+            if waitsForPictures { await StillPictures.waitOrFail(label: label) }
             image = capture()
             identical = 1
             attempts = 0
@@ -307,7 +310,7 @@ enum ComponentRenderer {
                 attempts += 1
             }
             // A slow machine may have shown the view only now.
-        } while !StillPictures.areDrawn
+        } while waitsForPictures && !StillPictures.areDrawn
         if identical < stableCaptures {
             // Not an error by itself (the comparison decides), but the first suspect when a
             // snapshot fails in one run and passes in another: scripts/snapshot-tests.sh prints it.

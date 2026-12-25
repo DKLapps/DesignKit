@@ -40,6 +40,9 @@ appearances it lists:
 | `FinanceRowsSnapshotTests` | 2.9.0, from Tenra: `TransactionRow` (an entry; a pending one on a deleted account with a badge; a transfer), `OptionCardPicker` (the carousel of previews since 6.0.0), `SnapCardPicker`, `StreamingText` with highlights (and in English, Russian, Japanese and Korean with punctuation, 5.1.1), `FlowLayout(alignment: .center)`, `PagerArrows` (`ProgressOverlay` with its spinner has none: the spinner turns on a clock; with a hero it is in `OverlaySnapshotTests`). `DateRangePickerSheet` has none: its calendars show the current month; nor `AmountEntrySheet` (4.14.0): its date buttons show today's date |
 | `OverlaySnapshotTests` | 8.18.0: `MomentOverlay` over a phone-sized screen of an app (640 pt tall), with its primary button and a reward (light, dark, large text) and with the dismiss button alone (light, dark), a still `HeroSymbol` for its hero (the confetti draws nothing with motion off); `ProgressOverlay` with a `HeroSymbol` in its spinner's place |
 | `GalleryPagesSnapshotTests` | 5.0.0: whole Gallery pages in a 440 × 956 pt window, as a person opens them (the section screen in a `NavigationStack`, on the component's page): `PickerCarousel`'s and a centred `SnapCardPicker` on a paging section. A page that crashes the Gallery stops the run, and `scripts/snapshot-tests.sh` prints the crash report (reason and crashed thread) |
+| `AvatarLettersSnapshotTests` | vNext: `Avatar`'s initials, a usual pair and a wide one, in circles of 24 to 80 pt at text sizes from xS to AX5, and `AvatarGroup`'s "+N" |
+| `CreatureSignsSnapshotTests` | vNext: €, $, ₽, ₸, £ and ¥ of `ParticleCreature(mood: .glyph(_:))` in every body at 100 pt (light, dark), € and ₽ at 170 pt in the bodies with few dots |
+| `StillPicturesTests`, `GalleryPresetsTests` | vNext: a snapshot waits for a trophy's picture that comes late and names one that never does; the Gallery's presets have their apps' surfaces |
 | `CreatureBodiesSnapshotTests` | 9.18.0: `ParticleCreature`'s bodies: every mood of the slime, the aquarium and the spark (the drop's are in `MediaSnapshotTests`), their avatars of 64 to 24 pt, hats and a wave; 9.21.0: `wear`, all eight accessories on each body and its avatars of 40 and 24 pt, `wearLarge` at 180 pt, and `wearMoves`, strips of film of each through a hop, a turn, three taps, a nod, sleep, put on and taken off; 9.22.0: fifteen things in `wear`, `outfits` (four outfits of two to four things on each body and its avatar) and `outfitMoves` (put on together, through a celebration, a hop, a turn, three taps, one changed for another); strips of film from an engine driven by hand at 30 frames a second: `touches` (a tap, a held finger, a turn, three taps, a coin), `gestures` (all of them, a spoken line, dozing off and waking), `answer` (an assistant's work from listening to thanks, in the dark); 9.24.0: `habits` (what each body does by itself, how it waves, points and hops), `habitsOfThings` (what each thing brings) and `piggy` (by itself, petted, with a coin, with the creature's moods); `drawsWhileItMoves`: in a window the live view draws, and stops when it is gone |
 
 Appearances (`SnapshotAppearance`): `light`, `dark`, and `largeText` (light at accessibility
@@ -89,7 +92,11 @@ All of them have a specimen in the Gallery.
   `SNAPSHOT-RESIZED <test>.<appearance>: <old> → <new> pt`), then captures every 0.4 s
   until three frames in a row are identical, for up to 8 s (Liquid Glass animates its shadow
   for a moment; two frames were not enough between stacked cards, whose shadows can hold still
-  for one interval and move again). A snapshot that never settles prints
+  for one interval and move again). Before that it waits until every still
+  picture of a 3D trophy in the view is drawn (vNext, `StillPictures`: `TrophyCup`, `TrophyShelf` and
+  `UnlockMedal` with `isLive: false` are pictures rendered on the CPU after the view appears, and an
+  empty place holds still too); one that does not come in 90 s fails the test by name, and the log has
+  `SNAPSHOT-WAITED <test>.<appearance>` with the time. A snapshot that never settles prints
   `SNAPSHOT-UNSETTLED <test>.<appearance>` to the log. When the run compares (not when it
   records), a render that differs from its reference is drawn once more in a new window and
   only the second one is asserted (`SNAPSHOT-RETRY <test>.<appearance>` in the log): Liquid

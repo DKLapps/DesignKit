@@ -265,6 +265,8 @@ final class CreatureGlassModel {
     /// The sign's points, and the character they draw.
     private var sign: [SIMD2<Float>] = []
     private var signText: String?
+    /// The size of its points where they stand along the character's strokes.
+    private var signDot: Float?
     /// When it was last tapped, for the swarm's scatter.
     private var poke: Float = -100
     private var nextJump: Float = 0
@@ -884,9 +886,22 @@ final class CreatureGlassModel {
     /// Whether a particle draws the coin's sign.
     private func isSign(_ index: Int) -> Bool { index % 3 == 0 }
 
-    /// The points of `text`: ₸ in bars of its own, any other character from its drawing.
+    /// How the body draws the sign's width and height: over the sand, in the dome, in the flame.
+    private var signShare: SIMD2<Float> {
+        switch kind {
+        case .drop: [1, 1]
+        case .aquarium: [0.76, 0.64]
+        case .slime: [0.80, 0.72]
+        case .spark: [0.78, 0.72]
+        }
+    }
+
+    /// The points of `text`: ₸ in bars of its own; a few points along the strokes of any other
+    /// character (`CreatureSign`), many over the whole of it.
     private func spell(_ text: String) {
         signText = text
+        signDot = nil
+        let count = (bits.count + 2) / 3
         if text == "₸", kind == .drop, bits.count > 400 {
             let all = Self.tenge
             sign = (0..<(bits.count + 2) / 3).map { k in
@@ -896,12 +911,18 @@ final class CreatureGlassModel {
             let all = Self.largeTenge((bits.count + 2) / 3)
             sign = (0..<(bits.count + 2) / 3).map { all[$0 % all.count] }
         } else {
-            let weight: UIFont.Weight = bits.count > 400 ? .heavy : .regular
-            let all: [SIMD2<Float>] = GlyphSampler.points(for: text, weight: weight).map { q in
-                SIMD2<Float>(Float(q.x) * 1.09, Float(q.y) * -1.25 - 0.06)
+            let fills = kind == .drop && bits.count > 400
+            if !fills, let drawing = CreatureSign.drawing(text, count: count, scale: signShare * [Self.signWidth, 1]) {
+                sign = (0..<count).map { drawing.points[$0 % drawing.points.count] }
+                signDot = drawing.size
+                return
             }
-            let spread = Self.spread(all, over: (bits.count + 2) / 3)
-            sign = (0..<(bits.count + 2) / 3).map { spread[$0 % spread.count] }
+            // The thinnest weight is little more than the middle of the strokes.
+            let all: [SIMD2<Float>] = GlyphSampler.points(for: text, weight: fills ? .heavy : .ultraLight, step: fills ? 3 : 1)
+                .map { q in SIMD2<Float>(Float(q.x) * 1.09, Float(q.y) * -1.25 - 0.06) }
+            let spread = Self.spread(all, over: count)
+            sign = (0..<count).map { spread[$0 % spread.count] }
+            if !fills { signDot = CreatureSignMetrics.thin }
         }
     }
 
@@ -949,8 +970,12 @@ final class CreatureGlassModel {
         return points
     }
 
+    /// The sign's width against its points'.
+    private static let signWidth: Float = 1.15
+
     /// The size of a point of the sign.
     private var signSize: Float {
+        if let signDot { return signDot }
         if bits.count > 400, kind == .drop { return 0.0165 }
         return (bits.count + 2) / 3 < Self.thinSign ? 0.029 : 0.0215
     }
@@ -993,7 +1018,7 @@ final class CreatureGlassModel {
             if isSign(i), !sign.isEmpty {
                 let q = sign[min(i / 3, sign.count - 1)]
                 let near: Float = 0.42 + 0.05 * sin(t * 2 + bit.phase * 6)
-                return (point(q.x * 1.15, q.y - 0.10, near), -1)
+                return (point(q.x * Self.signWidth, q.y - 0.10, near), -1)
             }
             let a = bit.angle + t * 0.3
             return (point(cos(a) * 0.86, sin(a) * 0.86, (bit.q - 0.5) * 0.24), -1)
@@ -1307,7 +1332,7 @@ final class CreatureGlassModel {
             let sign = isGlyph && isSign(i)
             let isLit = bit.shine >= 0
             // Over the sand, under the face.
-            if isTank, sign { p = point(p.x * 0.76, p.y * 0.64 - 0.13, 0.90) }
+            if isTank, sign { p = point(p.x * signShare.x, p.y * signShare.y - 0.13, 0.90) }
             if isTank, isLit { p = point(p.x * 0.86, p.y * 0.74 - 0.12, p.z * 0.86) }
             let distance = simd_length(p)
             let seen = bent(toWorld(p + [0, Self.center, 0]))
@@ -1444,14 +1469,14 @@ final class CreatureGlassModel {
 
     /// Into the slime's dome: no wider than the jelly is.
     private func inDome(_ p: SIMD3<Float>, _ distance: Float, sign: Bool) -> SIMD3<Float> {
-        if sign { return point(p.x * 0.80, p.y * 0.72 - 0.30, 0.80) }
+        if sign { return point(p.x * signShare.x, p.y * signShare.y - 0.30, 0.80) }
         let m = min(1, 0.80 / (distance + 0.0001))
         return point(p.x * 0.78 * m, p.y * 0.62 * m - 0.42, p.z * 0.72 * m)
     }
 
     /// Into the flame: the sign low in it, a busy mood's shape round its heart.
     private func inFlame(_ p: SIMD3<Float>, sign: Bool, isLit: Bool) -> SIMD3<Float> {
-        if sign { return point(p.x * 0.78, p.y * 0.72 - 0.34, 0.80) }
+        if sign { return point(p.x * signShare.x, p.y * signShare.y - 0.34, 0.80) }
         if isLit { return point(p.x * 0.74, p.y * 0.70 - 0.26, p.z * 0.74) }
         return p
     }

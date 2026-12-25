@@ -256,10 +256,17 @@ struct TrophyStill: View {
         }
         .animation(.easeOut(duration: 0.2), value: shown != nil)
         .frame(width: canvas, height: canvas)
+        .onAppear {
+            if shown == nil { TrophyModelScene.awaited[id] = key }
+        }
+        .onDisappear { TrophyModelScene.awaited[id] = nil }
         .task(id: key) {
-            if TrophyModelScene.cachedStill(key) == nil {
-                image = await TrophyModelScene.still(key)
-            }
+            // One already in the cache is taken too: it may have come after the body was drawn
+            // without it, and nothing else would draw the body again.
+            let picture = await TrophyModelScene.still(key)
+            guard !Task.isCancelled else { return }
+            image = picture
+            if picture != nil { TrophyModelScene.awaited[id] = nil }
         }
         .allowsHitTesting(false)
         .frame(width: size * (kind == .coin ? 1 : TrophyCupMetrics.widthRatio), height: size)

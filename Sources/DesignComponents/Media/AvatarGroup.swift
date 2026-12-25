@@ -87,6 +87,7 @@ public struct AvatarGroup: View {
                     .font(size > 40 ? AppTypography.bodyEmphasis : AppTypography.caption)
                     .monospacedDigit()
                     .foregroundStyle(AppColors.Text.secondary)
+                    .fittedInAvatar(size)
                     .frame(width: size, height: size)
                     .background(AppColors.Background.containerStrong, in: Circle())
                     .overlay(Circle().stroke(.surfaceBackground, lineWidth: ring))

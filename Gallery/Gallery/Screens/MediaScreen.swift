@@ -300,6 +300,7 @@ private struct VoiceConversationPage: View {
             name: "VoiceConversation",
             summary: "A spoken conversation with the assistant over the whole screen: the creature listens with its whole body, the edges glow in its mood's colours, the words appear under it.",
             since: "9.7.0",
+            apps: [.tenra],
             canvas: .bleed,
             notes: [
                 "Listening: the creature swells and ripples with the person's voice, the glow widens with it. Thinking: it thinks, the glow breathes. Speaking: it talks, the glow follows its voice.",

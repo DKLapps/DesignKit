@@ -1,10 +1,12 @@
 ---
-status: ready
+status: done
 type: bug
 priority: 3
 size: s
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-25
+branch: claude/designkit-small-bugs-upo019
+pr: PRNUM
 ---
 # The Gallery's Tenra preset shows glass, Tenra draws a grey fill
 
