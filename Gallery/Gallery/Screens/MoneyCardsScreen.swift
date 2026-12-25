@@ -21,6 +21,7 @@ struct MoneyCardsScreen: View {
     /// One page per component; the home screen counts them (ShowcaseCount).
     @ViewBuilder static var pages: some View {
         CardStackPage()
+        WalletCardPage()
         PaymentCardPage()
         BalanceCardPage()
         SelectableBalanceCardPage()
@@ -34,33 +35,6 @@ struct MoneyCardsScreen: View {
         ReceiptCardPage()
         CalculationCardPage()
         WeightBreakdownCardPage()
-    }
-}
-
-/// A bank card for the CardStack page: its colour, the bank's name, the balance, the last digits.
-private struct GalleryBankCard: View {
-    let account: GalleryAccount
-
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous)
-                .fill(LinearGradient(colors: [account.color, account.color.opacity(0.7)],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-            VStack(alignment: .leading) {
-                HStack {
-                    Text(account.bank)
-                        .font(AppTypography.bodyEmphasis)
-                    Spacer()
-                    FormattedAmountText(amount: account.balance, currency: "KZT", fontSize: AppTypography.bodyEmphasis,
-                                        color: AppColors.Text.primaryOnDark)
-                }
-                Spacer()
-                Text("•••• \(account.digits)")
-                    .font(AppTypography.numbers(AppTypography.body))
-            }
-            .foregroundStyle(AppColors.Text.primaryOnDark)
-            .padding(AppSpacing.lg)
-        }
     }
 }
 
@@ -83,17 +57,20 @@ private struct CardStackPage: View {
     @State private var selection: String?
     @State private var count = 4
     @State private var peek = Double(CardStackMetrics.peek)
+    @State private var opens = false
+    @State private var opened: GalleryAccount?
     @State private var state: SpecimenState = .content
 
     var body: some View {
         ComponentPage(
             name: "CardStack",
-            summary: "Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot.",
+            summary: "Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot, or opens its own screen.",
             since: "9.6.0",
             canvas: .standard,
             notes: [
                 "The cards are the app's views, all of one height (cardHeight:).",
                 "A tap on the lifted card or on the deck puts it back. The lift plays a selection tick.",
+                "onOpen: a tap opens the card's own screen instead of lifting it (9.25.0).",
                 "Under Reduce Motion the stack does not fan and the cards move without a bounce.",
             ],
             dos: [
@@ -114,15 +91,40 @@ private struct CardStackPage: View {
             if state == .loading {
                 CardStackSkeleton(count: count, peek: peek)
             } else {
-                CardStack(Array(GalleryAccount.samples.prefix(count)), selection: $selection, peek: peek) { account in
-                    GalleryBankCard(account: account)
-                }
+                stack
             }
         } controls: {
             StateControl(state: $state)
             StepperControl("Cards", value: $count, in: 1...4)
             SliderControl("Peek", value: $peek, in: 32...80, step: 4)
+            ToggleControl("Opens a screen", isOn: $opens)
         }
+        .sheet(item: $opened) { account in
+            card(account, isWhole: true)
+                .frame(height: CardStackMetrics.cardHeight)
+                .padding(AppSpacing.lg)
+                .presentationDetents([.medium])
+        }
+    }
+
+    private var accounts: [GalleryAccount] { Array(GalleryAccount.samples.prefix(count)) }
+
+    @ViewBuilder private var stack: some View {
+        if opens {
+            CardStack(accounts, peek: peek, onOpen: { opened = $0 }) { account in
+                card(account, isWhole: account == accounts.last)
+            }
+        } else {
+            CardStack(accounts, selection: $selection, peek: peek) { account in
+                card(account, isWhole: account.id == (selection ?? accounts.last?.id))
+            }
+        }
+    }
+
+    private func card(_ account: GalleryAccount, isWhole: Bool) -> some View {
+        WalletCard(title: account.bank, iconSource: .sfSymbol("creditcard.fill"), amount: account.balance,
+                   currency: "KZT", caption: "•••• \(account.digits)", tint: account.color,
+                   layout: isWhole ? .whole : .covered)
     }
 
     private var code: String {
@@ -134,9 +136,108 @@ private struct CardStackPage: View {
         }
         return SwiftCode.call("CardStack", [
             .positional("accounts"),
-            .labeled("selection", "$picked"),
+            opens ? nil : SwiftCode.Argument.labeled("selection", "$picked"),
             .number("peek", peek, default: Double(CardStackMetrics.peek)),
+            opens ? SwiftCode.Argument.labeled("onOpen", "{ path.append($0) }") : nil,
         ], trailing: "account in\nBankCard(account)")
+    }
+}
+
+private struct WalletCardPage: View {
+    private enum Look: String, CaseIterable {
+        case logo = "Logo", white = "White logo", symbol = "Symbol", yellow = "Yellow"
+    }
+
+    @State private var look: Look = .logo
+    @State private var layout: WalletCardLayout = .whole
+    @State private var title = "Everyday"
+    @State private var amount = 412_300.0
+    @State private var state: SpecimenState = .content
+
+    private var iconSource: IconSource {
+        switch look {
+        case .logo: .brandService("Cloudy")
+        case .white: .brandService("Leafnote")
+        case .symbol, .yellow: .sfSymbol("banknote.fill")
+        }
+    }
+
+    var body: some View {
+        ComponentPage(
+            name: "WalletCard",
+            summary: "An account as a card in the colour of its bank's logo: the logo and the name along the top, the balance large at the bottom, the logo once more, big and faint, at the side.",
+            since: "9.25.0",
+            notes: [
+                "tint: nil takes the logo's colour (DominantColorExtractor); without a logo, the accent.",
+                "A light colour keeps its look under black text; any other is deepened until white text on it is 4.5:1.",
+                "layout: .covered is the card under another one in a CardStack: only its top edge shows, so the balance moves up beside the name.",
+            ],
+            dos: [
+                "Use it as the card of a CardStack and as the hero of the account's own screen.",
+                "Give an account with no logo a symbol.",
+            ],
+            donts: [
+                "Don't put buttons on it: a tap opens the account, its actions are there.",
+                "Don't use it for a bank card with its digits and network: that is a PaymentCard.",
+            ],
+            anatomy: [
+                "Icon: the bank's logo or a symbol (`iconSource:`)",
+                "Name: one line (`title:`)",
+                "Balance: large at the bottom, or beside the name when covered (`amount:`, `currency:`)",
+                "Caption: the currency's name or a card's digits (`caption:`)",
+                "Mark: the same logo, big and faint, over the lower right corner",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            Group {
+                if state == .loading {
+                    WalletCardSkeleton(layout: layout)
+                } else {
+                    WalletCard(title: title, iconSource: iconSource, amount: amount, currency: "KZT",
+                               caption: "Tenge", tint: look == .yellow ? .yellow : nil, layout: layout)
+                }
+            }
+            .frame(height: CardStackMetrics.cardHeight)
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Layout", selection: $layout, options: [("Whole", .whole), ("Covered", .covered)])
+            ChoiceControl("Icon", selection: $look, options: Look.allCases.map { ($0.rawValue, $0) })
+            TextControl("Name", text: $title)
+        }
+    }
+
+    private var code: String {
+        let layoutCode = layout == .whole ? ".whole" : ".covered"
+        if state == .loading {
+            return SwiftCode.call("WalletCardSkeleton", [
+                .option("layout", layoutCode, default: ".whole"),
+            ])
+        }
+        return SwiftCode.call("WalletCard", [
+            .text("title", title),
+            .labeled("iconSource", "account.icon"),
+            .number("amount", amount),
+            .text("currency", "KZT"),
+            .text("caption", "Tenge"),
+            look == .yellow ? SwiftCode.Argument.labeled("tint", ".yellow") : nil,
+            .option("layout", layoutCode, default: ".whole"),
+        ])
+    }
+
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("A bank") {
+                look = .logo; title = "Everyday"; amount = 412_300; layout = .whole; state = .content
+            },
+            SpecimenCase("Long name, large sum") {
+                look = .white; title = "Family savings for the house"; amount = 128_450_300.55
+                layout = .covered; state = .content
+            },
+            SpecimenCase("Cash, below zero") {
+                look = .symbol; title = "Cash"; amount = -24_000; layout = .whole; state = .content
+            },
+        ]
     }
 }
 

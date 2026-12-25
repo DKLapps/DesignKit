@@ -96,6 +96,7 @@ public struct SpendPaceChart: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.designKitMotion) private var designKitMotion
+    @Environment(\.amountsHidden) private var amountsHidden
     @State private var drawn: CGFloat = 0
 
     /// - Parameters:
@@ -233,9 +234,14 @@ public struct SpendPaceChart: View {
         .foregroundStyle(AppColors.Text.secondary)
     }
 
+    /// An amount for VoiceOver: hidden when the amounts on the screen are.
+    private func spoken(_ amount: Double) -> String {
+        amountsHidden ? Formatting.hiddenAmount(currency: currency) : Formatting.formatCurrency(amount, currency: currency)
+    }
+
     private var accessibilityText: String {
-        let remaining = Formatting.formatCurrency(abs(pace.remaining), currency: currency)
-        let limit = Formatting.formatCurrency(pace.limit, currency: currency)
+        let remaining = spoken(abs(pace.remaining))
+        let limit = spoken(pace.limit)
         var parts = [title, "\(remaining) \(pace.status == .over ? Self.overText : Self.leftText)",
                      "\(Self.ofLimitText) \(limit)"].compactMap { $0 }
         switch pace.status {
@@ -244,7 +250,7 @@ public struct SpendPaceChart: View {
         case .over: parts.append(Self.overLimitText)
         }
         if pace.status != .over {
-            parts.append("\(Formatting.formatCurrency(perDay, currency: currency)) \(Self.perDayText)")
+            parts.append("\(spoken(perDay)) \(Self.perDayText)")
         }
         parts.append(Self.daysLeftText(pace.daysLeft))
         return parts.joined(separator: ", ")

@@ -27,6 +27,11 @@ Known traps and surprising behaviors when building UI with DesignKit.
   (26.x); the `Package on Xcode 27` job builds the package and the Gallery on GitHub's Xcode 27
   image (`runs-on: xcode-27`; the `macos-26` image has no Xcode 27), and TestFlight's Gallery
   build is made there too.
+- **`.buttonStyle(.glass(.identity))` loses its label under a finger.** It takes a glass button's
+  room and draws no glass, but while it is pressed the label is not drawn at all (iOS 26.6 simulator,
+  December 2026; the same with `.interactive(false)`). A still picture does not show it. `.dsButton(.flat)`
+  uses it hidden, for the size only, under a `.borderless` button. A padding of our own is no
+  substitute: from the accessibility text sizes up a glass button adds 4 to 10 pt at the sides.
 - **Language mode is per package.** DesignKit compiles in Swift 5 mode even inside Dalada's
   Swift 6 build, and without Tenra's `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`. Code that
   relied on implicit MainActor isolation in Tenra is nonisolated here. Tokens are `nonisolated`

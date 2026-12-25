@@ -34,6 +34,35 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(CardStackSkeleton(), named: "skeleton")
         }
 
+        /// An account in its logo's colour (9.25.0): invented banks with logos (GalleryLogos; one on
+        /// white), a symbol with a yellow of its own and black text, the card under another one.
+        @Test func walletCard() async {
+            for brand in ["Cloudy", "Leafnote", "Reelio"] {
+                _ = await DominantColorExtractor.accentColor(forBrand: brand)
+            }
+            await assertComponentSnapshot(
+                VStack(spacing: AppSpacing.md) {
+                    WalletCard(title: "Everyday", iconSource: .brandService("Cloudy"), amount: 412_300,
+                               currency: "KZT", caption: "Tenge")
+                        .frame(height: CardStackMetrics.cardHeight)
+                    WalletCard(title: "Travel", iconSource: .sfSymbol("banknote.fill"), amount: 1_250.5,
+                               currency: "USD", caption: "US dollar", tint: .yellow)
+                        .frame(height: CardStackMetrics.cardHeight)
+                },
+                named: "whole",
+                appearances: [.light, .dark, .largeText]
+            )
+            await assertComponentSnapshot(
+                CardStack(["Cloudy", "Leafnote", "Reelio"].map { CardsSample.Bank(id: $0) }, onOpen: { _ in }) { bank in
+                    WalletCard(title: bank.id, iconSource: .brandService(bank.id), amount: 1_884_500,
+                               currency: "KZT", caption: "Tenge",
+                               layout: bank.id == "Reelio" ? .whole : .covered)
+                },
+                named: "stack",
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
         @Test func financeCards() async {
             await assertComponentSnapshot(
                 FinanceCard(title: "Accounts", isEmpty: false, emptyTitle: "No accounts", subtitle: "3 accounts") {
@@ -148,6 +177,10 @@ extension ComponentSnapshots {
 }
 
 private enum CardsSample {
+    struct Bank: Identifiable {
+        let id: String
+    }
+
     struct AccountIcon: Identifiable {
         let symbol: String
         let color: Color

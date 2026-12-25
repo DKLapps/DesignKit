@@ -721,6 +721,7 @@ private struct TransferRoutePage: View {
     @State private var swapped = false
     @State private var canSwap = true
     @State private var toPerson = false
+    @State private var canPick = true
     @State private var state: SpecimenState = .content
 
     private var account: TransferRoute.Endpoint {
@@ -740,6 +741,7 @@ private struct TransferRoutePage: View {
             since: "9.19.0",
             notes: [
                 "onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.",
+                "onSelectFrom:, onSelectTo: an end becomes a button with a chevron, to pick another account (9.25.0).",
                 "An end without an icon shows the name's avatar; without a balance, its caption (a card's digits, a person's bank).",
             ],
             dos: [
@@ -760,11 +762,14 @@ private struct TransferRoutePage: View {
                 TransferRouteSkeleton()
             } else {
                 TransferRoute(from: swapped ? other : account, to: swapped ? account : other,
-                              onSwap: canSwap ? { swapped.toggle() } : nil)
+                              onSwap: canSwap ? { swapped.toggle() } : nil,
+                              onSelectFrom: canPick ? {} : nil,
+                              onSelectTo: canPick ? { toPerson.toggle() } : nil)
             }
         } controls: {
             StateControl(state: $state)
             ToggleControl("Can swap", isOn: $canSwap)
+            ToggleControl("Can pick", isOn: $canPick)
             ToggleControl("To a person", isOn: $toPerson)
         }
     }
@@ -777,6 +782,8 @@ private struct TransferRoutePage: View {
             .labeled("from", "from"),
             .labeled("to", "to"),
             canSwap ? SwiftCode.Argument.labeled("onSwap", "{ swap(&from, &to) }") : nil,
+            canPick ? SwiftCode.Argument.labeled("onSelectFrom", "{ picks = .from }") : nil,
+            canPick ? SwiftCode.Argument.labeled("onSelectTo", "{ picks = .to }") : nil,
         ])
     }
 
