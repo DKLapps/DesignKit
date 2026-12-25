@@ -128,7 +128,7 @@ public struct ChipPicker<Option: Hashable>: View {
                     }
                     .padding(.vertical, AppSpacing.xxs)
                 }
-                // Opened on a chip past the edge, the row shows it (vNext).
+                // Opened on a chip past the edge, the row shows it (9.24.0).
                 .onAppear {
                     if case .single(let binding) = selection, let picked = binding.wrappedValue { row.scrollTo(picked) }
                 }

@@ -2,7 +2,7 @@
 //  CreatureCompanion.swift
 //  DesignKit
 //
-//  Who lives beside a body of `ParticleCreature` (vNext): the piggy bank. It is alive as the creature
+//  Who lives beside a body of `ParticleCreature` (9.24.0): the piggy bank. It is alive as the creature
 //  is: it breathes, blinks, looks about, at the creature and at the person, sniffs the floor, trots on
 //  the spot, shakes itself, sneezes its coin out and catches it. It takes up the creature's mood after
 //  a moment (listens with its ears up, hops when it is glad, sleeps when it sleeps), is glad to be
@@ -33,7 +33,7 @@ enum CreatureCompanionMetrics {
     static let attention: Double = 2.2
 }
 
-/// Something that happened to the creature or to who is beside it (vNext): `.onCreatureEvent(_:)`.
+/// Something that happened to the creature or to who is beside it (9.24.0): `.onCreatureEvent(_:)`.
 public enum CreatureEvent: Hashable, Sendable {
     /// It was tapped.
     case tapped
@@ -54,7 +54,7 @@ extension EnvironmentValues {
 }
 
 public extension View {
-    /// Tells what happens to the `ParticleCreature` inside this view and to who is beside it (vNext): a
+    /// Tells what happens to the `ParticleCreature` inside this view and to who is beside it (9.24.0): a
     /// tap, the piggy petted, its sneeze, a coin it caught. For the app's own line or sound; the
     /// movements and the haptics are played already. The sphere of particles tells only its taps.
     ///

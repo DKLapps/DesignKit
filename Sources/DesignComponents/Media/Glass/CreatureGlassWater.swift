@@ -38,7 +38,7 @@ struct CreatureGlassWater {
         var finger: SIMD3<Float>
         /// The work done, 0…1, while it works: the fish stays under the water.
         var work: Float?
-        /// Where the character sends the fish, aside and up, and how much (vNext).
+        /// Where the character sends the fish, aside and up, and how much (9.24.0).
         var visit = SIMD3<Float>.zero
     }
 

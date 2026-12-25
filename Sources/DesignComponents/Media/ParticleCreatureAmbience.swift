@@ -21,7 +21,7 @@ import SwiftUI
 /// ```
 public struct CreatureAmbience: Hashable, Sendable {
     /// Now and then (about every 11 s, the first after 6 s of quiet) it looks round, stretches,
-    /// rocks or bounces, and since vNext does what only its body can (`CreatureBody.habits`) or what
+    /// rocks or bounces, and since 9.24.0 does what only its body can (`CreatureBody.habits`) or what
     /// the things it wears bring (`CreatureAccessory.habit`). The hero style only.
     public var fidgets: Bool
     /// Seconds of quiet after which it dozes off: sleepy, then asleep 5 s later. A touch, a
@@ -31,7 +31,7 @@ public struct CreatureAmbience: Hashable, Sendable {
     /// said, it thinks one for a few seconds (a picture thought, hidden from VoiceOver). Give it
     /// what is on the person's mind: the next payment, a goal. Empty: no daydreams.
     public var daydreams: [String]
-    /// Words it thinks to itself, in turn with the pictures of `daydreams` (vNext): short, one or two
+    /// Words it thinks to itself, in turn with the pictures of `daydreams` (9.24.0): short, one or two
     /// lines, in the app's language. Hidden from VoiceOver, as the pictures are.
     public var thoughts: [String]
 

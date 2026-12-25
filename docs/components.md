@@ -432,7 +432,7 @@ Since 4.14.0 · Apps: Platina, Tenra
   "Sunglasses / 🔒 7 days in a row in the app" over a row of cards, the focused one in the middle.
 
 ```swift
-init(items: [Item], focused: Binding<Item.ID?>, chosen: Item.ID?, title: @escaping (Item) -> String, condition: @escaping (Item) -> String?, lockedLabel: String = String(localized: "common.locked", defaultValue: "Locked"), pictureSize: CGFloat = PickerCarouselMetrics.pictureSize, @ViewBuilder picture: @escaping (Item) -> Picture)
+init(items: [Item], focused: Binding<Item.ID?>, chosen: Item.ID?, title: @escaping (Item) -> String, condition: @escaping (Item) -> String?, about: @escaping (Item) -> String? = { _ in nil }, lockedLabel: String = String(localized: "common.locked", defaultValue: "Locked"), pictureSize: CGFloat = PickerCarouselMetrics.pictureSize, @ViewBuilder picture: @escaping (Item) -> Picture)
 ```
 
 - Scrolling and a tap on a card change focused; the app decides what that does (Ten tries the accessory on, an open one is put on at once).
@@ -2494,7 +2494,7 @@ Since 4.8.0 · Apps: Platina, Tenra
   A tab bar item showing ParticleCreature's still glyph and a title.
 
 ```swift
-init(title: String)
+init(title: String, body: CreatureBody = DesignKitTheme.creature)
 ```
 
 - A tab item takes only an image and a text, so the live creature waits inside the screen the tab opens.
@@ -2638,6 +2638,10 @@ init(mood: Mood = .idle, style: Style = .hero, level: Double? = nil, isInteracti
 - Accessories (4.12.0): accessory: .partyHat, .crown, .beanie, .taqiya, .headphones (on the head, moving with the sphere), .glasses, .sunglasses, .sleepMask (on the eyes, following the gaze). On a body of glass (9.21.0) each is a thing in the round, of its own material, made for that body: it turns, leans and squashes with it, lags behind a hop, drops onto the head when put on, and the avatar wears all of them. On the sphere of particles it is drawn in its own light: a soft fill, an outline and dots of light that gather from the sphere and scatter; its avatar wears hats only.
 - An outfit (9.22.0): accessories: [.beanie, .scarf] dresses it in several things, one in each CreatureAccessory.Place: .head, .face, .neck, .back, .beside; of two in one place the later stays (CreatureAccessory.outfit(_:) says which). New with it: .topHat, .scholarCap, .starGlasses, .scarf, .bowTie, .cape, and a .piggyBank that stands beside the hero (an avatar has no room for it). A change of one leaves the others as they are. Several at once, or a cape, are drawn as finely as the body, not finer, so an outfit costs the GPU about what one thing does.
 - A life of its own (4.11.0): .creatureAmbience(CreatureAmbience(dozesAfter: 40)) makes an idle hero look round, stretch, rock or bounce now and then, doze off after a quiet spell (sleepy, then asleep) and daydream of the pictures it is given (daydreams:, about every 30 to 60 s); a touch, a line, a gesture or a new mood wakes it. Off by default.
+- Manners and habits (9.24.0): each body does the gestures its own way: the slime crouches deep and sways, the flame is quick and hops high, the bowl keeps its water level, and those three wave and point with all of themselves, with no hand. Among what it does by itself are habits only that body has (CreatureBody.habits): a drop falls on the Drop, the slime melts into a puddle, the Aquarium loses count of its fish, the Spark darts aside. Play one with .creatureGesture(.habit(.melt), trigger:).
+- What a thing brings (9.24.0): CreatureAccessory.habit. In a top hat it lifts it, in headphones it nods to a beat, it peers over glasses, bows in a bow tie, shivers in a scarf. They come by themselves among its fidgets, or on request, .habit(.doff).
+- The piggy is alive (9.24.0) on a body of glass: it breathes, blinks, looks about and at the creature, sniffs, trots, sneezes its coin out and catches it; it listens with its ears up, sleeps when the creature sleeps and hops after it. Pet it with a tap: hearts, and the creature looks at it. A .coin falls into it. .onCreatureEvent tells the app (a tap, .petted, .sneezed, .caughtCoin), for a line of its own. The creature stands a little aside for it; under Reduce Motion it stands still.
+- Thoughts in words (9.24.0): CreatureAmbience(thoughts:) gives it short lines to think by itself, in turn with the pictures of daydreams:; hidden from VoiceOver.
 - Light mode (4.6.1): everything in ink, deeper colours with normal blending (light added to white is lost); the core a ball of colour that gives the swarm a body on white, the glow a faint haze, a soft shadow under it. On a dark surface in light mode, set .environment(\.colorScheme, .dark) on it.
 - On white (8.22.0): every colour is inked to a luminance cap, so a particle of middle depth is at least 3.2:1 on white in every mood (2.1 to 3.1 before); the outline holds all round, the sphere is a faint disc of its colour, the hero's dots are a fifth larger (the avatar's a little lighter, so its face leads), the haze closer and stronger, the shadow deeper. Under Increase Contrast stronger still (5.1:1, a firmer outline and body).
 
@@ -2651,7 +2655,7 @@ ParticleCreature as a still, one-colour glyph with its eyes cut out: a ball with
 Since 4.8.0 · Apps: Tenra
 
 - `CreatureGlyph` in `Sources/DesignComponents/Media/CreatureGlyph.swift`
-  ParticleCreature as a still, one-colour glyph with two capsule eyes cut out of it: a ball with a glint, a dome for the Slime, or a core in a ring of twelve dots for the sphere of particles (9.18.0: by the app's `DesignKitTheme.creature`; the ring only before).
+  ParticleCreature as a still, one-colour glyph with two capsule eyes cut out of it: a ball with a glint, a dome for the Slime, a bowl for the Aquarium, a flame for the Spark (9.24.0), or a core in a ring of twelve dots for the sphere of particles (9.18.0: by the app's `DesignKitTheme.creature`; the ring only before).
 
 ```swift
 init(body: CreatureBody = DesignKitTheme.creature)
@@ -2660,6 +2664,7 @@ init(body: CreatureBody = DesignKitTheme.creature)
 - A Shape: fill it with any colour. For where the live creature cannot go: a tab bar item (CreatureTabLabel) and sizes under 24 pt.
 - CreatureGlyph.symbol is the glyph as a symbol for a tab or a label; CreatureGlyph.templateImage(size:) a template UIImage for a UIKit button.
 - 9.18.0: it follows the app's body (DesignKitTheme.creature); CreatureGlyph(body:) and symbol(of:) draw another's.
+- 9.24.0: a bowl with its rim for the Aquarium and a flame for the Spark, in place of the Drop's ball.
 - 5.2.0: filled (the owner's variant B), so it weighs as much as the tab bar's filled symbols; the ring and the eyes alone before.
 
 ### AvatarGroup
@@ -3788,7 +3793,7 @@ func heroBackground<Picture: View, Subject: View>(clearHeight: CGFloat = HeroPic
 
 A whole page in a picture's colour, as an album's page in Apple Music: the page takes the picture's own colour, muted, buttons and progress its most vivid one, and the text is white or black by contrast. A picture hero flows straight into it.
 
-Since 9.23.0 · Apps: Platina
+Since 9.23.0 · Apps: none yet
 
 - `.pagePalette` in `Sources/DesignTokens/PagePalette.swift`
   Draws a screen in a picture's colours (9.23.0). Below it, in light and dark mode alike:

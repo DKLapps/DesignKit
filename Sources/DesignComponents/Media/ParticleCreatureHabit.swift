@@ -2,7 +2,7 @@
 //  ParticleCreatureHabit.swift
 //  DesignKit
 //
-//  The creature's own small movements (4.11.0), by its body and by what it wears since vNext. A body
+//  The creature's own small movements (4.11.0), by its body and by what it wears since 9.24.0. A body
 //  has a manner: the slime sways and settles slowly, the flame is quick and never still, the bowl
 //  keeps its water level, the drop is light. Each has habits only it can have: a drop falls on the
 //  Drop, the slime melts, the Aquarium loses count of its fish, the Spark darts aside. A thing brings
@@ -13,7 +13,7 @@
 import SwiftUI
 import DesignTokens
 
-/// A small movement of the creature's own (vNext): it does them by itself while idle
+/// A small movement of the creature's own (9.24.0): it does them by itself while idle
 /// (`.creatureAmbience(_:)`), and on request, `.creatureGesture(.habit(.doff), trigger:)`.
 ///
 /// What suits it now: `CreatureBody.habits` and `CreatureAccessory.habit`.
@@ -117,7 +117,7 @@ public enum CreatureHabit: String, CaseIterable, Hashable, Sendable {
 }
 
 public extension CreatureBody {
-    /// What this body does by itself (vNext), its own habits first.
+    /// What this body does by itself (9.24.0), its own habits first.
     var habits: [CreatureHabit] {
         CreatureHabit.allCases.filter { $0.body == self } + CreatureHabit.common
     }
@@ -169,7 +169,7 @@ extension CreatureHabit {
 
 // MARK: - A body's manner
 
-/// How a body moves in the gestures all of them share (vNext).
+/// How a body moves in the gestures all of them share (9.24.0).
 struct CreatureManner {
     /// How high it hops, in the sphere's radius, how far it crouches before and squashes after.
     var hop = 0.38

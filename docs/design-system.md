@@ -2886,7 +2886,7 @@ is drawn 3 pixels a point; several, or a cape, 2, as the glass (`CreatureWearMet
 so an outfit costs the GPU about what one thing does. The Gallery's Bodies and their cost shows it
 on a phone.
 
-*(vNext)* Each body has its manner (`CreatureManner`, ParticleCreatureHabit.swift). The slime crouches
+*(9.24.0)* Each body has its manner (`CreatureManner`, ParticleCreatureHabit.swift). The slime crouches
 deep, hops low, lands wide and takes a fifth longer; the flame is quick and hops highest, its fire
 flaring up with it; the bowl barely leaves the floor and its water tips. The slime, the bowl and the
 flame have no hand: they wave and point with all of themselves (the slime sways, the fish swims to
@@ -2900,7 +2900,7 @@ crown, a cape and dark glasses (`.pose`). A body's own and its things' come twic
 of any body, never the same twice running. `.creatureGesture(.habit(_:), trigger:)` plays one on
 request.
 
-The piggy bank is alive on a body of glass *(vNext, `CreatureCompanion.swift`)*: it breathes, blinks,
+The piggy bank is alive on a body of glass *(9.24.0, `CreatureCompanion.swift`)*: it breathes, blinks,
 looks about, at the creature and at the person, and now and then peeks round, sniffs the floor, trots
 on the spot, shakes itself or sneezes its coin out and catches it. It takes up the creature's mood:
 ears up while it listens, eyes on it while it thinks, asleep with it, ears down when it is sad, and
@@ -3096,7 +3096,7 @@ sphere, gather into a mitten beside it (no arm) with a soft fill and an outline 
 colours, wave three times or point and poke, and flow back. The sphere moves, turns and squashes
 round its bottom with all on it; its shadow stays on the ground and shrinks in a hop. 0.55 to
 2 s, then back to the mood; `.coin(_:)` *(9.18.0)* gives it a coin with that sign (4.4 s, all told),
-`.habit(_:)` *(vNext)* plays one of its own movements (see Bodies above).
+`.habit(_:)` *(9.24.0)* plays one of its own movements (see Bodies above).
 `.compact` hops for a wave or a coin and perks for a point. Nothing plays on
 appear, under Reduce Motion or with `.designKitMotion(false)`;
 `.creatureGestureFrame(_:progress:)` holds a gesture in a still frame (posters, snapshots).
@@ -3116,7 +3116,7 @@ first after 6 s of quiet and then one in about every 11 s; with `dozesAfter:` it
 after that many quiet seconds and falls asleep 5 s later; with `daydreams:` (SF Symbols, the app's
 choice of what is on the person's mind) it thinks one of them, taking turns, about every 30 to
 60 s while idle and awake with nothing said, for 3.5 s (a picture thought with no label, hidden
-from VoiceOver; a daydream does not end the quiet), and with `thoughts:` *(vNext)* short lines in words,
+from VoiceOver; a daydream does not end the quiet), and with `thoughts:` *(9.24.0)* short lines in words,
 in turn with the pictures and hidden from VoiceOver as they are. A touch, a line, a gesture or a new mood ends
 the quiet and wakes it. Nothing under Reduce Motion or `.designKitMotion(false)`; a picture with an
 empty `label:` is hidden from VoiceOver.

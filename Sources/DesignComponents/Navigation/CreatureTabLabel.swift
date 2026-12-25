@@ -23,13 +23,13 @@ import DesignTokens
 /// }
 /// ```
 ///
-/// An app whose character can change its body while the app runs passes `body:` (vNext), so the tab
+/// An app whose character can change its body while the app runs passes `body:` (9.24.0), so the tab
 /// changes with it.
 public struct CreatureTabLabel: View {
     let title: String
     let creature: CreatureBody
 
-    /// - Parameter body: Whose glyph; the app's (`DesignKitTheme.creature`) by default (vNext).
+    /// - Parameter body: Whose glyph; the app's (`DesignKitTheme.creature`) by default (9.24.0).
     public init(title: String, body: CreatureBody = DesignKitTheme.creature) {
         self.title = title
         creature = body

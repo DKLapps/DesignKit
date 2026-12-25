@@ -35,9 +35,9 @@ public enum CreatureGesture: Hashable, Sendable {
     /// A coin with a currency's sign falls in, the swarm draws the sign, and the creature is glad
     /// (9.18.0): money saved, a goal topped up. A hop in `.compact`.
     ///
-    /// With a piggy bank beside it (vNext) the coin falls into the piggy instead, both glad of it.
+    /// With a piggy bank beside it (9.24.0) the coin falls into the piggy instead, both glad of it.
     case coin(String)
-    /// A movement of its own (vNext): `.habit(.doff)` lifts its hat, `.habit(.melt)` is the slime's.
+    /// A movement of its own (9.24.0): `.habit(.doff)` lifts its hat, `.habit(.melt)` is the slime's.
     /// One of another body is a look round. A perk in `.compact`.
     case habit(CreatureHabit)
 
@@ -161,7 +161,7 @@ struct CreatureMotion {
     /// 0 open … 1 shut.
     var blink = 0.0
     var hand: CreatureHand?
-    // What only a body of glass has (vNext).
+    // What only a body of glass has (9.24.0).
     /// How much higher and brighter the fire in it is: 1 a burst, under 0 it sinks.
     var fire = 0.0
     /// How much livelier its wall is.

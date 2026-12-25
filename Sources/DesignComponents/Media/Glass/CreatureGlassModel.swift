@@ -249,7 +249,7 @@ final class CreatureGlassModel {
     private var glow = GlassSpring(0.55, stiffness: 60, damping: 9)
     /// How high the flame stands.
     private var flame: Float = 0.96
-    /// A gesture's burst of it, and how much livelier the wall is (vNext).
+    /// A gesture's burst of it, and how much livelier the wall is (9.24.0).
     private var fire = GlassSpring(stiffness: 150, damping: 16)
     private var stir: Float = 0
     /// The sparks went this much faster while it burst.

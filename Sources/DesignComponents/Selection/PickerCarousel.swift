@@ -50,7 +50,7 @@ public struct PickerCarousel<Item: Identifiable, Picture: View>: View {
     ///   - focused: The card in the middle; scrolling and a tap on a card change it.
     ///   - chosen: The option in use: an accent outline and an accent name.
     ///   - condition: What opens a closed option ("7 days in a row"); nil for an open one.
-    ///   - about: A few words about an open option, under its name (vNext); nil for none.
+    ///   - about: A few words about an open option, under its name (9.24.0); nil for none.
     ///   - lockedLabel: VoiceOver's word for a closed option ("Locked").
     ///   - pictureSize: The side of each card's picture.
     ///   - picture: An option's picture, filling `pictureSize`; closed ones are dimmed.
