@@ -565,7 +565,8 @@ public struct ParticleCreature: View {
         case .above:
             alignment = .bottom
             anchor = .bottom
-            tip = CGPoint(x: geo.cx, y: geo.restY - rim)
+            let bare = geo.restY - rim
+            tip = CGPoint(x: geo.cx, y: hatTop(geo).map { min(bare, $0 - CreatureSpeechMetrics.overHat) } ?? bare)
             center = CGPoint(x: tip.x, y: tip.y - room / 2)
             headward = layoutDirection == .rightToLeft ? -1 : 1
         case .trailing, .leading:
@@ -606,6 +607,16 @@ public struct ParticleCreature: View {
         .transition(.opacity)
         .position(center)
         .id(line.id)
+    }
+
+    /// Where the top of what it has on its head is, in the creature's square; `nil`: nothing there.
+    private func hatTop(_ geo: CreatureGeometry) -> CGFloat? {
+        guard let kind = glassKind, let hat = accessories.last(where: { $0.place == .head }),
+              let head = kind.build.wear.head(of: hat)
+        else { return nil }
+        let radius = CGFloat(geo.radius) * 1.2
+        let middle = CGFloat(geo.restY) - radius / CreatureGlassModel.radius(in: 1) * CGFloat(kind.build.heroDrop)
+        return middle - CGFloat(head.x + hat.traits.top * head.y) * radius
     }
 
     /// The mood's four colours as the creature wears them (9.7.0), for a glow or an aurora

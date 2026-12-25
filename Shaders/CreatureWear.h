@@ -898,6 +898,7 @@ struct GlassWear {
                 }
             } else if (part == 1) {
                 float3 e = toPiggyEye(h);
+                float outward = e.x;
                 e.x *= h.x < 0.0 ? -1.0 : 1.0;
                 k.colour = float3(0.10, 0.07, 0.16);
                 k.gloss = 0.35;
@@ -905,15 +906,17 @@ struct GlassWear {
                 float glint = body.ease(0.34, 0.24, length(e.xy - float2(-0.32, 0.38)))
                     + 0.7 * body.ease(0.20, 0.12, length(e.xy - float2(0.34, -0.32)));
                 k.colour = mix(k.colour, float3(1.0, 1.0, 1.0), min(glint, 1.0));
-                // The lid comes down over it; shut, a line is left: an arch when glad.
+                // The lid comes down over it, its outer end lower when the ears hang (sad, not cross);
+                // shut, a line is left: an arch when glad.
                 float shut = w.petFace.x;
-                float lid = body.ease(-0.10, 0.10, e.y - 1.15 + 2.3 * shut);
+                float droop = clamp(-w.petHead.w, 0.0, 1.0) * (1.0 - shut);
+                float lid = body.ease(-0.10, 0.10, e.y + 0.9 * droop * outward - 1.15 + 2.3 * shut);
                 k.colour = mix(k.colour, skin * 0.97, lid);
                 k.gloss = mix(k.gloss, 0.25, lid);
                 float way = glad > 0.5 ? 1.0 : -1.0;
-                float2 a = float2(e.x, e.y * way + 0.42);
-                float lash = max(abs(length(a) - 0.72) - 0.13, -a.y - 0.02);
-                k.colour = mix(k.colour, float3(0.30, 0.10, 0.22), body.ease(0.05, -0.05, lash) * body.ease(0.80, 0.96, shut));
+                float2 a = float2(e.x, e.y * way + 0.62);
+                float lash = max(abs(length(a) - 0.86) - 0.20, 0.30 - a.y);
+                k.colour = mix(k.colour, float3(0.13, 0.05, 0.13), body.ease(0.05, -0.05, lash) * body.ease(0.80, 0.96, shut));
             } else if (part == 2) {
                 k.colour = float3(0.80, 0.28, 0.42);
                 k.gloss = 0.1;

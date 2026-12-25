@@ -108,8 +108,9 @@ public enum CreatureHabit: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// On a body that cannot do it, it looks round instead.
+    /// On a body that cannot do it, it looks round instead; a flame is never cold.
     func fitted(to body: CreatureBody) -> CreatureHabit {
+        if self == .shiver, body == .spark { return .flicker }
         guard let own = self.body, own != body else { return self }
         return .lookAround
     }
@@ -129,7 +130,7 @@ extension CreatureHabit {
     /// so do those of what it wears.
     static func pool(_ body: CreatureBody, wearing things: [CreatureAccessory]) -> [CreatureHabit] {
         let own = allCases.filter { $0.body == body }
-        let brought = body == .particles ? [] : things.compactMap(\.habit)
+        let brought = body == .particles ? [] : things.compactMap { $0.habit?.fitted(to: body) }
         return common + own + own + brought + brought
     }
 
@@ -398,8 +399,8 @@ extension CreatureMotion {
             }
         case .jiggle:
             let left = 1 - p
-            m.tilt = 0.13 * sin(2 * .pi * 5 * p) * left * ease(p / 0.08) * side
-            m.sy = 1 + 0.05 * sin(2 * .pi * 5 * p + 1) * left
+            m.tilt = 0.17 * sin(2 * .pi * 5 * p) * left * ease(p / 0.08) * side
+            m.sy = 1 + 0.10 * sin(2 * .pi * 5 * p + 1) * left
         case .followFish:
             let look = hold(0.08, 0.9, 0.1)
             let a = 2 * .pi * p * side
@@ -445,8 +446,8 @@ extension CreatureMotion {
         case .flicker:
             let much = sin(.pi * p)
             m.dx = 0.025 * sin(p * 70) * much
-            m.fire = 0.25 * sin(p * 31) * much
-            m.stir = 0.03 * much
+            m.fire = 0.5 * sin(p * 31) * much
+            m.stir = 0.05 * much
         case .flare:
             let low = hold(0.28, 0.30, 0.05)
             m.sy = 1 - 0.08 * low

@@ -194,6 +194,8 @@ public enum CreatureSpeechMetrics {
     /// The gap between the words and the sphere's outline (`rim` × its radius).
     static let gap: CGFloat = 8
     static let rim: Double = 1.2
+    /// The gap between the words and the top of a hat.
+    static let overHat: CGFloat = 4
     /// The mouth under the sphere's centre, in its radius: where the letters come from.
     static let mouth: Double = 0.3
     /// Where a thought comes from (4.11.0): the edge of the head (`head` × its radius from the

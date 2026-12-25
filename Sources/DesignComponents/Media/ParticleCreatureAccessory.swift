@@ -106,6 +106,8 @@ extension CreatureAccessory {
         var weight = 1
         /// Nothing of the eyes is seen through it.
         var coversEyes = false
+        /// How high its top stands over the head it is on, in that head's radius: the words go over it.
+        var top: Float = 1
         /// It lives (CreatureCompanion.swift).
         var isAlive = false
     }
@@ -135,16 +137,16 @@ extension CreatureAccessory {
         switch self {
         case .partyHat:
             return Traits(place: .head, number: 0, seat: .cone(middle: 1.12, reach: 0.82), habit: .bounce,
-                          looseness: [1.2, 1], flamePress: presses)
+                          looseness: [1.2, 1], flamePress: presses, top: 1.60)
         case .crown:
             return Traits(place: .head, number: 1, seat: .crown(middle: 1.12, reach: 0.82), habit: .pose,
-                          looseness: [0.9, 1], flamePress: [0, 0.8])
+                          looseness: [0.9, 1], flamePress: [0, 0.8], top: 1.36)
         case .beanie:
             return Traits(place: .head, number: 2, seat: .cap(middle: 0.92, reach: 1.16), habit: .shiver,
-                          looseness: [0.35, 0.3], flamePress: presses)
+                          looseness: [0.35, 0.3], flamePress: presses, top: 1.52)
         case .taqiya:
             return Traits(place: .head, number: 3, seat: .skullcap(middle: 1.12, reach: 0.82), habit: .bow,
-                          looseness: [0.7, 0.8], flamePress: presses)
+                          looseness: [0.7, 0.8], flamePress: presses, top: 1.24)
         case .headphones:
             return Traits(place: .head, number: 4, seat: .ears, habit: .groove,
                           looseness: [0.3, 0.35], flamePress: [0.75, 0.8])
@@ -157,10 +159,10 @@ extension CreatureAccessory {
             return Traits(place: .face, number: 7, seat: .eyes(past: 0.16), coversEyes: true)
         case .topHat:
             return Traits(place: .head, number: 8, seat: .hat(middle: 1.16, reach: 0.92), habit: .doff,
-                          looseness: [1, 1], flamePress: presses)
+                          looseness: [1, 1], flamePress: presses, top: 1.58)
         case .scholarCap:
             return Traits(place: .head, number: 9, seat: .skullcap(middle: 0.98, reach: 1.13), habit: .peer,
-                          looseness: [0.7, 0.8], flamePress: presses)
+                          looseness: [0.7, 0.8], flamePress: presses, top: 1.22)
         case .starGlasses:
             // The stars' tips go a little further out than round frames.
             return Traits(place: .face, number: 10, seat: .eyes(past: 0.20), habit: .pose, looseness: [0, 0.35])

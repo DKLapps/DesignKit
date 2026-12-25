@@ -592,6 +592,7 @@ struct CreatureGlassTests {
         #expect(CreatureHabit.pool(.particles, wearing: [.topHat]) == CreatureHabit.common)
         #expect(CreatureHabit.melt.fitted(to: .drop) == .lookAround)
         #expect(CreatureHabit.melt.fitted(to: .slime) == .melt)
+        #expect(!CreatureHabit.pool(.spark, wearing: [.beanie, .scarf]).contains(.shiver), "a flame is never cold")
         // Not the same one twice running.
         let pool = CreatureHabit.pool(.spark, wearing: [])
         var last: CreatureHabit?
@@ -633,11 +634,9 @@ struct CreatureGlassTests {
 
     @Test("No hat is cut off by its picture: put on, through a celebration, a hop, a tap", arguments: CreatureGlassKind.allCases)
     func hatsFit(kind: CreatureGlassKind) {
-        /// The top of each on a head of radius 1.
-        let tops: [CreatureAccessory: Float] = [
-            .partyHat: 1.60, .crown: 1.36, .beanie: 1.52, .taqiya: 1.24, .topHat: 1.58, .scholarCap: 1.22,
-        ]
-        for (accessory, top) in tops {
+        for accessory in CreatureAccessory.allCases where kind.build.wear.head(of: accessory) != nil {
+            let top = accessory.traits.top
+            #expect(top > 1.2, "its words would go over it")
             let puppet = Puppet(kind)
             puppet.frame()
             var highest = CGFloat.infinity

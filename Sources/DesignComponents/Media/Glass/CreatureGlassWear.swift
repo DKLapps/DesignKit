@@ -29,6 +29,20 @@ struct CreatureWearUniforms: Equatable {
     var petParts: SIMD4<Float> = .zero
 }
 
+extension CreatureGlassKind.Fit {
+    /// The ball a thing sits on: its middle's height over the body's, its radius; `nil`: not on the head.
+    func head(of thing: CreatureAccessory) -> SIMD2<Float>? {
+        switch thing.traits.seat {
+        case .cone: [cone.x, cone.y]
+        case .crown: crown
+        case .skullcap: skullcap
+        case .hat: hat
+        case .cap: cap
+        case .ears, .eyes, .neck, .back, .floor: nil
+        }
+    }
+}
+
 enum CreatureWearMetrics {
     /// The picture of what a still body wears is this much larger than the body's: a hat goes over
     /// its edge.
