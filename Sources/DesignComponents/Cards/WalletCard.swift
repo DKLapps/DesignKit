@@ -2,7 +2,7 @@
 //  WalletCard.swift
 //  DesignKit
 //
-//  An account as a card in its bank's colour (vNext): the logo and the name along the top edge,
+//  An account as a card in its bank's colour (9.25.0): the logo and the name along the top edge,
 //  the balance large at the bottom, the logo once more, big and faint, at the side. The colour
 //  comes from the logo itself. Under another card of a CardStack only the top edge shows, so
 //  there the balance moves up beside the name. PaymentCard is the bank card as an object

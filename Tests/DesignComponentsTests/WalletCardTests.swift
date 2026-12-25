@@ -2,7 +2,7 @@
 //  WalletCardTests.swift
 //  DesignKit
 //
-//  A WalletCard's text reads on every colour a logo can give it (vNext).
+//  A WalletCard's text reads on every colour a logo can give it (9.25.0).
 //
 
 import SwiftUI

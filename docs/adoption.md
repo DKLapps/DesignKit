@@ -73,7 +73,7 @@ Places proposed for the apps (docs/archive/plans/2026-12-14-wow-ui.md):
 - `TrophyCup` (9.8.0, 3D since 9.9.0): Platina's trophy screen and, in a `MomentOverlay`, the
   moment a trophy is earned (the tier is the trophy's grade); `UnlockMedal` stays for Dalada and
   Tenra.
-- `CardStack` (9.6.0) of `WalletCard`s (vNext): Tenra's accounts, a tap opens the account
+- `CardStack` (9.6.0) of `WalletCard`s (9.25.0): Tenra's accounts, a tap opens the account
   (`onOpen:`), whose screen has the same card for its hero.
 - `ElevationProfile` (9.7.0): Dalada's route and place screens, its `onScrub` moving the map's dot.
 - `VoiceConversation` (9.7.0): Tenra's voice input to Ten (in place of its own voice screen);

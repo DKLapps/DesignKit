@@ -741,7 +741,7 @@ private struct TransferRoutePage: View {
             since: "9.19.0",
             notes: [
                 "onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.",
-                "onSelectFrom:, onSelectTo: an end becomes a button with a chevron, to pick another account (vNext).",
+                "onSelectFrom:, onSelectTo: an end becomes a button with a chevron, to pick another account (9.25.0).",
                 "An end without an icon shows the name's avatar; without a balance, its caption (a card's digits, a person's bank).",
             ],
             dos: [

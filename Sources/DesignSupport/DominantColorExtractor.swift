@@ -54,7 +54,7 @@ public enum DominantColorExtractor {
         return Color(uiColor: extracted)
     }
 
-    /// The colour `accentColor(forBrand:)` already found for the brand, at once (vNext): `nil`
+    /// The colour `accentColor(forBrand:)` already found for the brand, at once (9.25.0): `nil`
     /// until it has been asked for, or when the logo has none.
     public static func cachedAccentColor(forBrand brandName: String) -> Color? {
         let key = brandName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() as NSString

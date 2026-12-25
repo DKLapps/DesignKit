@@ -34,7 +34,7 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(CardStackSkeleton(), named: "skeleton")
         }
 
-        /// An account in its logo's colour (vNext): invented banks with logos (GalleryLogos; one on
+        /// An account in its logo's colour (9.25.0): invented banks with logos (GalleryLogos; one on
         /// white), a symbol with a yellow of its own and black text, the card under another one.
         @Test func walletCard() async {
             for brand in ["Cloudy", "Leafnote", "Reelio"] {

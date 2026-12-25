@@ -109,7 +109,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// Both ends as buttons that pick another account (vNext).
+        /// Both ends as buttons that pick another account (9.25.0).
         @Test func transferRoutePicks() async {
             await assertComponentSnapshot(
                 TransferRoute(from: .init(title: "Kaspi Gold", iconSource: .sfSymbol("creditcard.fill"),

@@ -7,7 +7,7 @@
 //  over the one before it; pulling the stack down fans them apart like a deck in the hand and
 //  they spring back on release; a tap lifts a card to the top, the others fold into a deck at
 //  its foot; a tap on the lifted card or the deck puts it back. Or a tap opens the card's own
-//  screen and nothing lifts (`onOpen:`, vNext).
+//  screen and nothing lifts (`onOpen:`, 9.25.0).
 //
 //  The cards are the app's views (a `WalletCard`, a `BalanceCard`, a `HoldingCard`, a picture of a bank card),
 //  all of one height. Under Reduce Motion the stack does not fan and the cards move without a
@@ -27,7 +27,7 @@ import DesignSupport
 /// }
 /// ```
 ///
-/// With `onOpen:` a tap opens the account's own screen instead of lifting its card (vNext).
+/// With `onOpen:` a tap opens the account's own screen instead of lifting its card (9.25.0).
 public struct CardStack<Item: Identifiable, Card: View>: View {
     let items: [Item]
     @Binding var selection: Item.ID?
@@ -61,7 +61,7 @@ public struct CardStack<Item: Identifiable, Card: View>: View {
         self.card = card
     }
 
-    /// A stack whose cards open their own screens (vNext): a tap calls `onOpen`, no card lifts.
+    /// A stack whose cards open their own screens (9.25.0): a tap calls `onOpen`, no card lifts.
     /// - Parameters:
     ///   - cardHeight: every card's height.
     ///   - peek: how much of each card shows over the one before it.

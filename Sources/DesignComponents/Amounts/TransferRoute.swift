@@ -4,7 +4,7 @@
 //
 //  Where money goes (9.19.0): two accounts side by side, each with its icon, name and balance,
 //  and between them a round button that swaps them (turning half a turn) or a plain arrow when
-//  they cannot swap. An end that can be changed is a button with a chevron (vNext). Above a
+//  they cannot swap. An end that can be changed is a button with a chevron (9.25.0). Above a
 //  transfer's amount. And QuickAmountChips: a row of ready amounts
 //  and "All" under an amount being typed. The accounts and what a swap does stay in the app.
 //
@@ -57,7 +57,7 @@ public struct TransferRoute: View {
 
     /// - Parameters:
     ///   - onSwap: Swaps the two ends; `nil` shows an arrow instead of the button.
-    ///   - onSelectFrom: A tap on the first end, to pick another account (vNext): the end
+    ///   - onSelectFrom: A tap on the first end, to pick another account (9.25.0): the end
     ///     becomes a button with a chevron by its name.
     ///   - onSelectTo: The same for the second end.
     public init(from: Endpoint, to: Endpoint, onSwap: (() -> Void)? = nil,

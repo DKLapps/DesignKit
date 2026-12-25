@@ -500,7 +500,7 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(PaymentCardSkeleton(), appearances: [.light, .dark])
         }
 
-        /// Both layouts of a `WalletCardSkeleton` (vNext).
+        /// Both layouts of a `WalletCardSkeleton` (9.25.0).
         @Test func walletCardSkeleton() async {
             await assertComponentSnapshot(
                 WalletCardSkeleton().frame(height: CardStackMetrics.cardHeight),

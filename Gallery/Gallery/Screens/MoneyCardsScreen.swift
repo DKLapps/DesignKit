@@ -70,7 +70,7 @@ private struct CardStackPage: View {
             notes: [
                 "The cards are the app's views, all of one height (cardHeight:).",
                 "A tap on the lifted card or on the deck puts it back. The lift plays a selection tick.",
-                "onOpen: a tap opens the card's own screen instead of lifting it (vNext).",
+                "onOpen: a tap opens the card's own screen instead of lifting it (9.25.0).",
                 "Under Reduce Motion the stack does not fan and the cards move without a bounce.",
             ],
             dos: [
@@ -166,7 +166,7 @@ private struct WalletCardPage: View {
         ComponentPage(
             name: "WalletCard",
             summary: "An account as a card in the colour of its bank's logo: the logo and the name along the top, the balance large at the bottom, the logo once more, big and faint, at the side.",
-            since: "vNext",
+            since: "9.25.0",
             notes: [
                 "tint: nil takes the logo's colour (DominantColorExtractor); without a logo, the accent.",
                 "A light colour keeps its look under black text; any other is deepened until white text on it is 4.5:1.",
