@@ -9,7 +9,8 @@
 //  screen), and `ScoreGaugeCard(amount:)` as a hero, as on a screen, a long amount shrunk to
 //  stay inside the arc (4.5.1); a hero on a photo (8.14.0, `.heroBackground(picture:)`), and on a
 //  backdrop with a figure in front of it (8.17.0, `.heroBackground(picture:subject:)`), and with
-//  a frosted card across its foot (8.28.0, `.heroFoot()`).
+//  a frosted card across its foot (8.28.0, `.heroFoot()`); a whole page in a picture's colour
+//  (vNext, `.pagePalette(_:)`).
 //
 
 import SwiftUI
@@ -120,6 +121,15 @@ extension ComponentSnapshots {
             )
         }
 
+        /// A page in its picture's colour (vNext, `.pagePalette(_:)`): the hero flowing into the
+        /// page, a grey card, chips, a button, progress and an accent line on it. A dark picture
+        /// (a night) makes a dark page in both modes, a light one (a wood) a light page in light
+        /// mode and a dark one in dark mode.
+        @Test func pageInPictureColour() async {
+            await assertComponentSnapshot(PageInPictureColour(photo: 3), named: "night")
+            await assertComponentSnapshot(PageInPictureColour(photo: 2), named: "wood")
+        }
+
         /// The hero charts on colour, one per snapshot.
         @Test func heroChartsOnColor() async {
             await assertComponentSnapshot(
@@ -193,4 +203,59 @@ private enum HeroSamples {
         DonutSlice(id: "freelance", amount: 180_000, color: AppColors.accent, label: "Freelance", percentage: 22),
         DonutSlice(id: "cashback", amount: 24_000, color: AppColors.Status.warning, label: "Cashback", percentage: 3),
     ]
+}
+
+/// A trip's page in the colour of the Gallery's photo `photo`.
+private struct PageInPictureColour: View {
+    let photo: Int
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var key: String { "gallery-photo-\(photo)" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.lg) {
+            VStack(spacing: AppSpacing.md) {
+                Text(verbatim: "A night out")
+                    .font(AppTypography.h1)
+                    .foregroundStyle(AppColors.Text.primary)
+                    .frame(maxWidth: .infinity, minHeight: AppSpacing.xxxl * 4, alignment: .bottom)
+                Text(verbatim: "Hike \u{00B7} 2 days")
+                    .font(AppTypography.bodySmall)
+                    .foregroundStyle(AppColors.Text.secondary)
+                DSButton("Start trip", systemImage: "play.fill", fullWidth: true) {}
+                DSButton("Share", appearance: .secondary, fullWidth: true) {}
+                LinearProgressBar(value: 0.68, animatesOnAppear: false)
+            }
+            .padding(.horizontal, AppSpacing.lg)
+            .heroBackground(clearHeight: AppSpacing.xxxl * 3) {
+                RemotePhoto(key: key, url: URL(string: "https://gallery.invalid/photo/\(photo).jpg"))
+            }
+            VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                HStack(spacing: AppSpacing.sm) {
+                    Text(verbatim: "All").filterChipStyle(isSelected: true)
+                    Text(verbatim: "Done").filterChipStyle()
+                }
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                    Text(verbatim: "Day 1")
+                        .font(AppTypography.bodyEmphasis)
+                        .foregroundStyle(AppColors.Text.primary)
+                    Text(verbatim: "6 km \u{00B7} 3 stops")
+                        .font(AppTypography.bodySmall)
+                        .foregroundStyle(AppColors.Text.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cardContentPadding()
+                .cardStyle()
+                Text(verbatim: "See the route")
+                    .font(AppTypography.bodyEmphasis)
+                    .foregroundStyle(.accentOnPage)
+            }
+            .padding(.horizontal, AppSpacing.lg)
+            .padding(.bottom, AppSpacing.lg)
+        }
+        .surfaceStyle(.fill)
+        .background(.surfaceBackground)
+        .pagePalette(PagePalette.cached(key: key, colorScheme: colorScheme))
+        .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
+    }
 }

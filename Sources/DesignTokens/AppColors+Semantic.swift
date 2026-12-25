@@ -21,8 +21,20 @@ public extension AppColors {
     enum Text {
         /// Main text and icons on base, elevation and neutral backgrounds.
         public nonisolated static let primary = Color.primary
-        /// Subtitles, metadata, secondary icons.
-        public nonisolated static let secondary = Color.secondary
+        /// Subtitles, metadata, secondary icons. The system's grey, or a step darker in light mode
+        /// where the app asks for it (`DesignKitTheme.secondaryText`, vNext).
+        public nonisolated static var secondary: Color {
+            switch DesignKitTheme.secondaryText {
+            case .system: Color.secondary
+            case .readable: readableSecondary
+            }
+        }
+        /// The system's secondary grey at 80% in light, where its 60% is 3.4:1 on white; in dark as
+        /// the system has it (vNext).
+        package nonisolated static let readableSecondary = AppColors.dynamic(
+            light: UIColor(red: 60 / 255, green: 60 / 255, blue: 67 / 255, alpha: 0.8),
+            dark: UIColor(red: 235 / 255, green: 235 / 255, blue: 245 / 255, alpha: 0.6)
+        )
         /// Hints, placeholders, disclaimers, disabled labels.
         public nonisolated static let tertiary = Color.gray
         /// Interactive text and icons: links, text buttons, a chosen label, an icon in a line. The

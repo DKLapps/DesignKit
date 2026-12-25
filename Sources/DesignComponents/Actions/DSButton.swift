@@ -71,6 +71,8 @@ public struct DSButton: View {
     let isDisabled: Bool
     let action: () -> Void
 
+    @Environment(\.pagePalette) private var palette
+
     /// Counts presses: each one bounces the symbol (2.2.0).
     @State private var presses = 0
 
@@ -113,7 +115,7 @@ public struct DSButton: View {
     private var standard: some View {
         Button(role: buttonRole, action: tap) {
             ZStack {
-                content
+                label
                     .symbolCue(.bounce, trigger: presses)
                     .opacity(isLoading ? 0 : 1)
                 if isLoading {
@@ -135,6 +137,17 @@ public struct DSButton: View {
 
     /// The symbol at the size of the label's text (7.0.0: an `Icon`).
     private var iconSize: CGFloat { size == .small ? AppIconSize.sm : AppIconSize.md }
+
+    /// The content, in the colour that reads on the fill where the page has a picture's accent
+    /// (vNext): a bright one takes a dark label.
+    @ViewBuilder
+    private var label: some View {
+        if let palette, appearance == .primary, role == .normal {
+            content.foregroundStyle(palette.onAccent)
+        } else {
+            content
+        }
+    }
 
     @ViewBuilder
     private var content: some View {
@@ -180,7 +193,7 @@ public struct DSButton: View {
                 }
                 .foregroundStyle(tileSymbolColor)
                 .frame(width: DSButtonMetrics.tileCircle, height: DSButtonMetrics.tileCircle)
-                .modifier(TileCircleGlass(appearance: appearance, tint: dsButtonTint(appearance, role: role)))
+                .modifier(TileCircleGlass(appearance: appearance, tint: dsButtonTint(appearance, role: role, on: palette)))
                 .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -202,10 +215,10 @@ public struct DSButton: View {
     /// The symbol's colour in the circle: white on a filled one, the role's colour otherwise.
     private var tileSymbolColor: Color {
         switch appearance {
-        case .primary: return AppColors.Text.onAccent
+        case .primary: return (role == .normal ? palette?.onAccent : nil) ?? AppColors.Text.onAccent
         case .secondary, .flat:
             return role == .normal
-                ? AppColors.readable(AppColors.accent)
+                ? palette?.accent ?? AppColors.readable(AppColors.accent)
                 : (dsButtonTint(appearance, role: role) ?? AppColors.Text.primary)
         }
     }
