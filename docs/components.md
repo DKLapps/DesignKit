@@ -627,7 +627,7 @@ init(amount: Double, currency: String, prefix: String = "", fontSize: Font = App
 
 The two ends of a transfer side by side, each with its icon, name and balance, and a round button between them that swaps them.
 
-Since 9.19.0 · Apps: none yet
+Since 9.19.0 · Apps: Tenra
 
 - `TransferRoute` in `Sources/DesignComponents/Amounts/TransferRoute.swift`; skeleton `TransferRouteSkeleton`
   "Kaspi Gold 412 300 ₸  ⇄  Savings 1 250 000 ₸": the two ends of a transfer.
@@ -654,7 +654,7 @@ Anatomy:
 
 Ready amounts in a row under an amount being typed, and “All” for the whole balance.
 
-Since 9.19.0 · Apps: none yet
+Since 9.19.0 · Apps: Tenra
 
 - `QuickAmountChips` in `Sources/DesignComponents/Amounts/TransferRoute.swift`
   "5 000 ₸  10 000 ₸  20 000 ₸  All": ready amounts under an amount being typed.
@@ -1022,7 +1022,7 @@ Anatomy:
 
 Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot, or opens its own screen.
 
-Since 9.6.0 · Apps: none yet
+Since 9.6.0 · Apps: Tenra
 
 - `CardStack` in `Sources/DesignComponents/Cards/CardStack.swift`; skeleton `CardStackSkeleton`
   Cards stacked by their top edges: pull down to fan them, tap one to lift it, tap again to put it back.
@@ -1052,7 +1052,7 @@ Anatomy:
 
 An account as a card in the colour of its bank's logo: the logo and the name along the top, the balance large at the bottom, the logo once more, big and faint, at the side.
 
-Since 9.25.0 · Apps: none yet
+Since 9.25.0 · Apps: Tenra
 
 - `WalletCard` in `Sources/DesignComponents/Cards/WalletCard.swift`; skeleton `WalletCardSkeleton`
   "Kaspi Gold / 412 300 ₸ / Tenge" on the colour of the bank's logo.

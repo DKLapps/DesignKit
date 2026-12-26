@@ -1124,7 +1124,9 @@
     "section": "Amounts & Currency",
     "summary": "The two ends of a transfer side by side, each with its icon, name and balance, and a round button between them that swaps them.",
     "since": "9.19.0",
-    "apps": [],
+    "apps": [
+      "Tenra"
+    ],
     "styles": [],
     "notes": [
       "onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.",
@@ -1160,7 +1162,9 @@
     "section": "Amounts & Currency",
     "summary": "Ready amounts in a row under an amount being typed, and “All” for the whole balance.",
     "since": "9.19.0",
-    "apps": [],
+    "apps": [
+      "Tenra"
+    ],
     "styles": [],
     "notes": [
       "maximum: adds “All” and dims the amounts above it.",
@@ -1732,7 +1736,9 @@
     "section": "Cards: Money",
     "summary": "Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot, or opens its own screen.",
     "since": "9.6.0",
-    "apps": [],
+    "apps": [
+      "Tenra"
+    ],
     "styles": [],
     "notes": [
       "The cards are the app's views, all of one height (cardHeight:).",
@@ -1771,7 +1777,9 @@
     "section": "Cards: Money",
     "summary": "An account as a card in the colour of its bank's logo: the logo and the name along the top, the balance large at the bottom, the logo once more, big and faint, at the side.",
     "since": "9.25.0",
-    "apps": [],
+    "apps": [
+      "Tenra"
+    ],
     "styles": [],
     "notes": [
       "tint: nil takes the logo's colour (DominantColorExtractor); without a logo, the accent.",
