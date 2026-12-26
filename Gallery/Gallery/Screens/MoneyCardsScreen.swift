@@ -66,6 +66,7 @@ private struct CardStackPage: View {
             name: "CardStack",
             summary: "Accounts as physical cards in a stack: each shows its top edge, a pull down fans them apart, a tap lifts one to the top and the rest fold into a deck at its foot, or opens its own screen.",
             since: "9.6.0",
+            apps: [.tenra],
             canvas: .standard,
             notes: [
                 "The cards are the app's views, all of one height (cardHeight:).",
@@ -167,6 +168,7 @@ private struct WalletCardPage: View {
             name: "WalletCard",
             summary: "An account as a card in the colour of its bank's logo: the logo and the name along the top, the balance large at the bottom, the logo once more, big and faint, at the side.",
             since: "9.25.0",
+            apps: [.tenra],
             notes: [
                 "tint: nil takes the logo's colour (DominantColorExtractor); without a logo, the accent.",
                 "A light colour keeps its look under black text; any other is deepened until white text on it is 4.5:1.",

@@ -224,6 +224,7 @@ release by release (the audits, the owner's reviews, the majors): [CHANGELOG.md]
 | The project's passport, the index of these documents, open tasks | [docs/project.md](docs/project.md), [docs/README.md](docs/README.md), `docs/backlog/` |
 | What exists vs Apple HIG / Material / Fluent / Carbon / Polaris / Atlassian / Astryx, next candidates | [docs/benchmark.md](docs/benchmark.md) |
 | Components no app uses yet and where they could go (for the app sessions) | [docs/adoption.md](docs/adoption.md) |
+| Looking for references before drawing a screen, a 3D or motion effect, a store page | [docs/references.md](docs/references.md) |
 | Where a component goes (Gallery sections, source folders), how its Gallery page is built | [docs/gallery-structure.md](docs/gallery-structure.md) |
 | How an app uses DesignKit (its adapters, screens, effects in use) | Tenra's `docs/design-system.md`, Dalada's `CLAUDE.md` («Компоненты интерфейса»), Platina's `CLAUDE.md` («DesignKit») and `docs/domains/design.md` |
 

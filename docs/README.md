@@ -22,6 +22,7 @@ tree is arranged, and the formats of tasks, plans and decisions: the standard bl
 | [gallery-structure.md](gallery-structure.md) | Where a component goes and how its Gallery page is built |
 | [benchmark.md](benchmark.md) | What exists against other design systems, the candidates |
 | [adoption.md](adoption.md) | Components no app uses yet and where they could go |
+| [references.md](references.md) | Where to look for design references, techniques to take from them, licences |
 | [migration-2.0.md](migration-2.0.md) | Moving an app to 2.0: renames, `DSButton`, icon sizes, visual changes |
 | [migration-3.0.md](migration-3.0.md) | Moving an app to 3.0: removed names and their replacements, card colours |
 | [migration-4.0.md](migration-4.0.md) | Moving an app to 4.0: `SectionHeader.Style.list` removed |
