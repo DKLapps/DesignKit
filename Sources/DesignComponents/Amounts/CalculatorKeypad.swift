@@ -19,7 +19,24 @@ import DesignTokens
 import DesignSupport
 
 public struct CalculatorKeypad: View {
+    /// How tall the keys are.
+    public enum Size: Hashable, Sendable {
+        /// 54 pt keys.
+        case regular
+        /// 44 pt keys (vNext), 40 pt less for the whole keypad: where a form above it would not
+        /// fit on a smaller iPhone.
+        case compact
+
+        var keyHeight: CGFloat {
+            switch self {
+            case .regular: return 54
+            case .compact: return 44
+            }
+        }
+    }
+
     let model: CalculatorInputModel
+    let size: Size
 
     /// Press state for the backspace key. The digit/operator keys get their press
     /// feedback from `.buttonStyle(.bounce)`; backspace can't be a plain Button
@@ -27,8 +44,9 @@ public struct CalculatorKeypad: View {
     /// the long-press gesture's `onPressingChanged`.
     @State private var backspacePressed = false
 
-    public init(model: CalculatorInputModel) {
+    public init(model: CalculatorInputModel, size: Size = .regular) {
         self.model = model
+        self.size = size
     }
 
     private let columns = Array(
@@ -130,7 +148,7 @@ public struct CalculatorKeypad: View {
         content()
             .font(.custom(AppTypography.fontFamily, size: 24).weight(.medium))
             .frame(maxWidth: .infinity)
-            .frame(height: 54)
+            .frame(height: size.keyHeight)
             .background(background, in: RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous))
     }
 

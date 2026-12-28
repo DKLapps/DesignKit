@@ -121,6 +121,17 @@ extension ComponentSnapshots {
             )
         }
 
+        /// The swap button on its own (vNext), for ends one above the other and side by side.
+        @Test func transferSwapButtons() async {
+            await assertComponentSnapshot(
+                HStack(spacing: AppSpacing.lg) {
+                    TransferSwapButton {}
+                    TransferSwapButton(axis: .horizontal) {}
+                },
+                appearances: [.light, .dark]
+            )
+        }
+
         @Test func quickAmountChips() async {
             await assertComponentSnapshot(
                 QuickAmountChips([5_000, 10_000, 20_000], currency: "KZT", maximum: 12_000, selection: 10_000) { _ in },

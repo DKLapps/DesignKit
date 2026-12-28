@@ -5,6 +5,7 @@
 //  A named balance to pick from: icon, name and amount in a full-width card, outlined in the
 //  accent colour when selected. Ported from Tenra's AccountRadioButton; reading the balance
 //  from its account store stays in Tenra as an adapter.
+//  vNext: `newAmount:`, what the balance becomes: "48 200 ₸ → 38 200 ₸".
 //
 
 import SwiftUI
@@ -22,20 +23,30 @@ import DesignSupport
 ///     }
 /// }
 /// ```
+///
+/// While an amount is being typed, `newAmount` shows what the balance becomes after the arrow,
+/// on the same line, so the card keeps its height. Too long for the card, the pair is set
+/// smaller, then only "→ 38 200 ₸" stays. A balance that falls below zero is in the warning
+/// colour with a warning sign before it, and keeps its minus.
 public struct SelectableBalanceCard: View {
     let iconSource: IconSource?
     let title: String
     let amount: Double
     let currency: String
+    let newAmount: Double?
     let isSelected: Bool
     let action: () -> Void
 
-    /// - Parameter isSelected: Outlines the card in `AppColors.accent` (2 pt), animated.
+    /// - Parameters:
+    ///   - newAmount: What the balance becomes (vNext), after a transfer or a top-up; `nil` (the
+    ///     default) shows the balance alone.
+    ///   - isSelected: Outlines the card in `AppColors.accent` (2 pt), animated.
     public init(
         iconSource: IconSource?,
         title: String,
         amount: Double,
         currency: String,
+        newAmount: Double? = nil,
         isSelected: Bool,
         action: @escaping () -> Void
     ) {
@@ -43,6 +54,7 @@ public struct SelectableBalanceCard: View {
         self.title = title
         self.amount = amount
         self.currency = currency
+        self.newAmount = newAmount
         self.isSelected = isSelected
         self.action = action
     }
@@ -57,13 +69,11 @@ public struct SelectableBalanceCard: View {
                         .font(AppTypography.body)
                         .foregroundStyle(.secondary)
 
-                    FormattedAmountText(
-                        amount: amount,
-                        currency: currency,
-                        fontSize: AppTypography.body,
-                        fontWeight: .semibold,
-                        color: .primary
-                    )
+                    if let newAmount {
+                        balanceChange(to: newAmount)
+                    } else {
+                        balance
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -78,6 +88,52 @@ public struct SelectableBalanceCard: View {
         }
         .buttonStyle(.bounce)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+
+    private var balance: some View {
+        FormattedAmountText(
+            amount: amount,
+            currency: currency,
+            fontSize: AppTypography.body,
+            fontWeight: .semibold,
+            color: .primary
+        )
+    }
+
+    /// "48 200 ₸ → 38 200 ₸" in the balance's own line: the balance, hidden, keeps the height
+    /// whichever variant fits.
+    private func balanceChange(to newAmount: Double) -> some View {
+        balance
+            .hidden()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .leading) {
+                ViewThatFits(in: .horizontal) {
+                    change(to: newAmount, font: AppTypography.body, showsBalance: true, policy: .full)
+                    change(to: newAmount, font: AppTypography.bodySmall, showsBalance: true, policy: .full)
+                    change(to: newAmount, font: AppTypography.body, showsBalance: false, policy: .adaptive)
+                }
+            }
+    }
+
+    private func change(to newAmount: Double, font: Font, showsBalance: Bool, policy: AmountDisplayPolicy) -> some View {
+        // Below zero because of this change; a debt that shrinks is no warning.
+        let isShort = newAmount < 0 && newAmount < amount
+        return HStack(spacing: AppSpacing.xs) {
+            if showsBalance {
+                FormattedAmountText(amount: amount, currency: currency, fontSize: font, fontWeight: .regular,
+                                    color: AppColors.Text.secondary, policy: policy)
+            }
+            Icon("arrow.right", size: AppIconSize.sm, tint: .monochrome(AppColors.Text.tertiary))
+                .flipsForRightToLeftLayoutDirection(true)
+                .accessibilityHidden(true)
+            if isShort {
+                Icon("exclamationmark.triangle.fill", size: AppIconSize.sm, tint: .monochrome(AppColors.Text.warning))
+                    .accessibilityHidden(true)
+            }
+            FormattedAmountText(amount: newAmount, currency: currency, fontSize: font, fontWeight: .semibold,
+                                color: isShort ? AppColors.Text.warning : .primary, policy: policy)
+        }
+        .lineLimit(1)
     }
 }
 

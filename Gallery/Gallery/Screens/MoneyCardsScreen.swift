@@ -432,6 +432,8 @@ private struct SelectableBalanceCardPage: View {
     @State private var state: SpecimenState = .content
     /// The cash balance, which the cases change.
     @State private var cash = 45_000.0
+    /// What leaves the picked account, for what its balance becomes.
+    @State private var spends = 0.0
 
     var body: some View {
         ComponentPage(
@@ -440,25 +442,36 @@ private struct SelectableBalanceCardPage: View {
             since: "1.5.0",
             apps: [.tenra],
             canvas: .fill,
+            notes: [
+                "newAmount: what the balance becomes while an amount is typed, on the same line (vNext); too long, it is set smaller, then only the new balance stays.",
+                "Below zero the new balance is in the warning colour with a warning sign, and keeps its minus.",
+            ],
             code: code,
             cases: cases
         ) {
-            HStack(spacing: AppSpacing.md) {
+            VStack(spacing: AppSpacing.md) {
                 if state == .loading {
                     SelectableBalanceCardSkeleton()
                     SelectableBalanceCardSkeleton()
                 } else {
                     SelectableBalanceCard(iconSource: .sfSymbol("creditcard.fill"), title: "Kaspi Gold",
                                           amount: 1_250_000, currency: "KZT",
+                                          newAmount: selected == "gold" ? after(1_250_000) : nil,
                                           isSelected: selected == "gold") { selected = "gold" }
                     SelectableBalanceCard(iconSource: .sfSymbol("banknote.fill"), title: "Cash",
                                           amount: cash, currency: "KZT",
+                                          newAmount: selected == "cash" ? after(cash) : nil,
                                           isSelected: selected == "cash") { selected = "cash" }
                 }
             }
         } controls: {
             StateControl(state: $state)
+            ChoiceControl("Spends", selection: $spends, options: [("Nothing", 0), ("10 000", 10_000), ("50 000", 50_000)])
         }
+    }
+
+    private func after(_ balance: Double) -> Double? {
+        spends > 0 ? balance - spends : nil
     }
 
     /// The picked card (or its skeleton) as the controls set it.
@@ -472,6 +485,7 @@ private struct SelectableBalanceCardPage: View {
             .text("title", isCard ? "Kaspi Gold" : "Cash"),
             .labeled("amount", SwiftCode.number(isCard ? 1_250_000 : cash)),
             .text("currency", "KZT"),
+            after(isCard ? 1_250_000 : cash).map { SwiftCode.Argument.labeled("newAmount", SwiftCode.number($0)) },
             .labeled("isSelected", "source == " + SwiftCode.string(selected)),
         ], trailing: "source = " + SwiftCode.string(selected))
     }
@@ -480,13 +494,19 @@ private struct SelectableBalanceCardPage: View {
     private var cases: [SpecimenCase] {
         [
             SpecimenCase("Card picked") {
-                selected = "gold"; cash = 45_000; state = .content
+                selected = "gold"; cash = 45_000; spends = 0; state = .content
             },
             SpecimenCase("Cash picked") {
-                selected = "cash"; cash = 45_000; state = .content
+                selected = "cash"; cash = 45_000; spends = 0; state = .content
+            },
+            SpecimenCase("What is left") {
+                selected = "cash"; cash = 45_000; spends = 10_000; state = .content
+            },
+            SpecimenCase("Not enough") {
+                selected = "cash"; cash = 45_000; spends = 50_000; state = .content
             },
             SpecimenCase("Empty cash") {
-                selected = "cash"; cash = 0; state = .content
+                selected = "cash"; cash = 0; spends = 0; state = .content
             },
         ]
     }

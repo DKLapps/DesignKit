@@ -8,6 +8,7 @@
 //  through DesignKitCurrencyConverter (convertSync, then convert), and the currencies to
 //  offer, the customize action and the currency of the "≈" line are parameters. Which
 //  currency the line shows and which result it may show: CurrencyEquivalent.swift.
+//  vNext: `currencyPlacement: .trailing`, the chip beside the amount instead of under it.
 //
 
 import SwiftUI
@@ -35,6 +36,15 @@ import DesignSupport
 /// once. One conversion runs at a time and the latest input wins: a slower, older one never
 /// overwrites it.
 public struct CurrencyAmountInput: View {
+    /// Where the currency chip stands.
+    public enum CurrencyPlacement: Hashable, Sendable {
+        /// Under the amount and its "≈" line.
+        case below
+        /// Beside the amount (vNext), the two centred together; a long amount shrinks to leave
+        /// the chip its place. About 48 pt shorter, for a form over a keypad.
+        case trailing
+    }
+
     @Binding var amount: String
     @Binding var currency: String
     let baseCurrency: String
@@ -45,6 +55,7 @@ public struct CurrencyAmountInput: View {
     let onCalculatorTap: (() -> Void)?
     let onAmountChange: ((String) -> Void)?
     let onCustomizeCurrencies: (() -> Void)?
+    let currencyPlacement: CurrencyPlacement
 
     @State private var equivalent = CurrencyEquivalentState()
 
@@ -59,6 +70,8 @@ public struct CurrencyAmountInput: View {
     ///     `model.amountText` into `amount`). Otherwise the system keyboard, focused on appear.
     ///   - onCalculatorTap: The calculator display was tapped (re-show the keypad).
     ///   - onCustomizeCurrencies: Adds "Customize…" to the currency menu.
+    ///   - currencyPlacement: The chip under the amount (`.below`, the default) or beside it
+    ///     (`.trailing`, vNext).
     public init(
         amount: Binding<String>,
         currency: Binding<String>,
@@ -69,7 +82,8 @@ public struct CurrencyAmountInput: View {
         calculatorModel: CalculatorInputModel? = nil,
         onCalculatorTap: (() -> Void)? = nil,
         onAmountChange: ((String) -> Void)? = nil,
-        onCustomizeCurrencies: (() -> Void)? = nil
+        onCustomizeCurrencies: (() -> Void)? = nil,
+        currencyPlacement: CurrencyPlacement = .below
     ) {
         self._amount = amount
         self._currency = currency
@@ -81,23 +95,23 @@ public struct CurrencyAmountInput: View {
         self.onCalculatorTap = onCalculatorTap
         self.onAmountChange = onAmountChange
         self.onCustomizeCurrencies = onCustomizeCurrencies
+        self.currencyPlacement = currencyPlacement
     }
 
     public var body: some View {
         let request = equivalentRequest
         let display = equivalent.display(for: request, instant: Self.instantConversion)
-        VStack(spacing: AppSpacing.md) {
-            if let calculatorModel {
-                CalculatorAmountDisplay(model: calculatorModel, onTap: onCalculatorTap)
-            } else {
-                AmountInput(
-                    amount: $amount,
-                    baseFontSize: 56,
-                    color: errorMessage != nil ? AppColors.Status.negative : AppColors.Text.primary,
-                    autoFocus: true,
-                    showContextMenu: true,
-                    onAmountChange: onAmountChange
-                )
+        VStack(spacing: currencyPlacement == .below ? AppSpacing.md : AppSpacing.xxs) {
+            switch currencyPlacement {
+            case .below:
+                amountDisplay
+            case .trailing:
+                AmountWithTrailingChip(spacing: AppSpacing.md) {
+                    amountDisplay
+                    currencyChip
+                }
+                // The chip moves with the digits as they come and go.
+                .animation(AppAnimation.contentSpring, value: calculatorModel?.expression ?? amount)
             }
 
             // Converted amount: "≈ 1 234 ₸"
@@ -105,7 +119,9 @@ public struct CurrencyAmountInput: View {
                 .animation(AppAnimation.gentleSpring, value: display.isVisible)
 
             // Currency chip (centred)
-            CurrencyPickerMenu(selection: $currency, currencies: currencies, onCustomize: onCustomizeCurrencies)
+            if currencyPlacement == .below {
+                currencyChip
+            }
 
             // Validation error
             if let errorMessage {
@@ -120,6 +136,28 @@ public struct CurrencyAmountInput: View {
         .task(id: request) {
             await updateConvertedAmount(for: request)
         }
+    }
+
+    // MARK: - Amount and currency
+
+    @ViewBuilder
+    private var amountDisplay: some View {
+        if let calculatorModel {
+            CalculatorAmountDisplay(model: calculatorModel, onTap: onCalculatorTap)
+        } else {
+            AmountInput(
+                amount: $amount,
+                baseFontSize: 56,
+                color: errorMessage != nil ? AppColors.Status.negative : AppColors.Text.primary,
+                autoFocus: true,
+                showContextMenu: true,
+                onAmountChange: onAmountChange
+            )
+        }
+    }
+
+    private var currencyChip: some View {
+        CurrencyPickerMenu(selection: $currency, currencies: currencies, onCustomize: onCustomizeCurrencies)
     }
 
     // MARK: - Converted amount
@@ -218,5 +256,45 @@ public struct CurrencyAmountInput: View {
             ticket.request.amount, from: ticket.request.from, to: ticket.request.to
         )
         equivalent.finish(ticket, value: value)
+    }
+}
+
+/// The amount and the currency chip side by side, centred together. The amount gets its own
+/// width, or what the chip leaves of the line (its text then shrinks). The chip stands level with
+/// the amount's line, which is the last one: a calculator shows its expression above it.
+private struct AmountWithTrailingChip: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = measured(width: proposal.width, subviews)
+        let content = sizes.amount.width + spacing + sizes.chip.width
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? content
+        return CGSize(width: width,
+                      height: max(sizes.amount.height, sizes.chip.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        let sizes = measured(width: bounds.width, subviews)
+        let left = bounds.midX - (sizes.amount.width + spacing + sizes.chip.width) / 2
+        subviews[0].place(at: CGPoint(x: left, y: bounds.maxY), anchor: .bottomLeading,
+                          proposal: ProposedViewSize(sizes.amount))
+        let amountLine = min(sizes.amount.height, Self.amountLineHeight)
+        subviews[1].place(at: CGPoint(x: left + sizes.amount.width + spacing,
+                                      y: bounds.maxY - max(amountLine, sizes.chip.height) / 2),
+                          anchor: .leading, proposal: ProposedViewSize(sizes.chip))
+    }
+
+    /// A line of the 56 pt amount.
+    private static let amountLineHeight: CGFloat = 68
+
+    private func measured(width: CGFloat?, _ subviews: Subviews) -> (amount: CGSize, chip: CGSize) {
+        guard subviews.count == 2 else { return (.zero, .zero) }
+        let chip = subviews[1].sizeThatFits(.unspecified)
+        let ideal = subviews[0].sizeThatFits(.unspecified)
+        let room = width.map { max(0, $0 - chip.width - spacing) } ?? ideal.width
+        let amountWidth = min(ideal.width.rounded(.up), room)
+        let height = subviews[0].sizeThatFits(ProposedViewSize(width: amountWidth, height: nil)).height
+        return (CGSize(width: amountWidth, height: height), chip)
     }
 }

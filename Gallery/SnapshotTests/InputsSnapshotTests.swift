@@ -310,6 +310,30 @@ extension ComponentSnapshots {
             )
         }
 
+        /// The chip beside the amount (vNext): an empty one, one with an expression above it, and
+        /// one so long that it shrinks; under them the compact keypad.
+        @Test func trailingCurrencyAndCompactKeypad() async {
+            let sum = CalculatorInputModel(seed: "1250")
+            sum.tapOperator(.add)
+            sum.tapDigit("5")
+            await assertComponentSnapshot(
+                VStack(spacing: AppSpacing.lg) {
+                    ForEach([CalculatorInputModel(seed: ""), sum, CalculatorInputModel(seed: "125000000.55")], id: \.expression) { model in
+                        CurrencyAmountInput(
+                            amount: .constant(model.amountText),
+                            currency: .constant("KZT"),
+                            baseCurrency: "KZT",
+                            currencies: ["KZT", "USD"],
+                            calculatorModel: model,
+                            currencyPlacement: .trailing
+                        )
+                    }
+                    CalculatorKeypad(model: CalculatorInputModel(seed: "1250"), size: .compact)
+                },
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
         @Test func amountText() async {
             await assertComponentSnapshot(
                 VStack(alignment: .leading, spacing: AppSpacing.md) {
