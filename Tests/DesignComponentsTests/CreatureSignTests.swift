@@ -11,12 +11,14 @@ import simd
 
 @Suite("CreatureSign")
 struct CreatureSignTests {
-    private static let signs = ["€", "$", "₽", "₸"]
+    private static let signs = ["€", "$", "₽", "₸", "£", "¥"]
 
     /// How many dots a body has for a sign, and how it draws the sign's width and height: the
-    /// aquarium, the slime and the flame small, the Drop small, the flame large.
+    /// aquarium, the slime and the flame small, the Drop small, the flame large, the Drop from 140 pt
+    /// and from 230.
     private static let bodies: [(count: Int, scale: SIMD2<Float>)] = [
         (30, [0.874, 0.64]), (37, [0.92, 0.72]), (59, [0.897, 0.72]), (87, [1.15, 1]), (140, [0.897, 0.72]),
+        (137, [1.15, 1]), (207, [1.15, 1]),
     ]
 
     @Test("No more dots than there are, and nearly all of them used", arguments: signs)
@@ -48,7 +50,7 @@ struct CreatureSignTests {
     /// How much larger the Drop and the aquarium draw a dot than its size, over the face.
     private static let grown: Float = 1.18
 
-    @Test("The two bars of €, ₽ and ₸ stand clear of each other", arguments: ["€", "₽", "₸"])
+    @Test("The two bars of €, ₽, ₸, £ and ¥ stand clear of each other", arguments: ["€", "₽", "₸", "£", "¥"])
     func bars(sign: String) throws {
         for body in Self.bodies {
             let bars = try #require(CreatureSign.strokes(sign)).filter { stroke in
@@ -74,11 +76,11 @@ struct CreatureSignTests {
 
     @Test("A character with no shape, or too few dots, has no drawing")
     func none() {
-        #expect(CreatureSign.drawing("£", count: 90) == nil)
+        #expect(CreatureSign.drawing("₾", count: 90) == nil)
         #expect(CreatureSign.drawing("€", count: 5) == nil)
     }
 
-    @Test("Any character has a row of dots, from the typeface when it has no shape here", arguments: ["£", "¥", "₾", "€"])
+    @Test("Any character has a row of dots, from the typeface when it has no shape here", arguments: ["₾", "₴", "€"])
     @MainActor func line(sign: String) {
         let line = CreatureSign.line(sign, count: 40)
         #expect(line.count <= 40 && line.count > 30)

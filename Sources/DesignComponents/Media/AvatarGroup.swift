@@ -73,7 +73,7 @@ public struct AvatarGroup: View {
     private var ring: CGFloat { max(1.5, size / 16) }
 
     public var body: some View {
-        HStack(spacing: -size / 3) {
+        HStack(spacing: -size * AvatarMetrics.overlap) {
             ForEach(avatars.indices, id: \.self) { index in
                 avatars[index]
                     .frame(width: size, height: size)
@@ -83,19 +83,31 @@ public struct AvatarGroup: View {
                     .zIndex(Double(avatars.count - index))
             }
             if overflow > 0 {
-                Text(verbatim: "+\(overflow)")
-                    .font(size > 40 ? AppTypography.bodyEmphasis : AppTypography.caption)
-                    .monospacedDigit()
-                    .foregroundStyle(AppColors.Text.secondary)
-                    .fittedInAvatar(size)
-                    .frame(width: size, height: size)
-                    .background(AppColors.Background.containerStrong, in: Circle())
-                    .overlay(Circle().stroke(.surfaceBackground, lineWidth: ring))
+                count
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: label ?? ""))
         .accessibilityHidden(label == nil)
+    }
+
+    /// "+N" in the middle of what the last avatar leaves of its circle (vNext); a circle for two
+    /// digits, a little longer for more, so that they stay readable.
+    private var count: some View {
+        let digits = String(overflow).count
+        let length = size * (1 + AvatarMetrics.countDigit * CGFloat(max(0, digits - 2)))
+        let covered = size * AvatarMetrics.overlap + ring / 2
+        let free = length - covered - ring / 2
+        return Text(verbatim: "+\(overflow)")
+            .font(size > 40 ? AppTypography.bodyEmphasis : AppTypography.caption)
+            .monospacedDigit()
+            .foregroundStyle(AppColors.Text.secondary)
+            .fittedInAvatar(width: free - size * AvatarMetrics.countInset * 2)
+            .frame(width: free, height: size)
+            .padding(.leading, covered)
+            .padding(.trailing, ring / 2)
+            .background(AppColors.Background.containerStrong, in: Capsule())
+            .overlay(Capsule().stroke(.surfaceBackground, lineWidth: ring))
     }
 }
 
@@ -112,7 +124,7 @@ public struct AvatarGroupSkeleton: View {
     }
 
     public var body: some View {
-        HStack(spacing: -size / 3) {
+        HStack(spacing: -size * AvatarMetrics.overlap) {
             ForEach(0..<count, id: \.self) { index in
                 Skeleton.circle(size)
                     // The ring that separates the avatars.

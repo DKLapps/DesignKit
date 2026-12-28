@@ -2,13 +2,12 @@
 //  CreatureSign.swift
 //  DesignKit
 //
-//  A currency's sign for few dots (9.26.1). A small creature, and any slime, aquarium or flame, has
-//  30 to 140 dots for the sign of a coin: too few to fill a letter, whose strokes run together (€'s
+//  A currency's sign in a row of dots (9.26.1; the Drop at every size since vNext). A creature has 30
+//  to 210 dots for the sign of a coin: too few to fill a letter, whose strokes run together (€'s
 //  bars, ₽'s, the middle of $). So the dots stand in one row along the middle of the strokes, one
 //  beside the other, and the shapes are drawn here with their bars further apart than a typeface has
 //  them. A character with no shape of its own is taken from the typeface's thinnest weight.
-//  A swarm large enough to fill a letter (the Drop from 140 pt, the sphere of particles from about
-//  200) still does.
+//  Only the sphere of particles from about 200 pt still fills the letter.
 //
 
 import UIKit
@@ -39,13 +38,13 @@ enum CreatureSign {
     /// `text` in a row of dots: along its strokes here, or, with no shape of its own, over the
     /// typeface's thinnest weight, which is little more than the middle of its strokes.
     static func line(_ text: String, count: Int, scale: Point = [1, 1]) -> [Point] {
-        drawing(text, count: count, scale: scale) ?? letter(text, count: count, weight: .ultraLight, step: 1)
+        drawing(text, count: count, scale: scale) ?? letter(text, count: count)
     }
 
-    /// The typeface's letter in no more than `count` points, as tall as the shapes here, each as far
+    /// The typeface's thinnest letter in no more than `count` points, as tall as the shapes here, each as far
     /// from those before it as it can be: a few dots still draw the whole of it.
-    static func letter(_ text: String, count: Int, weight: UIFont.Weight, step: Int) -> [Point] {
-        let points = GlyphSampler.points(for: text, weight: weight, step: step).map { q in
+    private static func letter(_ text: String, count: Int) -> [Point] {
+        let points = GlyphSampler.points(for: text, weight: .ultraLight, step: 1).map { q in
             Point(Float(q.x) * 1.09, Float(q.y) * -1.25 - 0.06)
         }
         guard points.count > count, let first = points.first else { return points }
@@ -105,7 +104,9 @@ enum CreatureSign {
         [Point(x, low), Point(x, high)]
     }
 
-    private static let shapes: [String: [[Point]]] = ["€": euro, "$": dollar, "₽": rouble, "₸": tenge]
+    private static let shapes: [String: [[Point]]] = [
+        "€": euro, "$": dollar, "₽": rouble, "₸": tenge, "£": pound, "¥": yen,
+    ]
 
     private static let euro: [[Point]] = [
         arc(Point(0.07, middle), Point(0.29, half), from: 52, to: 308),
@@ -142,6 +143,20 @@ enum CreatureSign {
         bar(from: -0.30, to: 0.30, at: 0.23),
         bar(from: -0.30, to: 0.30, at: -0.02),
         stem(from: -0.52, to: -0.02, at: 0),
+    ]
+
+    /// The hook runs down into the stem.
+    private static let pound: [[Point]] = [
+        arc(Point(0.08, middle + half - 0.2), Point(0.2, 0.2), from: 20, to: 180) + [Point(-0.12, middle - half)],
+        bar(from: -0.28, to: 0.12, at: middle - 0.02),
+        bar(from: -0.28, to: 0.28, at: middle - half),
+    ]
+
+    private static let yen: [[Point]] = [
+        [Point(-0.28, middle + half), Point(0, middle + 0.02), Point(0.28, middle + half)],
+        stem(from: middle - half, to: middle + 0.02, at: 0),
+        bar(from: -0.24, to: 0.24, at: middle - 0.02),
+        bar(from: -0.24, to: 0.24, at: middle - 0.22),
     ]
 }
 
