@@ -118,7 +118,7 @@ public struct SelectableBalanceCard: View {
     private func change(to newAmount: Double, font: Font, showsBalance: Bool, policy: AmountDisplayPolicy) -> some View {
         // Below zero because of this change; a debt that shrinks is no warning.
         let isShort = newAmount < 0 && newAmount < amount
-        return HStack(spacing: AppSpacing.xs) {
+        return HStack(spacing: AppSpacing.sm) {
             if showsBalance {
                 FormattedAmountText(amount: amount, currency: currency, fontSize: font, fontWeight: .regular,
                                     color: AppColors.Text.secondary, policy: policy)
@@ -126,12 +126,15 @@ public struct SelectableBalanceCard: View {
             Icon("arrow.right", size: AppIconSize.sm, tint: .monochrome(AppColors.Text.tertiary))
                 .flipsForRightToLeftLayoutDirection(true)
                 .accessibilityHidden(true)
-            if isShort {
-                Icon("exclamationmark.triangle.fill", size: AppIconSize.sm, tint: .monochrome(AppColors.Text.warning))
-                    .accessibilityHidden(true)
+            HStack(spacing: AppSpacing.xs) {
+                if isShort {
+                    Icon("exclamationmark.triangle.fill", size: AppIconSize.sm,
+                         tint: .monochrome(AppColors.Text.warning))
+                        .accessibilityHidden(true)
+                }
+                FormattedAmountText(amount: newAmount, currency: currency, fontSize: font, fontWeight: .semibold,
+                                    color: isShort ? AppColors.Text.warning : .primary, policy: policy)
             }
-            FormattedAmountText(amount: newAmount, currency: currency, fontSize: font, fontWeight: .semibold,
-                                color: isShort ? AppColors.Text.warning : .primary, policy: policy)
         }
         .lineLimit(1)
     }

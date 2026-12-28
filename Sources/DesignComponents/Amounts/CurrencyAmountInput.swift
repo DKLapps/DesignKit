@@ -58,6 +58,8 @@ public struct CurrencyAmountInput: View {
     let currencyPlacement: CurrencyPlacement
 
     @State private var equivalent = CurrencyEquivalentState()
+    /// A line of the 56 pt amount, at the reader's text size.
+    @ScaledMetric(relativeTo: .body) private var amountLineHeight: CGFloat = 68
 
     /// - Parameters:
     ///   - equivalentCurrency: The currency of the "≈" line, such as the currency of the account
@@ -106,7 +108,7 @@ public struct CurrencyAmountInput: View {
             case .below:
                 amountDisplay
             case .trailing:
-                AmountWithTrailingChip(spacing: AppSpacing.md) {
+                AmountWithTrailingChip(spacing: AppSpacing.md, amountLineHeight: amountLineHeight) {
                     amountDisplay
                     currencyChip
                 }
@@ -264,6 +266,7 @@ public struct CurrencyAmountInput: View {
 /// the amount's line, which is the last one: a calculator shows its expression above it.
 private struct AmountWithTrailingChip: Layout {
     let spacing: CGFloat
+    let amountLineHeight: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = measured(width: proposal.width, subviews)
@@ -279,14 +282,11 @@ private struct AmountWithTrailingChip: Layout {
         let left = bounds.midX - (sizes.amount.width + spacing + sizes.chip.width) / 2
         subviews[0].place(at: CGPoint(x: left, y: bounds.maxY), anchor: .bottomLeading,
                           proposal: ProposedViewSize(sizes.amount))
-        let amountLine = min(sizes.amount.height, Self.amountLineHeight)
+        let amountLine = min(sizes.amount.height, amountLineHeight)
         subviews[1].place(at: CGPoint(x: left + sizes.amount.width + spacing,
                                       y: bounds.maxY - max(amountLine, sizes.chip.height) / 2),
                           anchor: .leading, proposal: ProposedViewSize(sizes.chip))
     }
-
-    /// A line of the 56 pt amount.
-    private static let amountLineHeight: CGFloat = 68
 
     private func measured(width: CGFloat?, _ subviews: Subviews) -> (amount: CGSize, chip: CGSize) {
         guard subviews.count == 2 else { return (.zero, .zero) }
