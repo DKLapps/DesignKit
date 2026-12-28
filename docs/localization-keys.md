@@ -243,7 +243,7 @@ text, not keys. A new key goes there as well.
 | `timeFilter.from` | DateRangePickerSheet (default `fromTitle`) | `From` |
 | `timeFilter.to` | DateRangePickerSheet (default `toTitle`) | `To` |
 | `transfer.all` | QuickAmountChips (the chip of the whole balance, 9.19.0) | `All` |
-| `transfer.swap` | TransferRoute (VoiceOver, the swap button, 9.19.0) | `Swap accounts` |
+| `transfer.swap` | TransferRoute, TransferSwapButton (VoiceOver, the swap button, 9.19.0) | `Swap accounts` |
 | `trophyShelf.locked` | TrophyShelf (VoiceOver's word for a medal not earned yet, default `lockedLabel`, 9.6.0) | `Locked` |
 | `trophyShelf.new` | TrophyShelf (the mark on a new medal, default `newLabel`, 9.6.0) | `New` |
 | `typing.indicator` | TypingIndicator (VoiceOver; `accessibilityLabel` replaces it) | `Typing` |

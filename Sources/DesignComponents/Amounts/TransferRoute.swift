@@ -6,7 +6,8 @@
 //  and between them a round button that swaps them (turning half a turn) or a plain arrow when
 //  they cannot swap. An end that can be changed is a button with a chevron (9.25.0). Above a
 //  transfer's amount. And QuickAmountChips: a row of ready amounts
-//  and "All" under an amount being typed. The accounts and what a swap does stay in the app.
+//  and "All" under an amount being typed. vNext: the swap button on its own, TransferSwapButton,
+//  for two ends one above the other. The accounts and what a swap does stay in the app.
 //
 
 import SwiftUI
@@ -50,10 +51,6 @@ public struct TransferRoute: View {
     let onSwap: (() -> Void)?
     let onSelectFrom: (() -> Void)?
     let onSelectTo: (() -> Void)?
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.designKitMotion) private var designKitMotion
-    @State private var turns: Double = 0
 
     /// - Parameters:
     ///   - onSwap: Swaps the two ends; `nil` shows an arrow instead of the button.
@@ -132,35 +129,66 @@ public struct TransferRoute: View {
 
     @ViewBuilder private var middle: some View {
         if let onSwap {
-            Button {
-                withAnimation(AppAnimation.motion(AppAnimation.bouncy, reduceMotion: reduceMotion,
-                                                  isEnabled: designKitMotion)) {
-                    turns += 1
-                }
-                onSwap()
-            } label: {
-                Icon("arrow.left.arrow.right", size: AppIconSize.md, tint: .monochrome(AppColors.Text.action),
-                     scalesWithText: false)
-                    .rotationEffect(.degrees(turns * 180))
-                    .frame(width: TransferRouteMetrics.swap, height: TransferRouteMetrics.swap)
-                    .background(AppColors.Background.floating, in: Circle())
-                    .overlay(Circle().strokeBorder(AppColors.Border.normal, lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-            .hapticCue(.tap, trigger: turns)
-            .accessibilityLabel(Self.swapText)
+            TransferSwapButton(axis: .horizontal, action: onSwap)
         } else {
             Icon("arrow.right", size: AppIconSize.md, tint: .monochrome(AppColors.Text.tertiary))
                 .frame(width: TransferRouteMetrics.swap)
                 .flipsForRightToLeftLayoutDirection(true)
         }
     }
-
-    static var swapText: String { String(localized: "transfer.swap", defaultValue: "Swap accounts") }
 }
 
 public enum TransferRouteMetrics {
     static let swap: CGFloat = 40
+}
+
+/// The round button that turns a transfer around (vNext): `TransferRoute`'s, on its own for two
+/// ends that stand one above the other (two `SnapCardPicker`s under "From" and "To").
+///
+/// ```swift
+/// SectionHeader("To")
+///     .overlay(alignment: .trailing) { TransferSwapButton { swap(&from, &to) } }
+/// ```
+///
+/// 40 pt round, 44 pt to touch; the arrows turn half a turn with each tap (still under Reduce
+/// Motion). VoiceOver reads `transfer.swap`.
+public struct TransferSwapButton: View {
+    let axis: Axis
+    let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.designKitMotion) private var designKitMotion
+    @State private var turns: Double = 0
+
+    /// - Parameter axis: How the two ends stand: `.vertical` (the default), one above the other,
+    ///   or `.horizontal`, side by side.
+    public init(axis: Axis = .vertical, action: @escaping () -> Void) {
+        self.axis = axis
+        self.action = action
+    }
+
+    public var body: some View {
+        Button {
+            withAnimation(AppAnimation.motion(AppAnimation.bouncy, reduceMotion: reduceMotion,
+                                              isEnabled: designKitMotion)) {
+                turns += 1
+            }
+            action()
+        } label: {
+            Icon(axis == .horizontal ? "arrow.left.arrow.right" : "arrow.up.arrow.down",
+                 size: AppIconSize.md, tint: .monochrome(AppColors.Text.action), scalesWithText: false)
+                .rotationEffect(.degrees(turns * 180))
+                .frame(width: TransferRouteMetrics.swap, height: TransferRouteMetrics.swap)
+                .background(AppColors.Background.floating, in: Circle())
+                .overlay(Circle().strokeBorder(AppColors.Border.normal, lineWidth: 1))
+                .contentShape(Circle().inset(by: -AppSpacing.xxs))
+        }
+        .buttonStyle(.plain)
+        .hapticCue(.tap, trigger: turns)
+        .accessibilityLabel(Self.swapText)
+    }
+
+    static var swapText: String { String(localized: "transfer.swap", defaultValue: "Swap accounts") }
 }
 
 /// Placeholder of a `TransferRoute`: the same card, two icons and their lines.

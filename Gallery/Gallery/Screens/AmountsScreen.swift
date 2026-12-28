@@ -224,6 +224,7 @@ private struct AmountDigitDisplayPage: View {
 
 private struct CalculatorPage: View {
     @State private var model = CalculatorInputModel(seed: "1250")
+    @State private var size: CalculatorKeypad.Size = .regular
 
     var body: some View {
         ComponentPage(
@@ -231,15 +232,19 @@ private struct CalculatorPage: View {
             summary: "A keypad with + − × ÷ that drives a CalculatorAmountDisplay above it; hold ⌫ to clear.",
             apps: [.tenra],
             canvas: .fill,
+            notes: [
+                "size: .compact: 44 pt keys instead of 54 (vNext), for a form that would not fit over the keypad on a smaller iPhone.",
+            ],
             code: calculatorCode,
             cases: calculatorCases
         ) {
             VStack(spacing: AppSpacing.md) {
                 CalculatorAmountDisplay(model: model, baseFontSize: 44)
                     .frame(maxWidth: .infinity)
-                CalculatorKeypad(model: model)
+                CalculatorKeypad(model: model, size: size)
             }
         } controls: {
+            ChoiceControl("Size", selection: $size, options: [("Regular", .regular), ("Compact", .compact)])
             ActionControl("Reset to 1 250", systemImage: "arrow.counterclockwise") { model.seed("1250") }
             ActionControl("Clear", systemImage: "xmark.circle") { model.clear() }
         }
@@ -256,7 +261,10 @@ private struct CalculatorPage: View {
             ]),
             "frame", [.labeled("maxWidth", ".infinity")]
         )
-        let keypad = SwiftCode.call("CalculatorKeypad", [.labeled("model", "calculator")])
+        let keypad = SwiftCode.call("CalculatorKeypad", [
+            .labeled("model", "calculator"),
+            .option("size", size == .compact ? ".compact" : ".regular", default: ".regular"),
+        ])
         return declaration + "\n\n" + "VStack(spacing: AppSpacing.md)" + SwiftCode.closure(display + "\n" + keypad)
     }
 
@@ -280,6 +288,7 @@ private struct CurrencyAmountInputPage: View {
     /// The "≈" line's currency: the base currency (KZT, the same as leaving it out) or a
     /// euro card's.
     @State private var equivalentCurrency = "KZT"
+    @State private var placement: CurrencyAmountInput.CurrencyPlacement = .below
 
     var body: some View {
         ComponentPage(
@@ -289,7 +298,8 @@ private struct CurrencyAmountInputPage: View {
             apps: [.tenra],
             notes: [
                 "The ≈ line needs the app's DesignKitCurrencyConverter.",
-                "With a EUR card, USD shows ≈ €; EUR, the card's own currency, shows ≈ ₸."
+                "With a EUR card, USD shows ≈ €; EUR, the card's own currency, shows ≈ ₸.",
+                "currencyPlacement: .trailing: the chip beside the amount, about 48 pt shorter (vNext)."
             ],
             code: inputCode,
             cases: inputCases
@@ -300,9 +310,11 @@ private struct CurrencyAmountInputPage: View {
                 baseCurrency: "KZT",
                 equivalentCurrency: equivalentCurrency,
                 currencies: ["KZT", "USD", "EUR", "RUB"],
-                errorMessage: showsError ? "Not enough on the account" : nil
+                errorMessage: showsError ? "Not enough on the account" : nil,
+                currencyPlacement: placement
             )
         } controls: {
+            ChoiceControl("Chip", selection: $placement, options: [("Below", .below), ("Beside", .trailing)])
             ChoiceControl("Currency", selection: $currency, options: [("KZT", "KZT"), ("USD", "USD"), ("EUR", "EUR")])
             ChoiceControl("≈ in", selection: $equivalentCurrency, options: [("Base currency", "KZT"), ("EUR card", "EUR")])
             ToggleControl("Error", isOn: $showsError)
@@ -318,6 +330,7 @@ private struct CurrencyAmountInputPage: View {
             .option("equivalentCurrency", SwiftCode.string(equivalentCurrency), default: SwiftCode.string("KZT")),
             .labeled("currencies", SwiftCode.array(["KZT", "USD", "EUR", "RUB"].map { SwiftCode.string($0) })),
             showsError ? .text("errorMessage", "Not enough on the account") : nil,
+            .option("currencyPlacement", placement == .trailing ? ".trailing" : ".below", default: ".below"),
         ])
     }
 
@@ -736,12 +749,13 @@ private struct TransferRoutePage: View {
 
     var body: some View {
         ComponentPage(
-            name: "TransferRoute",
+            name: "TransferRoute · TransferSwapButton",
             summary: "The two ends of a transfer side by side, each with its icon, name and balance, and a round button between them that swaps them.",
             since: "9.19.0",
             apps: [.tenra],
             notes: [
                 "onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.",
+                "TransferSwapButton { }: the round button on its own (vNext), for two ends one above the other: in the header of the second one, trailing.",
                 "onSelectFrom:, onSelectTo: an end becomes a button with a chevron, to pick another account (9.25.0).",
                 "An end without an icon shows the name's avatar; without a balance, its caption (a card's digits, a person's bank).",
             ],

@@ -37,6 +37,26 @@ extension ComponentSnapshots {
             )
         }
 
+        /// What a balance becomes (vNext): left, not enough, too long for one line at full size,
+        /// and only the new balance where the pair does not fit.
+        @Test func selectableBalanceChanges() async {
+            await assertComponentSnapshot(
+                VStack(spacing: AppSpacing.md) {
+                    SelectableBalanceCard(iconSource: .sfSymbol("creditcard.fill"), title: "Kaspi Gold",
+                                          amount: 48_200, currency: "KZT", newAmount: 38_200, isSelected: true) {}
+                    SelectableBalanceCard(iconSource: .sfSymbol("banknote.fill"), title: "Cash",
+                                          amount: 45_000, currency: "KZT", newAmount: -5_000, isSelected: true) {}
+                    SelectableBalanceCard(iconSource: .sfSymbol("building.columns.fill"), title: "Deposit",
+                                          amount: 1_320_000, currency: "KZT", newAmount: 1_310_000, isSelected: true) {}
+                        .frame(width: 319)
+                    SelectableBalanceCard(iconSource: .sfSymbol("building.columns.fill"), title: "House",
+                                          amount: 125_320_000.5, currency: "KZT", newAmount: 125_310_000.5, isSelected: true) {}
+                        .frame(width: 319)
+                },
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
         /// `AmountRow` in the list style with an amount (BalanceRow before 2.1, the same pixels).
         @Test func balanceRows() async {
             await assertComponentSnapshot(

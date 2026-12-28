@@ -1228,6 +1228,8 @@ CurrencyAmountInput(amount: $amountText, currency: $currency, baseCurrency: "KZT
                     currencies: ["KZT", "USD", "EUR"], errorMessage: error)
 ```
 
+`currencyPlacement: .trailing` (vNext) stands the chip beside the amount, the two centred together, in place of under it: about 48 pt shorter, for a form over a keypad (Tenra's transfer). A long amount shrinks to leave the chip its place.
+
 The "≈" line (1.14.0):
 - **Its currency.** `equivalentCurrency`, such as the currency of the account the amount goes to; `baseCurrency` when the amount is already in it; no line when the amount is in both. Without `equivalentCurrency` (the default) the line is in `baseCurrency`, as before. With the account's currency this is the rule of Tenra's saved transaction rows: USD typed for a EUR card shows "≈ €" (before, "≈ ₸" while typing and "≈ €" once saved), EUR typed for it "≈ ₸".
 - **Converting.** Through `DesignKitCurrencyConverter` (`convertSync`, then `convert`). Typing waits for a 0.3 s pause and keeps the previous value until the new one comes, so the number changes in place. A new line or new currencies convert at once: with `convertSync` the value shows in the same frame, otherwise a spinner until a rate comes; a value for the previous currencies is never shown. One conversion runs at a time and the latest input wins: a slower, older conversion that comes back later is dropped (before, it could overwrite the newer value).
@@ -1320,7 +1322,7 @@ the others. The row carries the label and the `.isSelected` trait. `tint` (0.4.0
 for a done checklist item, `textTertiary` for one that is already owned and disabled.
 
 #### `SelectableBalanceCard` *(1.5.0)*
-One option of a "pick a balance" list: a full-width card with `Icon` (44 pt), the name (body, secondary) and the amount (body semibold), outlined in `AppColors.accent` (2 pt, `gentleSpring`) when `isSelected`, `.bounce` on press, `.isSelected` trait. Tenra: `AccountRadioButton` (balance from its store) is an adapter.
+One option of a "pick a balance" list: a full-width card with `Icon` (44 pt), the name (body, secondary) and the amount (body semibold), outlined in `AppColors.accent` (2 pt, `gentleSpring`) when `isSelected`, `.bounce` on press, `.isSelected` trait. `newAmount:` (vNext) shows what the balance becomes while an amount is typed, "48 200 ₸ → 38 200 ₸" on the balance's own line (the card keeps its height): the balance regular and secondary, the new one semibold; a pair too long for the card is set in bodySmall, then only "→ 38 200 ₸" stays. A balance this change takes below zero is in `Text.warning` with a warning sign before it. Tenra: `AccountRadioButton` (balance from its store) is an adapter.
 
 #### `ProgressRingTile` *(1.5.0)*
 A picker-grid tile: the name (bodyEmphasis, one line) over a 64 pt Liquid Glass circle with the symbol (h2) in `color`, the glass tinted with `color` at 30% when `isSelected`, and an optional 4 pt `ProgressRing` (72 pt) around it. As tall with a ring as without, so grid rows line up. VoiceOver label and hint at the call site. Tenra: `CategoryChip` (category style lookup) is an adapter.
@@ -2371,13 +2373,16 @@ false to reset. The prompt shimmers while it waits. The track runs left to right
 language. VoiceOver reads a button that a double tap confirms. `.disabled()` fades it. A control:
 no skeleton.
 
-#### `TransferRoute` and `QuickAmountChips` *(9.19.0)*
+#### `TransferRoute`, `TransferSwapButton` and `QuickAmountChips` *(9.19.0)*
 `TransferRoute(from:to:onSwap:)`: a transfer's two ends in a card, each a 44 pt icon (or the
 name's `Avatar`) over the name and the balance (`Endpoint(title:iconSource:amount:currency:caption:)`,
 the caption when there is no balance). Between them a 40 pt round button swaps them: it turns half
 a turn (`AppAnimation.bouncy`) with `HapticCue.tap` and calls `onSwap`; without `onSwap` the middle
 is an arrow. `onSelectFrom:` and `onSelectTo:` (9.25.0) make an end a button with a chevron by its
 name, to pick another account. `TransferRouteSkeleton()`.
+`TransferSwapButton(axis:action:)` (vNext) is that round button on its own, for two ends one above
+the other (Tenra's transfer: two `SnapCardPicker`s under "From" and "To", the button at the trailing
+end of the second header, over it, so it adds no height); `axis: .horizontal` is the route's.
 `QuickAmountChips(_:currency:maximum:selection:onPick:)`: ready amounts as `filterChipStyle()`
 chips that wrap, "All" for `maximum:` (the balance), amounts above it dimmed and off, the typed amount's
 chip selected. A control: no skeleton.
@@ -3671,6 +3676,7 @@ Rendering a money amount?
 
 `CurrencyAmountInput(calculatorModel:)` (Tenra: `AmountInputView(calculatorModel:)`) swaps the system keyboard for an in-app `CalculatorKeypad` driven by `CalculatorInputModel` (pure `Decimal` evaluator `ExpressionEvaluator` — `+ − × ÷`, no `=`, live result). Used in Tenra's `TransactionAddModal`, `AccountActionView`, `TransactionEditView`, `LoanPaymentView`, `LoanEarlyRepaymentView`. (Entity-edit heroes via `EditableHero` stay on the system keyboard — they're forms, not calculators.)
 
+- `CalculatorKeypad(model:size: .compact)` (vNext): 44 pt keys instead of 54, 40 pt less in all, where the form above would not fit on a smaller iPhone.
 - Host owns `@State CalculatorInputModel`, places `CalculatorKeypad` via `.safeAreaInset(.bottom)`, and mirrors `calc.amountText → formData.amountText` with `.onChange` (validation/save/conversion keep reading the existing amount binding).
 - Pre-fill via `CalculatorInputModel(seed:)` (at init) or `.seed(_:)` (in `onAppear`, for defaults computed late).
 - ⚠️ **A form with BOTH the keypad AND an inline `FormTextField` (description) must coordinate focus or two keyboards stack.** Pattern: host `@FocusState descriptionFocused`; pass `externalFocus: $descriptionFocused` to the text field; show the keypad `if !descriptionFocused`; wire `CurrencyAmountInput(onCalculatorTap:)` to set it `false`. `FormTextField(externalFocus:)` is optional and defaults to internal focus (existing call sites unchanged).
