@@ -8,7 +8,7 @@
 //  through DesignKitCurrencyConverter (convertSync, then convert), and the currencies to
 //  offer, the customize action and the currency of the "≈" line are parameters. Which
 //  currency the line shows and which result it may show: CurrencyEquivalent.swift.
-//  vNext: `currencyPlacement: .trailing`, the chip beside the amount instead of under it.
+//  9.28.0: `currencyPlacement: .trailing`, the chip beside the amount instead of under it.
 //
 
 import SwiftUI
@@ -40,7 +40,7 @@ public struct CurrencyAmountInput: View {
     public enum CurrencyPlacement: Hashable, Sendable {
         /// Under the amount and its "≈" line.
         case below
-        /// Beside the amount (vNext), the two centred together; a long amount shrinks to leave
+        /// Beside the amount (9.28.0), the two centred together; a long amount shrinks to leave
         /// the chip its place. About 48 pt shorter, for a form over a keypad.
         case trailing
     }
@@ -73,7 +73,7 @@ public struct CurrencyAmountInput: View {
     ///   - onCalculatorTap: The calculator display was tapped (re-show the keypad).
     ///   - onCustomizeCurrencies: Adds "Customize…" to the currency menu.
     ///   - currencyPlacement: The chip under the amount (`.below`, the default) or beside it
-    ///     (`.trailing`, vNext).
+    ///     (`.trailing`, 9.28.0).
     public init(
         amount: Binding<String>,
         currency: Binding<String>,

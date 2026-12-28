@@ -5,7 +5,7 @@
 //  A named balance to pick from: icon, name and amount in a full-width card, outlined in the
 //  accent colour when selected. Ported from Tenra's AccountRadioButton; reading the balance
 //  from its account store stays in Tenra as an adapter.
-//  vNext: `newAmount:`, what the balance becomes: "48 200 ₸ → 38 200 ₸".
+//  9.28.0: `newAmount:`, what the balance becomes: "48 200 ₸ → 38 200 ₸".
 //
 
 import SwiftUI
@@ -38,7 +38,7 @@ public struct SelectableBalanceCard: View {
     let action: () -> Void
 
     /// - Parameters:
-    ///   - newAmount: What the balance becomes (vNext), after a transfer or a top-up; `nil` (the
+    ///   - newAmount: What the balance becomes (9.28.0), after a transfer or a top-up; `nil` (the
     ///     default) shows the balance alone.
     ///   - isSelected: Outlines the card in `AppColors.accent` (2 pt), animated.
     public init(

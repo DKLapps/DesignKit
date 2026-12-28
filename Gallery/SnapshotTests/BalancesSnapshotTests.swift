@@ -37,7 +37,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// What a balance becomes (vNext): left, not enough, too long for one line at full size,
+        /// What a balance becomes (9.28.0): left, not enough, too long for one line at full size,
         /// and only the new balance where the pair does not fit.
         @Test func selectableBalanceChanges() async {
             await assertComponentSnapshot(

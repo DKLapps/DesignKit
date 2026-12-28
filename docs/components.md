@@ -492,8 +492,10 @@ Apps: Tenra
 - `CalculatorKeypad` in `Sources/DesignComponents/Amounts/CalculatorKeypad.swift`
 
 ```swift
-init(model: CalculatorInputModel)
+init(model: CalculatorInputModel, size: Size = .regular)
 ```
+
+- size: .compact: 44 pt keys instead of 54 (9.28.0), for a form that would not fit over the keypad on a smaller iPhone.
 
 ### CurrencyAmountInput
 
@@ -505,11 +507,12 @@ Since 1.10.0 · Apps: Tenra
   A large amount with its currency.
 
 ```swift
-init(amount: Binding<String>, currency: Binding<String>, baseCurrency: String, equivalentCurrency: String? = nil, currencies: [String], errorMessage: String? = nil, calculatorModel: CalculatorInputModel? = nil, onCalculatorTap: (() -> Void)? = nil, onAmountChange: ((String) -> Void)? = nil, onCustomizeCurrencies: (() -> Void)? = nil)
+init(amount: Binding<String>, currency: Binding<String>, baseCurrency: String, equivalentCurrency: String? = nil, currencies: [String], errorMessage: String? = nil, calculatorModel: CalculatorInputModel? = nil, onCalculatorTap: (() -> Void)? = nil, onAmountChange: ((String) -> Void)? = nil, onCustomizeCurrencies: (() -> Void)? = nil, currencyPlacement: CurrencyPlacement = .below)
 ```
 
 - The ≈ line needs the app's DesignKitCurrencyConverter.
 - With a EUR card, USD shows ≈ €; EUR, the card's own currency, shows ≈ ₸.
+- currencyPlacement: .trailing: the chip beside the amount, about 48 pt shorter (9.28.0).
 
 ### CurrencyPickerMenu
 
@@ -623,7 +626,7 @@ init(amount: Double, currency: String, prefix: String = "", fontSize: Font = App
 - Loading: LiveAmountTextSkeleton (the FormattedAmountText line). With SkeletonReveal the amount comes into focus, then rolls up.
 - Under Reduce Motion the amount is simply there and changes without a flash.
 
-### TransferRoute
+### TransferRoute · TransferSwapButton
 
 The two ends of a transfer side by side, each with its icon, name and balance, and a round button between them that swaps them.
 
@@ -631,10 +634,13 @@ Since 9.19.0 · Apps: Tenra
 
 - `TransferRoute` in `Sources/DesignComponents/Amounts/TransferRoute.swift`; skeleton `TransferRouteSkeleton`
   "Kaspi Gold 412 300 ₸  ⇄  Savings 1 250 000 ₸": the two ends of a transfer.
+- `TransferSwapButton` in `Sources/DesignComponents/Amounts/TransferRoute.swift`
+  The round button that turns a transfer around (9.28.0): `TransferRoute`'s, on its own for two ends that stand one above the other (two `SnapCardPicker`s under "From" and "To").
 
 ```swift
 init(title: String, iconSource: IconSource? = nil, amount: Double? = nil, currency: String? = nil, caption: String? = nil)
 init(from: Endpoint, to: Endpoint, onSwap: (() -> Void)? = nil, onSelectFrom: (() -> Void)? = nil, onSelectTo: (() -> Void)? = nil)
+init(axis: Axis = .vertical, action: @escaping () -> Void)
 ```
 
 Anatomy:
@@ -644,6 +650,7 @@ Anatomy:
 3. To: icon, name, balance or caption (`to:`)
 
 - onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.
+- TransferSwapButton { }: the round button on its own (9.28.0), for two ends one above the other: in the header of the second one, trailing.
 - onSelectFrom:, onSelectTo: an end becomes a button with a chevron, to pick another account (9.25.0).
 - An end without an icon shows the name's avatar; without a balance, its caption (a card's digits, a person's bank).
 
@@ -1137,8 +1144,11 @@ Since 1.5.0 · Apps: Tenra
   One option of a "pick where the money comes from" list; the caller keeps the selection.
 
 ```swift
-init(iconSource: IconSource?, title: String, amount: Double, currency: String, isSelected: Bool, action: @escaping () -> Void)
+init(iconSource: IconSource?, title: String, amount: Double, currency: String, newAmount: Double? = nil, isSelected: Bool, action: @escaping () -> Void)
 ```
+
+- newAmount: what the balance becomes while an amount is typed, on the same line (9.28.0); too long, it is set smaller, then only the new balance stays.
+- Below zero the new balance is in the warning colour with a warning sign, and keeps its minus.
 
 ### HoldingCard
 

@@ -6,7 +6,7 @@
 //  and between them a round button that swaps them (turning half a turn) or a plain arrow when
 //  they cannot swap. An end that can be changed is a button with a chevron (9.25.0). Above a
 //  transfer's amount. And QuickAmountChips: a row of ready amounts
-//  and "All" under an amount being typed. vNext: the swap button on its own, TransferSwapButton,
+//  and "All" under an amount being typed. 9.28.0: the swap button on its own, TransferSwapButton,
 //  for two ends one above the other. The accounts and what a swap does stay in the app.
 //
 
@@ -142,7 +142,7 @@ public enum TransferRouteMetrics {
     static let swap: CGFloat = 40
 }
 
-/// The round button that turns a transfer around (vNext): `TransferRoute`'s, on its own for two
+/// The round button that turns a transfer around (9.28.0): `TransferRoute`'s, on its own for two
 /// ends that stand one above the other (two `SnapCardPicker`s under "From" and "To").
 ///
 /// ```swift

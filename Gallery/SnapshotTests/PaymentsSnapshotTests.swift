@@ -121,7 +121,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// The swap button on its own (vNext), for ends one above the other and side by side.
+        /// The swap button on its own (9.28.0), for ends one above the other and side by side.
         @Test func transferSwapButtons() async {
             await assertComponentSnapshot(
                 HStack(spacing: AppSpacing.lg) {

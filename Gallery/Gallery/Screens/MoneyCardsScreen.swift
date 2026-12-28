@@ -443,7 +443,7 @@ private struct SelectableBalanceCardPage: View {
             apps: [.tenra],
             canvas: .fill,
             notes: [
-                "newAmount: what the balance becomes while an amount is typed, on the same line (vNext); too long, it is set smaller, then only the new balance stays.",
+                "newAmount: what the balance becomes while an amount is typed, on the same line (9.28.0); too long, it is set smaller, then only the new balance stays.",
                 "Below zero the new balance is in the warning colour with a warning sign, and keeps its minus.",
             ],
             code: code,

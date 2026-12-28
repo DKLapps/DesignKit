@@ -233,7 +233,7 @@ private struct CalculatorPage: View {
             apps: [.tenra],
             canvas: .fill,
             notes: [
-                "size: .compact: 44 pt keys instead of 54 (vNext), for a form that would not fit over the keypad on a smaller iPhone.",
+                "size: .compact: 44 pt keys instead of 54 (9.28.0), for a form that would not fit over the keypad on a smaller iPhone.",
             ],
             code: calculatorCode,
             cases: calculatorCases
@@ -299,7 +299,7 @@ private struct CurrencyAmountInputPage: View {
             notes: [
                 "The ≈ line needs the app's DesignKitCurrencyConverter.",
                 "With a EUR card, USD shows ≈ €; EUR, the card's own currency, shows ≈ ₸.",
-                "currencyPlacement: .trailing: the chip beside the amount, about 48 pt shorter (vNext)."
+                "currencyPlacement: .trailing: the chip beside the amount, about 48 pt shorter (9.28.0)."
             ],
             code: inputCode,
             cases: inputCases
@@ -755,7 +755,7 @@ private struct TransferRoutePage: View {
             apps: [.tenra],
             notes: [
                 "onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.",
-                "TransferSwapButton { }: the round button on its own (vNext), for two ends one above the other: in the header of the second one, trailing.",
+                "TransferSwapButton { }: the round button on its own (9.28.0), for two ends one above the other: in the header of the second one, trailing.",
                 "onSelectFrom:, onSelectTo: an end becomes a button with a chevron, to pick another account (9.25.0).",
                 "An end without an icon shows the name's avatar; without a balance, its caption (a card's digits, a person's bank).",
             ],

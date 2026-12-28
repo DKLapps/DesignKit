@@ -310,7 +310,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// The chip beside the amount (vNext): an empty one, one with an expression above it, and
+        /// The chip beside the amount (9.28.0): an empty one, one with an expression above it, and
         /// one so long that it shrinks; under them the compact keypad.
         @Test func trailingCurrencyAndCompactKeypad() async {
             let sum = CalculatorInputModel(seed: "1250")

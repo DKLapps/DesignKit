@@ -23,7 +23,7 @@ public struct CalculatorKeypad: View {
     public enum Size: Hashable, Sendable {
         /// 54 pt keys.
         case regular
-        /// 44 pt keys (vNext), 40 pt less for the whole keypad: where a form above it would not
+        /// 44 pt keys (9.28.0), 40 pt less for the whole keypad: where a form above it would not
         /// fit on a smaller iPhone.
         case compact
 

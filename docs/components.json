@@ -869,7 +869,9 @@
       "Tenra"
     ],
     "styles": [],
-    "notes": [],
+    "notes": [
+      "size: .compact: 44 pt keys instead of 54 (9.28.0), for a form that would not fit over the keypad on a smaller iPhone."
+    ],
     "dos": [],
     "donts": [],
     "anatomy": [],
@@ -879,7 +881,7 @@
         "file": "Sources/DesignComponents/Amounts/CalculatorKeypad.swift",
         "doc": "",
         "initialisers": [
-          "init(model: CalculatorInputModel)"
+          "init(model: CalculatorInputModel, size: Size = .regular)"
         ],
         "skeleton": null
       }
@@ -896,7 +898,8 @@
     "styles": [],
     "notes": [
       "The ≈ line needs the app's DesignKitCurrencyConverter.",
-      "With a EUR card, USD shows ≈ €; EUR, the card's own currency, shows ≈ ₸."
+      "With a EUR card, USD shows ≈ €; EUR, the card's own currency, shows ≈ ₸.",
+      "currencyPlacement: .trailing: the chip beside the amount, about 48 pt shorter (9.28.0)."
     ],
     "dos": [],
     "donts": [],
@@ -907,7 +910,7 @@
         "file": "Sources/DesignComponents/Amounts/CurrencyAmountInput.swift",
         "doc": "A large amount with its currency.",
         "initialisers": [
-          "init(amount: Binding<String>, currency: Binding<String>, baseCurrency: String, equivalentCurrency: String? = nil, currencies: [String], errorMessage: String? = nil, calculatorModel: CalculatorInputModel? = nil, onCalculatorTap: (() -> Void)? = nil, onAmountChange: ((String) -> Void)? = nil, onCustomizeCurrencies: (() -> Void)? = nil)"
+          "init(amount: Binding<String>, currency: Binding<String>, baseCurrency: String, equivalentCurrency: String? = nil, currencies: [String], errorMessage: String? = nil, calculatorModel: CalculatorInputModel? = nil, onCalculatorTap: (() -> Void)? = nil, onAmountChange: ((String) -> Void)? = nil, onCustomizeCurrencies: (() -> Void)? = nil, currencyPlacement: CurrencyPlacement = .below)"
         ],
         "skeleton": null
       }
@@ -1120,7 +1123,7 @@
     ]
   },
   {
-    "name": "TransferRoute",
+    "name": "TransferRoute · TransferSwapButton",
     "section": "Amounts & Currency",
     "summary": "The two ends of a transfer side by side, each with its icon, name and balance, and a round button between them that swaps them.",
     "since": "9.19.0",
@@ -1130,6 +1133,7 @@
     "styles": [],
     "notes": [
       "onSwap: swaps the ends in the app; the button turns half a turn and taps. Without it the middle is an arrow.",
+      "TransferSwapButton { }: the round button on its own (9.28.0), for two ends one above the other: in the header of the second one, trailing.",
       "onSelectFrom:, onSelectTo: an end becomes a button with a chevron, to pick another account (9.25.0).",
       "An end without an icon shows the name's avatar; without a balance, its caption (a card's digits, a person's bank)."
     ],
@@ -1154,6 +1158,15 @@
           "init(from: Endpoint, to: Endpoint, onSwap: (() -> Void)? = nil, onSelectFrom: (() -> Void)? = nil, onSelectTo: (() -> Void)? = nil)"
         ],
         "skeleton": "TransferRouteSkeleton"
+      },
+      {
+        "name": "TransferSwapButton",
+        "file": "Sources/DesignComponents/Amounts/TransferRoute.swift",
+        "doc": "The round button that turns a transfer around (9.28.0): `TransferRoute`'s, on its own for two ends that stand one above the other (two `SnapCardPicker`s under \"From\" and \"To\").",
+        "initialisers": [
+          "init(axis: Axis = .vertical, action: @escaping () -> Void)"
+        ],
+        "skeleton": null
       }
     ]
   },
@@ -1892,7 +1905,10 @@
       "Tenra"
     ],
     "styles": [],
-    "notes": [],
+    "notes": [
+      "newAmount: what the balance becomes while an amount is typed, on the same line (9.28.0); too long, it is set smaller, then only the new balance stays.",
+      "Below zero the new balance is in the warning colour with a warning sign, and keeps its minus."
+    ],
     "dos": [],
     "donts": [],
     "anatomy": [],
@@ -1902,7 +1918,7 @@
         "file": "Sources/DesignComponents/Cards/SelectableBalanceCard.swift",
         "doc": "One option of a \"pick where the money comes from\" list; the caller keeps the selection.",
         "initialisers": [
-          "init(iconSource: IconSource?, title: String, amount: Double, currency: String, isSelected: Bool, action: @escaping () -> Void)"
+          "init(iconSource: IconSource?, title: String, amount: Double, currency: String, newAmount: Double? = nil, isSelected: Bool, action: @escaping () -> Void)"
         ],
         "skeleton": "SelectableBalanceCardSkeleton"
       }
