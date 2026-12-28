@@ -1,10 +1,11 @@
 ---
-status: ready
+status: done
 type: bug
 priority: 3
 size: s
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-29
+pr: 208
 ---
 # Creature signs: the Drop from 140 pt still fills a grainy letter
 
