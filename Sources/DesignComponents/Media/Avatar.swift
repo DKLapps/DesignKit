@@ -94,9 +94,9 @@ enum AvatarMetrics {
     /// How much of a group's avatar the one before it covers, a share of the circle.
     static let overlap: CGFloat = 1 / 3
     /// The air on each side of a group's "+N", a share of the circle.
-    static let countInset: CGFloat = 0.04
-    /// How much wider the "+N" gets with each digit after the second, a share of the circle.
-    static let countDigit: CGFloat = 0.18
+    static let countInset: CGFloat = 0.06
+    /// How much wider the "+N" gets with each digit after the first, a share of the circle.
+    static let countDigit: CGFloat = 0.2
 }
 
 // MARK: - Skeleton

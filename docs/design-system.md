@@ -1924,7 +1924,7 @@ Decorative for VoiceOver: put the name in the row next to it. Several faces in a
 *(9.26.1)* The circle keeps its size at every text size, so its letters do too, and a group's "+N":
 nothing to cap at the call site. A wide pair in a small circle ("WM" in 24 pt) is drawn smaller.
 *(vNext)* "+N" stands in the middle of what the avatar before it leaves of its circle, whole; from
-three digits the circle grows a little longer for them.
+two digits the circle grows a little longer for them.
 
 *(8.27.0)* `status:` puts a dot on the lower trailing edge, on the circle at 45°: `.online`
 (`Status.positive`), `.away` (`.warning`), `.busy` (`.negative`, "Do not disturb"), `.offline`

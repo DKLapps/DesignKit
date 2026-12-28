@@ -50,11 +50,11 @@ extension ComponentSnapshots {
             )
         }
 
-        /// Every sign in a large Drop, whose swarm is the largest.
+        /// Every sign in a large Drop, whose swarm is the largest, and two from the typeface.
         @Test func dropLarge() async {
             await assertComponentSnapshot(
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(170), spacing: AppSpacing.md), count: 2), spacing: AppSpacing.md) {
-                    ForEach(["€", "$", "₽", "₸", "£", "¥"], id: \.self) { sign in
+                    ForEach(["€", "$", "₽", "₸", "£", "¥", "₾", "₹"], id: \.self) { sign in
                         ParticleCreature(mood: .glyph(sign)).frame(width: 170, height: 170)
                     }
                 }

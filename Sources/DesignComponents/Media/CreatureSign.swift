@@ -141,15 +141,15 @@ enum CreatureSign {
 
     private static let tenge: [[Point]] = [
         bar(from: -0.30, to: 0.30, at: 0.23),
-        bar(from: -0.30, to: 0.30, at: -0.02),
-        stem(from: -0.52, to: -0.02, at: 0),
+        bar(from: -0.30, to: 0.30, at: 0.04),
+        stem(from: -0.52, to: 0.04, at: 0),
     ]
 
-    /// The hook runs down into the stem.
+    /// The hook runs down into the stem; the foot is short of a round body's edge.
     private static let pound: [[Point]] = [
-        arc(Point(0.08, middle + half - 0.2), Point(0.2, 0.2), from: 20, to: 180) + [Point(-0.12, middle - half)],
-        bar(from: -0.28, to: 0.12, at: middle - 0.02),
-        bar(from: -0.28, to: 0.28, at: middle - half),
+        arc(Point(0.08, middle + half - 0.2), Point(0.2, 0.2), from: 20, to: 180) + [Point(-0.12, middle - half + 0.04)],
+        bar(from: -0.26, to: 0.12, at: middle),
+        bar(from: -0.24, to: 0.24, at: middle - half + 0.04),
     ]
 
     private static let yen: [[Point]] = [
