@@ -42,10 +42,15 @@ enum CreatureSign {
     }
 
     /// The typeface's thinnest letter in no more than `count` points, as tall as the shapes here, each as far
-    /// from those before it as it can be: a few dots still draw the whole of it.
+    /// from those before it as it can be: a few dots still draw the whole of it. Each is first moved to
+    /// the middle of the stroke round it, or the row zigzags between its edges.
     private static func letter(_ text: String, count: Int) -> [Point] {
-        let points = GlyphSampler.points(for: text, weight: .ultraLight, step: 1).map { q in
+        let filled = GlyphSampler.points(for: text, weight: .ultraLight, step: 1).map { q in
             Point(Float(q.x) * 1.09, Float(q.y) * -1.25 - 0.06)
+        }
+        let points = filled.map { point in
+            let near = filled.filter { simd_distance_squared($0, point) <= strokeReach * strokeReach }
+            return near.reduce(Point.zero, +) / Float(near.count)
         }
         guard points.count > count, let first = points.first else { return points }
         var taken = [first]
@@ -59,6 +64,9 @@ enum CreatureSign {
         }
         return taken
     }
+
+    /// Wider than half a stroke of the thinnest weight, narrower than the gap to the next one.
+    private static let strokeReach: Float = 0.04
 
     private static func length(_ line: [Point], _ scale: Point) -> Float {
         zip(line, line.dropFirst()).reduce(0) { $0 + simd_distance($1.0 * scale, $1.1 * scale) }

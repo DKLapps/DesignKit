@@ -72,7 +72,7 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(
                 VStack(alignment: .leading, spacing: AppSpacing.lg) {
                     ForEach([24, 32, 44] as [CGFloat], id: \.self) { side in
-                        HStack(spacing: AppSpacing.lg) {
+                        HStack(spacing: AppSpacing.sm) {
                             ForEach([2, 14, 142], id: \.self) { more in
                                 AvatarGroup(names: people + Array(repeating: nil, count: more - 2), maxVisible: 2, size: side)
                             }
