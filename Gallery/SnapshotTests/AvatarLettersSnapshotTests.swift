@@ -64,5 +64,27 @@ extension ComponentSnapshots {
                 appearances: [.light]
             )
         }
+
+        /// The whole "+N" beside the avatar before it: one, two and three digits, in both layout
+        /// directions.
+        @Test(arguments: [LayoutDirection.leftToRight, .rightToLeft]) func groupCounts(direction: LayoutDirection) async {
+            let people: [String?] = ["Ayan Seitkali", "Dana Omarova", "Marat", "Aru"]
+            await assertComponentSnapshot(
+                VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                    ForEach([24, 32, 44] as [CGFloat], id: \.self) { side in
+                        HStack(spacing: AppSpacing.lg) {
+                            ForEach([2, 14, 142], id: \.self) { more in
+                                AvatarGroup(names: people + Array(repeating: nil, count: more - 2), maxVisible: 2, size: side)
+                            }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .environment(\.layoutDirection, direction),
+                named: direction == .rightToLeft ? "rtl" : "ltr",
+                // One count of nine is under half a percent of the picture.
+                precision: 0.999
+            )
+        }
     }
 }
