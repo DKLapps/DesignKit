@@ -91,8 +91,9 @@ From the finance pass on Mobbin and 60fps.design (2026-12-22):
   month, at what pace).
 - `SlideToConfirm`: Tenra's transfer between accounts and a debt's repayment; Dalada's finishing a
   trip.
-- `TransferRoute` with `QuickAmountChips`: Tenra's transfer between accounts, above
-  `AmountEntrySheet`'s amount.
+- `TransferSwapButton` (9.28.0) with `SelectableBalanceCard(newAmount:)`: Tenra's transfer between
+  accounts. It had `TransferRoute` with `QuickAmountChips` for a week and the owner went back to the
+  account carousels (Tenra PR 285), so no app uses those two now.
 - `SplitEditor`: Tenra's shared expense; Dalada's trip costs among its members.
 - `UpcomingPayments`: Tenra's subscriptions and loans (the next week on Home or Finances).
 - `ReceiptCard`: Tenra's transaction detail when it has a statement's or a receipt's lines.

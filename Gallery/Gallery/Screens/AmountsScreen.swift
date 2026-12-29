@@ -824,7 +824,6 @@ private struct QuickAmountChipsPage: View {
             name: "QuickAmountChips",
             summary: "Ready amounts in a row under an amount being typed, and “All” for the whole balance.",
             since: "9.19.0",
-            apps: [.tenra],
             notes: [
                 "maximum: adds “All” and dims the amounts above it.",
                 "selection: shows the chip of the amount now typed as selected.",
