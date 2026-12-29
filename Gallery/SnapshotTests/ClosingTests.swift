@@ -173,6 +173,8 @@ extension ComponentSnapshots {
 
             model.hasChanges = true
             try await wait("The sheet does not hold") { sheet.isModalInPresentation }
+            // UIKit ignores a dismissal in the middle of the sheet's own arrival.
+            try await wait("The sheet is still coming up") { !sheet.isBeingPresented }
 
             model.showsSheet = false
             try await wait("The sheet does not close") { window.rootViewController?.presentedViewController == nil }
