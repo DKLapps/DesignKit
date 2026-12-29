@@ -437,7 +437,7 @@ private struct ActivityTimelinePage: View {
             name: "ActivityTimeline",
             summary: "Events on a vertical line with a dot or a symbol for each.",
             since: "0.7.0",
-            apps: [.dalada, .platina],
+            apps: [.dalada],
             canvas: .fill,
             code: timelineCode,
             cases: timelineCases

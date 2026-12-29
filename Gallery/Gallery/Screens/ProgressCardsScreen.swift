@@ -1003,7 +1003,7 @@ private struct StreakCardPage: View {
             name: "StreakCard",
             summary: "A streak: a flame while it runs (grey once it stopped), what to do next, the best result.",
             since: "1.12.0",
-            apps: [.dalada, .platina],
+            apps: [.dalada],
             canvas: .fill,
             anatomy: [
                 "Symbol: 24 pt, in the accent while the streak runs, grey once it has stopped (`systemImage:`, `isActive:`)",
