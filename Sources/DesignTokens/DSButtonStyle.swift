@@ -101,6 +101,7 @@ private struct DSButtonStyleModifier: ViewModifier {
     let role: DSButtonRole
     let size: DSButtonSize
     @Environment(\.pagePalette) private var palette
+    @Environment(\.flatButtonEdge) private var flatEdge
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -118,7 +119,7 @@ private struct DSButtonStyleModifier: ViewModifier {
                 .controlSize(size.controlSize)
         case .flat:
             content
-                .buttonStyle(FlatButtonStyle())
+                .buttonStyle(FlatButtonStyle(edge: flatEdge))
                 .tint(tint)
                 .controlSize(size.controlSize)
         }
@@ -132,7 +133,11 @@ private struct DSButtonStyleModifier: ViewModifier {
 /// the button is laid out by a hidden glass one with the same label, and the borderless one, which
 /// is seen and tapped, puts its label exactly where that one has it. The glass style alone with
 /// `Glass.identity` takes the same room, but its label goes out while a finger is on it.
+///
+/// Its label stands in the middle of that room, or at the side `flatButtonLabels(at:)` names.
 private struct FlatButtonStyle: PrimitiveButtonStyle {
+    let edge: HorizontalEdge?
+
     func makeBody(configuration: Configuration) -> some View {
         Button(role: configuration.role) {} label: {
             configuration.label
@@ -146,14 +151,35 @@ private struct FlatButtonStyle: PrimitiveButtonStyle {
                 Button(role: configuration.role) {
                     configuration.trigger()
                 } label: {
-                    configuration.label
-                        .frame(width: label.width, height: label.height)
-                        .position(x: label.midX, y: label.midY)
-                        .contentShape(Rectangle())
+                    let content = configuration.label.frame(width: label.width, height: label.height)
+                    Group {
+                        if let edge {
+                            // By alignment, not by `position`: it follows the layout direction.
+                            content.frame(width: proxy.size.width, height: proxy.size.height,
+                                          alignment: edge == .leading ? .leading : .trailing)
+                        } else {
+                            content.position(x: label.midX, y: label.midY)
+                        }
+                    }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
             }
         }
+    }
+}
+
+extension EnvironmentValues {
+    /// The side of its room a flat button's label stands at; `nil`: the middle.
+    @Entry var flatButtonEdge: HorizontalEdge?
+}
+
+package extension View {
+    /// Puts the labels of the flat buttons inside this view at `edge` of their room, in place of its
+    /// middle (vNext): for a button at the edge of a card or a header, whose text should end where
+    /// the rest does. The button takes the same room and the same taps.
+    func flatButtonLabels(at edge: HorizontalEdge) -> some View {
+        environment(\.flatButtonEdge, edge)
     }
 }
 

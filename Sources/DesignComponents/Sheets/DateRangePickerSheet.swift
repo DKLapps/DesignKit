@@ -268,6 +268,8 @@ struct DateRangeCalendar: View {
             monthButton(step: 1, systemImage: "chevron.right",
                         label: String(localized: "pager.next", defaultValue: "Next"))
         }
+        // The last arrow ends at the calendar's edge.
+        .flatButtonLabels(at: .trailing)
     }
 
     /// "October 2026", "Октябрь 2026": the month's own name (standalone) and the year.
