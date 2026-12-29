@@ -17,7 +17,7 @@ import DesignSupport
 @MainActor
 @Observable
 private final class ClosingModel {
-    var path: [Int] = []
+    var path = NavigationPath()
     var hasChanges = false
     var request = false
     var showsSheet = false
@@ -37,6 +37,7 @@ private struct PushedForm: View {
                         .confirmsUnsavedChanges(model.hasChanges, request: $model.request)
                         .backSwipeFromEdge(edgeOnly)
                 }
+                .navigationDestination(for: String.self) { Text($0) }
         }
     }
 }
@@ -104,14 +105,14 @@ extension ComponentSnapshots {
             try await wait("No navigation controller") { find(UINavigationController.self, in: window.rootViewController) != nil }
             let navigation = try #require(find(UINavigationController.self, in: window.rootViewController))
 
-            model.path = [1]
+            model.path.append(1)
             try await wait("The swipe from the middle stays on") {
                 navigation.viewControllers.count == 2 && navigation.interactiveContentPopGestureRecognizer?.isEnabled == false
             }
             #expect(navigation.interactivePopGestureRecognizer?.isEnabled == true)
             #expect(navigation.topViewController?.navigationItem.backAction == nil)
 
-            model.path = []
+            model.path.removeLast()
             try await wait("The swipe from the middle does not come back") {
                 navigation.viewControllers.count == 1 && navigation.interactiveContentPopGestureRecognizer?.isEnabled == true
             }
@@ -124,7 +125,7 @@ extension ComponentSnapshots {
             defer { window.isHidden = true }
             try await wait("No navigation controller") { find(UINavigationController.self, in: window.rootViewController) != nil }
             let navigation = try #require(find(UINavigationController.self, in: window.rootViewController))
-            model.path = [1]
+            model.path.append(1)
             try await wait("The form is not pushed") { navigation.viewControllers.count == 2 }
             try await Task.sleep(for: .milliseconds(700))
             #expect(navigation.interactiveContentPopGestureRecognizer?.isEnabled == true)
@@ -150,6 +151,34 @@ extension ComponentSnapshots {
             #expect(navigation.viewControllers.count == 2)
         }
 
+        @Test("A screen opened from the form and closed again leaves the question on, beside a second gate")
+        func comingBack() async throws {
+            let model = ClosingModel()
+            let window = try window(PushedForm(model: model, edgeOnly: true))
+            defer { window.isHidden = true }
+            try await wait("No navigation controller") { find(UINavigationController.self, in: window.rootViewController) != nil }
+            let navigation = try #require(find(UINavigationController.self, in: window.rootViewController))
+            model.path.append(1)
+            try await wait("The form is not pushed") { navigation.viewControllers.count == 2 }
+            let form = try #require(navigation.topViewController)
+            model.hasChanges = true
+            try await wait("The back button does not ask") { form.navigationItem.backAction != nil }
+
+            model.path.append("Picker")
+            try await wait("The picker's swipes are held") {
+                navigation.viewControllers.count == 3 && navigation.interactiveContentPopGestureRecognizer?.isEnabled == true
+                    && navigation.interactivePopGestureRecognizer?.isEnabled == true
+            }
+            model.path.removeLast()
+            try await wait("The form is let go") {
+                navigation.viewControllers.count == 2 && navigation.interactivePopGestureRecognizer?.isEnabled == false
+            }
+            // Past the pop's own animation, when every gate has been told.
+            try await Task.sleep(for: .milliseconds(800))
+            #expect(form.navigationItem.backAction != nil)
+            #expect(navigation.interactiveContentPopGestureRecognizer?.isEnabled == false)
+        }
+
         @Test("The form's own button closes it, or asks with changes")
         func ownButton() async throws {
             let model = ClosingModel()
@@ -157,23 +186,22 @@ extension ComponentSnapshots {
             defer { window.isHidden = true }
             try await wait("No navigation controller") { find(UINavigationController.self, in: window.rootViewController) != nil }
             let navigation = try #require(find(UINavigationController.self, in: window.rootViewController))
-            model.path = [1]
+            model.path.append(1)
             try await wait("The form is not pushed") { navigation.viewControllers.count == 2 }
             model.request = true
             try await wait("The button does not close the form") { navigation.viewControllers.count == 1 }
             #expect(!model.request)
 
             model.hasChanges = true
-            model.path = [2]
+            model.path.append(2)
             try await wait("The form is not pushed again") { navigation.viewControllers.count == 2 }
             model.request = true
             try await wait("No question") { alert(over: window) != nil }
             #expect(navigation.viewControllers.count == 2)
         }
 
-        @Test("A sheet with changes asks when its swipe down is refused (before iOS 27)")
+        @Test("A sheet with changes asks when its swipe down is refused")
         func sheet() async throws {
-            if #available(iOS 27, *) { return }
             let model = ClosingModel()
             let window = try window(FormInSheet(model: model))
             defer { window.isHidden = true }

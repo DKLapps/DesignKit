@@ -72,8 +72,8 @@ final class BackSwipeHolds {
     }
 }
 
-/// Watches the ways out of the screen it lies behind: the swipes back, the back button and, on
-/// iOS 26, a sheet's swipe down.
+/// Watches the ways out of the screen it lies behind: the swipes back, the back button and a
+/// sheet's swipe down.
 struct ClosingGate: UIViewControllerRepresentable {
     /// Going back works from the edge alone.
     let edgeOnly: Bool
@@ -119,14 +119,9 @@ final class ClosingGateController: UIViewController, UIGestureRecognizerDelegate
         view.backgroundColor = .clear
     }
 
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-        isShowing = true
-        apply()
-    }
-
-    // SwiftUI sets the navigation controller up during the push, so the holds are put on again
-    // once the screen stands.
+    // Not from `viewWillAppear`: the screen under one that is being swiped back gets it with the
+    // finger still down, and a swipe switched off in the middle of itself is cancelled. SwiftUI
+    // sets the navigation controller up during the push, too.
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         isShowing = true
@@ -160,9 +155,7 @@ final class ClosingGateController: UIViewController, UIGestureRecognizerDelegate
             edgeSwipe.view?.removeGestureRecognizer(edgeSwipe)
             self.edgeSwipe = nil
         }
-        if heldScreen?.navigationItem.backAction?.identifier == Self.backActionID {
-            heldScreen?.navigationItem.backAction = nil
-        }
+        if let heldScreen, asksOnBack(of: heldScreen) { heldScreen.navigationItem.backAction = nil }
         heldNavigation = nil
         heldScreen = nil
     }
@@ -181,13 +174,19 @@ final class ClosingGateController: UIViewController, UIGestureRecognizerDelegate
 
     // MARK: The back button and the edge
 
-    static let backActionID = UIAction.Identifier("designkit.unsavedChanges.back")
+    // Each gate knows its own action: a screen may carry two gates (`.backSwipeFromEdge()` beside
+    // `.confirmsUnsavedChanges`), and the one that asks nothing must not take the other's away.
+    private let backActionID = UIAction.Identifier("designkit.unsavedChanges.back.\(UUID().uuidString)")
+
+    private func asksOnBack(of screen: UIViewController) -> Bool {
+        screen.navigationItem.backAction?.identifier == backActionID
+    }
 
     private func watchBack(of screen: UIViewController, in navigation: UINavigationController) {
-        let isWatched = screen.navigationItem.backAction?.identifier == Self.backActionID
+        let isWatched = asksOnBack(of: screen)
         if asks {
             if !isWatched {
-                screen.navigationItem.backAction = UIAction(identifier: Self.backActionID) { [weak self] _ in
+                screen.navigationItem.backAction = UIAction(identifier: backActionID) { [weak self] _ in
                     self?.onAttempt()
                 }
             }
@@ -221,13 +220,10 @@ final class ClosingGateController: UIViewController, UIGestureRecognizerDelegate
 
     // MARK: The sheet's swipe down
 
-    /// From iOS 27 SwiftUI asks by itself (`dismissalConfirmationDialog`). Before, the sheet only
-    /// holds still under the finger: UIKit tells its delegate about the attempt, so the gate stands
-    /// between it and SwiftUI's delegate and passes everything else on.
+    /// With `interactiveDismissDisabled` the sheet only holds still under the finger: UIKit tells
+    /// its delegate about the attempt, so the gate stands between it and SwiftUI's delegate and
+    /// passes everything else on.
     private func watchSheet() {
-        #if compiler(>=6.4)
-        if #available(iOS 27, *) { return }
-        #endif
         guard asks, let sheet = sheetController?.presentationController else { return }
         if let attempts = sheet.delegate as? SheetAttempts {
             attempts.onAttempt = { [weak self] in self?.onAttempt() }

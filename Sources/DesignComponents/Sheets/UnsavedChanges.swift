@@ -8,8 +8,10 @@
 //  people have unsaved changes in the sheet when they begin swiping to dismiss it, use an action
 //  sheet to let them confirm their action."
 //
-//  On iOS 27 a sheet's swipe asks through SwiftUI's own `dismissalConfirmationDialog`; the rest,
-//  and iOS 26, through one alert. Closing after a save is the app's `dismiss()` and never asks.
+//  One alert asks, whichever way the screen was closing. SwiftUI's own
+//  `dismissalConfirmationDialog` (iOS 27) is not used: it covers a sheet's swipe alone, and
+//  developers report that on an iPhone it does nothing (Apple's forum, thread 841751, 2026-10).
+//  Closing after a save is the app's `dismiss()` and never asks.
 //
 
 import SwiftUI
@@ -62,7 +64,8 @@ private struct UnsavedChangesModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .modifier(SheetSwipeQuestion(hasChanges: hasChanges))
+            // The sheet holds under the finger, and `ClosingGate` hears the attempt.
+            .interactiveDismissDisabled(hasChanges)
             .background {
                 ClosingGate(edgeOnly: false, asks: hasChanges) { isAsking = true }
                     .frame(width: 0, height: 0)
@@ -83,32 +86,6 @@ private struct UnsavedChangesModifier: ViewModifier {
 
     private func close() {
         if let onClose { onClose() } else { dismiss() }
-    }
-}
-
-/// A sheet's swipe down with changes: SwiftUI's own question from iOS 27; before, the sheet holds
-/// and `ClosingGate` hears the attempt.
-private struct SheetSwipeQuestion: ViewModifier {
-    let hasChanges: Bool
-
-    func body(content: Content) -> some View {
-        #if compiler(>=6.4)
-        if #available(iOS 27, *) {
-            content.dismissalConfirmationDialog(
-                LocalizedStringResource("unsavedChanges.title", defaultValue: "Close without saving?"),
-                shouldPresent: hasChanges
-            ) {
-                Button(UnsavedChangesText.close, role: .destructive) {}
-                Button(UnsavedChangesText.stay, role: .cancel) {}
-            } message: {
-                Text(UnsavedChangesText.message)
-            }
-        } else {
-            content.interactiveDismissDisabled(hasChanges)
-        }
-        #else
-        content.interactiveDismissDisabled(hasChanges)
-        #endif
     }
 }
 

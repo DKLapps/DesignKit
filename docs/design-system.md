@@ -515,8 +515,9 @@ form
 - **No zoom into a form**: a screen opened by `.zoomDestination` closes by a swipe from anywhere,
   which nothing can hold. A zoom opens a screen to look at.
 - **Always a visible way out**: a sheet has its ✕, a pushed screen its back button.
-- How it works: on iOS 27 a sheet's swipe asks through SwiftUI's `dismissalConfirmationDialog`; on
-  iOS 26 through UIKit's `presentationControllerDidAttemptToDismiss`. Back is UIKit's
+- How it works: a sheet holds with `interactiveDismissDisabled` and asks through UIKit's
+  `presentationControllerDidAttemptToDismiss`; SwiftUI's `dismissalConfirmationDialog` (iOS 27) is
+  not used, since developers report that it does nothing on an iPhone. Back is UIKit's
   `navigationItem.backAction`, the swipes `interactiveContentPopGestureRecognizer` and
   `interactivePopGestureRecognizer`, held while the screen shows (`ClosingGate`).
 
