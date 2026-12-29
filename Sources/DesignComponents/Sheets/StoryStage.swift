@@ -2,7 +2,7 @@
 //  StoryStage.swift
 //  DesignKit
 //
-//  A story's slide as a lit stage (vNext, Platina's year; the light on the floor is a technique of
+//  A story's slide as a lit stage (9.30.0, Platina's year; the light on the floor is a technique of
 //  dribbble.com/reijo, the owner's pick): one colour on near-black, a title, the slide's one big
 //  figure, and what it is about standing on a floor with thin seams, in a pool of the colour, over
 //  its own reflection; a few words under it. The slide opens dark and the light comes on.

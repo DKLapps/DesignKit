@@ -2,7 +2,7 @@
 //  StoryClock.swift
 //  DesignKit
 //
-//  A story slide's own time (vNext): it runs while the slide does and stands while a finger holds
+//  A story slide's own time (9.30.0): it runs while the slide does and stands while a finger holds
 //  it. The bar over the slides, the time to the next one and everything that moves on a slide read
 //  this one clock, so a hold stops all of it and lifting the finger goes on from the same place.
 //

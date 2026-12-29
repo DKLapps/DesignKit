@@ -642,7 +642,7 @@ private struct StoryStagePage: View {
         ComponentPage(
             name: "StoryStage",
             summary: "A story's slide as a lit stage: a title, one big figure, and what it is about standing on the floor in a pool of light, with a few words under it.",
-            since: "vNext",
+            since: "9.30.0",
             canvas: .bleed,
             notes: [
                 "Every slide's floor is at the same height, so a story reads as one place. The heights are shares of the room, so a small phone gets the same scene, smaller.",

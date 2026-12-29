@@ -10,7 +10,7 @@
 //  slides built from `StorySlide`, `StoryNumber` and `StoryRanking`, or as `StoryStage` scenes, every
 //  app's recap reads the same.
 //
-//  vNext (Platina's year, the founder: the header belongs at the top, a hold must pause): `title:`
+//  9.30.0 (Platina's year, the founder: the header belongs at the top, a hold must pause): `title:`
 //  between the bar and the slide; the time stops the moment a finger is down, and the count and
 //  the aurora stop with it; the slide fills the screen under the status bar too.
 //
@@ -68,7 +68,7 @@ public struct StoryPlayer<Slide: View, Footer: View>: View {
     ///   - count: how many slides.
     ///   - duration: each slide's time on screen, in seconds.
     ///   - title: a line over every slide, between the bar and the slide: what the stories are
-    ///     about ("2026 in review", vNext).
+    ///     about ("2026 in review", 9.30.0).
     ///   - closeTitle: the close button's VoiceOver label (key `common.close`).
     ///   - onFinish: after the last slide's time; `nil`: it stays on the last slide.
     ///   - onClose: the close button, a swipe down, VoiceOver's escape.
@@ -219,7 +219,7 @@ public struct StoryPlayer<Slide: View, Footer: View>: View {
 
     // MARK: - Touch
 
-    /// One gesture for all a finger does (vNext): the slide's time stands while it is down
+    /// One gesture for all a finger does (9.30.0): the slide's time stands while it is down
     /// (`isTouched`), and what it did is read when it lifts (`StoryTouch`). A long press beside a
     /// drag, as it was, could miss its end.
     private var touch: some Gesture {

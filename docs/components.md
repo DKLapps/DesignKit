@@ -3543,25 +3543,57 @@ Since 9.6.0 · Apps: Platina
   Full-screen stories: a segment per slide across the top, tap right or left to step, hold to pause, swipe down to close.
 
 ```swift
-init(count: Int, duration: Double = StoryPlayerMetrics.duration, closeTitle: String = String(localized: "common.close", defaultValue: "Close"), onFinish: (() -> Void)? = nil, onClose: @escaping () -> Void, @ViewBuilder slide: @escaping (Int) -> Slide, @ViewBuilder footer: @escaping (Int) -> Footer)
-init(count: Int, duration: Double = StoryPlayerMetrics.duration, closeTitle: String = String(localized: "common.close", defaultValue: "Close"), onFinish: (() -> Void)? = nil, onClose: @escaping () -> Void, @ViewBuilder slide: @escaping (Int) -> Slide)
+init(count: Int, duration: Double = StoryPlayerMetrics.duration, title: String? = nil, closeTitle: String = String(localized: "common.close", defaultValue: "Close"), onFinish: (() -> Void)? = nil, onClose: @escaping () -> Void, @ViewBuilder slide: @escaping (Int) -> Slide, @ViewBuilder footer: @escaping (Int) -> Footer)
+init(count: Int, duration: Double = StoryPlayerMetrics.duration, title: String? = nil, closeTitle: String = String(localized: "common.close", defaultValue: "Close"), onFinish: (() -> Void)? = nil, onClose: @escaping () -> Void, @ViewBuilder slide: @escaping (Int) -> Slide)
 ```
 
 Anatomy:
 
 1. Segments: one per slide, the shown one filling with its time.
-2. Close: top trailing.
-3. Slide: the whole screen; the leading third steps back, the rest forward.
-4. Footer: over the slide's bottom, a share or next button.
+2. Title: what the stories are about, over every slide.
+3. Close: top trailing.
+4. Slide: the whole screen; the leading third steps back, the rest forward.
+5. Footer: over the slide's bottom, a share or next button.
 
 - StorySlide lays out a slide on its tint's aurora: a line over the title, the title, a hero, a line under it, rising in one after another.
 - StoryNumber counts up from zero; StoryRanking shows a top three; any view can be the hero (an UnlockMedal, a chart).
+- A finger held down stops the slide's time and its motion; lifted, they go on from the same place. A slide's own motion reads the same clock, \.storyClock.
 - While VoiceOver runs the slides do not move on by themselves: swipe up or down to step. Under Reduce Motion they cross-fade.
 
 - Do: Show it full screen (.fullScreenCover), once a year, a month or a trip is over.
 - Do: One fact a slide; three to seven slides; a share button in the footer.
 - Don't: Don't use it for onboarding: OnboardingPager waits for the person.
 - Don't: Don't put a form or a list in a slide: it moves on by itself.
+
+### StoryStage
+
+A story's slide as a lit stage: a title, one big figure, and what it is about standing on the floor in a pool of light, with a few words under it.
+
+Since 9.30.0 · Apps: none yet
+
+- `StoryStage` in `Sources/DesignComponents/Sheets/StoryStage.swift`
+  A story's slide as a lit stage: a title, a big figure, a hero standing on the floor in its own light, and a caption under it.
+
+```swift
+init(title: String? = nil, headline: StoryHeadline? = nil, tint: Color = AppColors.accent, lights: [CGFloat] = [0.5], @ViewBuilder hero: () -> Hero, @ViewBuilder caption: () -> Caption)
+```
+
+Anatomy:
+
+1. Title: what the slide is about.
+2. Headline: a number that counts up, a figure or a word or two.
+3. Hero: on the floor, in its light.
+4. Caption: a line and a quieter one.
+
+- Every slide's floor is at the same height, so a story reads as one place. The heights are shares of the room, so a small phone gets the same scene, smaller.
+- standsOnStage() gives a hero its reflection and its touch on the floor: cut a picture's empty margin first.
+- StoryFigure is a number as the hero, StoryBars a row of bars; StoryCaption(size: .column) goes under each of several things.
+- The light comes on as the slide opens, on the slide's clock: a held finger stops it too.
+
+- Do: Give each slide its own bright tint: the room stays near-black.
+- Do: One figure a slide; name what stands there under it.
+- Don't: Don't stand more than three or four things on it: say how many more in the caption.
+- Don't: Don't mix it with StorySlide in one story.
 
 ### ShareCardSheet
 

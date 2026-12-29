@@ -114,7 +114,7 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(screen { StoryPlayerSkeleton(count: 4) }, named: "skeleton")
         }
 
-        /// A story's lit stage (vNext), whole, on a large and a small phone: a number over one thing,
+        /// A story's lit stage (9.30.0), whole, on a large and a small phone: a number over one thing,
         /// two things in their own light, a month's bars, a figure as the hero.
         @Test func storyStage() async {
             func cup(_ height: CGFloat) -> some View {

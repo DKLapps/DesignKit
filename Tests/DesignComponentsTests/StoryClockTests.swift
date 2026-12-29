@@ -2,7 +2,7 @@
 //  StoryClockTests.swift
 //  DesignKit
 //
-//  A story's time and touches (vNext): a hold stops the slide and never steps it, a tap steps, and
+//  A story's time and touches (9.30.0): a hold stops the slide and never steps it, a tap steps, and
 //  the time goes on from where it stood.
 //
 
