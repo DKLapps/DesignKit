@@ -1175,9 +1175,7 @@
     "section": "Amounts & Currency",
     "summary": "Ready amounts in a row under an amount being typed, and “All” for the whole balance.",
     "since": "9.19.0",
-    "apps": [
-      "Tenra"
-    ],
+    "apps": [],
     "styles": [],
     "notes": [
       "maximum: adds “All” and dims the amounts above it.",

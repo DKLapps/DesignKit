@@ -661,7 +661,7 @@ Anatomy:
 
 Ready amounts in a row under an amount being typed, and “All” for the whole balance.
 
-Since 9.19.0 · Apps: Tenra
+Since 9.19.0 · Apps: none yet
 
 - `QuickAmountChips` in `Sources/DesignComponents/Amounts/TransferRoute.swift`
   "5 000 ₸  10 000 ₸  20 000 ₸  All": ready amounts under an amount being typed.
