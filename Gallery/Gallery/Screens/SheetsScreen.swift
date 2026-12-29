@@ -790,7 +790,7 @@ private struct AmountEntrySheetPage: View {
             notes: [
                 "onSave gets the amount in the sheet's currency (through DesignKitCurrencyConverter.convertSync), the date and the trimmed note; the sheet dismisses itself.",
                 "Strings: moneyEntry.notePlaceholder, moneyEntry.invalidAmount, currency.error.conversionFailed; the bar is EditSheetContainer's (button.cancel, button.save; 5.0.0).",
-                "A typed amount or note is asked about before the sheet closes without saving (vNext): unsavedChanges.title, .message, .close, .stay.",
+                "A typed amount or note is asked about before the sheet closes without saving (9.29.0): unsavedChanges.title, .message, .close, .stay.",
             ],
             code: entryCode,
             cases: entryCases
@@ -861,7 +861,7 @@ private struct UnsavedChangesPage: View {
         ComponentPage(
             name: ".confirmsUnsavedChanges · .backSwipeFromEdge",
             summary: "A screen that does not close by a missed swipe: with changes it asks \"Close without saving?\", and with something dragged sideways it goes back from its edge alone.",
-            since: "vNext",
+            since: "9.29.0",
             apps: [],
             notes: [
                 ".confirmsUnsavedChanges(hasChanges): a sheet's swipe down, the back button and the swipe back from the edge ask first. With nothing changed the screen closes as the system does it. A save closes with dismiss() and never asks.",

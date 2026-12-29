@@ -479,7 +479,7 @@ EditSheetContainer(
     saveTitle: String? = nil,    // 3.0.0: VoiceOver's name for the checkmark ("Publish"); Save
     isSaveDisabled: Bool,
     isSaving: Bool = false,      // 3.0.0: a spinner for Save, Cancel disabled
-    hasChanges: Bool = false,    // vNext: the cross and a swipe down ask "Close without saving?"
+    hasChanges: Bool = false,    // 9.29.0: the cross and a swipe down ask "Close without saving?"
     wrapInForm: Bool = true,     // false for hero-style edit views
     onSave: { },
     onCancel: { }
@@ -493,7 +493,7 @@ EditSheetContainer(
 | Card form | `false` | `ScrollView` → `VStack` → optional `EditableHero` + `FormSection` cards | every form in both apps: Tenra's entity edit and action sheets, Dalada's forms (§4) |
 | System form | `true` (the default) | `Form` → `Section` groups | no screen in either app; for a host that wants the system look (§8) |
 
-#### `.confirmsUnsavedChanges` and `.backSwipeFromEdge` *(vNext)*
+#### `.confirmsUnsavedChanges` and `.backSwipeFromEdge` *(9.29.0)*
 **Purpose:** A screen that does not close, and lose what was typed, by a missed swipe.
 
 ```swift
@@ -1662,7 +1662,7 @@ SkeletonReveal(isLoading: balance == nil) {
 | `TransferRoute`, `SplitEditor`, `UpcomingPayments`, `ReceiptCard` (9.19.0) | `TransferRouteSkeleton()`, `SplitEditorSkeleton(rows:)`, `UpcomingPaymentsSkeleton(showsWeek:)`, `ReceiptCardSkeleton(lines:)` |
 | `TransactionRow`, `OptionCardPicker`, `StreamingText`, `SnapCardPicker` (2.9.0) | `…Skeleton` (`TransactionRowSkeleton(showsDetails:)`, `StreamingTextSkeleton(font:)`, `SnapCardPickerSkeleton { the card's skeleton }`, `OptionCardPickerSkeleton()`, 6.0.0) |
 
-**No skeleton, on purpose:** views that show no data that loads. Inputs and controls (`AmountInput`, `CurrencyAmountInput`, `CurrencyPickerMenu`, `EditableHero`, `AnimatedTitleInput`, `FormTextField`, `MessageComposer`, `CalculatorKeypad`, `CalculatorAmountDisplay`, `AmountDigitDisplay`, `TagInput`, `RatingPicker`, `ReactionButton`, `SegmentedPicker`, `DateButtons`, `UniversalFilterButton`, `ChartZoomControls`, `AmountVisibilityToggle`, `SlideToConfirm` (9.17.0), `QuickAmountChips` (9.19.0), `DSButton`, which has its own loading state); containers (`FormSection`, `ExpandableSection` (8.25.0), `EditSheetContainer`, `UniversalCarousel`, `OnboardingPager`, `OnboardingPageContainer`: put the skeletons of their content inside); pickers over local data (`IconPicker`, `CurrencyList`, `CurrencyRow`, 3.6.0); `MetaLine` (3.6.0, a line inside a row that has the skeleton); `LoadMoreFooter` (4.1.0, the loading state itself); `PhotoViewer` (full screen over photos already shown; the app's image view shows its own loading); `DateRangePickerSheet`, `PagerArrows`, `ProgressOverlay` and `.cascadeIn` (2.9.0: an input, a container, a status and a motion); `AmountEntrySheet` and `VoiceOrbButton` (4.14.0: an input and a control); `.confirmsUnsavedChanges` and `.backSwipeFromEdge` (vNext); `ActionRowLabel` (3.1.0, a label); messages and flows that appear once something is known (`EmptyState`, `EmptyCard`, `MessageBanner`, `InlineStatusText`, `Tooltip`, `PromptSheet`, `NotificationPermissionPrompt`, `ImportProgressSheet`, `OnboardingPage`, `LoopOnboardingHero`, `StepTracker`, `OnboardingStepIndicator`); decoration, effects and layouts (`AuroraBackground`, `EdgeGlow`, `VoiceWave`, `AccentGlow`, `.borderBeam`, `PlusTabLabel`, `CreatureTabLabel`, `CreatureGlyph`, `MessageComposerAccessory`, `DisclosureChevron`, `SelectionIndicator`, `FlowLayout`, `ChipFlow` (8.27.0, the chips' own skeletons inside), `InfoRowLayout`, `CirclePackingLayout`, `AdaptiveColumns` (8.15.0), the modifiers and button styles). A new component that shows data gets its skeleton in the same PR.
+**No skeleton, on purpose:** views that show no data that loads. Inputs and controls (`AmountInput`, `CurrencyAmountInput`, `CurrencyPickerMenu`, `EditableHero`, `AnimatedTitleInput`, `FormTextField`, `MessageComposer`, `CalculatorKeypad`, `CalculatorAmountDisplay`, `AmountDigitDisplay`, `TagInput`, `RatingPicker`, `ReactionButton`, `SegmentedPicker`, `DateButtons`, `UniversalFilterButton`, `ChartZoomControls`, `AmountVisibilityToggle`, `SlideToConfirm` (9.17.0), `QuickAmountChips` (9.19.0), `DSButton`, which has its own loading state); containers (`FormSection`, `ExpandableSection` (8.25.0), `EditSheetContainer`, `UniversalCarousel`, `OnboardingPager`, `OnboardingPageContainer`: put the skeletons of their content inside); pickers over local data (`IconPicker`, `CurrencyList`, `CurrencyRow`, 3.6.0); `MetaLine` (3.6.0, a line inside a row that has the skeleton); `LoadMoreFooter` (4.1.0, the loading state itself); `PhotoViewer` (full screen over photos already shown; the app's image view shows its own loading); `DateRangePickerSheet`, `PagerArrows`, `ProgressOverlay` and `.cascadeIn` (2.9.0: an input, a container, a status and a motion); `AmountEntrySheet` and `VoiceOrbButton` (4.14.0: an input and a control); `.confirmsUnsavedChanges` and `.backSwipeFromEdge` (9.29.0); `ActionRowLabel` (3.1.0, a label); messages and flows that appear once something is known (`EmptyState`, `EmptyCard`, `MessageBanner`, `InlineStatusText`, `Tooltip`, `PromptSheet`, `NotificationPermissionPrompt`, `ImportProgressSheet`, `OnboardingPage`, `LoopOnboardingHero`, `StepTracker`, `OnboardingStepIndicator`); decoration, effects and layouts (`AuroraBackground`, `EdgeGlow`, `VoiceWave`, `AccentGlow`, `.borderBeam`, `PlusTabLabel`, `CreatureTabLabel`, `CreatureGlyph`, `MessageComposerAccessory`, `DisclosureChevron`, `SelectionIndicator`, `FlowLayout`, `ChipFlow` (8.27.0, the chips' own skeletons inside), `InfoRowLayout`, `CirclePackingLayout`, `AdaptiveColumns` (8.15.0), the modifiers and button styles). A new component that shows data gets its skeleton in the same PR.
 
 #### `SkeletonText` *(1.7.0)*
 A text-line placeholder in a given style: `SkeletonText(AppTypography.h4, width: 140)`, `SkeletonText(AppTypography.bodySmall, lines: 2)` (the last of several lines is 60% wide). The line is as tall as the style's own line, so it grows with Dynamic Type; the bar is 70% of it. Shimmers like `Skeleton`. For a component, use its skeleton (above); `.skeleton(isLoading:)` redacts a real view in place, with the system's placeholder shapes.
@@ -2860,7 +2860,7 @@ Cancel). An amount typed in another currency shows the "≈" line in
 `currency` and converts on save through `DesignKitCurrencyConverter.convertSync`; no rate shows
 `currency.error.conversionFailed`, no amount `moneyEntry.invalidAmount`, each with the error
 haptic. An amount other than the suggested one, or a note, is asked about before the sheet closes
-without saving (vNext). `onSave(amount, date, note)` gets the amount in `currency` and the trimmed note (nil when
+without saving (9.29.0). `onSave(amount, date, note)` gets the amount in `currency` and the trimmed note (nil when
 empty); the sheet dismisses itself with the success haptic. `suggestedAmount` fills the amount in
 (what is left of a debt). `onCustomizeCurrencies` is the currency menu's Edit row: the app
 presents its own sheet. Tenra: money towards a savings goal, a debt paid back.

@@ -2,7 +2,7 @@
 //  UnsavedChanges.swift
 //  DesignKit
 //
-//  "Close without saving?" (vNext): a form that holds what the person typed never goes by a missed
+//  "Close without saving?" (9.29.0): a form that holds what the person typed never goes by a missed
 //  swipe. With changes, a sheet's swipe down, the back button and the swipe from the screen's edge
 //  ask first; without, everything closes as the system does it. Apple's guidance for sheets: "If
 //  people have unsaved changes in the sheet when they begin swiping to dismiss it, use an action

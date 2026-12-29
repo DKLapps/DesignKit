@@ -38,7 +38,7 @@ public struct EditSheetContainer<Content: View>: View {
     /// When `true`, a spinner stands in for the save button and cancel is disabled while the
     /// save runs (3.0.0).
     let isSaving: Bool
-    /// When `true`, the cross and a swipe down ask "Close without saving?" first (vNext):
+    /// When `true`, the cross and a swipe down ask "Close without saving?" first (9.29.0):
     /// `FormBaseline` tells it from what the form opened with.
     let hasChanges: Bool
     /// When `true` (default), content is wrapped in `Form {}`.

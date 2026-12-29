@@ -3354,8 +3354,11 @@ Apps: Dalada, Platina, Tenra
   A reusable container that wraps Form content inside a NavigationView with the standard modal edit-sheet chrome: title, cancel (xmark) and save (checkmark) toolbar buttons.
 
 ```swift
-init(title: String, saveTitle: String? = nil, isSaveDisabled: Bool, isSaving: Bool = false, wrapInForm: Bool = true, onSave: @escaping () -> Void, onCancel: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content)
+init(title: String, saveTitle: String? = nil, isSaveDisabled: Bool, isSaving: Bool = false, hasChanges: Bool = false, wrapInForm: Bool = true, onSave: @escaping () -> Void, onCancel: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content)
 ```
+
+- hasChanges (9.29.0): change the name, then swipe the sheet down or tap the cross. It asks "Close without saving?" first; with nothing changed it closes at once. FormBaseline remembers what the form opened with.
+- Strings: button.cancel, button.save, unsavedChanges.title, .message, .close, .stay.
 
 ### EditableHero
 
@@ -3608,6 +3611,33 @@ init(title: String, icon: IconSource, subtitle: String? = nil, currency: String,
 
 - onSave gets the amount in the sheet's currency (through DesignKitCurrencyConverter.convertSync), the date and the trimmed note; the sheet dismisses itself.
 - Strings: moneyEntry.notePlaceholder, moneyEntry.invalidAmount, currency.error.conversionFailed; the bar is EditSheetContainer's (button.cancel, button.save; 5.0.0).
+- A typed amount or note is asked about before the sheet closes without saving (9.29.0): unsavedChanges.title, .message, .close, .stay.
+
+### .confirmsUnsavedChanges · .backSwipeFromEdge
+
+A screen that does not close by a missed swipe: with changes it asks "Close without saving?", and with something dragged sideways it goes back from its edge alone.
+
+Since 9.29.0 · Apps: none yet
+
+- `.confirmsUnsavedChanges` in `Sources/DesignComponents/Sheets/UnsavedChanges.swift`
+  Asks "Close without saving?" before the screen closes while `hasChanges` is true: on a sheet's swipe down, on the back button and on the swipe back from the edge of a pushed screen (its swipe from the middle is off meanwhile).
+- `.backSwipeFromEdge` in `Sources/DesignComponents/Navigation/BackSwipe.swift`
+  Going back by a swipe works from the screen's edge alone, not from its middle: for a pushed screen with something dragged sideways (a slider, a carousel, a chart). The back button stays, and the edge swipe with it.
+
+```swift
+func confirmsUnsavedChanges(_ hasChanges: Bool, request: Binding<Bool> = .constant(false), onClose: (() -> Void)? = nil) -> some View
+func backSwipeFromEdge(_ isOn: Bool = true) -> some View
+```
+
+- .confirmsUnsavedChanges(hasChanges): a sheet's swipe down, the back button and the swipe back from the edge ask first. With nothing changed the screen closes as the system does it. A save closes with dismiss() and never asks.
+- EditSheetContainer(hasChanges:) and AmountEntrySheet have it inside. A form with a bar of its own passes its cross through request: the cross sets it to true.
+- .backSwipeFromEdge(): since iOS 26 a swipe to the right from anywhere goes back, so a miss beside a slider, a carousel or a chart closes the screen. This leaves the edge and the back button.
+- Strings: unsavedChanges.title, .message, .close, .stay.
+
+- Do: Compare the fields with what the form opened with: FormBaseline.
+- Do: Keep a close or back button on every screen: a swipe is a shortcut, not the way out.
+- Don't: Open a form, or a screen with a slider or a chart, by a zoom: its swipe closes from anywhere and cannot be held.
+- Don't: Ask when nothing was typed.
 
 ## Effects
 

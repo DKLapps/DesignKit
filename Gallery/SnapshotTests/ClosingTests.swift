@@ -2,7 +2,7 @@
 //  ClosingTests.swift
 //  DesignKit Gallery snapshot tests
 //
-//  Not a picture: what holds a screen open (vNext). `.backSwipeFromEdge()` and
+//  Not a picture: what holds a screen open (9.29.0). `.backSwipeFromEdge()` and
 //  `.confirmsUnsavedChanges` reach UIKit's navigation controller and a sheet's presentation behind
 //  SwiftUI, so the test puts real screens in a window of the Gallery and looks at what UIKit was
 //  told: which swipes are off, what the back button does, and that the question comes up.

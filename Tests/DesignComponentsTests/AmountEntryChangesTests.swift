@@ -2,7 +2,7 @@
 //  AmountEntryChangesTests.swift
 //  DesignKit
 //
-//  vNext: what `AmountEntrySheet` asks about before it closes without saving.
+//  9.29.0: what `AmountEntrySheet` asks about before it closes without saving.
 //
 
 import Testing

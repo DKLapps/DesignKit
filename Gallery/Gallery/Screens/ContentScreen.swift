@@ -1421,7 +1421,7 @@ private struct EditSheetContainerPage: View {
             summary: "The shell of an edit sheet: navigation bar with Cancel and Save, a form inside.",
             apps: [.tenra, .dalada, .platina],
             notes: [
-                "hasChanges (vNext): change the name, then swipe the sheet down or tap the cross. It asks \"Close without saving?\" first; with nothing changed it closes at once. FormBaseline remembers what the form opened with.",
+                "hasChanges (9.29.0): change the name, then swipe the sheet down or tap the cross. It asks \"Close without saving?\" first; with nothing changed it closes at once. FormBaseline remembers what the form opened with.",
                 "Strings: button.cancel, button.save, unsavedChanges.title, .message, .close, .stay.",
             ],
             code: sheetCode,

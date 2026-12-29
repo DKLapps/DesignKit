@@ -51,7 +51,7 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
    `.screenPadding()` (8.13.0); a detail screen puts its summaries beside the main column in
    `AdaptiveColumns`, the phone's layout in `narrow:` (8.15.0). No checks for the device or the
    screen size: the width the view gets decides.
-9. No form closes by a missed swipe (vNext): it knows whether the person changed anything
+9. No form closes by a missed swipe (9.29.0): it knows whether the person changed anything
    (`FormBaseline`) and passes it to `EditSheetContainer(hasChanges:)` or
    `.confirmsUnsavedChanges(_:request:)`. A pushed screen with something dragged sideways (a slider,
    a carousel, a chart) has `.backSwipeFromEdge()`. A form never opens by a zoom, and every sheet
@@ -88,7 +88,7 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
 | Tags or chips that should not take the screen | `ChipFlow` (rows up to `maxRows`, the rest "+N", 8.27.0) |
 | Photos | `RemotePhoto`, `PhotoTile`, `PhotoGrid`, `PhotoCarousel`, `PhotoViewer` |
 | Edit sheet | `EditSheetContainer(hasChanges:)`, `EditableHero`, `AmountEntrySheet` |
-| A form with a bar of its own, a pushed form, a screen with a slider or a chart | `.confirmsUnsavedChanges`, `.backSwipeFromEdge()` (vNext) |
+| A form with a bar of its own, a pushed form, a screen with a slider or a chart | `.confirmsUnsavedChanges`, `.backSwipeFromEdge()` (9.29.0) |
 | The top of a detail screen | `HeroSection`; on colour `.heroBackground(color)`, on a picture `.heroBackground(clearHeight:picture:)` (8.14.0), with `.heroScrollEdge()` on the scroll view |
 | A moment of success | `.celebration`, `.completionMoment` |
 | A screen on an iPad or a Mac | `.readableWidth()`; cards side by side in `CardList(layout: .grid)` (8.15.0) or `LazyVGrid(columns: AppLayout.cardColumns())` under `.readableWidth(AppLayout.wideWidth)`; a main column with summaries beside it in `AdaptiveColumns` (the phone's layout in `narrow:`); list and detail in `NavigationSplitView` |

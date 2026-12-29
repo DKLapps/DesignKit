@@ -2,7 +2,7 @@
 //  FormBaseline.swift
 //  DesignKit
 //
-//  What a form held when it opened, so it can tell whether the person changed anything (vNext):
+//  What a form held when it opened, so it can tell whether the person changed anything (9.29.0):
 //  the `hasChanges` of `EditSheetContainer` and `.confirmsUnsavedChanges`.
 //
 

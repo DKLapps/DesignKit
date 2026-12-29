@@ -2,7 +2,7 @@
 //  BackSwipe.swift
 //  DesignKit
 //
-//  The ways a finger closes a screen by accident (vNext). Since iOS 26 a swipe to the right from
+//  The ways a finger closes a screen by accident (9.29.0). Since iOS 26 a swipe to the right from
 //  anywhere on a pushed screen goes back, not only from its edge, so a miss beside a slider, a
 //  card carousel or a chart closes it. SwiftUI has no switch for that swipe, UIKit has
 //  (`interactiveContentPopGestureRecognizer`): `ClosingGate` is the bridge, one empty view
