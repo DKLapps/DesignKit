@@ -75,6 +75,9 @@ public struct AuroraBackground: View {
     let grain: Double
 
     @Environment(\.designKitMotion) private var designKitMotion
+    /// Behind a story's slide the drift follows the slide's clock: a held finger stops it.
+    @Environment(\.storyClock) private var storyClock
+    @State private var storyPhase = Date().timeIntervalSinceReferenceDate
     @Environment(\.self) private var environment
     /// The spots the mesh shows: they follow `spots`, flowing into a change.
     @State private var shownSpots: [Spot]
@@ -113,7 +116,11 @@ public struct AuroraBackground: View {
 
     public var body: some View {
         AmbientMotionGate { allowsAmbientMotion in
-            if motion == .drift && allowsAmbientMotion && designKitMotion {
+            if motion == .drift && allowsAmbientMotion && designKitMotion, let storyClock {
+                TimelineView(.animation(minimumInterval: AuroraMetrics.frameInterval, paused: !storyClock.isRunning)) { timeline in
+                    mesh(at: storyPhase + storyClock.elapsed(at: timeline.date))
+                }
+            } else if motion == .drift && allowsAmbientMotion && designKitMotion {
                 TimelineView(.periodic(from: .now, by: AuroraMetrics.frameInterval)) { timeline in
                     mesh(at: timeline.date.timeIntervalSinceReferenceDate)
                 }

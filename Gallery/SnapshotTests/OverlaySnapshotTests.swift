@@ -114,6 +114,54 @@ extension ComponentSnapshots {
             await assertComponentSnapshot(screen { StoryPlayerSkeleton(count: 4) }, named: "skeleton")
         }
 
+        /// A story's lit stage (vNext), whole, on a large and a small phone: a number over one thing,
+        /// two things in their own light, a month's bars, a figure as the hero.
+        @Test func storyStage() async {
+            func cup(_ height: CGFloat) -> some View {
+                Image(symbol: "trophy.fill").resizable().scaledToFit().foregroundStyle(.white)
+                    .standsOnStage()
+                    .frame(maxWidth: .infinity, maxHeight: height, alignment: .bottom)
+            }
+            await assertComponentSnapshot(
+                StoryStage(title: "Trophies this year", headline: .number(191), tint: AppColors.Data.categorical(3)) { cup(150) } caption: {
+                    StoryCaption("Games: 8", detail: "Days with trophies: 62")
+                }
+                .frame(height: 820),
+                named: "number", width: 392, appearances: [.light, .largeText]
+            )
+            await assertComponentSnapshot(
+                StoryStage(title: "Longest games", headline: .number(1_224, unit: "h"), tint: AppColors.Palette.blue.color, lights: [0.25, 0.75]) {
+                    HStack(spacing: 0) { cup(190); cup(190) }
+                } caption: {
+                    HStack(alignment: .top, spacing: AppSpacing.sm) {
+                        StoryCaption("Astro Bot", detail: "96 h", size: .column).frame(maxWidth: .infinity)
+                        StoryCaption("The Legend of Heroes: Trails through Daybreak", detail: "128 h", size: .column).frame(maxWidth: .infinity)
+                    }
+                }
+                .frame(height: 620),
+                named: "smallPhone", width: 343, appearances: [.light]
+            )
+            await assertComponentSnapshot(
+                StoryStage(title: "Best month", headline: .words("September"), tint: AppColors.Palette.pink.color) {
+                    StoryBars(values: [9, 4, 12, 6, 21, 14, 8, 11, 46, 28, 19, 13],
+                              labels: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"], tint: AppColors.Palette.pink.color)
+                } caption: {
+                    StoryCaption("Trophies: 46")
+                }
+                .frame(height: 820),
+                named: "bars", width: 392, appearances: [.light]
+            )
+            await assertComponentSnapshot(
+                StoryStage(title: "Best streak", tint: AppColors.Palette.orange.color) {
+                    StoryFigure(9, tint: AppColors.Palette.orange.color)
+                } caption: {
+                    StoryCaption("days in a row")
+                }
+                .frame(height: 820),
+                named: "figure", width: 392, appearances: [.light]
+            )
+        }
+
         @Test func progressOverlayHero() async {
             await assertComponentSnapshot(
                 VStack(spacing: AppSpacing.md) {
