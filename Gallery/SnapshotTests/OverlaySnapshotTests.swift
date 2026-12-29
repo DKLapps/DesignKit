@@ -126,8 +126,8 @@ extension ComponentSnapshots {
                 StoryStage(title: "Trophies this year", headline: .number(191), tint: AppColors.Data.categorical(3)) { cup(150) } caption: {
                     StoryCaption("Games: 8", detail: "Days with trophies: 62")
                 }
-                .frame(height: 820),
-                named: "number", width: 392, appearances: [.light, .largeText]
+                .frame(height: 760),
+                named: "number", width: 360, appearances: [.light, .largeText]
             )
             await assertComponentSnapshot(
                 StoryStage(title: "Longest games", headline: .number(1_224, unit: "h"), tint: AppColors.Palette.blue.color, lights: [0.25, 0.75]) {
@@ -148,8 +148,8 @@ extension ComponentSnapshots {
                 } caption: {
                     StoryCaption("Trophies: 46")
                 }
-                .frame(height: 820),
-                named: "bars", width: 392, appearances: [.light]
+                .frame(height: 760),
+                named: "bars", width: 360, appearances: [.light]
             )
             await assertComponentSnapshot(
                 StoryStage(title: "Best streak", tint: AppColors.Palette.orange.color) {
@@ -157,8 +157,8 @@ extension ComponentSnapshots {
                 } caption: {
                     StoryCaption("days in a row")
                 }
-                .frame(height: 820),
-                named: "figure", width: 392, appearances: [.light]
+                .frame(height: 760),
+                named: "figure", width: 360, appearances: [.light]
             )
         }
 
