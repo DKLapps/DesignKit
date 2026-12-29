@@ -26,6 +26,7 @@ struct SheetsScreen: View {
         OnboardingPageContainerPage()
         LoopOnboardingHeroPage()
         StoryPlayerPage()
+        StoryStagePage()
         ShareCardSheetPage()
         DateRangePickerSheetPage()
         AmountEntrySheetPage()
@@ -534,6 +535,7 @@ private struct GalleryRecap: View {
 private struct StoryPlayerPage: View {
     @State private var duration = StoryPlayerMetrics.duration
     @State private var hasFooter = true
+    @State private var hasTitle = true
     @State private var replays = 0
     @State private var isFull = false
     @State private var state: SpecimenState = .content
@@ -548,6 +550,7 @@ private struct StoryPlayerPage: View {
             notes: [
                 "StorySlide lays out a slide on its tint's aurora: a line over the title, the title, a hero, a line under it, rising in one after another.",
                 "StoryNumber counts up from zero; StoryRanking shows a top three; any view can be the hero (an UnlockMedal, a chart).",
+                "A finger held down stops the slide's time and its motion; lifted, they go on from the same place. A slide's own motion reads the same clock, \\.storyClock.",
                 "While VoiceOver runs the slides do not move on by themselves: swipe up or down to step. Under Reduce Motion they cross-fade.",
             ],
             dos: [
@@ -560,6 +563,7 @@ private struct StoryPlayerPage: View {
             ],
             anatomy: [
                 "Segments: one per slide, the shown one filling with its time.",
+                "Title: what the stories are about, over every slide.",
                 "Close: top trailing.",
                 "Slide: the whole screen; the leading third steps back, the rest forward.",
                 "Footer: over the slide's bottom, a share or next button.",
@@ -582,6 +586,7 @@ private struct StoryPlayerPage: View {
         } controls: {
             StateControl(state: $state)
             SliderControl("Seconds a slide", value: $duration, in: 2...10, step: 1)
+            ToggleControl("Title", isOn: $hasTitle)
             ToggleControl("Share button", isOn: $hasFooter)
             ActionControl("Replay", systemImage: "arrow.counterclockwise") { replays += 1 }
             ActionControl("Show full screen", systemImage: "arrow.up.left.and.arrow.down.right") { isFull = true }
@@ -589,7 +594,7 @@ private struct StoryPlayerPage: View {
     }
 
     private var player: some View {
-        StoryPlayer(count: 4, duration: duration, onClose: { isFull = false; replays += 1 }) { index in
+        StoryPlayer(count: 4, duration: duration, title: hasTitle ? "2026 in review" : nil, onClose: { isFull = false; replays += 1 }) { index in
             GalleryRecap(index: index, tint: AppColors.accent)
         } footer: { _ in
             if hasFooter {
@@ -614,6 +619,7 @@ private struct StoryPlayerPage: View {
         var call = SwiftCode.call("StoryPlayer", [
             .number("count", 4),
             .number("duration", duration, default: StoryPlayerMetrics.duration),
+            .labeled("title", hasTitle ? "\"2026 in review\"" : "nil"),
             .labeled("onClose", "{ showsYear = false }"),
         ], trailing: "index in\n" + slides)
         if hasFooter {
@@ -623,6 +629,111 @@ private struct StoryPlayerPage: View {
     }
 }
 
+/// The scenes of the StoryStage page: a year of trophies.
+private enum StageScene: Hashable {
+    case number, two, words, bars, figure
+}
+
+private struct StoryStagePage: View {
+    @State private var scene = StageScene.number
+    @State private var replays = 0
+
+    var body: some View {
+        ComponentPage(
+            name: "StoryStage",
+            summary: "A story's slide as a lit stage: a title, one big figure, and what it is about standing on the floor in a pool of light, with a few words under it.",
+            since: "vNext",
+            canvas: .bleed,
+            notes: [
+                "Every slide's floor is at the same height, so a story reads as one place. The heights are shares of the room, so a small phone gets the same scene, smaller.",
+                "standsOnStage() gives a hero its reflection and its touch on the floor: cut a picture's empty margin first.",
+                "StoryFigure is a number as the hero, StoryBars a row of bars; StoryCaption(size: .column) goes under each of several things.",
+                "The light comes on as the slide opens, on the slide's clock: a held finger stops it too.",
+            ],
+            dos: [
+                "Give each slide its own bright tint: the room stays near-black.",
+                "One figure a slide; name what stands there under it.",
+            ],
+            donts: [
+                "Don't stand more than three or four things on it: say how many more in the caption.",
+                "Don't mix it with StorySlide in one story.",
+            ],
+            anatomy: [
+                "Title: what the slide is about.",
+                "Headline: a number that counts up, a figure or a word or two.",
+                "Hero: on the floor, in its light.",
+                "Caption: a line and a quieter one.",
+            ],
+            code: code
+        ) {
+            stage
+                .id("\(replays)\(scene)")
+                .frame(height: 760)
+                .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
+                .padding(.horizontal, AppSpacing.lg)
+        } controls: {
+            ChoiceControl("Scene", selection: $scene, options: [
+                ("Number", .number), ("Two things", .two), ("Words", .words), ("Bars", .bars), ("Figure", .figure),
+            ])
+            ActionControl("Replay", systemImage: "arrow.counterclockwise") { replays += 1 }
+        }
+    }
+
+    @ViewBuilder
+    private var stage: some View {
+        switch scene {
+        case .number:
+            StoryStage(title: "Trophies this year", headline: .number(191), tint: AppColors.Data.categorical(3)) { cup } caption: {
+                StoryCaption("Games: 8", detail: "Days with trophies: 62")
+            }
+        case .two:
+            StoryStage(title: "Longest games", headline: .number(224, unit: "h"), tint: AppColors.Palette.blue.color, lights: [0.25, 0.75]) {
+                HStack(spacing: 0) { cup; cup }
+            } caption: {
+                HStack(alignment: .top, spacing: AppSpacing.sm) {
+                    StoryCaption("Astro Bot", detail: "96 h", size: .column).frame(maxWidth: .infinity)
+                    StoryCaption("Elden Ring", detail: "128 h", size: .column).frame(maxWidth: .infinity)
+                }
+            }
+        case .words:
+            StoryStage(headline: .words("Your year\nin trophies"), tint: AppColors.Palette.blue.color) { cup } caption: {
+                StoryCaption("dkicekeeper")
+            }
+        case .bars:
+            StoryStage(title: "Best month", headline: .words("October"), tint: AppColors.Palette.pink.color) {
+                StoryBars(values: [9, 4, 12, 6, 21, 14, 8, 11, 28, 46, 19, 13], labels: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
+                          tint: AppColors.Palette.pink.color)
+            } caption: {
+                StoryCaption("Trophies: 46")
+            }
+        case .figure:
+            StoryStage(title: "Best streak", tint: AppColors.Palette.orange.color) {
+                StoryFigure(9, tint: AppColors.Palette.orange.color)
+            } caption: {
+                StoryCaption("days in a row")
+            }
+        }
+    }
+
+    private var cup: some View {
+        Image(symbol: "trophy.fill")
+            .resizable()
+            .scaledToFit()
+            .foregroundStyle(.white)
+            .standsOnStage(height: 150)
+            .frame(maxWidth: .infinity)
+    }
+
+    private var code: String {
+        """
+        StoryStage(title: "Trophies this year", headline: .number(191), tint: gold) {
+            Image("cup").resizable().scaledToFit().standsOnStage()
+        } caption: {
+            StoryCaption("Games: 8", detail: "Days with trophies: 62")
+        }
+        """
+    }
+}
 
 private struct ShareCardSheetPage: View {
     @State private var isPresented = false

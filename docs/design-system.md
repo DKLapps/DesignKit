@@ -42,7 +42,7 @@
 |---|---|
 | `DesignTokens` | `AppColors` (grouped `Text` / `Background` / `Status` / `Border` since 1.6.0, roles since 8.21.0, `pale(_:)`, `readable(_:)`, `Data` and `Palette` 3.7.0), `AppSpacing`, `AppRadius`, `AppIconSize`, `AppLayout` (a large screen's column and card grid, 8.13.0; its side column, 8.15.0), `AppTypography`, `AppAnimation` (+ `AppMotion`: springs by purpose, `MotionBudget`, `designKitMotion`, 2.2.0), `AppModifiers` (`cardStyle`, `formCardStyle`, `filterChipStyle`, paddings, `readableWidth` 8.13.0, `chartAppear`, `staggeredEntrance`, `softScrollEdges` 5.4.0, inline field styles), `SurfaceStyle` with `.surfaceStyle(_:)` (8.12.0, glass or a grey fill), `Background.container` / `.containerStrong` (8.21.0) and `.surfaceBackground` (8.20.0), `PagePalette` with `.pagePalette(_:)` and `.accentOnPage` (9.23.0, a page in a picture's colour), `DSButtonStyle` (`.dsButton`, 2.0.0; `.bounce`), `AmbientMotionGate`, `DesignKitTheme` (`accent`, `surface`, `symbols`), `SymbolSet` (8.29.0), `DesignKitFonts` (Inter) |
 | `DesignSupport` | `IconSource`, `IconStyle`/`IconTint`, `Icon` (a brand logo is `Icon(source: .brandService(name))`; `BrandLogoView` was removed in 2.0.0), `Formatting`, `AmountFormatter`, `AmountDisplayConfiguration`, `AmountInputFormatting`, `ExpressionEvaluator`, `CurrencyInfo`, `RecentSearches` and `SearchMatch` (search suggestions, 3.5.0), `Formatting.relativeTime` / `elapsedTime` / `clockTime` / `dayTitle` (8.9.0), `AccessibilityAnnouncer` and `.voiceOverAnnouncement` (8.9.0), `HapticManager`, `HapticCue` (haptics by meaning, 2.3.0), `DominantColorExtractor`, the Phosphor symbol catalog with `DesignKitSymbols`, `Image(symbol:)`, `UIImage.symbol(_:)` and the `symbol:` labels (8.29.0, "Symbol sets" in §3), host hooks (`DesignKitLogoLoader`, `DesignKitPhotoLoader` (3.1.0), `DesignKitCurrencyConverter`), `amountsHidden` (1.7.0), `matchedTransitionSourceIfPresent`, `swipeActionsContainerIfAvailable` |
-| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included); since 9.5.0 the wow plan's pieces: `HeroValueChart` (a hero value under the finger) and `UnlockMedal` (the hero of an unlock); since 9.6.0 `StoryPlayer` with its slides (a recap as stories), `TrophyShelf` (a collection of medals), `CardStack` (accounts as a stack of cards); since 9.7.0 `ElevationProfile` (a route's height), `VoiceConversation` (talking to the assistant), `HeroScene` (a hero picture with depth); since 9.8.0 `TrophyCup` (a trophy cup as a 3D object); since 9.9.0 the medal and the cup as real 3D objects (3D only and `TrophyModels.prepare` since 9.11.0, drawn by DesignKit's own Metal renderer since 9.11.3); since 9.17.0 the first money pieces from the finance references: `PaymentCard` (a bank card as the object, frozen, locked or turned over), `SpendPaceChart` (a budget's pace) and `SlideToConfirm` (slide to pay); since 9.19.0 `TransferRoute` with `QuickAmountChips` (a transfer's two ends and ready amounts), `SplitEditor` (splitting a bill), `UpcomingPayments` (the payments ahead by day) and `ReceiptCard` (a receipt on a torn slip); since 9.25.0 `WalletCard` (an account in its logo's colour) |
+| `DesignComponents` | everything in §3 not marked *app-side*, plus the chart family in §0.2, and a skeleton for every component that shows data (`<Name>Skeleton`, 1.10.0; §3 "Component skeletons"); since 8.18.0 `MomentOverlay`, `MomentAction` and `MomentPresenter` (a moment of success over the whole app, in a window of its own); since 8.25.0 `ExpandableSection` and `FormSection(isExpanded:)` (a part of a screen that opens and closes); since 8.27.0 `MessageBannerPresenter` and `.messageBanner(_:type:)` (a banner over the whole app, an open sheet included); since 9.5.0 the wow plan's pieces: `HeroValueChart` (a hero value under the finger) and `UnlockMedal` (the hero of an unlock); since 9.6.0 `StoryPlayer` with its slides (a recap as stories), `TrophyShelf` (a collection of medals), `CardStack` (accounts as a stack of cards); since 9.7.0 `ElevationProfile` (a route's height), `VoiceConversation` (talking to the assistant), `HeroScene` (a hero picture with depth); since 9.8.0 `TrophyCup` (a trophy cup as a 3D object); since 9.9.0 the medal and the cup as real 3D objects (3D only and `TrophyModels.prepare` since 9.11.0, drawn by DesignKit's own Metal renderer since 9.11.3); since 9.17.0 the first money pieces from the finance references: `PaymentCard` (a bank card as the object, frozen, locked or turned over), `SpendPaceChart` (a budget's pace) and `SlideToConfirm` (slide to pay); since 9.19.0 `TransferRoute` with `QuickAmountChips` (a transfer's two ends and ready amounts), `SplitEditor` (splitting a bill), `UpcomingPayments` (the payments ahead by day) and `ReceiptCard` (a receipt on a torn slip); since 9.25.0 `WalletCard` (an account in its logo's colour); since vNext `StoryStage` (a story's slide as a lit stage) |
 
 **Names (2.0.0).** A component is named for what it is, without `View` or `App`: `SectionHeader`,
 `EmptyState`, `Avatar`, `Badge`, `Icon`, `DSButton`. The names before 2.0 were deprecated
@@ -2625,15 +2625,30 @@ fitted (`.scaledToFit()`).
 
 #### `StoryPlayer`, `StorySlide`, `StoryNumber`, `StoryRanking` *(9.6.0)*
 A year, a month or a trip told as stories, shown full screen (`.fullScreenCover`). A segment per
-slide across the top fills with the slide's time (`duration:`, 5 s); a tap on the leading third
-goes back, anywhere else forward (`HapticCue.tap`); a press of 0.25 s holds the slide and hides the
-chrome; a swipe down or the close button calls `onClose`; past the last slide `onFinish` runs (or
-it stays). `footer:` lies over the slide's bottom (a share button). While VoiceOver runs the
+slide across the top fills with the slide's time (`duration:`, 5 s), over a line that stays for all
+of them (`title:`, vNext: "2026 in review"); a tap on the leading third goes back, anywhere else
+forward (`HapticCue.tap`); a swipe down or the close button calls `onClose`; past the last slide
+`onFinish` runs (or it stays). A finger held down stops the slide: its time from the first
+moment, and with it the bar, the count and the aurora; after 0.25 s the footer and the close button
+go, the bar and the title stay. Lifted, everything goes on from the same place, and a hold never
+steps (vNext; `StoryClock`, which a slide's own motion reads as `\.storyClock`). `footer:` lies
+over the slide's bottom (a share button). While VoiceOver runs the
 slides do not move on by themselves (an adjustable element steps them); under Reduce Motion they
 cross-fade. `StorySlide(eyebrow:title:message:tint:hero:)` is a slide on its tint's aurora, the
 text white, its parts rising in one after another (`.cascadeIn`); `StoryNumber(value:unit:)`
 counts up from zero in display type; `StoryRanking` is a top three. `StoryPlayerSkeleton(count:)`
 while the recap is computed. Key: `common.close`.
+
+#### `StoryStage`, `StoryHeadline`, `StoryCaption`, `StoryFigure`, `StoryBars` *(vNext)*
+A story's slide as a lit stage: one `tint` on near-black, a title (38 pt), one big figure
+(`headline:` `.number` counts up, 196 pt at most and as wide as the screen lets it; `.figure`,
+`.words`), and the `hero` standing on the floor in a pool of light, with a `caption` under it.
+`lights:` puts a pool under each of two things. `.standsOnStage(height:)` gives a hero its reflection
+and its touch on the floor and scales with the stage (cut a picture's empty margin first); `StoryFigure` is a number as the hero,
+`StoryBars` a row of bars with one lit, their labels on the floor; `StoryCaption(size: .column)`
+goes under each of several things. The floor is at the same share of the room on every slide and
+every phone. The slide opens dark and the light comes on, on the slide's clock. The colours are the
+stage's own in light and dark mode. Platina: the year in review.
 
 #### `ShareCardFrame`, `ShareCardStat`, `ShareCard.Format`, `ShareCard.Style`, `ShareCard.Cover`
 A picture to share (`ShareCard` is a namespace, so an app's own `ShareCardFormat` does not
