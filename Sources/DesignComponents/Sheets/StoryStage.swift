@@ -89,6 +89,7 @@ public struct StoryStage<Hero: View, Caption: View>: View {
                     caption
                         .frame(maxWidth: .infinity)
                         .padding(.top, layout.reflectionRoom)
+                        .padding(.bottom, AppSpacing.md)
                         .frame(height: layout.bottom - layout.floor)
                         .storyEntrance(2)
                 }
@@ -155,7 +156,8 @@ public struct StoryCaption: View {
                 .font(StoryStageType.font(size == .regular ? StoryStageType.message : StoryStageType.columnMessage,
                                           scale: scale, relativeTo: .title2))
                 .foregroundStyle(AppColors.Text.primaryOnDark)
-                .lineLimit(2)
+                // A column is narrow: a long name gets a third line before it shrinks.
+                .lineLimit(size == .regular ? 2 : 3)
                 .minimumScaleFactor(0.65)
             if let detail {
                 Text(detail)
