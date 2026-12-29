@@ -1292,7 +1292,7 @@ private struct SkeletonPrimitivesPage: View {
             name: "Skeleton primitives",
             summary: "The shapes every component skeleton is made of: a block, a line of text by its style, a circle, a capsule, a row.",
             since: "0.6.0",
-            apps: [.tenra, .dalada],
+            apps: [.tenra, .dalada, .platina],
             canvas: .fill,
             notes: [
                 "Each component's own skeleton is its “Loading” state on its page.",

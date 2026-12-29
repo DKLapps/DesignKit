@@ -38,21 +38,18 @@ public struct EditSheetContainer<Content: View>: View {
     /// When `true`, a spinner stands in for the save button and cancel is disabled while the
     /// save runs (3.0.0).
     let isSaving: Bool
-    /// When `true`, the cross and a swipe down ask "Close without saving?" first (9.29.0):
-    /// `FormBaseline` tells it from what the form opened with.
+    /// When `true`, a swipe down does not close the sheet, the cross does (9.29.0; with no question
+    /// since vNext): `FormBaseline` tells it from what the form opened with.
     let hasChanges: Bool
     /// When `true` (default), content is wrapped in `Form {}`.
     /// Pass `false` for hero-style views that supply their own `ScrollView`.
     let wrapInForm: Bool
     /// Called when the user taps the checkmark button
     let onSave: () -> Void
-    /// Called when the user taps the xmark button, or confirms closing without saving
+    /// Called when the user taps the xmark button
     let onCancel: () -> Void
     /// The Form sections content provided by the caller
     @ViewBuilder let content: () -> Content
-
-    /// The cross was tapped with changes: `.confirmsUnsavedChanges` asks and sets it back.
-    @State private var isClosing = false
 
     public init(
         title: String,
@@ -79,7 +76,7 @@ public struct EditSheetContainer<Content: View>: View {
     public var body: some View {
         sheetBody
             .startsOnPage()
-            .confirmsUnsavedChanges(hasChanges, request: $isClosing, onClose: onCancel)
+            .holdsUnsavedChanges(hasChanges)
     }
 
     /// The sheet; `body` starts it again on the page (`.surfaceBackground`, 8.20.0).
@@ -108,9 +105,7 @@ public struct EditSheetContainer<Content: View>: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button {
-                if hasChanges { isClosing = true } else { onCancel() }
-            } label: {
+            Button(action: onCancel) {
                 // A system bar's item: iOS draws its symbol (7.0.0, outside the Icon rule).
                 Image(symbol: "xmark")
             }

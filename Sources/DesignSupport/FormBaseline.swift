@@ -3,7 +3,7 @@
 //  DesignKit
 //
 //  What a form held when it opened, so it can tell whether the person changed anything (9.29.0):
-//  the `hasChanges` of `EditSheetContainer` and `.confirmsUnsavedChanges`.
+//  the `hasChanges` of `EditSheetContainer` and `.holdsUnsavedChanges`.
 //
 
 /// The fields of a form as it opened. The form sets it once it has filled itself in, then asks

@@ -437,7 +437,7 @@ private struct ActivityTimelinePage: View {
             name: "ActivityTimeline",
             summary: "Events on a vertical line with a dot or a symbol for each.",
             since: "0.7.0",
-            apps: [.dalada, .platina],
+            apps: [.dalada],
             canvas: .fill,
             code: timelineCode,
             cases: timelineCases
@@ -1421,8 +1421,8 @@ private struct EditSheetContainerPage: View {
             summary: "The shell of an edit sheet: navigation bar with Cancel and Save, a form inside.",
             apps: [.tenra, .dalada, .platina],
             notes: [
-                "hasChanges (9.29.0): change the name, then swipe the sheet down or tap the cross. It asks \"Close without saving?\" first; with nothing changed it closes at once. FormBaseline remembers what the form opened with.",
-                "Strings: button.cancel, button.save, unsavedChanges.title, .message, .close, .stay.",
+                "hasChanges (9.29.0): change the name, then swipe the sheet down. It stays; the cross closes it at once, with no question since vNext. With nothing changed the swipe closes it too. FormBaseline remembers what the form opened with.",
+                "Strings: button.cancel, button.save.",
             ],
             code: sheetCode,
             cases: sheetCases

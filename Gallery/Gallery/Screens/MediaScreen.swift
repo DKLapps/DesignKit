@@ -889,7 +889,7 @@ private struct AvatarGroupPage: View {
             name: "AvatarGroup",
             summary: "Overlapping avatars with “+N” for the rest: the people on a trip.",
             since: "0.6.0",
-            apps: [.dalada],
+            apps: [.dalada, .platina],
             notes: [
                 "AvatarGroup(names:) draws initials. With photos (5.5.0), AvatarGroup(people) { person in … } takes the app's own avatar view, which loads the photo its way and shows the initials until then; the group cuts it to a circle of its size and rings it.",
                 "Here every other person has a photo, through the Gallery's DesignKitPhotoLoader.",

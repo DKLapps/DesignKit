@@ -8,7 +8,7 @@
 //  `DesignKitCurrencyConverter.convertSync`. Ported from Tenra's MoneyEntrySheet (money towards
 //  a savings goal, a debt paid back); what the money is for and where it is saved stay in the
 //  app, as does the sheet that edits the quick-access currencies (`onCustomizeCurrencies`).
-//  9.29.0: an amount or a note typed here is asked about before the sheet closes without saving.
+//  9.29.0: an amount or a note typed here holds the sheet under a swipe down.
 //  5.0.0: the sheet's chrome (✕ and ✓ in the bar) is `EditSheetContainer`'s.
 //
 
