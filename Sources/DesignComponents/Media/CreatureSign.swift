@@ -2,7 +2,7 @@
 //  CreatureSign.swift
 //  DesignKit
 //
-//  A currency's sign in a row of dots (9.26.1; the Drop at every size since vNext). A creature has 30
+//  A currency's sign in a row of dots (9.26.1; the Drop at every size since 9.28.1). A creature has 30
 //  to 210 dots for the sign of a coin: too few to fill a letter, whose strokes run together (€'s
 //  bars, ₽'s, the middle of $). So the dots stand in one row along the middle of the strokes, one
 //  beside the other, and the shapes are drawn here with their bars further apart than a typeface has

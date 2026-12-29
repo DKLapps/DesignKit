@@ -91,7 +91,7 @@ public struct AvatarGroup: View {
         .accessibilityHidden(label == nil)
     }
 
-    /// "+N" in the middle of what the last avatar leaves of its circle (vNext); a circle for one
+    /// "+N" in the middle of what the last avatar leaves of its circle (9.28.1); a circle for one
     /// digit, a little longer for more, so that they stay readable.
     private var count: some View {
         let digits = String(overflow).count
