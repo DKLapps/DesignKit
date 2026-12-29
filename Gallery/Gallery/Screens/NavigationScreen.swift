@@ -49,6 +49,7 @@ private struct SectionHeaderPage: View {
                 "Both symbols show in every style (3.2.0), in the title's font: the one before the title in the accent, the one right after it in the tertiary grey. Tint colours both.",
                 "The symbol after the title says what the header does: chevron.forward for one that leads somewhere (wrap it in a NavigationLink), info.circle for one that explains.",
                 "The action (1.15.0) is any view: a NavigationLink “All”, a button, a spinner, a day's total. It takes bodySmall and sits inside the style's padding.",
+                "vNext: a flat DSButton as the action ends at the header's edge, over the edge of the card under it; it takes the same taps.",
                 "8.0.0: one look for a section's title, bold and in sentence case, in a List's header too. compact, the small grey uppercase label, is removed (docs/migration-8.0.md); default has no padding of its own, so on a screen add .screenPadding().",
                 "2.0.0: SectionHeaderView before; DateSectionHeaderView is the card style with the day's total as the action.",
             ],

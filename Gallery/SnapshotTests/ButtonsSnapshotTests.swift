@@ -148,5 +148,41 @@ extension ComponentSnapshots {
                 appearances: [.light, .largeText]
             )
         }
+
+        /// A flat button as a header's action ends at the header's edge (vNext), in both layout
+        /// directions; the line under each header is as wide as the header.
+        @Test func flatAtEdge() async {
+            await assertComponentSnapshot(
+                VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                    ForEach([LayoutDirection.leftToRight, .rightToLeft], id: \.self) { direction in
+                        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                            SectionHeader("Platinums", systemImage: "trophy") {
+                                DSButton("All 24", appearance: .flat, size: .small) {}
+                            }
+                            Rectangle().fill(AppColors.Background.container).frame(height: 8)
+                            SectionHeader("Platinums") {
+                                DSButton("Next", systemImage: "chevron.right", iconPlacement: .only, appearance: .flat, size: .small) {}
+                            }
+                            Rectangle().fill(AppColors.Background.container).frame(height: 8)
+                        }
+                        .environment(\.layoutDirection, direction)
+                    }
+                },
+                appearances: [.light, .largeText],
+                precision: 0.999
+            )
+        }
+
+        /// The edge moves the label alone: the button takes the same room.
+        @Test func edgeKeepsTheRoom() {
+            for textSize in Self.textSizes {
+                for size in Self.sizes {
+                    let header = { (button: AnyView) in SectionHeader("Platinums") { button } }
+                    let flat = self.size(of: header(AnyView(DSButton("All 24", appearance: .flat, size: size) {})).fixedSize(), textSize: textSize)
+                    let glass = self.size(of: header(AnyView(DSButton("All 24", appearance: .secondary, size: size) {})).fixedSize(), textSize: textSize)
+                    #expect(isSame(flat, glass), "\(size) at \(textSize): \(flat), \(glass)")
+                }
+            }
+        }
     }
 }

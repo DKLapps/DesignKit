@@ -35,6 +35,7 @@ import DesignSupport
 /// SectionHeader("Trips", systemImage: "map") {
 ///     NavigationLink("All") { TripsList() }
 /// }
+/// SectionHeader("Platinums") { DSButton("All 24", appearance: .flat, size: .small) { … } }
 /// NavigationLink { TripsList() } label: {
 ///     SectionHeader("Trips", trailingSystemImage: "chevron.forward")
 /// }
@@ -125,11 +126,18 @@ public struct SectionHeader: View {
             HStack {
                 title
                 Spacer(minLength: 0)
-                trailing.font(AppTypography.bodySmall)
+                action(trailing)
             }
         } else {
             title
         }
+    }
+
+    /// A flat button ends at the header's edge, as a text does (vNext).
+    private func action(_ trailing: AnyView) -> some View {
+        trailing
+            .font(AppTypography.bodySmall)
+            .flatButtonLabels(at: .trailing)
     }
 
     private var defaultTitle: some View {
@@ -151,7 +159,7 @@ public struct SectionHeader: View {
             defaultTitle
             Spacer(minLength: 0)
             if let trailing {
-                trailing.font(AppTypography.bodySmall)
+                action(trailing)
             }
         }
         .textCase(nil)
@@ -165,7 +173,7 @@ public struct SectionHeader: View {
             HStack(spacing: AppSpacing.md) {
                 largeTitle
                 Spacer(minLength: 0)
-                trailing.font(AppTypography.bodySmall)
+                action(trailing)
             }
             .screenPadding()
         } else {
