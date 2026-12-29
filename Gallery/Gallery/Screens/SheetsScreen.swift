@@ -643,6 +643,7 @@ private struct StoryStagePage: View {
             name: "StoryStage",
             summary: "A story's slide as a lit stage: a title, one big figure, and what it is about standing on the floor in a pool of light, with a few words under it.",
             since: "9.30.0",
+            apps: [.platina],
             canvas: .bleed,
             notes: [
                 "Every slide's floor is at the same height, so a story reads as one place. The heights are shares of the room, so a small phone gets the same scene, smaller.",
@@ -973,7 +974,7 @@ private struct UnsavedChangesPage: View {
             name: ".holdsUnsavedChanges · .backSwipeFromEdge",
             summary: "A screen that does not close by a missed swipe: with changes a sheet holds under a swipe down, and a pushed form, or a screen with something dragged sideways, goes back from its edge alone.",
             since: "9.29.0",
-            apps: [],
+            apps: [.tenra],
             notes: [
                 ".holdsUnsavedChanges(hasChanges): a sheet stays under a swipe down, a pushed screen goes back from its edge, not from its middle. The cross and the back button close at once, with no question. With nothing changed the screen closes as the system does it.",
                 "EditSheetContainer(hasChanges:) and AmountEntrySheet have it inside.",
