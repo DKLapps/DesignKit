@@ -899,7 +899,7 @@
     "notes": [
       "The ≈ line needs the app's DesignKitCurrencyConverter.",
       "With a EUR card, USD shows ≈ €; EUR, the card's own currency, shows ≈ ₸.",
-      "currencyPlacement: .trailing: the chip beside the amount, about 48 pt shorter (9.28.0)."
+      "currencyPlacement: .trailing: the chip beside the amount, about 48 pt shorter (9.28.0); the digits stay in the middle of the line, a long amount shrinks (9.31.0). Under the amount at accessibility text sizes."
     ],
     "dos": [],
     "donts": [],
@@ -3377,7 +3377,6 @@
     "summary": "A row of small bars, one in colour: the busiest weekday, today, a peak hour.",
     "since": "8.3.0",
     "apps": [
-      "Platina",
       "Tenra"
     ],
     "styles": [],
@@ -5963,7 +5962,9 @@
     "section": "Sheets & Flows",
     "summary": "A story's slide as a lit stage: a title, one big figure, and what it is about standing on the floor in a pool of light, with a few words under it.",
     "since": "9.30.0",
-    "apps": [],
+    "apps": [
+      "Platina"
+    ],
     "styles": [],
     "notes": [
       "Every slide's floor is at the same height, so a story reads as one place. The heights are shares of the room, so a small phone gets the same scene, smaller.",
@@ -6090,7 +6091,9 @@
     "section": "Sheets & Flows",
     "summary": "A screen that does not close by a missed swipe: with changes it asks \"Close without saving?\", and with something dragged sideways it goes back from its edge alone.",
     "since": "9.29.0",
-    "apps": [],
+    "apps": [
+      "Tenra"
+    ],
     "styles": [],
     "notes": [
       ".confirmsUnsavedChanges(hasChanges): a sheet's swipe down, the back button and the swipe back from the edge ask first. With nothing changed the screen closes as the system does it. A save closes with dismiss() and never asks.",

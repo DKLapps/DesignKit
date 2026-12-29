@@ -512,7 +512,7 @@ init(amount: Binding<String>, currency: Binding<String>, baseCurrency: String, e
 
 - The ≈ line needs the app's DesignKitCurrencyConverter.
 - With a EUR card, USD shows ≈ €; EUR, the card's own currency, shows ≈ ₸.
-- currencyPlacement: .trailing: the chip beside the amount, about 48 pt shorter (9.28.0).
+- currencyPlacement: .trailing: the chip beside the amount, about 48 pt shorter (9.28.0); the digits stay in the middle of the line, a long amount shrinks (9.31.0). Under the amount at accessibility text sizes.
 
 ### CurrencyPickerMenu
 
@@ -2031,7 +2031,7 @@ init(previous: Double, current: Double, color: Color, isProjection: Bool = false
 
 A row of small bars, one in colour: the busiest weekday, today, a peak hour.
 
-Since 8.3.0 · Apps: Platina, Tenra
+Since 8.3.0 · Apps: Tenra
 
 - `MiniBars` in `Sources/DesignComponents/Progress/MiniBars.swift`; skeleton `MiniBarsSkeleton`
   A row of small bars with one in colour, for a card's 120×60 pt slot.
@@ -3569,7 +3569,7 @@ Anatomy:
 
 A story's slide as a lit stage: a title, one big figure, and what it is about standing on the floor in a pool of light, with a few words under it.
 
-Since 9.30.0 · Apps: none yet
+Since 9.30.0 · Apps: Platina
 
 - `StoryStage` in `Sources/DesignComponents/Sheets/StoryStage.swift`
   A story's slide as a lit stage: a title, a big figure, a hero standing on the floor in its own light, and a caption under it.
@@ -3649,7 +3649,7 @@ init(title: String, icon: IconSource, subtitle: String? = nil, currency: String,
 
 A screen that does not close by a missed swipe: with changes it asks "Close without saving?", and with something dragged sideways it goes back from its edge alone.
 
-Since 9.29.0 · Apps: none yet
+Since 9.29.0 · Apps: Tenra
 
 - `.confirmsUnsavedChanges` in `Sources/DesignComponents/Sheets/UnsavedChanges.swift`
   Asks "Close without saving?" before the screen closes while `hasChanges` is true: on a sheet's swipe down, on the back button and on the swipe back from the edge of a pushed screen (its swipe from the middle is off meanwhile).

@@ -9,6 +9,7 @@
 //  offer, the customize action and the currency of the "≈" line are parameters. Which
 //  currency the line shows and which result it may show: CurrencyEquivalent.swift.
 //  9.28.0: `currencyPlacement: .trailing`, the chip beside the amount instead of under it.
+//  9.31.0: with it the digits stand in the middle of the line, not the digits and the chip together.
 //
 
 import SwiftUI
@@ -40,8 +41,10 @@ public struct CurrencyAmountInput: View {
     public enum CurrencyPlacement: Hashable, Sendable {
         /// Under the amount and its "≈" line.
         case below
-        /// Beside the amount (9.28.0), the two centred together; a long amount shrinks to leave
-        /// the chip its place. About 48 pt shorter, for a form over a keypad.
+        /// Beside the amount (9.28.0), about 48 pt shorter, for a form over a keypad. The digits
+        /// stay in the middle of the line whatever is typed and the chip hangs after them; a long
+        /// amount shrinks to leave the chip its place (9.31.0; before, the two were centred
+        /// together). At accessibility text sizes the chip is under the amount, as `.below`.
         case trailing
     }
 
@@ -58,6 +61,7 @@ public struct CurrencyAmountInput: View {
     let currencyPlacement: CurrencyPlacement
 
     @State private var equivalent = CurrencyEquivalentState()
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// A line of the 56 pt amount, at the reader's text size.
     @ScaledMetric(relativeTo: .body) private var amountLineHeight: CGFloat = 68
 
@@ -100,11 +104,17 @@ public struct CurrencyAmountInput: View {
         self.currencyPlacement = currencyPlacement
     }
 
+    /// Beside the amount an accessibility-sized chip would leave the digits less room than they
+    /// have at the usual size, so there it goes under them.
+    private var placement: CurrencyPlacement {
+        dynamicTypeSize.isAccessibilitySize ? .below : currencyPlacement
+    }
+
     public var body: some View {
         let request = equivalentRequest
         let display = equivalent.display(for: request, instant: Self.instantConversion)
-        VStack(spacing: currencyPlacement == .below ? AppSpacing.md : AppSpacing.xxs) {
-            switch currencyPlacement {
+        VStack(spacing: placement == .below ? AppSpacing.md : AppSpacing.xxs) {
+            switch placement {
             case .below:
                 amountDisplay
             case .trailing:
@@ -121,7 +131,7 @@ public struct CurrencyAmountInput: View {
                 .animation(AppAnimation.gentleSpring, value: display.isVisible)
 
             // Currency chip (centred)
-            if currencyPlacement == .below {
+            if placement == .below {
                 currencyChip
             }
 
@@ -261,16 +271,24 @@ public struct CurrencyAmountInput: View {
     }
 }
 
-/// The amount and the currency chip side by side, centred together. The amount gets its own
-/// width, or what the chip leaves of the line (its text then shrinks). The chip stands level with
+/// The amount with the currency chip after it: the digits' middle (`.amountDigitsCenter`, the
+/// cursor left out) is the line's middle. The amount gets its own width, or what is left between
+/// the chip and as much room on the other side (its text then shrinks). The chip stands level with
 /// the amount's line, which is the last one: a calculator shows its expression above it.
 private struct AmountWithTrailingChip: Layout {
     let spacing: CGFloat
     let amountLineHeight: CGFloat
 
+    private struct Measured {
+        var amount: CGSize = .zero
+        /// The digits' middle, from the amount's leading edge.
+        var digitsCenter: CGFloat = 0
+        var chip: CGSize = .zero
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = measured(width: proposal.width, subviews)
-        let content = sizes.amount.width + spacing + sizes.chip.width
+        let content = sizes.amount.width + 2 * (spacing + sizes.chip.width)
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? content
         return CGSize(width: width,
                       height: max(sizes.amount.height, sizes.chip.height))
@@ -279,7 +297,7 @@ private struct AmountWithTrailingChip: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard subviews.count == 2 else { return }
         let sizes = measured(width: bounds.width, subviews)
-        let left = bounds.midX - (sizes.amount.width + spacing + sizes.chip.width) / 2
+        let left = bounds.midX - sizes.digitsCenter
         subviews[0].place(at: CGPoint(x: left, y: bounds.maxY), anchor: .bottomLeading,
                           proposal: ProposedViewSize(sizes.amount))
         let amountLine = min(sizes.amount.height, amountLineHeight)
@@ -288,13 +306,16 @@ private struct AmountWithTrailingChip: Layout {
                           anchor: .leading, proposal: ProposedViewSize(sizes.chip))
     }
 
-    private func measured(width: CGFloat?, _ subviews: Subviews) -> (amount: CGSize, chip: CGSize) {
-        guard subviews.count == 2 else { return (.zero, .zero) }
+    private func measured(width: CGFloat?, _ subviews: Subviews) -> Measured {
+        guard subviews.count == 2 else { return Measured() }
         let chip = subviews[1].sizeThatFits(.unspecified)
-        let ideal = subviews[0].sizeThatFits(.unspecified)
-        let room = width.map { max(0, $0 - chip.width - spacing) } ?? ideal.width
+        let ideal = subviews[0].dimensions(in: .unspecified)
+        // What follows the digits inside the amount: its cursor.
+        let cursor = max(0, ideal.width - 2 * ideal[HorizontalAlignment.amountDigitsCenter])
+        let room = width.map { max(0, $0 - 2 * (chip.width + spacing) - cursor) } ?? ideal.width
         let amountWidth = min(ideal.width.rounded(.up), room)
-        let height = subviews[0].sizeThatFits(ProposedViewSize(width: amountWidth, height: nil)).height
-        return (CGSize(width: amountWidth, height: height), chip)
+        let amount = subviews[0].dimensions(in: ProposedViewSize(width: amountWidth, height: nil))
+        return Measured(amount: CGSize(width: amountWidth, height: amount.height),
+                        digitsCenter: amount[HorizontalAlignment.amountDigitsCenter], chip: chip)
     }
 }
