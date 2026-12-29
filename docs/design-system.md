@@ -510,7 +510,8 @@ form
   goes back, so a miss beside a slider, a carousel or a chart closes it. This leaves the edge and
   the back button.
 - **`FormBaseline`**: what the form held when it opened. Call `set` once the form has filled itself
-  in, and again after a value the app itself fills in later.
+  in (`setIfNeeded` when the form pushes a screen and its `onAppear` comes again), and `set` again
+  after a value the app itself fills in later.
 - **No zoom into a form**: a screen opened by `.zoomDestination` closes by a swipe from anywhere,
   which nothing can hold. A zoom opens a screen to look at.
 - **Always a visible way out**: a sheet has its ✕, a pushed screen its back button.

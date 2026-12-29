@@ -32,4 +32,13 @@ struct FormBaselineTests {
         #expect(!baseline.isChanged([1]))
         #expect(baseline.isChanged([]))
     }
+
+    @Test("Coming back from a pushed screen keeps the first start")
+    func setsOnce() {
+        var baseline = FormBaseline<String>()
+        baseline.setIfNeeded("Kaspi")
+        baseline.setIfNeeded("Kaspi Gold")
+        #expect(baseline.isChanged("Kaspi Gold"))
+        #expect(!baseline.isChanged("Kaspi"))
+    }
 }

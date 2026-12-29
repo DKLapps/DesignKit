@@ -35,6 +35,12 @@ public struct FormBaseline<Value: Equatable> {
         start = value
     }
 
+    /// Remembers `value` only the first time: for an `onAppear` that comes again when the person
+    /// returns from a screen the form pushed.
+    public mutating func setIfNeeded(_ value: Value) {
+        if start == nil { start = value }
+    }
+
     /// Whether `value` differs from what the form opened with; `false` until `set` is called.
     public func isChanged(_ value: Value) -> Bool {
         guard let start else { return false }
