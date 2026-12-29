@@ -901,7 +901,7 @@ private struct AmountEntrySheetPage: View {
             notes: [
                 "onSave gets the amount in the sheet's currency (through DesignKitCurrencyConverter.convertSync), the date and the trimmed note; the sheet dismisses itself.",
                 "Strings: moneyEntry.notePlaceholder, moneyEntry.invalidAmount, currency.error.conversionFailed; the bar is EditSheetContainer's (button.cancel, button.save; 5.0.0).",
-                "A typed amount or note is asked about before the sheet closes without saving (9.29.0): unsavedChanges.title, .message, .close, .stay.",
+                "With a typed amount or note a swipe down does not close the sheet, the cross does (9.29.0).",
             ],
             code: entryCode,
             cases: entryCases
@@ -970,15 +970,14 @@ private struct UnsavedChangesPage: View {
 
     var body: some View {
         ComponentPage(
-            name: ".confirmsUnsavedChanges · .backSwipeFromEdge",
-            summary: "A screen that does not close by a missed swipe: with changes it asks \"Close without saving?\", and with something dragged sideways it goes back from its edge alone.",
+            name: ".holdsUnsavedChanges · .backSwipeFromEdge",
+            summary: "A screen that does not close by a missed swipe: with changes a sheet holds under a swipe down, and a pushed form, or a screen with something dragged sideways, goes back from its edge alone.",
             since: "9.29.0",
             apps: [],
             notes: [
-                ".confirmsUnsavedChanges(hasChanges): a sheet's swipe down, the back button and the swipe back from the edge ask first. With nothing changed the screen closes as the system does it. A save closes with dismiss() and never asks.",
-                "EditSheetContainer(hasChanges:) and AmountEntrySheet have it inside. A form with a bar of its own passes its cross through request: the cross sets it to true.",
+                ".holdsUnsavedChanges(hasChanges): a sheet stays under a swipe down, a pushed screen goes back from its edge, not from its middle. The cross and the back button close at once, with no question. With nothing changed the screen closes as the system does it.",
+                "EditSheetContainer(hasChanges:) and AmountEntrySheet have it inside.",
                 ".backSwipeFromEdge(): since iOS 26 a swipe to the right from anywhere goes back, so a miss beside a slider, a carousel or a chart closes the screen. This leaves the edge and the back button.",
-                "Strings: unsavedChanges.title, .message, .close, .stay.",
             ],
             dos: [
                 "Compare the fields with what the form opened with: FormBaseline.",
@@ -986,7 +985,7 @@ private struct UnsavedChangesPage: View {
             ],
             donts: [
                 "Open a form, or a screen with a slider or a chart, by a zoom: its swipe closes from anywhere and cannot be held.",
-                "Ask when nothing was typed.",
+                "Hold a sheet when nothing was typed.",
             ],
             code: closingCode
         ) {
@@ -998,7 +997,7 @@ private struct UnsavedChangesPage: View {
     private var closingCode: String {
         """
         form
-            .confirmsUnsavedChanges(baseline.isChanged(fields))
+            .holdsUnsavedChanges(baseline.isChanged(fields))
             .backSwipeFromEdge()
             .onAppear { baseline.set(fields) }
         """
@@ -1046,7 +1045,7 @@ private struct UnsavedChangesForm: View {
         }
         .navigationTitle("Edit the budget")
         .navigationBarTitleDisplayMode(.inline)
-        .confirmsUnsavedChanges(baseline.isChanged(fields))
+        .holdsUnsavedChanges(baseline.isChanged(fields))
         .backSwipeFromEdge()
         .onAppear { baseline.set(fields) }
     }
