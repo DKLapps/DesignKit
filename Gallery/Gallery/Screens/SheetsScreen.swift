@@ -877,8 +877,7 @@ private struct UnsavedChangesPage: View {
                 "Open a form, or a screen with a slider or a chart, by a zoom: its swipe closes from anywhere and cannot be held.",
                 "Ask when nothing was typed.",
             ],
-            code: closingCode,
-            cases: closingCases
+            code: closingCode
         ) {
             DSButton("Open the form", appearance: .secondary, fullWidth: true) { isPresented = true }
                 .fullScreenCover(isPresented: $isPresented) { UnsavedChangesDemo { isPresented = false } }
@@ -892,10 +891,6 @@ private struct UnsavedChangesPage: View {
             .backSwipeFromEdge()
             .onAppear { baseline.set(fields) }
         """
-    }
-
-    private var closingCases: [SpecimenCase] {
-        [SpecimenCase("A form with a slider") { isPresented = true }]
     }
 }
 
