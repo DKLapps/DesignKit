@@ -2610,8 +2610,8 @@ while the recap is computed. Key: `common.close`.
 A story's slide as a lit stage: one `tint` on near-black, a title (38 pt), one big figure
 (`headline:` `.number` counts up, 196 pt at most and as wide as the screen lets it; `.figure`,
 `.words`), and the `hero` standing on the floor in a pool of light, with a `caption` under it.
-`lights:` puts a pool under each of two things. `.standsOnStage()` gives a hero its reflection and
-its touch on the floor (cut a picture's empty margin first); `StoryFigure` is a number as the hero,
+`lights:` puts a pool under each of two things. `.standsOnStage(height:)` gives a hero its reflection
+and its touch on the floor and scales with the stage (cut a picture's empty margin first); `StoryFigure` is a number as the hero,
 `StoryBars` a row of bars with one lit, their labels on the floor; `StoryCaption(size: .column)`
 goes under each of several things. The floor is at the same share of the room on every slide and
 every phone. The slide opens dark and the light comes on, on the slide's clock. The colours are the

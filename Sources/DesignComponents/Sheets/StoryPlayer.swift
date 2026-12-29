@@ -138,8 +138,10 @@ public struct StoryPlayer<Slide: View, Footer: View>: View {
             if runs { clock.resume(at: Date()) } else { clock.pause(at: Date()) }
         }
         .onChange(of: isTouched) { _, isTouched in
-            guard !isTouched else { return touchStart = Date() }
+            guard !isTouched else { return }
             isHeld = false
+            // The system took the touch away: there was no `onEnded` to clear its start.
+            Task { touchStart = nil }
             if dragOffset > 0, !isClosing {
                 withAnimation(AppAnimation.gentleSpring) { dragOffset = 0 }
             }
@@ -224,6 +226,7 @@ public struct StoryPlayer<Slide: View, Footer: View>: View {
         DragGesture(minimumDistance: 0)
             .updating($isTouched) { _, isTouched, _ in isTouched = true }
             .onChanged { value in
+                if touchStart == nil { touchStart = value.time }
                 let (x, y) = (value.translation.width, value.translation.height)
                 if dragOffset > 0 || (y > StoryPlayerMetrics.dragSlop && y > abs(x)) { dragOffset = max(0, y) }
             }

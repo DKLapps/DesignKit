@@ -99,14 +99,15 @@ struct StorySchedule: TimelineSchedule {
 }
 
 /// Draws `content` from the slide's elapsed seconds up to `end`, then leaves it at rest: on the
-/// player's clock, or, outside a player, on its own from when it appears. With motion off it is
-/// drawn once, as at the end.
+/// player's clock, or, outside a player, on its own from when it appears. With motion off, and while
+/// VoiceOver reads the slide (its clock stands then), it is drawn once, as at the end.
 struct StoryTimeline<Content: View>: View {
     let end: TimeInterval
     let content: (TimeInterval) -> Content
 
     @Environment(\.storyClock) private var playerClock
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.designKitMotion) private var designKitMotion
     @State private var ownClock = StoryClock(runningSince: Date())
 
@@ -116,7 +117,7 @@ struct StoryTimeline<Content: View>: View {
     }
 
     var body: some View {
-        if reduceMotion || !designKitMotion {
+        if reduceMotion || voiceOver || !designKitMotion {
             content(end)
         } else {
             let clock = playerClock ?? ownClock

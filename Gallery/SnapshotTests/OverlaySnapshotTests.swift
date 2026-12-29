@@ -119,8 +119,8 @@ extension ComponentSnapshots {
         @Test func storyStage() async {
             func cup(_ height: CGFloat) -> some View {
                 Image(symbol: "trophy.fill").resizable().scaledToFit().foregroundStyle(.white)
-                    .standsOnStage()
-                    .frame(maxWidth: .infinity, maxHeight: height, alignment: .bottom)
+                    .standsOnStage(height: height)
+                    .frame(maxWidth: .infinity)
             }
             await assertComponentSnapshot(
                 StoryStage(title: "Trophies this year", headline: .number(191), tint: AppColors.Data.categorical(3)) { cup(150) } caption: {

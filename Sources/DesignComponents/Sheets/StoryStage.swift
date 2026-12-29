@@ -227,12 +227,16 @@ private struct StoryHeadlineView: View {
 public extension View {
     /// Stands on a `StoryStage`'s floor: a dark touch under it and its reflection below. The view's
     /// foot is the floor, so cut a picture's empty margin first.
-    func standsOnStage() -> some View {
-        modifier(StandsOnStage())
+    ///
+    /// - Parameter height: as tall as this on a 440 pt wide phone, smaller or larger with the stage,
+    ///   and never over the room it has; `nil`: as tall as the room lets it.
+    func standsOnStage(height: CGFloat? = nil) -> some View {
+        modifier(StandsOnStage(height: height))
     }
 }
 
 private struct StandsOnStage: ViewModifier {
+    let height: CGFloat?
     @Environment(\.storyStageScale) private var scale
 
     func body(content: Content) -> some View {
@@ -261,6 +265,7 @@ private struct StandsOnStage: ViewModifier {
                     .frame(height: StoryStageMetrics.touchHeight)
                     .alignmentGuide(.bottom) { $0[VerticalAlignment.center] }
             }
+            .frame(maxHeight: height.map { $0 * scale }, alignment: .bottom)
     }
 }
 

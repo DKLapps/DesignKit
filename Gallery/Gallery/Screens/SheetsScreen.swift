@@ -719,8 +719,8 @@ private struct StoryStagePage: View {
             .resizable()
             .scaledToFit()
             .foregroundStyle(.white)
-            .standsOnStage()
-            .frame(maxWidth: .infinity, maxHeight: 150, alignment: .bottom)
+            .standsOnStage(height: 150)
+            .frame(maxWidth: .infinity)
     }
 
     private var code: String {
