@@ -493,7 +493,7 @@ EditSheetContainer(
 | Card form | `false` | `ScrollView` → `VStack` → optional `EditableHero` + `FormSection` cards | every form in both apps: Tenra's entity edit and action sheets, Dalada's forms (§4) |
 | System form | `true` (the default) | `Form` → `Section` groups | no screen in either app; for a host that wants the system look (§8) |
 
-#### `.holdsUnsavedChanges` *(vNext)* and `.backSwipeFromEdge` *(9.29.0)*
+#### `.holdsUnsavedChanges` *(9.32.0)* and `.backSwipeFromEdge` *(9.29.0)*
 **Purpose:** A screen that does not close, and lose what was typed, by a missed swipe.
 
 ```swift

@@ -17,6 +17,32 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.32.0 - 2026-12-29
+
+Forms still do not close by a missed swipe, and no longer ask before they close.
+[#216](https://github.com/DKLapps/DesignKit/pull/216)
+
+### Added
+
+- `.holdsUnsavedChanges(_:)`: while the form has changes a sheet stays under a swipe down, and a pushed screen goes back by a swipe from its edge, not from its middle.
+
+### Changed
+
+- `EditSheetContainer(hasChanges:)` and `AmountEntrySheet`: the cross closes at once. The "Close without saving?" question is gone; a swipe down still does not close a sheet with something typed.
+
+### Deprecated
+
+- `.confirmsUnsavedChanges(_:request:onClose:)`: use `.holdsUnsavedChanges(_:)`, and close the screen from its own button. Until then it holds the same way and asks nothing.
+
+### Migration
+
+- `.confirmsUnsavedChanges(hasChanges, request: $isClosing)` → `.holdsUnsavedChanges(hasChanges)`, with the cross calling `dismiss()`.
+- Delete the four `unsavedChanges.*` strings from the app's catalogue.
+
+### Gallery and tooling
+
+- The closing page and its tests follow the new behaviour.
+
 ## 9.31.0 - 2026-12-29
 
 An amount with its currency beside it keeps its digits in the middle of the line (Tenra's transfer, top-up and entries).

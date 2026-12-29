@@ -2505,8 +2505,7 @@
     "summary": "A streak: a flame while it runs (grey once it stopped), what to do next, the best result.",
     "since": "1.12.0",
     "apps": [
-      "Dalada",
-      "Platina"
+      "Dalada"
     ],
     "styles": [],
     "notes": [],
@@ -3377,6 +3376,7 @@
     "summary": "A row of small bars, one in colour: the busiest weekday, today, a peak hour.",
     "since": "8.3.0",
     "apps": [
+      "Platina",
       "Tenra"
     ],
     "styles": [],
@@ -3920,6 +3920,7 @@
     "since": "0.6.0",
     "apps": [
       "Dalada",
+      "Platina",
       "Tenra"
     ],
     "styles": [],
@@ -4550,7 +4551,8 @@
     "summary": "Overlapping avatars with “+N” for the rest: the people on a trip.",
     "since": "0.6.0",
     "apps": [
-      "Dalada"
+      "Dalada",
+      "Platina"
     ],
     "styles": [],
     "notes": [
@@ -5291,8 +5293,7 @@
     "summary": "Events on a vertical line with a dot or a symbol for each.",
     "since": "0.7.0",
     "apps": [
-      "Dalada",
-      "Platina"
+      "Dalada"
     ],
     "styles": [],
     "notes": [],
@@ -5598,8 +5599,8 @@
     ],
     "styles": [],
     "notes": [
-      "hasChanges (9.29.0): change the name, then swipe the sheet down or tap the cross. It asks \"Close without saving?\" first; with nothing changed it closes at once. FormBaseline remembers what the form opened with.",
-      "Strings: button.cancel, button.save, unsavedChanges.title, .message, .close, .stay."
+      "hasChanges (9.29.0): change the name, then swipe the sheet down. It stays; the cross closes it at once, with no question since 9.32.0. With nothing changed the swipe closes it too. FormBaseline remembers what the form opened with.",
+      "Strings: button.cancel, button.save."
     ],
     "dos": [],
     "donts": [],
@@ -6069,7 +6070,7 @@
     "notes": [
       "onSave gets the amount in the sheet's currency (through DesignKitCurrencyConverter.convertSync), the date and the trimmed note; the sheet dismisses itself.",
       "Strings: moneyEntry.notePlaceholder, moneyEntry.invalidAmount, currency.error.conversionFailed; the bar is EditSheetContainer's (button.cancel, button.save; 5.0.0).",
-      "A typed amount or note is asked about before the sheet closes without saving (9.29.0): unsavedChanges.title, .message, .close, .stay."
+      "With a typed amount or note a swipe down does not close the sheet, the cross does (9.29.0)."
     ],
     "dos": [],
     "donts": [],
@@ -6087,19 +6088,18 @@
     ]
   },
   {
-    "name": ".confirmsUnsavedChanges · .backSwipeFromEdge",
+    "name": ".holdsUnsavedChanges · .backSwipeFromEdge",
     "section": "Sheets & Flows",
-    "summary": "A screen that does not close by a missed swipe: with changes it asks \"Close without saving?\", and with something dragged sideways it goes back from its edge alone.",
+    "summary": "A screen that does not close by a missed swipe: with changes a sheet holds under a swipe down, and a pushed form, or a screen with something dragged sideways, goes back from its edge alone.",
     "since": "9.29.0",
     "apps": [
       "Tenra"
     ],
     "styles": [],
     "notes": [
-      ".confirmsUnsavedChanges(hasChanges): a sheet's swipe down, the back button and the swipe back from the edge ask first. With nothing changed the screen closes as the system does it. A save closes with dismiss() and never asks.",
-      "EditSheetContainer(hasChanges:) and AmountEntrySheet have it inside. A form with a bar of its own passes its cross through request: the cross sets it to true.",
-      ".backSwipeFromEdge(): since iOS 26 a swipe to the right from anywhere goes back, so a miss beside a slider, a carousel or a chart closes the screen. This leaves the edge and the back button.",
-      "Strings: unsavedChanges.title, .message, .close, .stay."
+      ".holdsUnsavedChanges(hasChanges): a sheet stays under a swipe down, a pushed screen goes back from its edge, not from its middle. The cross and the back button close at once, with no question. With nothing changed the screen closes as the system does it.",
+      "EditSheetContainer(hasChanges:) and AmountEntrySheet have it inside.",
+      ".backSwipeFromEdge(): since iOS 26 a swipe to the right from anywhere goes back, so a miss beside a slider, a carousel or a chart closes the screen. This leaves the edge and the back button."
     ],
     "dos": [
       "Compare the fields with what the form opened with: FormBaseline.",
@@ -6107,16 +6107,16 @@
     ],
     "donts": [
       "Open a form, or a screen with a slider or a chart, by a zoom: its swipe closes from anywhere and cannot be held.",
-      "Ask when nothing was typed."
+      "Hold a sheet when nothing was typed."
     ],
     "anatomy": [],
     "code": [
       {
-        "name": ".confirmsUnsavedChanges",
+        "name": ".holdsUnsavedChanges",
         "file": "Sources/DesignComponents/Sheets/UnsavedChanges.swift",
-        "doc": "Asks \"Close without saving?\" before the screen closes while `hasChanges` is true: on a sheet's swipe down, on the back button and on the swipe back from the edge of a pushed screen (its swipe from the middle is off meanwhile).",
+        "doc": "Holds the screen against a missed swipe while `hasChanges` is true: a sheet stays where it is under a swipe down, a pushed screen goes back by a swipe from its edge, not from its middle. Its own close button, the back button and `dismiss()` close it at once.",
         "initialisers": [
-          "func confirmsUnsavedChanges(_ hasChanges: Bool, request: Binding<Bool> = .constant(false), onClose: (() -> Void)? = nil) -> some View"
+          "func holdsUnsavedChanges(_ hasChanges: Bool) -> some View"
         ],
         "skeleton": null
       },

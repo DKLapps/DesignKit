@@ -39,7 +39,7 @@ public struct EditSheetContainer<Content: View>: View {
     /// save runs (3.0.0).
     let isSaving: Bool
     /// When `true`, a swipe down does not close the sheet, the cross does (9.29.0; with no question
-    /// since vNext): `FormBaseline` tells it from what the form opened with.
+    /// since 9.32.0): `FormBaseline` tells it from what the form opened with.
     let hasChanges: Bool
     /// When `true` (default), content is wrapped in `Form {}`.
     /// Pass `false` for hero-style views that supply their own `ScrollView`.

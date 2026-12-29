@@ -1515,7 +1515,7 @@ init(items: [Item], @ViewBuilder header: () -> Header)
 
 A streak: a flame while it runs (grey once it stopped), what to do next, the best result.
 
-Since 1.12.0 · Apps: Dalada, Platina
+Since 1.12.0 · Apps: Dalada
 
 - `StreakCard` in `Sources/DesignComponents/Cards/StreakCard.swift`; skeleton `StreakCardSkeleton`
   A streak card.
@@ -2031,7 +2031,7 @@ init(previous: Double, current: Double, color: Color, isProjection: Bool = false
 
 A row of small bars, one in colour: the busiest weekday, today, a peak hour.
 
-Since 8.3.0 · Apps: Tenra
+Since 8.3.0 · Apps: Platina, Tenra
 
 - `MiniBars` in `Sources/DesignComponents/Progress/MiniBars.swift`; skeleton `MiniBarsSkeleton`
   A row of small bars with one in colour, for a card's 120×60 pt slot.
@@ -2337,7 +2337,7 @@ init(currentRow: Int, totalRows: Int, progress: Double, onCancel: @escaping () -
 
 The shapes every component skeleton is made of: a block, a line of text by its style, a circle, a capsule, a row.
 
-Since 0.6.0 · Apps: Dalada, Tenra
+Since 0.6.0 · Apps: Dalada, Platina, Tenra
 
 - `Skeleton` in `Sources/DesignComponents/Feedback/Skeleton.swift`
   One placeholder shape.
@@ -2715,7 +2715,7 @@ init(body: CreatureBody = DesignKitTheme.creature)
 
 Overlapping avatars with “+N” for the rest: the people on a trip.
 
-Since 0.6.0 · Apps: Dalada
+Since 0.6.0 · Apps: Dalada, Platina
 
 - `AvatarGroup` in `Sources/DesignComponents/Media/AvatarGroup.swift`; skeleton `AvatarGroupSkeleton`
   Up to `maxVisible` avatars overlapping by a third, then "+N".
@@ -3171,7 +3171,7 @@ init(_ text: String, lineLimit: Int = 3, font: Font = AppTypography.body, color:
 
 Events on a vertical line with a dot or a symbol for each.
 
-Since 0.7.0 · Apps: Dalada, Platina
+Since 0.7.0 · Apps: Dalada
 
 - `ActivityTimeline` in `Sources/DesignComponents/Content/ActivityTimeline.swift`; skeleton `ActivityTimelineSkeleton`
   Events top to bottom, each with a marker on a continuous line.
@@ -3357,8 +3357,8 @@ Apps: Dalada, Platina, Tenra
 init(title: String, saveTitle: String? = nil, isSaveDisabled: Bool, isSaving: Bool = false, hasChanges: Bool = false, wrapInForm: Bool = true, onSave: @escaping () -> Void, onCancel: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content)
 ```
 
-- hasChanges (9.29.0): change the name, then swipe the sheet down or tap the cross. It asks "Close without saving?" first; with nothing changed it closes at once. FormBaseline remembers what the form opened with.
-- Strings: button.cancel, button.save, unsavedChanges.title, .message, .close, .stay.
+- hasChanges (9.29.0): change the name, then swipe the sheet down. It stays; the cross closes it at once, with no question since 9.32.0. With nothing changed the swipe closes it too. FormBaseline remembers what the form opened with.
+- Strings: button.cancel, button.save.
 
 ### EditableHero
 
@@ -3643,33 +3643,32 @@ init(title: String, icon: IconSource, subtitle: String? = nil, currency: String,
 
 - onSave gets the amount in the sheet's currency (through DesignKitCurrencyConverter.convertSync), the date and the trimmed note; the sheet dismisses itself.
 - Strings: moneyEntry.notePlaceholder, moneyEntry.invalidAmount, currency.error.conversionFailed; the bar is EditSheetContainer's (button.cancel, button.save; 5.0.0).
-- A typed amount or note is asked about before the sheet closes without saving (9.29.0): unsavedChanges.title, .message, .close, .stay.
+- With a typed amount or note a swipe down does not close the sheet, the cross does (9.29.0).
 
-### .confirmsUnsavedChanges · .backSwipeFromEdge
+### .holdsUnsavedChanges · .backSwipeFromEdge
 
-A screen that does not close by a missed swipe: with changes it asks "Close without saving?", and with something dragged sideways it goes back from its edge alone.
+A screen that does not close by a missed swipe: with changes a sheet holds under a swipe down, and a pushed form, or a screen with something dragged sideways, goes back from its edge alone.
 
 Since 9.29.0 · Apps: Tenra
 
-- `.confirmsUnsavedChanges` in `Sources/DesignComponents/Sheets/UnsavedChanges.swift`
-  Asks "Close without saving?" before the screen closes while `hasChanges` is true: on a sheet's swipe down, on the back button and on the swipe back from the edge of a pushed screen (its swipe from the middle is off meanwhile).
+- `.holdsUnsavedChanges` in `Sources/DesignComponents/Sheets/UnsavedChanges.swift`
+  Holds the screen against a missed swipe while `hasChanges` is true: a sheet stays where it is under a swipe down, a pushed screen goes back by a swipe from its edge, not from its middle. Its own close button, the back button and `dismiss()` close it at once.
 - `.backSwipeFromEdge` in `Sources/DesignComponents/Navigation/BackSwipe.swift`
   Going back by a swipe works from the screen's edge alone, not from its middle: for a pushed screen with something dragged sideways (a slider, a carousel, a chart). The back button stays, and the edge swipe with it.
 
 ```swift
-func confirmsUnsavedChanges(_ hasChanges: Bool, request: Binding<Bool> = .constant(false), onClose: (() -> Void)? = nil) -> some View
+func holdsUnsavedChanges(_ hasChanges: Bool) -> some View
 func backSwipeFromEdge(_ isOn: Bool = true) -> some View
 ```
 
-- .confirmsUnsavedChanges(hasChanges): a sheet's swipe down, the back button and the swipe back from the edge ask first. With nothing changed the screen closes as the system does it. A save closes with dismiss() and never asks.
-- EditSheetContainer(hasChanges:) and AmountEntrySheet have it inside. A form with a bar of its own passes its cross through request: the cross sets it to true.
+- .holdsUnsavedChanges(hasChanges): a sheet stays under a swipe down, a pushed screen goes back from its edge, not from its middle. The cross and the back button close at once, with no question. With nothing changed the screen closes as the system does it.
+- EditSheetContainer(hasChanges:) and AmountEntrySheet have it inside.
 - .backSwipeFromEdge(): since iOS 26 a swipe to the right from anywhere goes back, so a miss beside a slider, a carousel or a chart closes the screen. This leaves the edge and the back button.
-- Strings: unsavedChanges.title, .message, .close, .stay.
 
 - Do: Compare the fields with what the form opened with: FormBaseline.
 - Do: Keep a close or back button on every screen: a swipe is a shortcut, not the way out.
 - Don't: Open a form, or a screen with a slider or a chart, by a zoom: its swipe closes from anywhere and cannot be held.
-- Don't: Ask when nothing was typed.
+- Don't: Hold a sheet when nothing was typed.
 
 ## Effects
 

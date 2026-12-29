@@ -4,7 +4,7 @@
 //
 //  A form that holds what the person typed never goes by a missed swipe (9.29.0). With changes a
 //  sheet does not follow a swipe down, and a pushed screen goes back from its edge alone; the cross
-//  and the back button close at once, with no question (vNext: the owner found "Close without
+//  and the back button close at once, with no question (9.32.0: the owner found "Close without
 //  saving?" one step too many). Without changes everything closes as the system does it.
 //
 
