@@ -1261,7 +1261,7 @@ CurrencyAmountInput(amount: $amountText, currency: $currency, baseCurrency: "KZT
                     currencies: ["KZT", "USD", "EUR"], errorMessage: error)
 ```
 
-`currencyPlacement: .trailing` (9.28.0) stands the chip beside the amount, the two centred together, in place of under it: about 48 pt shorter, for a form over a keypad (Tenra's transfer). A long amount shrinks to leave the chip its place.
+`currencyPlacement: .trailing` (9.28.0) stands the chip beside the amount in place of under it: about 48 pt shorter, for a form over a keypad (Tenra's transfer and entry forms). The digits stay in the middle of the line whatever is typed, and the chip hangs after them (vNext; before, the two were centred together); a long amount shrinks to leave the chip its place, and as much room before the digits. At accessibility text sizes the chip goes under the amount.
 
 The "≈" line (1.14.0):
 - **Its currency.** `equivalentCurrency`, such as the currency of the account the amount goes to; `baseCurrency` when the amount is already in it; no line when the amount is in both. Without `equivalentCurrency` (the default) the line is in `baseCurrency`, as before. With the account's currency this is the rule of Tenra's saved transaction rows: USD typed for a EUR card shows "≈ €" (before, "≈ ₸" while typing and "≈ €" once saved), EUR typed for it "≈ ₸".
