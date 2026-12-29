@@ -17,6 +17,15 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.31.0 - 2026-12-29
+
+An amount with its currency beside it keeps its digits in the middle of the line (Tenra's transfer, top-up and entries).
+[#215](https://github.com/DKLapps/DesignKit/pull/215)
+
+### Changed
+
+- `CurrencyAmountInput(currencyPlacement: .trailing)`: the digits stand in the middle of the line whatever is typed, and the currency chip hangs after them; before, the two were centred together, so the digits stood left of the middle and moved with the chip's width. A long amount shrinks sooner, since the room of the chip is kept on both sides. At accessibility text sizes the chip goes under the amount.
+
 ## 9.30.0 - 2026-12-29
 
 Stories that stop under a finger, with their title at the top, and a lit stage for their slides (Platina's year in review).

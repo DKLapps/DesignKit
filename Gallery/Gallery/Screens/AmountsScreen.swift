@@ -299,7 +299,7 @@ private struct CurrencyAmountInputPage: View {
             notes: [
                 "The ≈ line needs the app's DesignKitCurrencyConverter.",
                 "With a EUR card, USD shows ≈ €; EUR, the card's own currency, shows ≈ ₸.",
-                "currencyPlacement: .trailing: the chip beside the amount, about 48 pt shorter (9.28.0); the digits stay in the middle of the line, a long amount shrinks (vNext). Under the amount at accessibility text sizes."
+                "currencyPlacement: .trailing: the chip beside the amount, about 48 pt shorter (9.28.0); the digits stay in the middle of the line, a long amount shrinks (9.31.0). Under the amount at accessibility text sizes."
             ],
             code: inputCode,
             cases: inputCases

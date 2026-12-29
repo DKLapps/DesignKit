@@ -9,7 +9,7 @@
 //  offer, the customize action and the currency of the "≈" line are parameters. Which
 //  currency the line shows and which result it may show: CurrencyEquivalent.swift.
 //  9.28.0: `currencyPlacement: .trailing`, the chip beside the amount instead of under it.
-//  vNext: with it the digits stand in the middle of the line, not the digits and the chip together.
+//  9.31.0: with it the digits stand in the middle of the line, not the digits and the chip together.
 //
 
 import SwiftUI
@@ -43,7 +43,7 @@ public struct CurrencyAmountInput: View {
         case below
         /// Beside the amount (9.28.0), about 48 pt shorter, for a form over a keypad. The digits
         /// stay in the middle of the line whatever is typed and the chip hangs after them; a long
-        /// amount shrinks to leave the chip its place (vNext; before, the two were centred
+        /// amount shrinks to leave the chip its place (9.31.0; before, the two were centred
         /// together). At accessibility text sizes the chip is under the amount, as `.below`.
         case trailing
     }
