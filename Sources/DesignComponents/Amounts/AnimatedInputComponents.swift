@@ -47,6 +47,16 @@ public struct BlinkingCursor: View {
 
 // MARK: - AmountDigitDisplay
 
+extension HorizontalAlignment {
+    /// The middle of an amount's digits, its cursor left out: what `CurrencyAmountInput` puts on
+    /// the middle of its line when the currency chip stands beside the amount.
+    private enum AmountDigitsCenter: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat { context[HorizontalAlignment.center] }
+    }
+
+    static let amountDigitsCenter = HorizontalAlignment(AmountDigitsCenter.self)
+}
+
 /// Animated amount display using a single `Text` with `.numericText()` transition.
 ///
 /// Font sizing handled by `.minimumScaleFactor(0.3)` — no manual `@State` font size,
@@ -112,6 +122,7 @@ public struct AmountDigitDisplay: View {
                     .animation(AppAnimation.contentSpring, value: displayAmount)
                     .lineLimit(1)
                     .minimumScaleFactor(0.3)
+                    .alignmentGuide(.amountDigitsCenter) { $0[HorizontalAlignment.center] }
 
                 // Render the cursor ONLY while focused. Previously it stayed mounted
                 // and was hidden with `.opacity(isFocused ? 1 : 0)`, but BlinkingCursor's
