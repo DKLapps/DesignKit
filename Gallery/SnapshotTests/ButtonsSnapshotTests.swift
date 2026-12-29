@@ -159,11 +159,11 @@ extension ComponentSnapshots {
                             SectionHeader("Platinums", systemImage: "trophy") {
                                 DSButton("All 24", appearance: .flat, size: .small) {}
                             }
-                            AppColors.Background.container.frame(height: 8)
+                            Rectangle().fill(AppColors.Background.container).frame(height: 8)
                             SectionHeader("Platinums") {
                                 DSButton("Next", systemImage: "chevron.right", iconPlacement: .only, appearance: .flat, size: .small) {}
                             }
-                            AppColors.Background.container.frame(height: 8)
+                            Rectangle().fill(AppColors.Background.container).frame(height: 8)
                         }
                         .environment(\.layoutDirection, direction)
                     }
