@@ -17,6 +17,20 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.28.2 - 2026-12-29
+
+A flat button at the end of a header stands at its edge again.
+[#211](https://github.com/DKLapps/DesignKit/pull/211)
+
+### Changed
+
+- `SectionHeader`: a flat `DSButton` as its action ("All 24") ends at the header's edge, over the edge of the card under it, as before 9.26.0. The button keeps the room of the other appearances and takes the same taps.
+- `DateRangePickerSheet`: the month arrows stand at the calendar's edge in the same way.
+
+### Gallery and tooling
+
+- Snapshots of a flat button at a header's edge in both layout directions.
+
 ## 9.28.1 - 2026-12-29
 
 The whole "+N" of an avatar group, and clear currency signs in a large Drop.

@@ -133,7 +133,7 @@ public struct SectionHeader: View {
         }
     }
 
-    /// A flat button ends at the header's edge, as a text does (vNext).
+    /// A flat button ends at the header's edge, as a text does (9.28.2).
     private func action(_ trailing: AnyView) -> some View {
         trailing
             .font(AppTypography.bodySmall)

@@ -454,7 +454,7 @@ removed in 3.0.0.
 as high as a `.primary` or a `.secondary` one, whatever its icon, shape, state or text size, so
 buttons in a row or a column line up. Its label is therefore inset from its own frame (20 pt at
 the sides and 15 above and below when large, 12 and 7 medium, 10 and 5 small, more at the sides
-at the accessibility text sizes): under a text or at a card's edge it starts a little inside. *(vNext)* In a `SectionHeader`'s action and
+at the accessibility text sizes): under a text or at a card's edge it starts a little inside. *(9.28.2)* In a `SectionHeader`'s action and
 in `DateRangePickerSheet`'s month arrows the label stands at the trailing side of the button's room, so
 it ends at the edge, as the text and the card under it do; the room and what takes a tap are the same.
 

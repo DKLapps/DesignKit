@@ -149,7 +149,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// A flat button as a header's action ends at the header's edge (vNext), in both layout
+        /// A flat button as a header's action ends at the header's edge (9.28.2), in both layout
         /// directions; the line under each header is as wide as the header.
         @Test func flatAtEdge() async {
             await assertComponentSnapshot(

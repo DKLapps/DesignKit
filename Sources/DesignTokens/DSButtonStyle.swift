@@ -176,7 +176,7 @@ extension EnvironmentValues {
 
 package extension View {
     /// Puts the labels of the flat buttons inside this view at `edge` of their room, in place of its
-    /// middle (vNext): for a button at the edge of a card or a header, whose text should end where
+    /// middle (9.28.2): for a button at the edge of a card or a header, whose text should end where
     /// the rest does. The button takes the same room and the same taps.
     func flatButtonLabels(at edge: HorizontalEdge) -> some View {
         environment(\.flatButtonEdge, edge)
