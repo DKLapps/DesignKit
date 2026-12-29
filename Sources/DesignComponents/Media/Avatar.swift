@@ -58,7 +58,7 @@ public struct Avatar: View {
                         Text(verbatim: Self.initials(from: name))
                             .font(size > 48 ? AppTypography.h3 : AppTypography.bodyEmphasis)
                             .foregroundStyle(tint)
-                            .fittedInAvatar(size)
+                            .fittedInAvatar(width: size * AvatarMetrics.lettersWidth)
                     }
             }
         }
@@ -77,13 +77,12 @@ public struct Avatar: View {
 }
 
 extension View {
-    /// The letters of an avatar `size` points wide, or a group's "+N" (9.26.1): the circle does not
-    /// grow with the text size, so they do not either, and what is wider than the circle is drawn
-    /// smaller.
-    func fittedInAvatar(_ size: CGFloat) -> some View {
+    /// An avatar's letters, or a group's "+N" (9.26.1), in the `width` the circle has for them: it does
+    /// not grow with the text size, so they do not either, and what is wider is drawn smaller.
+    func fittedInAvatar(width: CGFloat) -> some View {
         lineLimit(1)
             .minimumScaleFactor(AvatarMetrics.smallestLetters)
-            .frame(width: size * AvatarMetrics.lettersWidth)
+            .frame(width: width)
             .dynamicTypeSize(...DynamicTypeSize.large)
     }
 }
@@ -92,6 +91,12 @@ enum AvatarMetrics {
     /// The letters' room, a share of the circle: its width at the height of a capital's corners.
     static let lettersWidth: CGFloat = 0.84
     static let smallestLetters: CGFloat = 0.3
+    /// How much of a group's avatar the one before it covers, a share of the circle.
+    static let overlap: CGFloat = 1 / 3
+    /// The air on each side of a group's "+N", a share of the circle.
+    static let countInset: CGFloat = 0.06
+    /// How much wider the "+N" gets with each digit after the first, a share of the circle.
+    static let countDigit: CGFloat = 0.2
 }
 
 // MARK: - Skeleton

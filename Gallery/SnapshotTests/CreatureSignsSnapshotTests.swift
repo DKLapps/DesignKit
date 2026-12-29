@@ -3,8 +3,8 @@
 //  DesignKit Gallery snapshot tests
 //
 //  The signs `ParticleCreature` draws with few dots (9.26.1): every body in a 100 pt hero, and the
-//  bodies that have few at any size, large. €, $, ₽ and ₸ have shapes of their own
-//  (`CreatureSign`), £ and ¥ are taken from the typeface.
+//  bodies that have few at any size, large. The signs have shapes of their own
+//  (`CreatureSign`).
 //
 
 import SwiftUI
@@ -46,6 +46,20 @@ extension ComponentSnapshots {
                 }
                 .padding(.vertical, AppSpacing.lg),
                 appearances: [.light],
+                precision: Self.precision
+            )
+        }
+
+        /// Every sign in a large Drop, whose swarm is the largest, and two from the typeface.
+        @Test func dropLarge() async {
+            await assertComponentSnapshot(
+                LazyVGrid(columns: Array(repeating: GridItem(.fixed(170), spacing: AppSpacing.md), count: 2), spacing: AppSpacing.md) {
+                    ForEach(["€", "$", "₽", "₸", "£", "¥", "₾", "₹"], id: \.self) { sign in
+                        ParticleCreature(mood: .glyph(sign)).frame(width: 170, height: 170)
+                    }
+                }
+                .padding(.vertical, AppSpacing.lg)
+                .creatureBody(.drop),
                 precision: Self.precision
             )
         }

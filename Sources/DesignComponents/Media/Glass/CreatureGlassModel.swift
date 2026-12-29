@@ -265,8 +265,6 @@ final class CreatureGlassModel {
     /// The sign's points, and the character they draw.
     private var sign: [SIMD2<Float>] = []
     private var signText: String?
-    /// Its points stand in a row along the character's strokes, in place of filling it.
-    private var signIsLine = false
     /// When it was last tapped, for the swarm's scatter.
     private var poke: Float = -100
     private var nextJump: Float = 0
@@ -896,52 +894,17 @@ final class CreatureGlassModel {
         }
     }
 
-    /// The points of `text`: a few along the character's strokes (`CreatureSign`), the many of a large
-    /// Drop over the whole of it, ₸ there in bars of its own.
+    /// The points of `text`, a third of the swarm in a row along the character's strokes
+    /// (`CreatureSign`).
     private func spell(_ text: String) {
         signText = text
         let count = (bits.count + 2) / 3
-        signIsLine = kind != .drop || bits.count <= 400
-        if !signIsLine {
-            if text == "₸" {
-                let all = Self.tenge
-                sign = (0..<count).map { k in
-                    all[min(Int(GlassMath.fraction(Float(k * 3) * 0.618034) * Float(all.count)), all.count - 1)]
-                }
-            } else {
-                let spread = CreatureSign.letter(text, count: count, weight: .heavy, step: 3)
-                sign = (0..<count).map { spread[$0 % spread.count] }
-            }
-            return
-        }
         let row = CreatureSign.line(text, count: count, scale: signShare * [Self.signWidth, 1])
         sign = (0..<count).map { row[$0 % row.count] }
     }
 
     /// The sign's width against its points'.
     private static let signWidth: Float = 1.15
-
-    /// The size of a point of the sign: along a stroke, or in a large Drop's letter.
-    private var signSize: Float { signIsLine ? CreatureSignMetrics.dot : 0.0165 }
-
-    /// ₸ in points, shares of the radius.
-    private static let tenge: [SIMD2<Float>] = {
-        var points: [SIMD2<Float>] = []
-        func bar(_ a: SIMD2<Float>, _ b: SIMD2<Float>, _ count: Int) {
-            for i in 0..<count {
-                let middle = a + (b - a) * (Float(i) / Float(count - 1))
-                for row in -1...1 {
-                    let off = Float(row) * 0.035
-                    let shift = a.x == b.x ? SIMD2<Float>(off, 0) : SIMD2<Float>(0, off)
-                    points.append(middle + shift)
-                }
-            }
-        }
-        bar([-0.30, 0.22], [0.30, 0.22], 26)
-        bar([-0.30, 0.06], [0.30, 0.06], 26)
-        bar([0, 0.02], [0, -0.52], 24)
-        return points
-    }()
 
     private static let ringRadius: [Float] = [0.66, 0.88, 1.06]
     private static let ringTilt: [Float] = [1.05, 0.55, 1.35]
@@ -962,8 +925,7 @@ final class CreatureGlassModel {
             if isSign(i), !sign.isEmpty {
                 let q = sign[min(i / 3, sign.count - 1)]
                 // The glass enlarges by depth: a single row that swims in it is a wavy line.
-                let swim: Float = signIsLine ? 0.008 : 0.05
-                let near: Float = 0.42 + swim * sin(t * 2 + bit.phase * 6)
+                let near: Float = 0.42 + 0.008 * sin(t * 2 + bit.phase * 6)
                 return (point(q.x * Self.signWidth, q.y - 0.10, near), -1)
             }
             let a = bit.angle + t * 0.3
@@ -1319,7 +1281,7 @@ final class CreatureGlassModel {
                 alpha = min(1, alpha * 1.4)
             }
             if sign {
-                size = signSize
+                size = CreatureSignMetrics.dot
                 alpha = GlassMath.smooth((0.36 - p.y) / 0.08)
             } else if !isGlyph, p.z > 0 {
                 // Clear in front of the eyes, and of the whole face in the glass.
@@ -1391,7 +1353,7 @@ final class CreatureGlassModel {
                 }
             }
             if sign {
-                size = signSize
+                size = CreatureSignMetrics.dot
                 alpha = GlassMath.smooth((0.36 - p.y) / 0.08)
             } else if isGlyph {
                 // Nothing but the sign in the flame: it is narrower than the swarm's ring.
