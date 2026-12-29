@@ -1413,12 +1413,17 @@ private struct EditSheetContainerPage: View {
     @State private var isPresented = false
     @State private var name = "Kaspi Gold"
     @State private var isSaving = false
+    @State private var baseline = FormBaseline<String>()
 
     var body: some View {
         ComponentPage(
             name: "EditSheetContainer",
             summary: "The shell of an edit sheet: navigation bar with Cancel and Save, a form inside.",
             apps: [.tenra, .dalada, .platina],
+            notes: [
+                "hasChanges (vNext): change the name, then swipe the sheet down or tap the cross. It asks \"Close without saving?\" first; with nothing changed it closes at once. FormBaseline remembers what the form opened with.",
+                "Strings: button.cancel, button.save, unsavedChanges.title, .message, .close, .stay.",
+            ],
             code: sheetCode,
             cases: sheetCases
         ) {
@@ -1428,6 +1433,7 @@ private struct EditSheetContainerPage: View {
                     title: "Edit account",
                     isSaveDisabled: name.isEmpty,
                     isSaving: isSaving,
+                    hasChanges: baseline.isChanged(name),
                     onSave: { isPresented = false },
                     onCancel: { isPresented = false }
                 ) {
@@ -1435,6 +1441,7 @@ private struct EditSheetContainerPage: View {
                         TextField("Account name", text: $name)
                     }
                 }
+                .onAppear { baseline.set(name) }
             }
         } controls: {
             ToggleControl("Saving (3.0.0): a spinner for Save", isOn: $isSaving)
@@ -1452,6 +1459,7 @@ private struct EditSheetContainerPage: View {
             .text("title", "Edit account"),
             .labeled("isSaveDisabled", "name.isEmpty"),
             .flag("isSaving", isSaving),
+            .labeled("hasChanges", "baseline.isChanged(name)"),
             .labeled("onSave", "{ save() }"),
             .labeled("onCancel", "{ dismiss() }"),
         ], trailing: form)

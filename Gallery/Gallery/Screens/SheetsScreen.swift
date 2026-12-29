@@ -29,6 +29,7 @@ struct SheetsScreen: View {
         ShareCardSheetPage()
         DateRangePickerSheetPage()
         AmountEntrySheetPage()
+        UnsavedChangesPage()
     }
 }
 
@@ -789,6 +790,7 @@ private struct AmountEntrySheetPage: View {
             notes: [
                 "onSave gets the amount in the sheet's currency (through DesignKitCurrencyConverter.convertSync), the date and the trimmed note; the sheet dismisses itself.",
                 "Strings: moneyEntry.notePlaceholder, moneyEntry.invalidAmount, currency.error.conversionFailed; the bar is EditSheetContainer's (button.cancel, button.save; 5.0.0).",
+                "A typed amount or note is asked about before the sheet closes without saving (vNext): unsavedChanges.title, .message, .close, .stay.",
             ],
             code: entryCode,
             cases: entryCases
@@ -849,6 +851,98 @@ private struct AmountEntrySheetPage: View {
                 suggests = false
             },
         ]
+    }
+}
+
+private struct UnsavedChangesPage: View {
+    @State private var isPresented = false
+
+    var body: some View {
+        ComponentPage(
+            name: ".confirmsUnsavedChanges · .backSwipeFromEdge",
+            summary: "A screen that does not close by a missed swipe: with changes it asks \"Close without saving?\", and with something dragged sideways it goes back from its edge alone.",
+            since: "vNext",
+            apps: [],
+            notes: [
+                ".confirmsUnsavedChanges(hasChanges): a sheet's swipe down, the back button and the swipe back from the edge ask first. With nothing changed the screen closes as the system does it. A save closes with dismiss() and never asks.",
+                "EditSheetContainer(hasChanges:) and AmountEntrySheet have it inside. A form with a bar of its own passes its cross through request: the cross sets it to true.",
+                ".backSwipeFromEdge(): since iOS 26 a swipe to the right from anywhere goes back, so a miss beside a slider, a carousel or a chart closes the screen. This leaves the edge and the back button.",
+                "Strings: unsavedChanges.title, .message, .close, .stay.",
+            ],
+            dos: [
+                "Compare the fields with what the form opened with: FormBaseline.",
+                "Keep a close or back button on every screen: a swipe is a shortcut, not the way out.",
+            ],
+            donts: [
+                "Open a form, or a screen with a slider or a chart, by a zoom: its swipe closes from anywhere and cannot be held.",
+                "Ask when nothing was typed.",
+            ],
+            code: closingCode,
+            cases: closingCases
+        ) {
+            DSButton("Open the form", appearance: .secondary, fullWidth: true) { isPresented = true }
+                .fullScreenCover(isPresented: $isPresented) { UnsavedChangesDemo { isPresented = false } }
+        }
+    }
+
+    private var closingCode: String {
+        """
+        form
+            .confirmsUnsavedChanges(baseline.isChanged(fields))
+            .backSwipeFromEdge()
+            .onAppear { baseline.set(fields) }
+        """
+    }
+
+    private var closingCases: [SpecimenCase] {
+        [SpecimenCase("A form with a slider") { isPresented = true }]
+    }
+}
+
+/// A home with a form to push: swipe it back untouched, then with a changed name.
+private struct UnsavedChangesDemo: View {
+    let close: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                FormSection {
+                    UniversalRow("Edit the budget", accessory: .navigation { UnsavedChangesForm() })
+                }
+                .screenPadding()
+            }
+            .navigationTitle("Budgets")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close", symbol: "xmark", action: close)
+                }
+            }
+        }
+    }
+}
+
+private struct UnsavedChangesForm: View {
+    private struct Fields: Equatable { var name: String; var limit: Double }
+
+    @State private var name = "Groceries"
+    @State private var limit = 120.0
+    @State private var baseline = FormBaseline<Fields>()
+
+    private var fields: Fields { Fields(name: name, limit: limit) }
+
+    var body: some View {
+        ScrollView {
+            FormSection {
+                FormTextField(text: $name, placeholder: "Name", style: .row)
+                UniversalRow("Limit", accessory: .slider($limit, in: 0...500, valueText: "\(Int(limit)) €"))
+            }
+            .screenPadding()
+        }
+        .navigationTitle("Edit the budget")
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmsUnsavedChanges(baseline.isChanged(fields))
+        .backSwipeFromEdge()
+        .onAppear { baseline.set(fields) }
     }
 }
 

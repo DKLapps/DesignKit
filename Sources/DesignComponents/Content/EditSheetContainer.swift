@@ -20,6 +20,7 @@ import DesignSupport
 /// EditSheetContainer(
 ///     title: account == nil ? "New Account" : "Edit Account",
 ///     isSaveDisabled: name.isEmpty,
+///     hasChanges: baseline.isChanged(fields),
 ///     onSave: { /* save logic */ },
 ///     onCancel: onCancel
 /// ) {
@@ -37,21 +38,28 @@ public struct EditSheetContainer<Content: View>: View {
     /// When `true`, a spinner stands in for the save button and cancel is disabled while the
     /// save runs (3.0.0).
     let isSaving: Bool
+    /// When `true`, the cross and a swipe down ask "Close without saving?" first (vNext):
+    /// `FormBaseline` tells it from what the form opened with.
+    let hasChanges: Bool
     /// When `true` (default), content is wrapped in `Form {}`.
     /// Pass `false` for hero-style views that supply their own `ScrollView`.
     let wrapInForm: Bool
     /// Called when the user taps the checkmark button
     let onSave: () -> Void
-    /// Called when the user taps the xmark button
+    /// Called when the user taps the xmark button, or confirms closing without saving
     let onCancel: () -> Void
     /// The Form sections content provided by the caller
     @ViewBuilder let content: () -> Content
+
+    /// The cross was tapped with changes: `.confirmsUnsavedChanges` asks and sets it back.
+    @State private var isClosing = false
 
     public init(
         title: String,
         saveTitle: String? = nil,
         isSaveDisabled: Bool,
         isSaving: Bool = false,
+        hasChanges: Bool = false,
         wrapInForm: Bool = true,
         onSave: @escaping () -> Void,
         onCancel: @escaping () -> Void,
@@ -61,6 +69,7 @@ public struct EditSheetContainer<Content: View>: View {
         self.saveTitle = saveTitle
         self.isSaveDisabled = isSaveDisabled
         self.isSaving = isSaving
+        self.hasChanges = hasChanges
         self.wrapInForm = wrapInForm
         self.onSave = onSave
         self.onCancel = onCancel
@@ -68,7 +77,9 @@ public struct EditSheetContainer<Content: View>: View {
     }
 
     public var body: some View {
-        sheetBody.startsOnPage()
+        sheetBody
+            .startsOnPage()
+            .confirmsUnsavedChanges(hasChanges, request: $isClosing, onClose: onCancel)
     }
 
     /// The sheet; `body` starts it again on the page (`.surfaceBackground`, 8.20.0).
@@ -97,7 +108,9 @@ public struct EditSheetContainer<Content: View>: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button(action: onCancel) {
+            Button {
+                if hasChanges { isClosing = true } else { onCancel() }
+            } label: {
                 // A system bar's item: iOS draws its symbol (7.0.0, outside the Icon rule).
                 Image(symbol: "xmark")
             }
