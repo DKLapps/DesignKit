@@ -248,6 +248,10 @@ text, not keys. A new key goes there as well.
 | `trophyShelf.new` | TrophyShelf (the mark on a new medal, default `newLabel`, 9.6.0) | `New` |
 | `typing.indicator` | TypingIndicator (VoiceOver; `accessibilityLabel` replaces it) | `Typing` |
 | `upcoming.hasPayments` | UpcomingPayments (VoiceOver, a day of the week with payments, 9.19.0) | `Payments due` |
+| `unsavedChanges.close` | EditSheetContainer(hasChanges:), `.confirmsUnsavedChanges` (closing without saving, vNext) | `Close` |
+| `unsavedChanges.message` | EditSheetContainer(hasChanges:), `.confirmsUnsavedChanges` (under the question, vNext) | `Your changes will be lost.` |
+| `unsavedChanges.stay` | EditSheetContainer(hasChanges:), `.confirmsUnsavedChanges` (back to the form, vNext) | `Keep editing` |
+| `unsavedChanges.title` | EditSheetContainer(hasChanges:), `.confirmsUnsavedChanges` (the question, vNext) | `Close without saving?` |
 | `upcoming.paid` | UpcomingPayments (VoiceOver, a paid payment, 9.19.0) | `Paid` |
 | `upcoming.today` | UpcomingPayments (today's date, 9.19.0) | `Today` |
 | `upcoming.tomorrow` | UpcomingPayments (tomorrow's date, 9.19.0) | `Tomorrow` |

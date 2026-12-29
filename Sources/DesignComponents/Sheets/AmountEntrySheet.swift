@@ -8,6 +8,7 @@
 //  `DesignKitCurrencyConverter.convertSync`. Ported from Tenra's MoneyEntrySheet (money towards
 //  a savings goal, a debt paid back); what the money is for and where it is saved stay in the
 //  app, as does the sheet that edits the quick-access currencies (`onCustomizeCurrencies`).
+//  vNext: an amount or a note typed here is asked about before the sheet closes without saving.
 //  5.0.0: the sheet's chrome (✕ and ✓ in the bar) is `EditSheetContainer`'s.
 //
 
@@ -87,6 +88,7 @@ public struct AmountEntrySheet: View {
         EditSheetContainer(
             title: "",
             isSaveDisabled: !isValid,
+            hasChanges: hasChanges,
             wrapInForm: false,
             onSave: save,
             onCancel: { dismiss() }
@@ -148,6 +150,18 @@ public struct AmountEntrySheet: View {
     private var isValid: Bool {
         guard let amount = AmountFormatter.parse(amountText) else { return false }
         return amount > 0
+    }
+
+    /// An amount other than the suggested one, or a note: what closing without saving would lose.
+    private var hasChanges: Bool {
+        Self.hasChanges(amountText: amountText, suggestedAmount: suggestedAmount, note: note)
+    }
+
+    static func hasChanges(amountText: String, suggestedAmount: Double?, note: String) -> Bool {
+        if !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
+        guard let amount = AmountFormatter.parse(amountText), amount > 0 else { return false }
+        guard let suggestedAmount, suggestedAmount > 0 else { return true }
+        return amount != AmountFormatter.parse(AmountInputFormatting.bindingString(for: suggestedAmount))
     }
 
     private func save() {
