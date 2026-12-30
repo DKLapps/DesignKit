@@ -272,7 +272,7 @@ for a trip's or a hike's sheet under its map.
 - **VoiceOver.** One adjustable element of 20 steps along the route, each read as its distance
   and height.
 
-### A line over another *(vNext)*
+### A line over another *(9.34.0)*
 
 `OverlayLineChart(points:comparison:projectedEnd:length:…)` draws one line over the one it is read
 against, with paths (`OverlayLineGeometry` is the arithmetic).

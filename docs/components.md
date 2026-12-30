@@ -1704,6 +1704,42 @@ Anatomy:
 - Don't: Don't use it for a balance that goes up and down: that is a HeroValueChart.
 - Don't: Don't give it a day's spending instead of the running total.
 
+### OverlayLineChart
+
+A line over the one it is read against: this month over the last one day by day, or the money left until payday over “if nothing changes”. Press and drag to read any day.
+
+Since 9.34.0 · Apps: none yet
+
+- `OverlayLineChart` in `Sources/DesignComponents/Charts/OverlayLineChart.swift`; skeleton `OverlayLineChartSkeleton`
+  A line drawn over a comparison, with a projected end, axis labels and marks beside its steps.
+
+```swift
+init(x: Double, y: Double)
+init(x: Double, text: String, isCurrent: Bool = false)
+init(x: Double, y: Double, text: String)
+init(points: [Point], comparison: [Point] = [], projectedEnd: Point? = nil, length: ClosedRange<Double>, color: Color = AppColors.accent, comparisonStyle: ComparisonStyle = .solid, axis: [AxisLabel] = [], marks: [Mark] = [], showsZero: Bool = false, height: CGFloat = OverlayLineChartMetrics.height, selection: Binding<Double?>? = nil, accessibilityLabel: String, accessibilityValue: @escaping (Double) -> String)
+```
+
+Anatomy:
+
+1. Line: the values so far, a soft fill to zero, a ringed dot on the last one (`points:`)
+2. Comparison: a grey line, solid for what happened, dashed for what would (`comparison:`, `comparisonStyle:`)
+3. Projected end: a dotted way to a hollow ring (`projectedEnd:`)
+4. Marks: small texts beside the steps (`marks:`)
+5. Axis: labels under the plot, today's in the chart's colour (`axis:`)
+
+- Points are in X order; two points of one x make a vertical step, and a mark names it.
+- Press and hold, then drag: a ruler and a dot on each line follow the finger, each whole position ticks and goes to selection:, and it is nil again when the finger lifts. A swipe still scrolls the page.
+- The thin line stands at the last point, unless the axis names another place as current (today at the start of the way to payday).
+- Values may go below zero: the fill always runs to zero. The colour is the app's: red below zero is its call.
+- A label that would run into today's is left out; at accessibility text sizes only the first, the current and the last stay.
+
+- Do: Write the values beside the chart from selection:, today's when it is nil.
+- Do: Pass accessibilityValue: the day with both values, and hide the amounts in it when the app hides them.
+- Do: On a pushed screen add .backSwipeFromEdge(), so a drag to the right does not go back.
+- Don't: Don't use it for periods to compare one by one: that is LineChart or BarChart.
+- Don't: Don't mark every step: name the two or three that matter.
+
 ### ChartSwitcher
 
 A LineChart and a BarChart of the same data with a switch between them; zoom and tap a point.
@@ -2040,7 +2076,7 @@ Since 8.3.0 · Apps: Platina, Tenra
   A row of small bars with one in colour, for a card's 120×60 pt slot.
 
 ```swift
-init(values: [Double], highlighted: Int? = nil, color: Color = AppColors.accent, labels: [String]? = nil, height: CGFloat = 60)
+init(values: [Double], highlighted: Int? = nil, color: Color = AppColors.accent, labels: [String]? = nil, height: CGFloat = 60, barWidth: CGFloat = 14)
 ```
 
 - For a card's 120×60 pt slot; the tallest bar takes the colour unless highlighted: names another.

@@ -2,7 +2,7 @@
 //  OverlayLineGeometryTests.swift
 //  DesignKit
 //
-//  Where OverlayLineChart puts its lines, labels and marks, and what a finger reads (vNext).
+//  Where OverlayLineChart puts its lines, labels and marks, and what a finger reads (9.34.0).
 //
 
 import Testing

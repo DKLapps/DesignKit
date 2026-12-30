@@ -2,7 +2,7 @@
 //  OverlayLineChart.swift
 //  DesignKit
 //
-//  A line over the one it is read against (vNext): this month's running total over the last
+//  A line over the one it is read against (9.34.0): this month's running total over the last
 //  month's, day by day, with a dotted way to where the month ends; or the money left until
 //  payday, falling in steps where a payment goes out, against "if nothing changes". The line has
 //  a soft fill down to zero, a ringed dot on its last point and labels under the plot.

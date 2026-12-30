@@ -53,7 +53,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// OverlayLineChart (vNext): a month over the last one, a day of it read, the way to payday
+        /// OverlayLineChart (9.34.0): a month over the last one, a day of it read, the way to payday
         /// with a payment, and the same way run short.
         @Test func overlayLineChart() async {
             func month(_ days: Int, perDay: Double) -> [OverlayLineChart.Point] {
@@ -341,7 +341,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// vNext: a few values as a small chart, a date under each wide bar.
+        /// 9.34.0: a few values as a small chart, a date under each wide bar.
         @Test func miniBarsWide() async {
             await assertComponentSnapshot(
                 MiniBars(values: [6_900, 7_400, 8_100, 6_800, 28_600], highlighted: 4, color: AppColors.Status.positive,
