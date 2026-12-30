@@ -429,6 +429,7 @@ private struct SelectionIndicatorPage: View {
 private struct DateButtonsPage: View {
     @State private var date = Date()
     @State private var disabled = false
+    @State private var saves = false
 
     var body: some View {
         ComponentPage(
@@ -436,17 +437,21 @@ private struct DateButtonsPage: View {
             summary: "Yesterday · Today · a past date: the date of a new transaction, above the keyboard.",
             apps: [.tenra],
             canvas: .fill,
-            notes: ["No future dates. .dateButtonsSafeArea() pins it above the keyboard."],
+            notes: [
+                "No future dates. .dateButtonsSafeArea() pins it above the keyboard.",
+                "vNext: style: .save shows the day in a menu and a Save button; picking a day no longer saves.",
+            ],
             code: datesCode,
             cases: datesCases
         ) {
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                DateButtons(selectedDate: $date, isDisabled: disabled) { _ in }
+                DateButtons(selectedDate: $date, style: saves ? .save : .days, isDisabled: disabled) { _ in }
                 Text(date, format: .dateTime.day().month().year())
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
             }
         } controls: {
+            ToggleControl("Save button", isOn: $saves)
             ToggleControl("Disabled", isOn: $disabled)
         }
     }
@@ -455,6 +460,7 @@ private struct DateButtonsPage: View {
     private var datesCode: String {
         SwiftCode.call("DateButtons", [
             .labeled("selectedDate", "$date"),
+            .option("style", saves ? ".save" : ".days", default: ".days"),
             .flag("isDisabled", disabled),
         ], trailing: "save(on: $0)")
     }
@@ -462,14 +468,15 @@ private struct DateButtonsPage: View {
     /// Dates of a new transaction.
     private var datesCases: [SpecimenCase] {
         [
-            SpecimenCase("Today") { date = Date(); disabled = false },
+            SpecimenCase("Today") { date = Date(); disabled = false; saves = false },
             SpecimenCase("Yesterday") {
-                date = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date(); disabled = false
+                date = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date(); disabled = false; saves = false
             },
             SpecimenCase("Last month") {
-                date = Calendar.current.date(byAdding: .month, value: -1, to: Date()) ?? Date(); disabled = false
+                date = Calendar.current.date(byAdding: .month, value: -1, to: Date()) ?? Date(); disabled = false; saves = false
             },
-            SpecimenCase("Saving") { date = Date(); disabled = true },
+            SpecimenCase("Saving") { date = Date(); disabled = true; saves = false },
+            SpecimenCase("Save button") { date = Date(); disabled = false; saves = true },
         ]
     }
 }

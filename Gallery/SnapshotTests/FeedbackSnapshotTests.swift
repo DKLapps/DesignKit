@@ -352,6 +352,24 @@ extension ComponentSnapshots {
                 named: "two-actions",
                 appearances: [.light, .dark, .largeText]
             )
+            // vNext: answers to it as chips, each with its icon, wrapping.
+            await assertComponentSnapshot(
+                NoticeCard(
+                    title: "Your first expense?",
+                    message: "Pick what it was for.",
+                    choices: [
+                        SuggestionChip("Groceries", icon: .sfSymbol("cart.fill"), tint: .green),
+                        SuggestionChip("Cafés", icon: .sfSymbol("cup.and.saucer.fill"), tint: .orange),
+                        SuggestionChip("Transport", icon: .sfSymbol("car.fill"), tint: .blue),
+                    ],
+                    onChoose: { _ in },
+                    onHide: {}
+                ) {
+                    Icon(source: .sfSymbol("bell.fill"), size: AppIconSize.xl)
+                },
+                named: "choices",
+                appearances: [.light, .dark, .largeText]
+            )
             await assertComponentSnapshot(
                 NoticeCard(title: "Backup finished", message: "Every account and transaction is saved."),
                 named: "text",
