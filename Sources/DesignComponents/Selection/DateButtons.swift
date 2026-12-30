@@ -11,7 +11,7 @@ import DesignSupport
 
 // MARK: - Style
 
-/// How `DateButtons` save (vNext).
+/// How `DateButtons` save (9.33.0).
 public enum DateButtonsStyle: Hashable, Sendable {
     /// Three buttons, "Yesterday", "Today" and "Date": a tap picks the day and saves at once.
     case days
@@ -143,7 +143,7 @@ private struct DateButtonsContent: View {
         .disabled(isDisabled)
     }
 
-    // MARK: A day and Save (vNext)
+    // MARK: A day and Save (9.33.0)
 
     @ViewBuilder
     private var dayMenuAndSave: some View {
@@ -288,7 +288,7 @@ public extension View {
     /// Добавляет DateButtons через safeAreaInset, чтобы компонент поднимался вместе с клавиатурой
     /// Используется в формах с текстовыми полями (AccountActionView, EditTransactionView, QuickAddTransactionView)
     /// `spotlightAnchor` (8.7.0) marks the buttons for a `.spotlight` above this view, for a hint
-    /// that they also save ("pick the day, and it is saved"). `style: .save` (vNext) shows the day
+    /// that they also save ("pick the day, and it is saved"). `style: .save` (9.33.0) shows the day
     /// in a menu and a "Save" button in place of the three days.
     func dateButtonsSafeArea(
         selectedDate: Binding<Date>,

@@ -51,7 +51,7 @@ text, not keys. A new key goes there as well.
 | `button.cancel` | EditSheetContainer (AmountEntrySheet's ✕ since 5.0.0), ImportProgressSheet | — |
 | `button.copy` | AnimatedInputComponents | — |
 | `button.paste` | AnimatedInputComponents | — |
-| `button.save` | EditSheetContainer (and AmountEntrySheet on it, 5.0.0), DateButtons (`style: .save`, vNext) | — |
+| `button.save` | EditSheetContainer (and AmountEntrySheet on it, 5.0.0), DateButtons (`style: .save`, 9.33.0) | — |
 | `calculator.add` | CalculatorKeypad | `Plus` |
 | `calculator.backspace` | CalculatorKeypad | `Delete` |
 | `calculator.clearHint` | CalculatorKeypad | `Press and hold to clear` |

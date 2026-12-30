@@ -352,7 +352,7 @@ extension ComponentSnapshots {
                 named: "two-actions",
                 appearances: [.light, .dark, .largeText]
             )
-            // vNext: answers to it as chips, each with its icon, wrapping.
+            // 9.33.0: answers to it as chips, each with its icon, wrapping.
             await assertComponentSnapshot(
                 NoticeCard(
                     title: "Your first expense?",

@@ -439,7 +439,7 @@ private struct DateButtonsPage: View {
             canvas: .fill,
             notes: [
                 "No future dates. .dateButtonsSafeArea() pins it above the keyboard.",
-                "vNext: style: .save shows the day in a menu and a Save button; picking a day no longer saves.",
+                "9.33.0: style: .save shows the day in a menu and a Save button; picking a day no longer saves.",
             ],
             code: datesCode,
             cases: datesCases

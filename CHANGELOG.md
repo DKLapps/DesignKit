@@ -17,6 +17,25 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.33.0 - 2026-12-30
+
+For someone's first entry: a Save button beside the day in a transaction form, and a notice that
+offers its answers as chips.
+[#217](https://github.com/DKLapps/DesignKit/pull/217)
+
+### Added
+
+- `DateButtons(style:)` and `.dateButtonsSafeArea(style:)` with `DateButtonsStyle`: `.days`, the
+  three buttons as they are (the default), and `.save`, the day in a menu ("Today ⌄") and a filled
+  "Save" in the rest of the line. In `.save` picking a day changes the date and does not save.
+- `SuggestionChip` and `SuggestionChips(chips:)`: chips with an icon and a colour of their own.
+- `NoticeCard(choices:onChoose:)`: answers to the message as such chips, under its text.
+
+### Migration
+
+- An app that turns `.save` on needs `button.save` in its string catalogue (EditSheetContainer's
+  key already).
+
 ## 9.32.0 - 2026-12-29
 
 Forms still do not close by a missed swipe, and no longer ask before they close.

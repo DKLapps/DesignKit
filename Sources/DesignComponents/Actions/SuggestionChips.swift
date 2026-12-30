@@ -4,14 +4,14 @@
 //
 //  Ready-made things to say (4.6.0): a row of chips under an assistant's answer or on an empty
 //  chat, each one a prompt the person can send with a tap ("Compare with September", "Where
-//  can I save?"), or an answer to pick with an icon of its own (vNext). Unlike `ChipPicker` nothing stays selected: a tap is an action.
+//  can I save?"), or an answer to pick with an icon of its own (9.33.0). Unlike `ChipPicker` nothing stays selected: a tap is an action.
 //
 
 import SwiftUI
 import DesignTokens
 import DesignSupport
 
-/// A chip with an icon of its own (vNext): a category in its colour, a place with its symbol.
+/// A chip with an icon of its own (9.33.0): a category in its colour, a place with its symbol.
 public struct SuggestionChip: Identifiable, Hashable {
     public let id: String
     public let title: String
@@ -33,7 +33,7 @@ public struct SuggestionChip: Identifiable, Hashable {
 /// ```swift
 /// SuggestionChips(reply.suggestions) { send($0) }                        // one scrolling row
 /// SuggestionChips(presets, systemImage: "sparkles", layout: .wrap) { send($0) }
-/// SuggestionChips(chips: categories, layout: .wrap) { add(in: $0.id) }   // an icon each (vNext)
+/// SuggestionChips(chips: categories, layout: .wrap) { add(in: $0.id) }   // an icon each (9.33.0)
 /// ```
 ///
 /// `.scroll` keeps one line that scrolls sideways (under an answer); `inset` keeps the first
@@ -69,7 +69,7 @@ public struct SuggestionChips: View {
         self.action = { action($0.title) }
     }
 
-    /// Chips with an icon of their own (vNext).
+    /// Chips with an icon of their own (9.33.0).
     public init(
         chips: [SuggestionChip],
         layout: Layout = .scroll,

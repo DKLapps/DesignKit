@@ -5,7 +5,7 @@
 //  A message the app writes to the person (4.14.0): a picture on the leading edge (a mascot,
 //  an icon, `NoticeCardMetrics.leadingSize` since 5.2.0), a title and a line or two of text, a
 //  button that hides it, and an action under the text, in line with it ("Go through it"; 5.2.0,
-//  under the picture before), since vNext the answers to it as chips ("Groceries", "Cafés"),
+//  under the picture before), since 9.33.0 the answers to it as chips ("Groceries", "Cafés"),
 //  and since 8.11.0 a second, quieter action beside it ("Pause":
 //  something the person can do about the message without opening anything). On a glass card that pads it (its own since 8.0.0;
 //  `FormSection(style: .glass)` from 5.0.0, `ListCard` before). Ported from Tenra's AssistantNoticeCard; what the message is, when it shows and what
@@ -50,7 +50,7 @@ public struct NoticeCard<Leading: View>: View {
     ///   - secondaryActionTitle: A second flat button after the first, in the neutral colour
     ///     (8.11.0); it shows only with `secondaryAction`, and goes under the first when the two
     ///     do not fit in a line.
-    ///   - choices: Answers to the message as chips under it ("Groceries", "Cafés"; vNext), each
+    ///   - choices: Answers to the message as chips under it ("Groceries", "Cafés"; 9.33.0), each
     ///     with its own icon, wrapping; they show only with `onChoose`, before the actions.
     ///   - hideLabel: VoiceOver's name of the hide button ("Hide").
     ///   - onHide: The ✕ on the trailing edge; none leaves it out.

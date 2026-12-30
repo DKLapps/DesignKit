@@ -1670,7 +1670,7 @@ private struct NoticeCardPage: View {
                 "The leading view comes at its own size, NoticeCardMetrics.leadingSize (48 pt) for a mascot or an icon; hide it from VoiceOver when it says nothing.",
                 "5.2.0: the action moved into the text's column, so it starts where the text does.",
                 "8.11.0: a second action in the neutral colour after the first (secondaryActionTitle, secondaryAction), for what the person can do about the message without opening anything; under the first when the two do not fit in a line.",
-                "vNext: answers to the message as chips with their own icons (choices, onChoose), under the text and before the actions.",
+                "9.33.0: answers to the message as chips with their own icons (choices, onChoose), under the text and before the actions.",
                 "Strings: common.hide (the hide button's VoiceOver name, unless hideLabel is given).",
             ],
             code: noticeCode,
