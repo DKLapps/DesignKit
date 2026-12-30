@@ -137,7 +137,6 @@ private struct ShinePage: View {
             name: ".shine",
             summary: "A band of light sweeps once across a shape: a card just added, a premium badge, an achievement unlocked.",
             since: "2.2.0",
-            apps: [.tenra],
             canvas: .fill,
             notes: ["0.8 s; clipped to the shape you pass (the card's AppRadius.xl by default). Off under Reduce Motion."],
             code: shineCode
@@ -1174,7 +1173,7 @@ private struct HolographicPage: View {
             name: ".holographic",
             summary: "A holographic foil: rainbow bands slide across the surface as your finger moves over it, with a sheen where the light falls. Drag over the medal and the card.",
             since: "2.6.0",
-            apps: [.tenra, .dalada],
+            apps: [.dalada],
             notes: [
                 "Pairs with .interactiveTilt(in:), which tilts the same surface towards the finger.",
                 "One Metal colour effect, redrawn only while the finger moves or the light settles back.",
