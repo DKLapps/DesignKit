@@ -23,6 +23,7 @@ struct ChartsScreen: View {
         HeroValueChartPage()
         ElevationProfilePage()
         SpendPaceChartPage()
+        OverlayLineChartPage()
         ChartSwitcherPage()
         LineChartPage()
         BarChartPage()
@@ -221,6 +222,232 @@ private struct SpendPaceChartPage: View {
                 day = 31; speed = 0.9; limit = 800_000; state = .content
             },
         ]
+    }
+}
+
+private struct OverlayLineChartPage: View {
+    private enum Example: Hashable { case month, payday }
+
+    @State private var example: Example = .month
+    /// Today in the month, or the days until payday.
+    @State private var day = 12
+    /// This month's pace against the last one's, or how much is spent a day.
+    @State private var pace = 0.8
+    @State private var showsProjection = true
+    @State private var isInteractive = true
+    @State private var selection: Double?
+    @State private var state: SpecimenState = .content
+
+    var body: some View {
+        ComponentPage(
+            name: "OverlayLineChart",
+            summary: "A line over the one it is read against: this month over the last one day by day, or the money left until payday over “if nothing changes”. Press and drag to read any day.",
+            since: "9.34.0",
+            notes: [
+                "Points are in X order; two points of one x make a vertical step, and a mark names it.",
+                "Press and hold, then drag: a ruler and a dot on each line follow the finger, each whole position ticks and goes to selection:, and it is nil again when the finger lifts. A swipe still scrolls the page.",
+                "The thin line stands at the last point, unless the axis names another place as current (today at the start of the way to payday).",
+                "Values may go below zero: the fill always runs to zero. The colour is the app's: red below zero is its call.",
+                "A label that would run into today's is left out; at accessibility text sizes only the first, the current and the last stay.",
+            ],
+            dos: [
+                "Write the values beside the chart from selection:, today's when it is nil.",
+                "Pass accessibilityValue: the day with both values, and hide the amounts in it when the app hides them.",
+                "On a pushed screen add .backSwipeFromEdge(), so a drag to the right does not go back.",
+            ],
+            donts: [
+                "Don't use it for periods to compare one by one: that is LineChart or BarChart.",
+                "Don't mark every step: name the two or three that matter.",
+            ],
+            anatomy: [
+                "Line: the values so far, a soft fill to zero, a ringed dot on the last one (`points:`)",
+                "Comparison: a grey line, solid for what happened, dashed for what would (`comparison:`, `comparisonStyle:`)",
+                "Projected end: a dotted way to a hollow ring (`projectedEnd:`)",
+                "Marks: small texts beside the steps (`marks:`)",
+                "Axis: labels under the plot, today's in the chart's colour (`axis:`)",
+            ],
+            code: code,
+            cases: cases
+        ) {
+            if state == .loading {
+                OverlayLineChartSkeleton()
+            } else {
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
+                    Text(reading)
+                        .font(AppTypography.bodySmall)
+                        .foregroundStyle(AppColors.Text.secondary)
+                    chart
+                }
+            }
+        } controls: {
+            StateControl(state: $state)
+            ChoiceControl("Example", selection: $example, options: [("This month", .month), ("Payday", .payday)])
+            StepperControl(example == .month ? "Today" : "Days left", value: $day, in: 5...31)
+            SliderControl("Pace", value: $pace, in: 0.4...1.6, step: 0.1)
+            if example == .month {
+                ToggleControl("Projected end", isOn: $showsProjection)
+            }
+            ToggleControl("Read under a finger", isOn: $isInteractive)
+        }
+        .onChange(of: example) { selection = nil }
+    }
+
+    @ViewBuilder private var chart: some View {
+        switch example {
+        case .month:
+            OverlayLineChart(
+                points: OverlayLineSamples.month(days: day, pace: pace),
+                comparison: OverlayLineSamples.month(days: 31, pace: 1),
+                projectedEnd: showsProjection ? OverlayLineSamples.projectedEnd(day: day, pace: pace) : nil,
+                length: 1...31,
+                axis: OverlayLineSamples.monthAxis(today: day),
+                selection: isInteractive ? $selection : nil,
+                accessibilityLabel: "Spending this month",
+                accessibilityValue: { monthText($0) }
+            )
+        case .payday:
+            let points = OverlayLineSamples.payday(days: day, pace: pace)
+            OverlayLineChart(
+                points: points,
+                comparison: OverlayLineSamples.unchanged(days: day),
+                length: 0...Double(day),
+                color: (points.last?.y ?? 0) < 0 ? AppColors.Status.negative : AppColors.Status.positive,
+                comparisonStyle: .dashed,
+                axis: [.init(x: 0, text: "today", isCurrent: true), .init(x: Double(day), text: "payday")],
+                marks: OverlayLineSamples.paydayMarks(days: day, pace: pace),
+                showsZero: true,
+                selection: isInteractive ? $selection : nil,
+                accessibilityLabel: "Money left until payday",
+                accessibilityValue: { paydayText($0) }
+            )
+        }
+    }
+
+    private var reading: String {
+        switch example {
+        case .month: monthText(selection ?? Double(day))
+        case .payday: paydayText(selection ?? Double(day))
+        }
+    }
+
+    private func monthText(_ x: Double) -> String {
+        let before = OverlayLineSamples.value(at: x, in: OverlayLineSamples.month(days: 31, pace: 1))
+        guard x <= Double(day) else { return "Day \(Int(x)): last month \(before)" }
+        return "Day \(Int(x)): \(OverlayLineSamples.value(at: x, in: OverlayLineSamples.month(days: day, pace: pace))), last month \(before)"
+    }
+
+    private func paydayText(_ x: Double) -> String {
+        "In \(Int(x)) days: \(OverlayLineSamples.value(at: x, in: OverlayLineSamples.payday(days: day, pace: pace))) left"
+    }
+
+    /// The chart as the controls set it; the points and the texts are the app's.
+    private var code: String {
+        if state == .loading {
+            return SwiftCode.call("OverlayLineChartSkeleton")
+        }
+        let isMonth = example == .month
+        return SwiftCode.call("OverlayLineChart", [
+            .labeled("points", isMonth ? "thisMonth" : "moneyLeft"),
+            .labeled("comparison", isMonth ? "lastMonth" : "ifNothingChanges"),
+            isMonth && showsProjection ? .labeled("projectedEnd", "forecast") : nil,
+            .labeled("length", isMonth ? "1...31" : "0...\(day)"),
+            isMonth ? nil : .labeled("color", "isShort ? AppColors.Status.negative : AppColors.Status.positive"),
+            isMonth ? nil : .labeled("comparisonStyle", ".dashed"),
+            .labeled("axis", "labels"),
+            isMonth ? nil : .labeled("marks", "payments"),
+            .flag("showsZero", !isMonth),
+            isInteractive ? .labeled("selection", "$day") : nil,
+            .text("accessibilityLabel", isMonth ? "Spending this month" : "Money left until payday"),
+            .labeled("accessibilityValue", "{ spokenText(day: $0) }"),
+        ])
+    }
+
+    /// A calm month, one above the last, its last day; the way to payday and a short one.
+    private var cases: [SpecimenCase] {
+        [
+            SpecimenCase("This month") { show(.month, day: 12, pace: 0.8) },
+            SpecimenCase("Above last month") { show(.month, day: 20, pace: 1.4) },
+            SpecimenCase("Last day") { show(.month, day: 31, pace: 0.9) },
+            SpecimenCase("Until payday") { show(.payday, day: 14, pace: 0.6) },
+            SpecimenCase("Not enough") { show(.payday, day: 21, pace: 1.5) },
+        ]
+    }
+
+    private func show(_ example: Example, day: Int, pace: Double) {
+        self.example = example
+        self.day = day
+        self.pace = pace
+        selection = nil
+        state = .content
+    }
+}
+
+/// Data for the overlay chart: a month's running total and the money left until payday.
+enum OverlayLineSamples {
+    /// The running total of `days` days of real shopping, `pace` times the last month's.
+    static func month(days: Int, pace: Double) -> [OverlayLineChart.Point] {
+        let swings: [Double] = [1.6, 0.4, 0.9, 0, 2.1, 0.7, 1.1, 0.3, 1.4, 0.8, 0, 1.9, 0.6, 1.2, 0.5, 1.0,
+                                1.7, 0.2, 0.9, 1.3, 0, 1.5, 0.8, 1.1, 0.6, 1.4, 0.4, 1.0, 1.2, 0.7, 0.9]
+        var total = 0.0
+        return (1...max(days, 1)).map { day in
+            total += 14_000 * pace * swings[(day - 1) % swings.count]
+            return OverlayLineChart.Point(x: Double(day), y: total.rounded())
+        }
+    }
+
+    static func projectedEnd(day: Int, pace: Double) -> OverlayLineChart.Point? {
+        guard let total = month(days: day, pace: pace).last?.y, day < 31 else { return nil }
+        return OverlayLineChart.Point(x: 31, y: (total / Double(day) * 31).rounded())
+    }
+
+    static func monthAxis(today: Int) -> [OverlayLineChart.AxisLabel] {
+        let days = [1, 8, 16, 24, 31].filter { $0 != today }
+        var labels = days.map { OverlayLineChart.AxisLabel(x: Double($0), text: "\($0)") }
+        labels.append(OverlayLineChart.AxisLabel(x: Double(today), text: "today", isCurrent: true))
+        return labels
+    }
+
+    private static let start = 240_000.0
+    /// What goes out on the way: a share of the way, an amount, its name.
+    private static let payments: [(share: Double, amount: Double, name: String)] = [(0.3, 90_000, "rent"), (0.65, 25_000, "internet")]
+
+    /// What is left each day: a little less a day, and a step down where a payment goes out.
+    static func payday(days: Int, pace: Double) -> [OverlayLineChart.Point] {
+        var left = start
+        var points = [OverlayLineChart.Point(x: 0, y: left)]
+        for day in 1...max(days, 1) {
+            left -= 9_000 * pace
+            points.append(.init(x: Double(day), y: left))
+            for payment in payments where paymentDay(payment.share, days: days) == day {
+                left -= payment.amount
+                points.append(.init(x: Double(day), y: left))
+            }
+        }
+        return points
+    }
+
+    /// "If nothing changes": the same payments at the usual pace, as one straight way.
+    static func unchanged(days: Int) -> [OverlayLineChart.Point] {
+        let spent = 11_000 * Double(days) + payments.map(\.amount).reduce(0, +)
+        return [.init(x: 0, y: start), .init(x: Double(days), y: start - spent)]
+    }
+
+    static func paydayMarks(days: Int, pace: Double) -> [OverlayLineChart.Mark] {
+        let points = payday(days: days, pace: pace)
+        return payments.compactMap { payment in
+            let x = Double(paymentDay(payment.share, days: days))
+            guard let after = points.last(where: { $0.x == x })?.y else { return nil }
+            return OverlayLineChart.Mark(x: x, y: after + payment.amount / 2, text: payment.name)
+        }
+    }
+
+    static func value(at x: Double, in points: [OverlayLineChart.Point]) -> String {
+        let value = points.last(where: { $0.x <= x })?.y ?? 0
+        return Formatting.formatCurrency(value, currency: "KZT")
+    }
+
+    private static func paymentDay(_ share: Double, days: Int) -> Int {
+        max(1, Int((Double(days) * share).rounded()))
     }
 }
 

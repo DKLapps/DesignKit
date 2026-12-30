@@ -60,6 +60,7 @@ receipt lines), `SplitEditor` (waits for a shared expense in Tenra), `SlideToCon
 | Tenra | `DSButton`, `FormSection` | the CSV, receipt and statement imports |
 | Tenra | `.messageBanner` | settings, cloud backups, linked payments, loans |
 | Tenra | `.searching`, `.calculating`, `.writing` | Ten while it works on an answer |
+| Tenra | `OverlayLineChart` (9.34.0) | Analytics: this month over the last one, the money left until payday |
 | Tenra | `LineChart` | what is left of a loan (optional) |
 | Tenra | `SplitEditor` with debts | a shared expense: a new feature, a plan first |
 | Tenra | `StoryPlayer` | the year in review of 2027 |
