@@ -94,7 +94,7 @@ public struct MiniBars: View {
             baseline.addLine(to: CGPoint(x: startX + rowWidth + 3, y: baselineY))
             context.stroke(baseline, with: .color(AppColors.Text.secondary.opacity(0.2)), style: StrokeStyle(lineWidth: 1))
 
-            let radius = barWidth > Self.maxBarWidth ? min(AppRadius.sm, barWidth / 4) : min(MiniBarPair.cornerRadius, barWidth / 2)
+            let radius = barWidth > Self.maxBarWidth ? min(AppRadius.md, barWidth / 4) : min(MiniBarPair.cornerRadius, barWidth / 2)
             for i in values.indices {
                 let x = startX + CGFloat(i) * (barWidth + gap)
                 let h = max(Self.minBarHeight, plotHeight * CGFloat(max(values[i], 0) / maxValue))
