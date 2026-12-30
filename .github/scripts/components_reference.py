@@ -77,14 +77,19 @@ def string_of(head, key):
     return unescape(m.group(1)) if m else None
 
 
+def component_screens():
+    """The type names of the component sections' screens, in the home screen's order."""
+    return re.findall(r"row\((\w+Screen)\.title", open(ROOT_VIEW, encoding="utf-8").read())
+
+
 def screen_order():
-    """The screens' type names: the component sections in the home screen's order, then the
-    foundations (Surfaces and Motion hold component pages too: `.cardStyle`, `.riseIn`)."""
+    """The screens' type names: the component sections, then the foundations (Surfaces and
+    Motion hold component pages too: `.cardStyle`, `.riseIn`)."""
     text = open(ROOT_VIEW, encoding="utf-8").read()
-    order = re.findall(r"row\((\w+Screen)\.title", text)
     index = open(COMPONENT_INDEX, encoding="utf-8").read()
     screens = dict(re.findall(r"case \.(\w+): (\w+Screen)\(\)", index))
-    return order + [screens[name] for name in re.findall(r"\.foundation\(\.(\w+)\)", text) if name in screens]
+    foundations = re.findall(r"\.foundation\(\.(\w+)\)", text)
+    return component_screens() + [screens[name] for name in foundations if name in screens]
 
 
 def unlisted_screens():
