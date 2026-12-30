@@ -27,28 +27,36 @@ public struct MiniBars: View {
     let color: Color
     let labels: [String]?
     let height: CGFloat
+    let barWidth: CGFloat
 
     /// Bars shorter than this read as "missing": a zero value stays visible.
     private static let minBarHeight: CGFloat = 3
     static let gap: CGFloat = 4
     static let maxBarWidth: CGFloat = 14
 
+    /// Wide bars stand further apart: a date fits under each.
+    private var gap: CGFloat { max(Self.gap, barWidth / 4) }
+
     /// - Parameters:
     ///   - values: one bar each, in order (negative values draw as zero).
     ///   - highlighted: the bar in `color`; `nil`: the tallest.
     ///   - labels: one under each bar (a weekday's initial), or none.
+    ///   - barWidth: the widest a bar gets; wide ones (44 pt) with a date under each make a small
+    ///     chart of a few values.
     public init(
         values: [Double],
         highlighted: Int? = nil,
         color: Color = AppColors.accent,
         labels: [String]? = nil,
-        height: CGFloat = 60
+        height: CGFloat = 60,
+        barWidth: CGFloat = 14
     ) {
         self.values = values
         self.highlighted = highlighted
         self.color = color
         self.labels = labels
         self.height = height
+        self.barWidth = barWidth
     }
 
     private var highlightedIndex: Int? {
@@ -60,8 +68,8 @@ public struct MiniBars: View {
         Canvas { context, size in
             guard !values.isEmpty else { return }
             let count = CGFloat(values.count)
-            let barWidth = min(Self.maxBarWidth, (size.width - Self.gap * (count - 1)) / count)
-            let rowWidth = barWidth * count + Self.gap * (count - 1)
+            let barWidth = min(self.barWidth, (size.width - gap * (count - 1)) / count)
+            let rowWidth = barWidth * count + gap * (count - 1)
             let startX = (size.width - rowWidth) / 2
 
             // The labels' row, measured at the person's text size.
@@ -86,9 +94,9 @@ public struct MiniBars: View {
             baseline.addLine(to: CGPoint(x: startX + rowWidth + 3, y: baselineY))
             context.stroke(baseline, with: .color(AppColors.Text.secondary.opacity(0.2)), style: StrokeStyle(lineWidth: 1))
 
-            let radius = min(MiniBarPair.cornerRadius, barWidth / 2)
+            let radius = barWidth > Self.maxBarWidth ? min(AppRadius.sm, barWidth / 4) : min(MiniBarPair.cornerRadius, barWidth / 2)
             for i in values.indices {
-                let x = startX + CGFloat(i) * (barWidth + Self.gap)
+                let x = startX + CGFloat(i) * (barWidth + gap)
                 let h = max(Self.minBarHeight, plotHeight * CGFloat(max(values[i], 0) / maxValue))
                 let bar = Path(
                     roundedRect: CGRect(x: x, y: baselineY - h, width: barWidth, height: h),

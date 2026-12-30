@@ -341,6 +341,16 @@ extension ComponentSnapshots {
             )
         }
 
+        /// vNext: a few values as a small chart, a date under each wide bar.
+        @Test func miniBarsWide() async {
+            await assertComponentSnapshot(
+                MiniBars(values: [6_900, 7_400, 8_100, 6_800, 28_600], highlighted: 4, color: AppColors.Status.positive,
+                         labels: ["24 Nov", "28 Nov", "2 Dec", "7 Dec", "11 Dec"], height: 140, barWidth: 44)
+                    .frame(maxWidth: .infinity),
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
         /// 8.3.0: the person's options (`.chartDisplayOptions`) over a chart's parameters: an
         /// average line per series in its colour, records, the forecast and a year ago.
         @Test func displayOptions() async {

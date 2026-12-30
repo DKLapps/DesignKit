@@ -8,6 +8,7 @@ A line chart over the line it is read against: this month over the last one day 
 - `OverlayLineChart(points:comparison:projectedEnd:length:…)`: a line with a soft fill to zero over a grey comparison, solid or dashed, a dotted way to a projected end, vertical steps with small texts beside them (`marks:`), a dashed zero and labels under the plot. Values may be negative.
 - With `selection:` it is read under a finger (press and hold, then drag, so the page still scrolls) and by VoiceOver: the nearest whole position, a tick on each, back to the last point when the finger lifts.
 - `OverlayLineChartSkeleton(height:showsAxis:)` and `OverlayLineChartMetrics.height`.
+- `MiniBars(barWidth:)`: a few values as a small chart, with a date under each wide bar.
 
 ### Gallery and tooling
 
