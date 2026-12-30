@@ -112,10 +112,11 @@ TOKEN_RULES = {
     # 8.29.0): Image(symbol:), UIImage.symbol, Label(_:symbol:) and the other symbol: labels draw
     # it; a Picker, ControlGroup or MenuBarExtra takes its label closure with Label(_:symbol:).
     # A call that spans lines is not seen here; migrate.py --rules symbols rewrites both.
+    # Calls inside a call are followed two deep: Label("\(time(minutes: of(x)))", systemImage:).
     "system-symbol": re.compile(
         r'(?<![\w.])(?:SwiftUI\.|UIKit\.)?(?:UI)?Image\(systemName:'
         r'|(?<![\w.])(?:SwiftUI\.)?(?:Label|Button|Menu|Toggle|Tab|ContentUnavailableView|Picker'
-        r'|ControlGroup|MenuBarExtra)\((?:[^()]|\([^()]*\))*?systemImage:'),
+        r'|ControlGroup|MenuBarExtra)\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*?systemImage:'),
 }
 
 # Warnings (8.21.0): reported on every run, never counted in the failures or the baseline, so a

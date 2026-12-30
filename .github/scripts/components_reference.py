@@ -24,6 +24,7 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SCREENS = os.path.join(ROOT, "Gallery", "Gallery", "Screens")
 ROOT_VIEW = os.path.join(ROOT, "Gallery", "Gallery", "RootView.swift")
+COMPONENT_INDEX = os.path.join(ROOT, "Gallery", "Gallery", "Updates", "ComponentIndex.swift")
 SOURCES = os.path.join(ROOT, "Sources")
 MARKDOWN = os.path.join(ROOT, "docs", "components.md")
 JSON = os.path.join(ROOT, "docs", "components.json")
@@ -77,9 +78,22 @@ def string_of(head, key):
 
 
 def screen_order():
-    """The screens' type names in the Gallery's order (its home screen)."""
+    """The screens' type names: the component sections in the home screen's order, then the
+    foundations (Surfaces and Motion hold component pages too: `.cardStyle`, `.riseIn`)."""
     text = open(ROOT_VIEW, encoding="utf-8").read()
-    return re.findall(r"row\((\w+Screen)\.title", text)
+    order = re.findall(r"row\((\w+Screen)\.title", text)
+    index = open(COMPONENT_INDEX, encoding="utf-8").read()
+    screens = dict(re.findall(r"case \.(\w+): (\w+Screen)\(\)", index))
+    return order + [screens[name] for name in re.findall(r"\.foundation\(\.(\w+)\)", text) if name in screens]
+
+
+def unlisted_screens():
+    """Screens with component pages that `screen_order` misses: their pages would be left out of
+    the reference without a word, as Motion's and Surfaces' were until 9.32.0."""
+    listed = set(screen_order())
+    return sorted(f[:-6] for f in os.listdir(SCREENS)
+                  if f.endswith(".swift") and f[:-6] not in listed
+                  and "ComponentPage(" in open(os.path.join(SCREENS, f), encoding="utf-8").read())
 
 
 def pages():
@@ -238,7 +252,7 @@ def markdown(items):
             facts.append(f"Since {item['since']}")
         facts.append("Apps: " + (", ".join(item["apps"]) if item["apps"] else "none yet"))
         if item["styles"]:
-            facts.append("Styles: " + ", ".join(f"`.{s}`" for s in item["styles"]))
+            facts.append("Styles: " + ", ".join(f"`.{s.lstrip('.')}`" for s in item["styles"]))
         out += [" · ".join(facts), ""]
         for code in item["code"]:
             line = f"- `{code['name']}` in `{code['file']}`"
@@ -265,6 +279,11 @@ def main(argv):
     if not argv or argv[0] not in ("write", "check", "build"):
         print(__doc__)
         return 2
+    missed = unlisted_screens()
+    if missed:
+        print(f"::error::The home screen does not open {', '.join(missed)}, so their component pages "
+              "are missing from the reference: add the screen to RootView.swift.")
+        return 1
     items = entries()
     text = markdown(items)
     data = json.dumps(items, indent=2, ensure_ascii=False) + "\n"

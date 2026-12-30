@@ -22,7 +22,8 @@ checkout, so a change that would break one fails here first (manual runs take `d
 - Since 1.12.0 `MessageComposer` and the community and progress components (people, comments,
   threads, reviews, reactions, achievements, checklists, stats, streak, thumbnails).
 - Since 2.7.0 effects (`.holographic`, `.interactiveTilt`, `.celebration`, `.completionMoment`,
-  `AuroraBackground`; `.dissolve` and `PlusTabLabel` it has dropped since).
+  `AuroraBackground`; `PlusTabLabel` it has dropped since). `.dissolve` as `DissolveTransition` when a
+  trip is deleted from the profile.
 - Since 2.8.0 its photos (`PhotoTile`, `PhotoStrip`, `PhotoGrid`, `PhotoCarousel`, `PhotoViewer`),
   share pictures (`ShareCardSheet`, `ShareCardFrame`), `LiveSessionBar`, `DownloadRow`,
   `ArticleBody`, `ChipPicker(allTitle:)` and `PersonRow(style: .card)`.
