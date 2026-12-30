@@ -477,6 +477,12 @@ extension ComponentSnapshots {
                 DateButtons(selectedDate: .constant(Date()), isDisabled: true, onSave: { _ in }),
                 named: "disabled"
             )
+            // vNext: the day in a menu, and Save.
+            await assertComponentSnapshot(
+                DateButtons(selectedDate: .constant(Date()), style: .save, onSave: { _ in }),
+                named: "save",
+                appearances: [.light, .dark, .largeText]
+            )
         }
 
         @Test func animatedTitleInput() async {

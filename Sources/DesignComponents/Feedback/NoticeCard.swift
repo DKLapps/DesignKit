@@ -5,7 +5,8 @@
 //  A message the app writes to the person (4.14.0): a picture on the leading edge (a mascot,
 //  an icon, `NoticeCardMetrics.leadingSize` since 5.2.0), a title and a line or two of text, a
 //  button that hides it, and an action under the text, in line with it ("Go through it"; 5.2.0,
-//  under the picture before), and since 8.11.0 a second, quieter action beside it ("Pause":
+//  under the picture before), since vNext the answers to it as chips ("Groceries", "Cafés"),
+//  and since 8.11.0 a second, quieter action beside it ("Pause":
 //  something the person can do about the message without opening anything). On a glass card that pads it (its own since 8.0.0;
 //  `FormSection(style: .glass)` from 5.0.0, `ListCard` before). Ported from Tenra's AssistantNoticeCard; what the message is, when it shows and what
 //  the action does stay in the app.
@@ -37,6 +38,8 @@ public struct NoticeCard<Leading: View>: View {
     let secondaryActionTitle: String?
     let secondaryActionSystemImage: String?
     let secondaryAction: (() -> Void)?
+    let choices: [SuggestionChip]
+    let onChoose: ((SuggestionChip) -> Void)?
     let hideLabel: String
     let onHide: (() -> Void)?
     let leading: Leading
@@ -47,6 +50,8 @@ public struct NoticeCard<Leading: View>: View {
     ///   - secondaryActionTitle: A second flat button after the first, in the neutral colour
     ///     (8.11.0); it shows only with `secondaryAction`, and goes under the first when the two
     ///     do not fit in a line.
+    ///   - choices: Answers to the message as chips under it ("Groceries", "Cafés"; vNext), each
+    ///     with its own icon, wrapping; they show only with `onChoose`, before the actions.
     ///   - hideLabel: VoiceOver's name of the hide button ("Hide").
     ///   - onHide: The ✕ on the trailing edge; none leaves it out.
     ///   - leading: The picture before the text, at the size it should be
@@ -61,6 +66,8 @@ public struct NoticeCard<Leading: View>: View {
         secondaryActionTitle: String? = nil,
         secondaryActionSystemImage: String? = nil,
         secondaryAction: (() -> Void)? = nil,
+        choices: [SuggestionChip] = [],
+        onChoose: ((SuggestionChip) -> Void)? = nil,
         hideLabel: String = String(localized: "common.hide", defaultValue: "Hide"),
         onHide: (() -> Void)? = nil,
         @ViewBuilder leading: () -> Leading
@@ -73,6 +80,8 @@ public struct NoticeCard<Leading: View>: View {
         self.secondaryActionTitle = secondaryActionTitle
         self.secondaryActionSystemImage = secondaryActionSystemImage
         self.secondaryAction = secondaryAction
+        self.choices = choices
+        self.onChoose = onChoose
         self.hideLabel = hideLabel
         self.onHide = onHide
         self.leading = leading()
@@ -91,6 +100,12 @@ public struct NoticeCard<Leading: View>: View {
                     Text(message)
                         .font(AppTypography.bodySmall)
                         .foregroundStyle(AppColors.Text.secondary)
+                    if let onChoose, !choices.isEmpty {
+                        // Grey chips on either surface: a shape inside a card, not glass on glass.
+                        SuggestionChips(chips: choices, layout: .wrap, action: onChoose)
+                            .surfaceStyle(.fill)
+                            .padding(.top, AppSpacing.sm)
+                    }
                     // In the text's column, so it starts where the text does (5.2.0).
                     if let secondaryActionTitle, let secondaryAction {
                         // Two actions (8.11.0): in a line when they fit, else one under the other.
@@ -157,6 +172,8 @@ public extension NoticeCard where Leading == EmptyView {
         secondaryActionTitle: String? = nil,
         secondaryActionSystemImage: String? = nil,
         secondaryAction: (() -> Void)? = nil,
+        choices: [SuggestionChip] = [],
+        onChoose: ((SuggestionChip) -> Void)? = nil,
         hideLabel: String = String(localized: "common.hide", defaultValue: "Hide"),
         onHide: (() -> Void)? = nil
     ) {
@@ -165,6 +182,7 @@ public extension NoticeCard where Leading == EmptyView {
             actionTitle: actionTitle, actionSystemImage: actionSystemImage, action: action,
             secondaryActionTitle: secondaryActionTitle, secondaryActionSystemImage: secondaryActionSystemImage,
             secondaryAction: secondaryAction,
+            choices: choices, onChoose: onChoose,
             hideLabel: hideLabel, onHide: onHide
         ) { EmptyView() }
     }
