@@ -137,10 +137,12 @@ Since 4.6.0 · Apps: Platina, Tenra
 
 ```swift
 init(_ suggestions: [String], systemImage: String? = nil, layout: Layout = .scroll, inset: CGFloat = 0, action: @escaping (String) -> Void)
+init(chips: [SuggestionChip], layout: Layout = .scroll, inset: CGFloat = 0, action: @escaping (SuggestionChip) -> Void)
 ```
 
 - One scrolling row under an answer (inset: keeps the first chip off the edge); wrapped lines for the prompts of an empty chat.
 - A choice that stays selected is a ChipPicker.
+- 9.33.0: chips with an icon and a colour of their own: SuggestionChips(chips: [SuggestionChip("Cafés", icon: .sfSymbol("cup.and.saucer.fill"), tint: .orange)]).
 
 ### SlideToConfirm
 
@@ -360,14 +362,15 @@ Apps: Tenra
 
 - `DateButtons` in `Sources/DesignComponents/Selection/DateButtons.swift`
 - `.dateButtonsSafeArea` in `Sources/DesignComponents/Selection/DateButtons.swift`
-  Добавляет DateButtons через safeAreaInset, чтобы компонент поднимался вместе с клавиатурой Используется в формах с текстовыми полями (AccountActionView, EditTransactionView, QuickAddTransactionView) `spotlightAnchor` (8.7.0) marks the buttons for a `.spotlight` above this view, for a hint that they also save ("pick the day, and it is saved").
+  Добавляет DateButtons через safeAreaInset, чтобы компонент поднимался вместе с клавиатурой Используется в формах с текстовыми полями (AccountActionView, EditTransactionView, QuickAddTransactionView) `spotlightAnchor` (8.7.0) marks the buttons for a `.spotlight` above this view, for a hint that they also save ("pick the day, and it is saved"). `style: .save` (9.33.0) shows the day in a menu and a "Save" button in place of the three days.
 
 ```swift
-init(selectedDate: Binding<Date>, isDisabled: Bool = false, onSave: @escaping (Date) -> Void)
-func dateButtonsSafeArea(selectedDate: Binding<Date>, isDisabled: Bool = false, maxDate: Date? = nil, spotlightAnchor: AnyHashable? = nil, onSave: @escaping (Date) -> Void) -> some View
+init(selectedDate: Binding<Date>, style: DateButtonsStyle = .days, isDisabled: Bool = false, onSave: @escaping (Date) -> Void)
+func dateButtonsSafeArea(selectedDate: Binding<Date>, style: DateButtonsStyle = .days, isDisabled: Bool = false, maxDate: Date? = nil, spotlightAnchor: AnyHashable? = nil, onSave: @escaping (Date) -> Void) -> some View
 ```
 
 - No future dates. .dateButtonsSafeArea() pins it above the keyboard.
+- 9.33.0: style: .save shows the day in a menu and a Save button; picking a day no longer saves.
 
 ### IconPicker
 
@@ -2415,14 +2418,15 @@ Since 4.14.0 · Apps: Platina, Tenra
   "🫧 A payment is due tomorrow / Internet, 12 000 ₸ ……… ✕" and "✨ Go through it" under it.
 
 ```swift
-init(title: String, message: String, actionTitle: String? = nil, actionSystemImage: String? = nil, action: (() -> Void)? = nil, secondaryActionTitle: String? = nil, secondaryActionSystemImage: String? = nil, secondaryAction: (() -> Void)? = nil, hideLabel: String = String(localized: "common.hide", defaultValue: "Hide"), onHide: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading)
-init(title: String, message: String, actionTitle: String? = nil, actionSystemImage: String? = nil, action: (() -> Void)? = nil, secondaryActionTitle: String? = nil, secondaryActionSystemImage: String? = nil, secondaryAction: (() -> Void)? = nil, hideLabel: String = String(localized: "common.hide", defaultValue: "Hide"), onHide: (() -> Void)? = nil)
+init(title: String, message: String, actionTitle: String? = nil, actionSystemImage: String? = nil, action: (() -> Void)? = nil, secondaryActionTitle: String? = nil, secondaryActionSystemImage: String? = nil, secondaryAction: (() -> Void)? = nil, choices: [SuggestionChip] = [], onChoose: ((SuggestionChip) -> Void)? = nil, hideLabel: String = String(localized: "common.hide", defaultValue: "Hide"), onHide: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading)
+init(title: String, message: String, actionTitle: String? = nil, actionSystemImage: String? = nil, action: (() -> Void)? = nil, secondaryActionTitle: String? = nil, secondaryActionSystemImage: String? = nil, secondaryAction: (() -> Void)? = nil, choices: [SuggestionChip] = [], onChoose: ((SuggestionChip) -> Void)? = nil, hideLabel: String = String(localized: "common.hide", defaultValue: "Hide"), onHide: (() -> Void)? = nil)
 ```
 
 - What the message is, when it shows and what the action does stay in the app.
 - The leading view comes at its own size, NoticeCardMetrics.leadingSize (48 pt) for a mascot or an icon; hide it from VoiceOver when it says nothing.
 - 5.2.0: the action moved into the text's column, so it starts where the text does.
 - 8.11.0: a second action in the neutral colour after the first (secondaryActionTitle, secondaryAction), for what the person can do about the message without opening anything; under the first when the two do not fit in a line.
+- 9.33.0: answers to the message as chips with their own icons (choices, onChoose), under the text and before the actions.
 - Strings: common.hide (the hide button's VoiceOver name, unless hideLabel is given).
 
 ### .spotlight
@@ -4011,3 +4015,354 @@ func heroScrollEdge(isHeroUnderBar: Binding<Bool>) -> some View
 - Dark mode: sets \.heroTone to .onColor, so HeroSection, TrendBadge, HeroHalfGauge, HeroBarPair, HeroSparkline, HeroMilestoneGauge and HeroProportionBar draw in white. Light mode (4.5.1): a pale tint, the tone stays .onSurface and the pieces draw as on the page, the text in black. ScoreGaugeCard(style: .hero) lies on it.
 - Edge to edge at the top of a scroll view; the cards that follow rise over its 96 pt fade (.padding(.top, -AppSpacing.xxl)).
 - .heroScrollEdge() on the scroll view keeps the bar's soft scroll edge off while the colour is under the bar, and starts the gradient at the screen's top edge, not under the bar (4.5.1). “Open as a screen” shows both.
+
+## Surfaces
+
+### SurfaceStyle
+
+How the surfaces draw: Liquid Glass, the default, or a grey fill on the white page with no glass, which Tenra, Dalada and Platina set. Set DesignKitTheme.surface once in App.init(); .surfaceStyle(_:) changes a subtree. The custom preset on the home screen shows every page either way.
+
+Since 8.12.0 · Apps: Dalada, Platina, Tenra · Styles: `.glass`, `.fill`
+
+- `SurfaceStyle` in `Sources/DesignTokens/AppSurface.swift`
+  How DesignKit draws a surface: the card behind `cardStyle()` and everything built on it (`FormSection`, `CardList`, the cards), the filter chip, a tile's glass circle, the glass plate of an `Icon`, a banner.
+
+- It reaches cardStyle() and everything on it (FormSection, CardList, the cards), filter chips, ProgressRingTile, an Icon's glass plate, OnboardingStepIndicator and MessageBanner.
+- Buttons (DSButton, .buttonStyle(.glass)), floating chrome (MessageComposer, GlassActionMenu, the system's bars) and glass drawn on a coloured hero stay Liquid Glass.
+- Under .fill the greys inside a card (an icon's plate, tracks, chips, skeletons) turn translucent, a step darker than the card: AppColors.Background.container and .containerStrong for an app's own.
+
+- Do: Choose it once for the app, next to DesignKitTheme.accent.
+- Do: Fill an app's own container inside a card with AppColors.Background.container or .containerStrong.
+- Don't: Don't use .fill on a grey page (systemGroupedBackground): the cards melt into it.
+- Don't: Don't put AppColors.Background.card inside a grey card: it is the card's own colour.
+
+### .cardStyle()
+
+The display card: Liquid Glass, or a grey fill under SurfaceStyle.fill (8.12.0). It adds no padding: the content pads itself (.cardContentPadding(), 16 pt).
+
+Apps: Dalada, Platina, Tenra
+
+- `.cardStyle` in `Sources/DesignTokens/AppModifiers.swift`
+  Применяет glass effect с стандартным cornerRadius для карточек (iOS 26+). Padding НЕ добавляется — ответственность за отступы лежит на содержимом (строки используют собственный padding; произвольный контент добавляет .padding перед вызовом).
+
+```swift
+func cardStyle(radius: CGFloat = AppRadius.xl) -> some View
+```
+
+- A card pads itself; a row pads only vertically; a primitive not at all (design-system §10).
+- A card with a menu inside is a cardStyle() card too (FormSection, 8.0.0): the menu opens from its row. .formCardStyle() is a Material card for a host that wants one.
+
+### .formCardStyle()
+
+A material card, for a host that wants one. Up to 7.x the form cards were material for fear of menus in glass; since 8.0.0 FormSection is glass (cardStyle), and menus open from their row there too.
+
+Apps: none yet
+
+- `.formCardStyle` in `Sources/DesignTokens/AppModifiers.swift`
+  A Material card (`.ultraThinMaterial` on every iOS), for a host that wants one; the same shape and padding contract as `cardStyle()`. `FormSection` used it up to 7.x, for fear that iOS 26's Liquid Glass would become the morph source of a menu inside it and collapse a one-row section into the popover; since 8.0.0 `FormSection` is glass (`cardStyle()`), and menus open from their row there. It does not follow `SurfaceStyle`.
+
+```swift
+func formCardStyle(radius: CGFloat = AppRadius.xl) -> some View
+```
+
+### .filterChipStyle()
+
+An interactive chip on Liquid Glass, or the grey fill under SurfaceStyle.fill (8.12.0); the selected one gets an accent tint.
+
+Apps: Dalada, Tenra
+
+- `.filterChipStyle` in `Sources/DesignTokens/AppModifiers.swift`
+  Interactive filter chip — Liquid Glass surface.
+
+```swift
+func filterChipStyle(isSelected: Bool = false) -> some View
+```
+
+## Motion
+
+### Springs by purpose
+
+Pick a spring by what the motion says: snappy answers a touch, smooth moves content, bouncy confirms, expressive celebrates.
+
+Since 2.2.0 · Apps: Dalada, Tenra
+
+- `MotionBudget` in `Sources/DesignTokens/AppMotion.swift`
+  How long motion may take. Interface motion is felt more than seen: it should end before the eye starts waiting.
+
+- AppAnimation.motion(_:reduceMotion:) returns nil under Reduce Motion: pair movement with a fade so the change still reads.
+- Budgets (MotionBudget): feedback 0.25 s, entrance 0.35 s, exit 0.2 s, stagger 0.04 s per item, 0.3 s at most.
+- AppAnimation.exit (8.27.0) is the one curve: leaving is quicker than arriving and does not bounce. A tooltip, a menu and a popover go at once.
+
+### Symbol motion
+
+SF Symbols animate themselves: drawn on as they appear, a bounce or a wiggle when something happens, a loop while a state lasts, Magic Replace between two states.
+
+Since 2.2.0 · Apps: Dalada
+
+- `.symbolMagicReplace` in `Sources/DesignComponents/Effects/SymbolMotion.swift`
+  Swaps one symbol for another with Magic Replace: a badge or a slash draws itself (`eye` ↔ `eye.slash`, `circle` ↔ `checkmark.circle.fill`); other pairs cross-fade.
+- `.symbolPulse` in `Sources/DesignComponents/Effects/SymbolMotion.swift`
+  Loops `pulse` on the SF Symbols inside while `isActive`.
+
+```swift
+func symbolMagicReplace() -> some View
+func symbolPulse(_ pulse: SymbolPulse, isActive: Bool = true) -> some View
+```
+
+- .drawOnAppear() — empty states, heroes, a completed step or checklist (iOS 26 Draw; symbols without draw data just appear).
+- .symbolCue(.bounce / .wiggle, trigger:) — confirm / ask for attention. DSButton bounces its symbol on every press.
+- .symbolPulse(.breathe / .working, isActive:) — live / in progress; a loop, so AmbientMotionGate stops it.
+- .symbolMagicReplace() — eye ↔ eye.slash, circle ↔ checkmark.circle.fill: the slash or the check draws itself.
+- All of it stands still under Reduce Motion and .designKitMotion(false).
+
+### .popIn · .riseIn
+
+Transitions that know Reduce Motion: they move a little and fade, and under Reduce Motion they only fade.
+
+Since 2.2.0 · Apps: Dalada, Platina, Tenra
+
+- .popIn: grows from 92 % — a chip, a badge, a toast, a tooltip, TypingIndicator.
+- .riseIn: rises 12 pt and sharpens from a blur — a card, a section, a banner.
+- Insert with an animation: withAnimation(AppAnimation.bouncy) { isShown = true }.
+- .quickExit(_:) (8.27.0): .transition(.quickExit(.riseIn)) leaves on AppAnimation.exit, 0.2 s and accelerating, whatever spring brought it in.
+
+### .textRevealOnAppear · .textReveal
+
+Text that writes itself in: each glyph rises, sharpens and fades in after the one before. For text that arrives: an insight, an answer, a result.
+
+Since 2.2.0 · Apps: none yet
+
+- `.textRevealOnAppear` in `Sources/DesignComponents/Effects/TextReveal.swift`
+  Reveals the text inside glyph by glyph when it first appears, over `duration`.
+
+```swift
+func textRevealOnAppear(duration: Double = TextRevealMetrics.duration) -> some View
+```
+
+- One TextRenderer pass per frame: nothing is split into views, the text has its final size from the first frame.
+- As a transition: if shown { Text(…).transition(.textReveal) }. Under Reduce Motion the text fades in whole.
+- .blurSlideHero stays the transition for a block of text that replaces another.
+
+### .scrollReveal
+
+Rows and cards settle in as they scroll into view and recede a little at the edges. Scroll inside the canvas.
+
+Since 2.2.0 · Apps: Tenra
+
+- `.scrollReveal` in `Sources/DesignComponents/Effects/InteractiveTilt.swift`
+  Settles in as it scrolls into view: at the top and bottom edges it is a little smaller, fainter and softer. For the rows and cards of a `ScrollView`.
+
+```swift
+func scrollReveal() -> some View
+```
+
+- A scrollTransition: no state, no timers. Under Reduce Motion it keeps a light fade only.
+- For a ScrollView's rows and cards; a List has its own row behaviour.
+
+### Springs
+
+The named animations: tap Play to run every ball with its own curve and compare them.
+
+Apps: Dalada, Platina, Tenra
+
+- `AppAnimation` in `Sources/DesignTokens/AppAnimation.swift`
+  Консистентные длительности анимаций
+
+- Never a hard-coded spring: pick a token. AppAnimation.adaptiveSpring and fastAnimation respect Reduce Motion.
+- Continuous motion (orbs, waves, beams) runs only while AmbientMotionGate allows it: off under Reduce Motion and Low Power.
+
+### Durations
+
+fast 0.1 s, standard 0.25 s, slow 0.35 s: the same fade at each duration.
+
+Apps: none yet
+
+### .staggeredEntrance
+
+Items popping in one after another (facepileSpring, a 0.06 s stagger).
+
+Apps: none yet
+
+- `.staggeredEntrance` in `Sources/DesignTokens/AppModifiers.swift`
+  Animates entrance with scale + opacity spring, with optional stagger delay.
+
+```swift
+func staggeredEntrance(delay: Double = 0) -> some View
+```
+
+### .chartAppear
+
+A chart's entrance: it grows and fades in from the bottom.
+
+Apps: Tenra
+
+- `.chartAppear` in `Sources/DesignTokens/AppModifiers.swift`
+  Animates chart entrance with opacity + scale spring from the bottom.
+
+```swift
+func chartAppear(delay: Double = 0) -> some View
+```
+
+### .contentReveal
+
+Loaded content fades in once it is ready; a delay staggers sections.
+
+Apps: Tenra
+
+- `.contentReveal` in `Sources/DesignComponents/Effects/ContentRevealModifier.swift`
+  Hides this view until `isReady` is true, then fades it in. Use `delay` to stagger multiple sections for a smooth cascading reveal.
+
+```swift
+func contentReveal(isReady: Bool, delay: Double = 0) -> some View
+```
+
+- Prefer a component's skeleton while it loads; contentReveal is for the moment it is replaced.
+
+### .blurSlideHero
+
+The canonical text change of a hero: the old text slides and blurs out, the new one in.
+
+Apps: Tenra
+
+### StreamingText
+
+Text that arrives word by word, as speech is recognised: each new word slides up out of a blur, the words already shown keep still, recognised words are tinted.
+
+Since 2.9.0 · Apps: Tenra
+
+- `StreamingText` in `Sources/DesignComponents/Effects/StreamingText.swift`; skeleton `StreamingTextSkeleton`
+  Words that slide in as the text grows.
+
+```swift
+init(range: NSRange, color: Color)
+init(_ text: String, highlights: [Highlight] = [], font: Font = AppTypography.h1, alignment: HorizontalAlignment = .leading)
+```
+
+- A word in the same place with the same text keeps its identity, so a recogniser's refinements do not replay the entrance.
+- highlights tint every word overlapping a range (UTF-16, as NSString and Speech count).
+- Every character of the text is drawn, punctuation included, with a gap only where the text has a space. A Japanese, Chinese or Thai line is cut into its words with no gap between them, so it still wraps (5.1.1).
+
+### .cascadeIn(index:)
+
+Cards that arrive together cascade in: each fades in and rises into place 80 ms after the one before.
+
+Since 2.9.0 · Apps: Tenra
+
+- `.cascadeIn` in `Sources/DesignComponents/Effects/CascadeIn.swift`
+  Fades the view in and rises it into place, `index × step` after it appears.
+
+```swift
+func cascadeIn(index: Int, step: Double = CascadeInMetrics.step) -> some View
+```
+
+- Not .staggeredEntrance, which scales avatars in (a facepile).
+- Removal is the container's transition. Under Reduce Motion the cards fade in on the same cadence without rising.
+
+### .chartDrawIn
+
+A chart drawn in from its leading edge as it first appears: the line is traced, the bars rise one after another. LineChart, BarChart and HeroSparkline do it on their own.
+
+Since 2.3.0 · Apps: none yet
+
+- `.chartDrawIn` in `Sources/DesignComponents/Effects/ChartDrawIn.swift`
+  Reveals the chart from its leading edge to its trailing edge once, on first appearance.
+
+```swift
+func chartDrawIn(delay: Double = 0) -> some View
+```
+
+- One mask whose width animates once, with a soft front edge; the chart's marks and data are untouched.
+- For your own chart: Chart { … }.chartDrawIn(). Under Reduce Motion the chart is simply there.
+
+### SkeletonReveal
+
+Loading ends softly: the skeleton fades out while the content comes into focus from a light blur in the same place, instead of a jump.
+
+Since 2.3.0 · Apps: Dalada, Platina, Tenra
+
+- `SkeletonReveal` in `Sources/DesignComponents/Feedback/SkeletonReveal.swift`
+  Shows `skeleton` while `isLoading`, then reveals `content` from a light blur.
+
+```swift
+init(isLoading: Bool, @ViewBuilder content: () -> Content, @ViewBuilder skeleton: () -> Placeholder)
+```
+
+- SkeletonReveal(isLoading:) { content } skeleton: { <Name>Skeleton() }. Give both the same size; a component and its skeleton already have it.
+- As a transition on its own: .transition(.skeletonReveal). FinanceCard reveals its amount this way.
+- Under Reduce Motion the two cross-fade without the blur.
+
+### .zoomSource · .zoomDestination
+
+A cover opens into its screen: it grows out of its place in the grid into the next screen's hero and shrinks back into it, following the finger on the way back. Tap a cover.
+
+Since 9.5.0 · Apps: none yet
+
+- `.zoomSource` in `Sources/DesignComponents/Effects/ZoomTransition.swift`
+  Marks the view as where a zoom starts: a cover, a photo, a card that opens into a screen. It keeps `cornerRadius` while it grows into the destination.
+- `.zoomDestination` in `Sources/DesignComponents/Effects/ZoomTransition.swift`
+  Opens this screen out of the source with the same id: on a pushed screen (`navigationDestination`), a sheet or a full-screen cover.
+
+```swift
+func zoomSource<ID: Hashable>(id: ID, in namespace: Namespace.ID, cornerRadius: CGFloat = AppRadius.card) -> some View
+func zoomDestination<ID: Hashable>(id: ID, in namespace: Namespace.ID) -> some View
+```
+
+- iOS's zoom transition with DesignKit's shapes: the source keeps its corners in flight.
+- The destination is a pushed screen (navigationDestination), a sheet or a full-screen cover.
+- Under Reduce Motion iOS cross-fades instead.
+
+- Do: Zoom from a picture into a screen that starts with the same picture: a cover into .heroBackground(picture:).
+- Do: One namespace per screen, the item's id as the zoom's id.
+- Don't: Don't zoom from a list row of text: the push is the right motion there.
+- Don't: Don't give two sources the same id on one screen.
+
+### .scrollHero
+
+The image or header at the top of a detail screen lives with the scroll: pulled down it stretches to fill the gap, scrolled away it drifts slower than the content and fades. Scroll and pull inside the canvas.
+
+Since 2.3.0 · Apps: Tenra
+
+- `.scrollHero` in `Sources/DesignComponents/Effects/ScrollHero.swift`
+  Stretches the view when the scroll view is pulled down, and lets it drift and fade as it scrolls away. For the first view inside a vertical `ScrollView`.
+
+```swift
+func scrollHero(parallax: CGFloat = ScrollHeroMetrics.parallax, fades: Bool = true) -> some View
+```
+
+- For the first view in a vertical ScrollView. One visualEffect; nothing re-renders while scrolling.
+- Under Reduce Motion there is no parallax; the stretch stays, because it follows the finger.
+
+### HapticCue
+
+Haptics named by what they mean, to play with the motion that says the same thing: a selection with the segment that moves, a tick with each step, the celebration pattern with the confetti. Try it on a device.
+
+Since 2.3.0 · Apps: none yet
+
+- `HapticCue` in `Sources/DesignSupport/HapticCue.swift`
+  A haptic named by its meaning.
+- `.hapticCue` in `Sources/DesignSupport/HapticCue.swift`
+  Plays `cue` each time `trigger` changes (and `condition`, when given, allows it).
+
+```swift
+func hapticCue<T: Equatable>(_ cue: HapticCue, trigger: T, condition: ((_ oldValue: T, _ newValue: T) -> Bool)? = nil) -> some View
+```
+
+- .hapticCue(.select, trigger: selection) in a view; HapticManager.play(.confirm) in an action.
+- Built in: SegmentedPicker (select), UniversalRow's slider (a tick per step, or at either end), .celebration (celebrate), .completionMoment (confirm).
+- Haptics are not motion: Reduce Motion leaves them on; the system's haptics switch turns them off.
+
+### ScrambleText
+
+Text that decodes itself: each character flickers through random ones of its kind and settles, left to right. For a result just worked out: an analysis total, a code, a score.
+
+Since 2.6.0 · Apps: none yet
+
+- `ScrambleText` in `Sources/DesignComponents/Effects/ScrambleText.swift`
+  Text that decodes itself when it appears and whenever it changes.
+
+```swift
+init(_ text: String)
+```
+
+- The final text sets the width, so nothing around it moves; VoiceOver reads the final text.
+- 30 fps only while it decodes (0.7 s); under Reduce Motion the text simply appears.

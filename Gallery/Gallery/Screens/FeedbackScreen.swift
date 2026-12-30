@@ -1653,6 +1653,7 @@ private struct NoticeCardPage: View {
     @State private var showsLeading = true
     @State private var hasAction = true
     @State private var hasSecondAction = false
+    @State private var hasChoices = false
     @State private var canHide = true
     @State private var state: SpecimenState = .content
     @State private var log = ""
@@ -1669,6 +1670,7 @@ private struct NoticeCardPage: View {
                 "The leading view comes at its own size, NoticeCardMetrics.leadingSize (48 pt) for a mascot or an icon; hide it from VoiceOver when it says nothing.",
                 "5.2.0: the action moved into the text's column, so it starts where the text does.",
                 "8.11.0: a second action in the neutral colour after the first (secondaryActionTitle, secondaryAction), for what the person can do about the message without opening anything; under the first when the two do not fit in a line.",
+                "9.33.0: answers to the message as chips with their own icons (choices, onChoose), under the text and before the actions.",
                 "Strings: common.hide (the hide button's VoiceOver name, unless hideLabel is given).",
             ],
             code: noticeCode,
@@ -1679,14 +1681,16 @@ private struct NoticeCardPage: View {
                     NoticeCardSkeleton(leadingSize: showsLeading ? NoticeCardMetrics.leadingSize : nil, showsAction: hasAction)
                 } else {
                     NoticeCard(
-                        title: "A payment is due tomorrow",
-                        message: "Internet, 12 000 ₸. There is enough on the card.",
+                        title: hasChoices ? "Your first expense?" : "A payment is due tomorrow",
+                        message: hasChoices ? "Pick what it was for." : "Internet, 12 000 ₸. There is enough on the card.",
                         actionTitle: hasAction ? "Go through it" : nil,
                         actionSystemImage: "sparkles",
                         action: hasAction ? { log = "Go through it" } : nil,
                         secondaryActionTitle: hasSecondAction ? "Pause" : nil,
                         secondaryActionSystemImage: "pause",
                         secondaryAction: hasSecondAction ? { log = "Pause" } : nil,
+                        choices: hasChoices ? choices : [],
+                        onChoose: { log = $0.title },
                         onHide: canHide ? { log = "Hidden" } : nil
                     ) {
                         if showsLeading {
@@ -1707,9 +1711,16 @@ private struct NoticeCardPage: View {
             ToggleControl("Picture", isOn: $showsLeading)
             ToggleControl("Action", isOn: $hasAction)
             ToggleControl("Second action", isOn: $hasSecondAction)
+            ToggleControl("Choices", isOn: $hasChoices)
             ToggleControl("Hide button", isOn: $canHide)
         }
     }
+
+    private let choices = [
+        SuggestionChip("Groceries", icon: .sfSymbol("cart.fill"), tint: .green),
+        SuggestionChip("Cafés", icon: .sfSymbol("cup.and.saucer.fill"), tint: .orange),
+        SuggestionChip("Transport", icon: .sfSymbol("car.fill"), tint: .blue),
+    ]
 
     /// The mascot before the text, as the call writes it.
     private var leadingCode: String {
@@ -1730,14 +1741,16 @@ private struct NoticeCardPage: View {
             ])
         }
         return SwiftCode.call("NoticeCard", [
-            .text("title", "A payment is due tomorrow"),
-            .text("message", "Internet, 12 000 ₸. There is enough on the card."),
+            .text("title", hasChoices ? "Your first expense?" : "A payment is due tomorrow"),
+            .text("message", hasChoices ? "Pick what it was for." : "Internet, 12 000 ₸. There is enough on the card."),
             hasAction ? .text("actionTitle", "Go through it") : nil,
             hasAction ? .text("actionSystemImage", "sparkles") : nil,
             hasAction ? .labeled("action", "{ goThrough() }") : nil,
             hasSecondAction ? .text("secondaryActionTitle", "Pause") : nil,
             hasSecondAction ? .text("secondaryActionSystemImage", "pause") : nil,
             hasSecondAction ? .labeled("secondaryAction", "{ pause() }") : nil,
+            hasChoices ? .labeled("choices", "categories") : nil,
+            hasChoices ? .labeled("onChoose", "{ add(in: $0.id) }") : nil,
             canHide ? .labeled("onHide", "{ hide() }") : nil,
         ], trailing: showsLeading ? leadingCode : nil)
     }
@@ -1746,19 +1759,23 @@ private struct NoticeCardPage: View {
     private var noticeCases: [SpecimenCase] {
         [
             SpecimenCase("Payment due") {
-                showsLeading = true; hasAction = true; hasSecondAction = false; canHide = true
+                showsLeading = true; hasAction = true; hasSecondAction = false; hasChoices = false; canHide = true
                 state = .content; log = ""
             },
             SpecimenCase("Two actions") {
-                showsLeading = true; hasAction = true; hasSecondAction = true; canHide = true
+                showsLeading = true; hasAction = true; hasSecondAction = true; hasChoices = false; canHide = true
+                state = .content; log = ""
+            },
+            SpecimenCase("Choices") {
+                showsLeading = true; hasAction = false; hasSecondAction = false; hasChoices = true; canHide = true
                 state = .content; log = ""
             },
             SpecimenCase("No picture") {
-                showsLeading = false; hasAction = true; hasSecondAction = false; canHide = true
+                showsLeading = false; hasAction = true; hasSecondAction = false; hasChoices = false; canHide = true
                 state = .content; log = ""
             },
             SpecimenCase("Message only") {
-                showsLeading = true; hasAction = false; hasSecondAction = false; canHide = false
+                showsLeading = true; hasAction = false; hasSecondAction = false; hasChoices = false; canHide = false
                 state = .content; log = ""
             },
         ]

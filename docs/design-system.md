@@ -1238,7 +1238,13 @@ Yesterday / Today / Calendar picker for transaction forms.
 ```swift
 // As safe-area bottom bar:
 .dateButtonsSafeArea(selectedDate: $date, onSave: { saveDate($0) })
+.dateButtonsSafeArea(selectedDate: $date, style: .save, onSave: { save(on: $0) })   // 9.33.0
 ```
+
+`style: .days` (the default) is three buttons that pick the day and save at once. `style: .save`
+(9.33.0) is the day in a menu ("Today ⌄": today, yesterday, the calendar) and a filled "Save" in the
+rest of the line, in the same height: picking a day changes the date only. For people who have not
+learned that the day buttons save; do not switch it under someone who has.
 
 Use for: transaction entry/edit forms only. For other date fields use `UniversalRow(accessory: .date)`.
 
@@ -2403,7 +2409,7 @@ running total over the last month's, or the money left until payday over "if not
 a soft fill to zero, above it or below, and a ringed dot on the last point; two points of one `x`
 are a vertical step. `comparison:` is a 2 pt grey line, `comparisonStyle:` `.solid` or `.dashed`;
 `projectedEnd:` a dotted way from the last point to a hollow ring; `marks:` small texts beside the
-steps; `showsZero:` a dashed line at zero; `axis:` labels under the plot, `isCurrent` semibold in
+steps; `showsZero:` a thin line at zero; `axis:` labels under the plot, `isCurrent` semibold in
 the chart's colour. A thin vertical line stands at the last point unless the axis names another
 place as current. With `selection:` it is read under a finger and by VoiceOver's adjustable swipe;
 the app writes the values beside it. How it behaves: [charts.md](charts.md).
@@ -2909,7 +2915,9 @@ VoiceOver, `common.hide` by default; none without `onHide`) and the action under
 the text's column, so it starts where the text does (`DSButton`, primary, small, a capsule, 9.16.0;
 none without `action`; 5.2.0, under the picture before), and a second action after it, a
 secondary neutral small capsule (`secondaryActionTitle`, `secondaryAction`; 8.11.0), under the first when the two do not fit in a
-line. What the
+line. Answers to the message go between the text and the actions as chips, each with its own icon
+and colour (`choices`, `onChoose`; 9.33.0): `SuggestionChips(chips:layout: .wrap)` in the grey of a
+container inside a card. What the
 message is, when it shows and what the actions do stay in the app. Tenra: "Ten writes" on Home.
 Skeleton: `NoticeCardSkeleton(leadingSize:showsAction:)`.
 
@@ -3327,7 +3335,8 @@ ActionLog(steps.map { step in
 #### `SuggestionChips`
 Prompts a person can send with a tap: `SuggestionChips(suggestions, systemImage:, layout:) {
 send($0) }`. `.scroll` is one row that scrolls sideways (`inset:` keeps the first chip off the
-edge), `.wrap` lays them in lines (an empty chat). `filterChipStyle()`; nothing stays selected
+edge), `.wrap` lays them in lines (an empty chat). `SuggestionChips(chips:)` (9.33.0) takes
+`SuggestionChip`s, each with its own icon and colour (a category). `filterChipStyle()`; nothing stays selected
 (a choice that stays is `ChipPicker`). `SuggestionChipsSkeleton(count:)`.
 
 ### Content Reveal (Loading Transitions)

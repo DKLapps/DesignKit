@@ -109,7 +109,7 @@ public struct OverlayLineChart: View {
     ///     (red below zero).
     ///   - axis: Labels under the plot; one that would run into a more important one is left out.
     ///   - marks: Texts beside the line's steps.
-    ///   - showsZero: A dashed line at zero.
+    ///   - showsZero: A thin line at zero, solid: dashes are the comparison's.
     ///   - height: The plot's height; the labels stand under it.
     ///   - selection: The whole position under the finger, `nil` when nothing is read. Without it the
     ///     chart does not answer a touch.
@@ -216,7 +216,7 @@ public struct OverlayLineChart: View {
     private func rules(_ scale: OverlayLineScale) -> some View {
         if showsZero {
             OverlayLineShape(points: [CGPoint(x: 0, y: scale.zero), CGPoint(x: scale.size.width, y: scale.zero)])
-                .stroke(AppColors.Border.opaque, style: StrokeStyle(lineWidth: 1, dash: OverlayLineChartMetrics.dash))
+                .stroke(AppColors.Border.opaque, lineWidth: 1)
         }
         if let last = points.last, selectedX == nil, OverlayLineGeometry.isNow(last, axis: axis) {
             ruler(at: scale.x(last.x), height: scale.size.height)

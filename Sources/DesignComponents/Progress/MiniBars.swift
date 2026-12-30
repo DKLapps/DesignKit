@@ -7,7 +7,8 @@
 //  "By day" card: the weekday that spends the most. The grammar of MiniBarPair: muted grey =
 //  context, the tinted bar = the signal, rounded tops on a hairline baseline.
 //
-//  Optional labels under the bars (a weekday's initial): the coloured bar's in its colour.
+//  Optional labels under the bars (a weekday's initial): the coloured bar's in its colour, dark
+//  enough to read (`AppColors.readable`).
 //  Decorative for VoiceOver: the card's text says what the bars show.
 //
 
@@ -80,7 +81,7 @@ public struct MiniBars: View {
                         Text(labels.indices.contains(i) ? labels[i] : "")
                             .font(AppTypography.caption2)
                             .fontWeight(isAccent ? .semibold : .regular)
-                            .foregroundStyle(isAccent ? color : AppColors.Text.tertiary)
+                            .foregroundStyle(isAccent ? AppColors.readable(color) : AppColors.Text.secondary)
                     )
                 }
             }

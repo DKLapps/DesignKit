@@ -4,7 +4,7 @@ A reusable SwiftUI design system extracted from the **Tenra** iOS app and shared
 **Dalada** and **Platina**. Tokens, components and motion rules are Tenra's (the reference implementation);
 this package makes them versioned and reusable.
 
-> Status: **9.32.0.** Tenra, Dalada and Platina, all in the App Store, pick up new releases by
+> Status: **9.33.0.** Tenra, Dalada and Platina, all in the App Store, pick up new releases by
 > their daily DesignKit update workflows. Design-system changes are made here. All three draw their
 > surfaces as a grey fill (`DesignKitTheme.surface = .fill`); Liquid Glass is the package's default.
 > What each version added and changed, and how to move an app to it: [CHANGELOG.md](CHANGELOG.md).
@@ -19,7 +19,7 @@ xcodegen generate                 # the project is generated from project.yml
 open Gallery.xcodeproj            # then Run (⌘R) on an iPhone simulator (iOS 26+)
 ```
 
-Screens: **Updates** (the changelog, with links to the components each release names), six
+Screens: **Updates** (the changelog, with links to the components each release names), seven
 foundations and 17 component sections by what a component does
 ([docs/gallery-structure.md](docs/gallery-structure.md)); every component has a page with
 controls for its parameters and states.
@@ -57,7 +57,7 @@ Highlights of `DesignComponents`: `FinanceCard`, `InsightsStatCard`, `HeroSectio
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/DKLapps/DesignKit", exact: "9.32.0")
+.package(url: "https://github.com/DKLapps/DesignKit", exact: "9.33.0")
 // during development, point at a local checkout instead:
 .package(path: "../DesignKit")
 ```
