@@ -95,11 +95,22 @@ public struct PromptSheet: View {
                 Spacer(minLength: 0)
                 answers
             }
-            ScrollView {
-                question
-                    .padding(.bottom, AppSpacing.lg)
+            // The text ends above the buttons, not under them: under the second one's glass it
+            // would show through.
+            VStack(spacing: 0) {
+                ScrollView {
+                    question
+                        .padding(.bottom, PromptSheetMetrics.fade)
+                }
+                .mask {
+                    VStack(spacing: 0) {
+                        Rectangle()
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                            .frame(height: PromptSheetMetrics.fade)
+                    }
+                }
+                answers
             }
-            .safeAreaBar(edge: .bottom) { answers }
         }
     }
 
@@ -150,6 +161,8 @@ enum PromptSheetMetrics {
     static let symbolSize: CGFloat = 104
     /// Above the symbol: the sheet's top edge and grabber get room (5.2.0, twice `xxl`).
     static let topInset: CGFloat = AppSpacing.xxl * 2
+    /// The text's fade above the buttons, where it scrolls.
+    static let fade: CGFloat = AppSpacing.xl
 }
 
 private struct PromptSheetDetent: ViewModifier {
