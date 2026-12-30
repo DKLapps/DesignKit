@@ -137,10 +137,12 @@ Since 4.6.0 · Apps: Platina, Tenra
 
 ```swift
 init(_ suggestions: [String], systemImage: String? = nil, layout: Layout = .scroll, inset: CGFloat = 0, action: @escaping (String) -> Void)
+init(chips: [SuggestionChip], layout: Layout = .scroll, inset: CGFloat = 0, action: @escaping (SuggestionChip) -> Void)
 ```
 
 - One scrolling row under an answer (inset: keeps the first chip off the edge); wrapped lines for the prompts of an empty chat.
 - A choice that stays selected is a ChipPicker.
+- 9.33.0: chips with an icon and a colour of their own: SuggestionChips(chips: [SuggestionChip("Cafés", icon: .sfSymbol("cup.and.saucer.fill"), tint: .orange)]).
 
 ### SlideToConfirm
 
@@ -360,14 +362,15 @@ Apps: Tenra
 
 - `DateButtons` in `Sources/DesignComponents/Selection/DateButtons.swift`
 - `.dateButtonsSafeArea` in `Sources/DesignComponents/Selection/DateButtons.swift`
-  Добавляет DateButtons через safeAreaInset, чтобы компонент поднимался вместе с клавиатурой Используется в формах с текстовыми полями (AccountActionView, EditTransactionView, QuickAddTransactionView) `spotlightAnchor` (8.7.0) marks the buttons for a `.spotlight` above this view, for a hint that they also save ("pick the day, and it is saved").
+  Добавляет DateButtons через safeAreaInset, чтобы компонент поднимался вместе с клавиатурой Используется в формах с текстовыми полями (AccountActionView, EditTransactionView, QuickAddTransactionView) `spotlightAnchor` (8.7.0) marks the buttons for a `.spotlight` above this view, for a hint that they also save ("pick the day, and it is saved"). `style: .save` (9.33.0) shows the day in a menu and a "Save" button in place of the three days.
 
 ```swift
-init(selectedDate: Binding<Date>, isDisabled: Bool = false, onSave: @escaping (Date) -> Void)
-func dateButtonsSafeArea(selectedDate: Binding<Date>, isDisabled: Bool = false, maxDate: Date? = nil, spotlightAnchor: AnyHashable? = nil, onSave: @escaping (Date) -> Void) -> some View
+init(selectedDate: Binding<Date>, style: DateButtonsStyle = .days, isDisabled: Bool = false, onSave: @escaping (Date) -> Void)
+func dateButtonsSafeArea(selectedDate: Binding<Date>, style: DateButtonsStyle = .days, isDisabled: Bool = false, maxDate: Date? = nil, spotlightAnchor: AnyHashable? = nil, onSave: @escaping (Date) -> Void) -> some View
 ```
 
 - No future dates. .dateButtonsSafeArea() pins it above the keyboard.
+- 9.33.0: style: .save shows the day in a menu and a Save button; picking a day no longer saves.
 
 ### IconPicker
 
@@ -2415,14 +2418,15 @@ Since 4.14.0 · Apps: Platina, Tenra
   "🫧 A payment is due tomorrow / Internet, 12 000 ₸ ……… ✕" and "✨ Go through it" under it.
 
 ```swift
-init(title: String, message: String, actionTitle: String? = nil, actionSystemImage: String? = nil, action: (() -> Void)? = nil, secondaryActionTitle: String? = nil, secondaryActionSystemImage: String? = nil, secondaryAction: (() -> Void)? = nil, hideLabel: String = String(localized: "common.hide", defaultValue: "Hide"), onHide: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading)
-init(title: String, message: String, actionTitle: String? = nil, actionSystemImage: String? = nil, action: (() -> Void)? = nil, secondaryActionTitle: String? = nil, secondaryActionSystemImage: String? = nil, secondaryAction: (() -> Void)? = nil, hideLabel: String = String(localized: "common.hide", defaultValue: "Hide"), onHide: (() -> Void)? = nil)
+init(title: String, message: String, actionTitle: String? = nil, actionSystemImage: String? = nil, action: (() -> Void)? = nil, secondaryActionTitle: String? = nil, secondaryActionSystemImage: String? = nil, secondaryAction: (() -> Void)? = nil, choices: [SuggestionChip] = [], onChoose: ((SuggestionChip) -> Void)? = nil, hideLabel: String = String(localized: "common.hide", defaultValue: "Hide"), onHide: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading)
+init(title: String, message: String, actionTitle: String? = nil, actionSystemImage: String? = nil, action: (() -> Void)? = nil, secondaryActionTitle: String? = nil, secondaryActionSystemImage: String? = nil, secondaryAction: (() -> Void)? = nil, choices: [SuggestionChip] = [], onChoose: ((SuggestionChip) -> Void)? = nil, hideLabel: String = String(localized: "common.hide", defaultValue: "Hide"), onHide: (() -> Void)? = nil)
 ```
 
 - What the message is, when it shows and what the action does stay in the app.
 - The leading view comes at its own size, NoticeCardMetrics.leadingSize (48 pt) for a mascot or an icon; hide it from VoiceOver when it says nothing.
 - 5.2.0: the action moved into the text's column, so it starts where the text does.
 - 8.11.0: a second action in the neutral colour after the first (secondaryActionTitle, secondaryAction), for what the person can do about the message without opening anything; under the first when the two do not fit in a line.
+- 9.33.0: answers to the message as chips with their own icons (choices, onChoose), under the text and before the actions.
 - Strings: common.hide (the hide button's VoiceOver name, unless hideLabel is given).
 
 ### .spotlight

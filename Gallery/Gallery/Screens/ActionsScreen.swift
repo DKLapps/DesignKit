@@ -605,6 +605,7 @@ private struct SuggestionChipsPage: View {
             notes: [
                 "One scrolling row under an answer (inset: keeps the first chip off the edge); wrapped lines for the prompts of an empty chat.",
                 "A choice that stays selected is a ChipPicker.",
+                "9.33.0: chips with an icon and a colour of their own: SuggestionChips(chips: [SuggestionChip(\"Cafés\", icon: .sfSymbol(\"cup.and.saucer.fill\"), tint: .orange)]).",
             ],
             code: code,
             cases: cases
