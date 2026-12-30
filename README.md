@@ -19,7 +19,7 @@ xcodegen generate                 # the project is generated from project.yml
 open Gallery.xcodeproj            # then Run (⌘R) on an iPhone simulator (iOS 26+)
 ```
 
-Screens: **Updates** (the changelog, with links to the components each release names), six
+Screens: **Updates** (the changelog, with links to the components each release names), seven
 foundations and 17 component sections by what a component does
 ([docs/gallery-structure.md](docs/gallery-structure.md)); every component has a page with
 controls for its parameters and states.

@@ -103,6 +103,15 @@ class TokensTests(unittest.TestCase):
             self.assertEqual(status, 1)
             self.assertEqual(text.count("title=design-lint system-symbol"), 8)
 
+    def test_system_symbol_is_seen_past_a_call_in_the_title(self):
+        code = ('Label("at \\(Format.time(minutes: minutes))", systemImage: "bell")\n'
+                'Label("at \\(Format.time(day(of: date)))", systemImage: "bell")\n'
+                'VStack { Label(title(for: item)) { StatTile(value: "7", systemImage: "fish") } }\n')
+        with AppFolder({"Screen.swift": code}) as root:
+            status, text = run(root, "tokens")
+            self.assertEqual(status, 1)
+            self.assertEqual(text.count("title=design-lint system-symbol"), 2)
+
     def test_a_baseline_keeps_old_symbols(self):
         code = 'Image(systemName: "x")\n'
         with AppFolder({"Screen.swift": code},

@@ -4,7 +4,8 @@
 A component page shows the call that draws its preview as the controls set it
 (`ComponentPage(code:)`) and, when it has data to vary, ready data from life
 (`ComponentPage(cases:)`). Every page has its code since 8.27.0; this counts them in CI's run
-summary, lists a page without code, and with `--strict` (CI) fails on one.
+summary, lists a page without code, and with `--strict` (CI) fails on one. The foundations' pages
+(Surfaces, Motion) show an effect at work and are not counted.
 
     python3 .github/scripts/gallery_coverage.py            # the summary, on standard output
     python3 .github/scripts/gallery_coverage.py --strict   # fails when a page shows no code
@@ -15,14 +16,14 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from components_reference import SCREENS, STRING, closing, screen_order  # noqa: E402
+from components_reference import SCREENS, STRING, closing, component_screens  # noqa: E402
 
 
 def pages():
     """(name, section, number of apps, has code, has cases) of every ComponentPage."""
     result = []
     files = {f[:-6]: os.path.join(SCREENS, f) for f in os.listdir(SCREENS) if f.endswith(".swift")}
-    for screen in screen_order():
+    for screen in component_screens():
         path = files.get(screen)
         if not path:
             continue
