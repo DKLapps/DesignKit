@@ -229,7 +229,6 @@ extension ComponentSnapshots {
                     onSecondary: {}
                 )
                 .frame(height: 600),
-                width: 375,
                 appearances: [.light]
             )
         }
