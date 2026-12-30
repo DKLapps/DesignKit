@@ -38,7 +38,8 @@ import DesignSupport
 /// While `onPrimary` runs (a system alert is up, a request is on its way) the main button
 /// shows a spinner and both buttons are disabled. With `dismissesOnAnswer` (the default) the
 /// sheet closes after either answer; without it, the app closes it. `detent` sets the sheet's
-/// height (`.medium` by default); pass `nil` when the app presents it its own way.
+/// height (`.medium` by default); pass `nil` when the app presents it its own way. A message too
+/// long for the sheet scrolls, and the two buttons stay at the bottom (vNext).
 public struct PromptSheet: View {
     let systemImage: String
     let title: String
@@ -85,7 +86,24 @@ public struct PromptSheet: View {
             .modifier(PromptSheetDetent(detent: detent))
     }
 
+    /// As one screen where it fits. Where it does not (a long message on a small iPhone, a large
+    /// text size), the question scrolls and the answers stay in sight at the bottom (vNext).
     private var content: some View {
+        ViewThatFits(in: .vertical) {
+            VStack(spacing: AppSpacing.lg) {
+                question
+                Spacer(minLength: 0)
+                answers
+            }
+            ScrollView {
+                question
+                    .padding(.bottom, AppSpacing.lg)
+            }
+            .safeAreaBar(edge: .bottom) { answers }
+        }
+    }
+
+    private var question: some View {
         VStack(spacing: AppSpacing.lg) {
             HeroSymbol(systemImage: systemImage, size: PromptSheetMetrics.symbolSize)
                 .padding(.top, PromptSheetMetrics.topInset)
@@ -102,25 +120,26 @@ public struct PromptSheet: View {
                     .multilineTextAlignment(.center)
             }
             .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .screenPadding()
+    }
 
-            Spacer(minLength: 0)
-
-            VStack(spacing: AppSpacing.sm) {
-                DSButton(primaryTitle, fullWidth: true, isLoading: isWorking) {
-                    isWorking = true
-                    Task {
-                        await onPrimary()
-                        isWorking = false
-                        if dismissesOnAnswer { dismiss() }
-                    }
-                }
-                DSButton(secondaryTitle, appearance: .secondary, fullWidth: true, isDisabled: isWorking) {
-                    onSecondary()
+    private var answers: some View {
+        VStack(spacing: AppSpacing.sm) {
+            DSButton(primaryTitle, fullWidth: true, isLoading: isWorking) {
+                isWorking = true
+                Task {
+                    await onPrimary()
+                    isWorking = false
                     if dismissesOnAnswer { dismiss() }
                 }
             }
+            DSButton(secondaryTitle, appearance: .secondary, fullWidth: true, isDisabled: isWorking) {
+                onSecondary()
+                if dismissesOnAnswer { dismiss() }
+            }
         }
-        .frame(maxWidth: .infinity)
         .screenPadding()
         .padding(.bottom, AppSpacing.lg)
     }

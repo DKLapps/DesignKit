@@ -210,6 +210,29 @@ extension ComponentSnapshots {
                 .frame(height: 440)
             )
         }
+
+        /// vNext: a message too long for the sheet on the smallest iPhone (375 × 667 pt) scrolls,
+        /// the answers stay in sight.
+        @Test func promptSheetLongMessage() async {
+            await assertComponentSnapshot(
+                PromptSheet(
+                    systemImage: "lock.shield",
+                    title: "The assistant works in the cloud",
+                    message: String(
+                        repeating: "Only your question and what it looks up for the answer leave the phone. ",
+                        count: 8
+                    ),
+                    primaryTitle: "Turn on",
+                    secondaryTitle: "Not now",
+                    detent: nil,
+                    onPrimary: {},
+                    onSecondary: {}
+                )
+                .frame(height: 600),
+                width: 375,
+                appearances: [.light]
+            )
+        }
     }
 }
 
