@@ -291,7 +291,6 @@ private struct ScoreCardPage: View {
             name: "ScoreCard",
             summary: "A score in a feed: grade and value with a mini gauge.",
             since: "1.2.0",
-            apps: [.tenra],
             canvas: .fill,
             notes: ["decodesScore (2.7.0): the score decodes itself as it appears and when it changes. Leave it off in a lazy feed."],
             code: code,
@@ -741,7 +740,6 @@ private struct InsightsStatCardPage: View {
         ComponentPage(
             name: "InsightsStatCard",
             summary: "A total in the insights grid with a change badge and a footer slot.",
-            apps: [.tenra],
             canvas: .fill,
             code: code,
             cases: cases

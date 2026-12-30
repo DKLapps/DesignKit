@@ -711,7 +711,7 @@ private struct ReadableWidthPage: View {
             name: ".readableWidth() · AppLayout",
             summary: "A screen's content on an iPad or in a Mac window: a centred column of cards and text no wider than 720 pt, or a grid of cards side by side no wider than 1120 pt. On a phone nothing changes.",
             since: "8.13.0",
-            apps: [.platina],
+            apps: [.tenra, .platina],
             canvas: .fill,
             notes: [
                 "Put it on the scroll view's content after .screenPadding(): the column's 720 pt include the margins, and the scroll bar stays at the screen's edge.",
