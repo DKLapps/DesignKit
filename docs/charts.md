@@ -272,6 +272,30 @@ for a trip's or a hike's sheet under its map.
 - **VoiceOver.** One adjustable element of 20 steps along the route, each read as its distance
   and height.
 
+### A line over another *(vNext)*
+
+`OverlayLineChart(points:comparison:projectedEnd:length:…)` draws one line over the one it is read
+against, with paths (`OverlayLineGeometry` is the arithmetic).
+
+- **Scale.** X is `length:`; the height spans every line, the projected end, the marks and always
+  zero, so income minus spending goes below it. The fill runs to zero from both sides.
+- **Scrub.** Press and hold (0.12 s), then drag, as `HeroValueChart` and `ElevationProfile` do: a
+  swipe that starts on the chart still scrolls the page. The nearest whole position where any
+  line is goes to `selection:`, each one plays `HapticCue.select`, a ruler stands there with a dot
+  on each line (a hollow one on the projected way), and `selection` is nil again when the finger
+  lifts or the system takes the touch away (gesture state, not `onEnded`, which a cancelled gesture
+  never calls). On a pushed screen add `.backSwipeFromEdge()`.
+- **Labels.** Centred on their place, moved inside at the plot's ends. The current one always
+  stays, then the first and the last, then the rest where they fit; at accessibility sizes only
+  those three.
+- **Marks.** Beside the step, right of it when there is room, inside the plot, clear of the lines'
+  ends and of each other, off the line where it can be.
+- **Motion.** The line is traced in once (`chartAppearAnimation`); new values under the same number
+  of points move it (`chartUpdateAnimation`), another number cross-fades. None of it under Reduce
+  Motion or `.designKitMotion(false)`.
+- **VoiceOver.** One element, adjustable with `selection:`: the app's text for the last point, and
+  for each position a swipe up or down moves to.
+
 ## 2026-07 charts refactor — rename map
 
 Feature-bound names replaced with reusable ones (old → new; grep for the new name):

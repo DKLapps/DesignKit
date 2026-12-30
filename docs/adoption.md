@@ -89,6 +89,8 @@ From the finance pass on Mobbin and 60fps.design (2026-12-22):
   buttons under it, the details after Face ID), and the card on top of its `CardStack`.
 - `SpendPaceChart`: Tenra's budget screen and a budget category's detail (what is left this
   month, at what pace).
+- `OverlayLineChart` (vNext): Tenra's Analytics, this month over the last one day by day and the
+  money left until payday.
 - `SlideToConfirm`: Tenra's transfer between accounts and a debt's repayment; Dalada's finishing a
   trip.
 - `TransferSwapButton` (9.28.0) with `SelectableBalanceCard(newAmount:)`: Tenra's transfer between
