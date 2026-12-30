@@ -6720,5 +6720,643 @@
         "skeleton": null
       }
     ]
+  },
+  {
+    "name": "SurfaceStyle",
+    "section": "Surfaces",
+    "summary": "How the surfaces draw: Liquid Glass, the default, or a grey fill on the white page with no glass, which Tenra, Dalada and Platina set. Set DesignKitTheme.surface once in App.init(); .surfaceStyle(_:) changes a subtree. The custom preset on the home screen shows every page either way.",
+    "since": "8.12.0",
+    "apps": [
+      "Dalada",
+      "Platina",
+      "Tenra"
+    ],
+    "styles": [
+      ".glass",
+      ".fill"
+    ],
+    "notes": [
+      "It reaches cardStyle() and everything on it (FormSection, CardList, the cards), filter chips, ProgressRingTile, an Icon's glass plate, OnboardingStepIndicator and MessageBanner.",
+      "Buttons (DSButton, .buttonStyle(.glass)), floating chrome (MessageComposer, GlassActionMenu, the system's bars) and glass drawn on a coloured hero stay Liquid Glass.",
+      "Under .fill the greys inside a card (an icon's plate, tracks, chips, skeletons) turn translucent, a step darker than the card: AppColors.Background.container and .containerStrong for an app's own."
+    ],
+    "dos": [
+      "Choose it once for the app, next to DesignKitTheme.accent.",
+      "Fill an app's own container inside a card with AppColors.Background.container or .containerStrong."
+    ],
+    "donts": [
+      "Don't use .fill on a grey page (systemGroupedBackground): the cards melt into it.",
+      "Don't put AppColors.Background.card inside a grey card: it is the card's own colour."
+    ],
+    "anatomy": [],
+    "code": [
+      {
+        "name": "SurfaceStyle",
+        "file": "Sources/DesignTokens/AppSurface.swift",
+        "doc": "How DesignKit draws a surface: the card behind `cardStyle()` and everything built on it (`FormSection`, `CardList`, the cards), the filter chip, a tile's glass circle, the glass plate of an `Icon`, a banner.",
+        "initialisers": [],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": ".cardStyle()",
+    "section": "Surfaces",
+    "summary": "The display card: Liquid Glass, or a grey fill under SurfaceStyle.fill (8.12.0). It adds no padding: the content pads itself (.cardContentPadding(), 16 pt).",
+    "since": null,
+    "apps": [
+      "Dalada",
+      "Platina",
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [
+      "A card pads itself; a row pads only vertically; a primitive not at all (design-system §10).",
+      "A card with a menu inside is a cardStyle() card too (FormSection, 8.0.0): the menu opens from its row. .formCardStyle() is a Material card for a host that wants one."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".cardStyle",
+        "file": "Sources/DesignTokens/AppModifiers.swift",
+        "doc": "Применяет glass effect с стандартным cornerRadius для карточек (iOS 26+). Padding НЕ добавляется — ответственность за отступы лежит на содержимом (строки используют собственный padding; произвольный контент добавляет .padding перед вызовом).",
+        "initialisers": [
+          "func cardStyle(radius: CGFloat = AppRadius.xl) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": ".formCardStyle()",
+    "section": "Surfaces",
+    "summary": "A material card, for a host that wants one. Up to 7.x the form cards were material for fear of menus in glass; since 8.0.0 FormSection is glass (cardStyle), and menus open from their row there too.",
+    "since": null,
+    "apps": [],
+    "styles": [],
+    "notes": [],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".formCardStyle",
+        "file": "Sources/DesignTokens/AppModifiers.swift",
+        "doc": "A Material card (`.ultraThinMaterial` on every iOS), for a host that wants one; the same shape and padding contract as `cardStyle()`. `FormSection` used it up to 7.x, for fear that iOS 26's Liquid Glass would become the morph source of a menu inside it and collapse a one-row section into the popover; since 8.0.0 `FormSection` is glass (`cardStyle()`), and menus open from their row there. It does not follow `SurfaceStyle`.",
+        "initialisers": [
+          "func formCardStyle(radius: CGFloat = AppRadius.xl) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": ".filterChipStyle()",
+    "section": "Surfaces",
+    "summary": "An interactive chip on Liquid Glass, or the grey fill under SurfaceStyle.fill (8.12.0); the selected one gets an accent tint.",
+    "since": null,
+    "apps": [
+      "Dalada",
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".filterChipStyle",
+        "file": "Sources/DesignTokens/AppModifiers.swift",
+        "doc": "Interactive filter chip — Liquid Glass surface.",
+        "initialisers": [
+          "func filterChipStyle(isSelected: Bool = false) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": "Springs by purpose",
+    "section": "Motion",
+    "summary": "Pick a spring by what the motion says: snappy answers a touch, smooth moves content, bouncy confirms, expressive celebrates.",
+    "since": "2.2.0",
+    "apps": [
+      "Dalada",
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [
+      "AppAnimation.motion(_:reduceMotion:) returns nil under Reduce Motion: pair movement with a fade so the change still reads.",
+      "Budgets (MotionBudget): feedback 0.25 s, entrance 0.35 s, exit 0.2 s, stagger 0.04 s per item, 0.3 s at most.",
+      "AppAnimation.exit (8.27.0) is the one curve: leaving is quicker than arriving and does not bounce. A tooltip, a menu and a popover go at once."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": "MotionBudget",
+        "file": "Sources/DesignTokens/AppMotion.swift",
+        "doc": "How long motion may take. Interface motion is felt more than seen: it should end before the eye starts waiting.",
+        "initialisers": [],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": "Symbol motion",
+    "section": "Motion",
+    "summary": "SF Symbols animate themselves: drawn on as they appear, a bounce or a wiggle when something happens, a loop while a state lasts, Magic Replace between two states.",
+    "since": "2.2.0",
+    "apps": [
+      "Dalada"
+    ],
+    "styles": [],
+    "notes": [
+      ".drawOnAppear() — empty states, heroes, a completed step or checklist (iOS 26 Draw; symbols without draw data just appear).",
+      ".symbolCue(.bounce / .wiggle, trigger:) — confirm / ask for attention. DSButton bounces its symbol on every press.",
+      ".symbolPulse(.breathe / .working, isActive:) — live / in progress; a loop, so AmbientMotionGate stops it.",
+      ".symbolMagicReplace() — eye ↔ eye.slash, circle ↔ checkmark.circle.fill: the slash or the check draws itself.",
+      "All of it stands still under Reduce Motion and .designKitMotion(false)."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".symbolMagicReplace",
+        "file": "Sources/DesignComponents/Effects/SymbolMotion.swift",
+        "doc": "Swaps one symbol for another with Magic Replace: a badge or a slash draws itself (`eye` ↔ `eye.slash`, `circle` ↔ `checkmark.circle.fill`); other pairs cross-fade.",
+        "initialisers": [
+          "func symbolMagicReplace() -> some View"
+        ],
+        "skeleton": null
+      },
+      {
+        "name": ".symbolPulse",
+        "file": "Sources/DesignComponents/Effects/SymbolMotion.swift",
+        "doc": "Loops `pulse` on the SF Symbols inside while `isActive`.",
+        "initialisers": [
+          "func symbolPulse(_ pulse: SymbolPulse, isActive: Bool = true) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": ".popIn · .riseIn",
+    "section": "Motion",
+    "summary": "Transitions that know Reduce Motion: they move a little and fade, and under Reduce Motion they only fade.",
+    "since": "2.2.0",
+    "apps": [
+      "Dalada",
+      "Platina",
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [
+      ".popIn: grows from 92 % — a chip, a badge, a toast, a tooltip, TypingIndicator.",
+      ".riseIn: rises 12 pt and sharpens from a blur — a card, a section, a banner.",
+      "Insert with an animation: withAnimation(AppAnimation.bouncy) { isShown = true }.",
+      ".quickExit(_:) (8.27.0): .transition(.quickExit(.riseIn)) leaves on AppAnimation.exit, 0.2 s and accelerating, whatever spring brought it in."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": []
+  },
+  {
+    "name": ".textRevealOnAppear · .textReveal",
+    "section": "Motion",
+    "summary": "Text that writes itself in: each glyph rises, sharpens and fades in after the one before. For text that arrives: an insight, an answer, a result.",
+    "since": "2.2.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "One TextRenderer pass per frame: nothing is split into views, the text has its final size from the first frame.",
+      "As a transition: if shown { Text(…).transition(.textReveal) }. Under Reduce Motion the text fades in whole.",
+      ".blurSlideHero stays the transition for a block of text that replaces another."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".textRevealOnAppear",
+        "file": "Sources/DesignComponents/Effects/TextReveal.swift",
+        "doc": "Reveals the text inside glyph by glyph when it first appears, over `duration`.",
+        "initialisers": [
+          "func textRevealOnAppear(duration: Double = TextRevealMetrics.duration) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": ".scrollReveal",
+    "section": "Motion",
+    "summary": "Rows and cards settle in as they scroll into view and recede a little at the edges. Scroll inside the canvas.",
+    "since": "2.2.0",
+    "apps": [
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [
+      "A scrollTransition: no state, no timers. Under Reduce Motion it keeps a light fade only.",
+      "For a ScrollView's rows and cards; a List has its own row behaviour."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".scrollReveal",
+        "file": "Sources/DesignComponents/Effects/InteractiveTilt.swift",
+        "doc": "Settles in as it scrolls into view: at the top and bottom edges it is a little smaller, fainter and softer. For the rows and cards of a `ScrollView`.",
+        "initialisers": [
+          "func scrollReveal() -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": "Springs",
+    "section": "Motion",
+    "summary": "The named animations: tap Play to run every ball with its own curve and compare them.",
+    "since": null,
+    "apps": [
+      "Dalada",
+      "Platina",
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [
+      "Never a hard-coded spring: pick a token. AppAnimation.adaptiveSpring and fastAnimation respect Reduce Motion.",
+      "Continuous motion (orbs, waves, beams) runs only while AmbientMotionGate allows it: off under Reduce Motion and Low Power."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": "AppAnimation",
+        "file": "Sources/DesignTokens/AppAnimation.swift",
+        "doc": "Консистентные длительности анимаций",
+        "initialisers": [],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": "Durations",
+    "section": "Motion",
+    "summary": "fast 0.1 s, standard 0.25 s, slow 0.35 s: the same fade at each duration.",
+    "since": null,
+    "apps": [],
+    "styles": [],
+    "notes": [],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": []
+  },
+  {
+    "name": ".staggeredEntrance",
+    "section": "Motion",
+    "summary": "Items popping in one after another (facepileSpring, a 0.06 s stagger).",
+    "since": null,
+    "apps": [],
+    "styles": [],
+    "notes": [],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".staggeredEntrance",
+        "file": "Sources/DesignTokens/AppModifiers.swift",
+        "doc": "Animates entrance with scale + opacity spring, with optional stagger delay.",
+        "initialisers": [
+          "func staggeredEntrance(delay: Double = 0) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": ".chartAppear",
+    "section": "Motion",
+    "summary": "A chart's entrance: it grows and fades in from the bottom.",
+    "since": null,
+    "apps": [
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".chartAppear",
+        "file": "Sources/DesignTokens/AppModifiers.swift",
+        "doc": "Animates chart entrance with opacity + scale spring from the bottom.",
+        "initialisers": [
+          "func chartAppear(delay: Double = 0) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": ".contentReveal",
+    "section": "Motion",
+    "summary": "Loaded content fades in once it is ready; a delay staggers sections.",
+    "since": null,
+    "apps": [
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [
+      "Prefer a component's skeleton while it loads; contentReveal is for the moment it is replaced."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".contentReveal",
+        "file": "Sources/DesignComponents/Effects/ContentRevealModifier.swift",
+        "doc": "Hides this view until `isReady` is true, then fades it in. Use `delay` to stagger multiple sections for a smooth cascading reveal.",
+        "initialisers": [
+          "func contentReveal(isReady: Bool, delay: Double = 0) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": ".blurSlideHero",
+    "section": "Motion",
+    "summary": "The canonical text change of a hero: the old text slides and blurs out, the new one in.",
+    "since": null,
+    "apps": [
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": []
+  },
+  {
+    "name": "StreamingText",
+    "section": "Motion",
+    "summary": "Text that arrives word by word, as speech is recognised: each new word slides up out of a blur, the words already shown keep still, recognised words are tinted.",
+    "since": "2.9.0",
+    "apps": [
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [
+      "A word in the same place with the same text keeps its identity, so a recogniser's refinements do not replay the entrance.",
+      "highlights tint every word overlapping a range (UTF-16, as NSString and Speech count).",
+      "Every character of the text is drawn, punctuation included, with a gap only where the text has a space. A Japanese, Chinese or Thai line is cut into its words with no gap between them, so it still wraps (5.1.1)."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": "StreamingText",
+        "file": "Sources/DesignComponents/Effects/StreamingText.swift",
+        "doc": "Words that slide in as the text grows.",
+        "initialisers": [
+          "init(range: NSRange, color: Color)",
+          "init(_ text: String, highlights: [Highlight] = [], font: Font = AppTypography.h1, alignment: HorizontalAlignment = .leading)"
+        ],
+        "skeleton": "StreamingTextSkeleton"
+      }
+    ]
+  },
+  {
+    "name": ".cascadeIn(index:)",
+    "section": "Motion",
+    "summary": "Cards that arrive together cascade in: each fades in and rises into place 80 ms after the one before.",
+    "since": "2.9.0",
+    "apps": [
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [
+      "Not .staggeredEntrance, which scales avatars in (a facepile).",
+      "Removal is the container's transition. Under Reduce Motion the cards fade in on the same cadence without rising."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".cascadeIn",
+        "file": "Sources/DesignComponents/Effects/CascadeIn.swift",
+        "doc": "Fades the view in and rises it into place, `index × step` after it appears.",
+        "initialisers": [
+          "func cascadeIn(index: Int, step: Double = CascadeInMetrics.step) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": ".chartDrawIn",
+    "section": "Motion",
+    "summary": "A chart drawn in from its leading edge as it first appears: the line is traced, the bars rise one after another. LineChart, BarChart and HeroSparkline do it on their own.",
+    "since": "2.3.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "One mask whose width animates once, with a soft front edge; the chart's marks and data are untouched.",
+      "For your own chart: Chart { … }.chartDrawIn(). Under Reduce Motion the chart is simply there."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".chartDrawIn",
+        "file": "Sources/DesignComponents/Effects/ChartDrawIn.swift",
+        "doc": "Reveals the chart from its leading edge to its trailing edge once, on first appearance.",
+        "initialisers": [
+          "func chartDrawIn(delay: Double = 0) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": "SkeletonReveal",
+    "section": "Motion",
+    "summary": "Loading ends softly: the skeleton fades out while the content comes into focus from a light blur in the same place, instead of a jump.",
+    "since": "2.3.0",
+    "apps": [
+      "Dalada",
+      "Platina",
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [
+      "SkeletonReveal(isLoading:) { content } skeleton: { <Name>Skeleton() }. Give both the same size; a component and its skeleton already have it.",
+      "As a transition on its own: .transition(.skeletonReveal). FinanceCard reveals its amount this way.",
+      "Under Reduce Motion the two cross-fade without the blur."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": "SkeletonReveal",
+        "file": "Sources/DesignComponents/Feedback/SkeletonReveal.swift",
+        "doc": "Shows `skeleton` while `isLoading`, then reveals `content` from a light blur.",
+        "initialisers": [
+          "init(isLoading: Bool, @ViewBuilder content: () -> Content, @ViewBuilder skeleton: () -> Placeholder)"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": ".zoomSource · .zoomDestination",
+    "section": "Motion",
+    "summary": "A cover opens into its screen: it grows out of its place in the grid into the next screen's hero and shrinks back into it, following the finger on the way back. Tap a cover.",
+    "since": "9.5.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "iOS's zoom transition with DesignKit's shapes: the source keeps its corners in flight.",
+      "The destination is a pushed screen (navigationDestination), a sheet or a full-screen cover.",
+      "Under Reduce Motion iOS cross-fades instead."
+    ],
+    "dos": [
+      "Zoom from a picture into a screen that starts with the same picture: a cover into .heroBackground(picture:).",
+      "One namespace per screen, the item's id as the zoom's id."
+    ],
+    "donts": [
+      "Don't zoom from a list row of text: the push is the right motion there.",
+      "Don't give two sources the same id on one screen."
+    ],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".zoomSource",
+        "file": "Sources/DesignComponents/Effects/ZoomTransition.swift",
+        "doc": "Marks the view as where a zoom starts: a cover, a photo, a card that opens into a screen. It keeps `cornerRadius` while it grows into the destination.",
+        "initialisers": [
+          "func zoomSource<ID: Hashable>(id: ID, in namespace: Namespace.ID, cornerRadius: CGFloat = AppRadius.card) -> some View"
+        ],
+        "skeleton": null
+      },
+      {
+        "name": ".zoomDestination",
+        "file": "Sources/DesignComponents/Effects/ZoomTransition.swift",
+        "doc": "Opens this screen out of the source with the same id: on a pushed screen (`navigationDestination`), a sheet or a full-screen cover.",
+        "initialisers": [
+          "func zoomDestination<ID: Hashable>(id: ID, in namespace: Namespace.ID) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": ".scrollHero",
+    "section": "Motion",
+    "summary": "The image or header at the top of a detail screen lives with the scroll: pulled down it stretches to fill the gap, scrolled away it drifts slower than the content and fades. Scroll and pull inside the canvas.",
+    "since": "2.3.0",
+    "apps": [
+      "Tenra"
+    ],
+    "styles": [],
+    "notes": [
+      "For the first view in a vertical ScrollView. One visualEffect; nothing re-renders while scrolling.",
+      "Under Reduce Motion there is no parallax; the stretch stays, because it follows the finger."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": ".scrollHero",
+        "file": "Sources/DesignComponents/Effects/ScrollHero.swift",
+        "doc": "Stretches the view when the scroll view is pulled down, and lets it drift and fade as it scrolls away. For the first view inside a vertical `ScrollView`.",
+        "initialisers": [
+          "func scrollHero(parallax: CGFloat = ScrollHeroMetrics.parallax, fades: Bool = true) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": "HapticCue",
+    "section": "Motion",
+    "summary": "Haptics named by what they mean, to play with the motion that says the same thing: a selection with the segment that moves, a tick with each step, the celebration pattern with the confetti. Try it on a device.",
+    "since": "2.3.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      ".hapticCue(.select, trigger: selection) in a view; HapticManager.play(.confirm) in an action.",
+      "Built in: SegmentedPicker (select), UniversalRow's slider (a tick per step, or at either end), .celebration (celebrate), .completionMoment (confirm).",
+      "Haptics are not motion: Reduce Motion leaves them on; the system's haptics switch turns them off."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": "HapticCue",
+        "file": "Sources/DesignSupport/HapticCue.swift",
+        "doc": "A haptic named by its meaning.",
+        "initialisers": [],
+        "skeleton": null
+      },
+      {
+        "name": ".hapticCue",
+        "file": "Sources/DesignSupport/HapticCue.swift",
+        "doc": "Plays `cue` each time `trigger` changes (and `condition`, when given, allows it).",
+        "initialisers": [
+          "func hapticCue<T: Equatable>(_ cue: HapticCue, trigger: T, condition: ((_ oldValue: T, _ newValue: T) -> Bool)? = nil) -> some View"
+        ],
+        "skeleton": null
+      }
+    ]
+  },
+  {
+    "name": "ScrambleText",
+    "section": "Motion",
+    "summary": "Text that decodes itself: each character flickers through random ones of its kind and settles, left to right. For a result just worked out: an analysis total, a code, a score.",
+    "since": "2.6.0",
+    "apps": [],
+    "styles": [],
+    "notes": [
+      "The final text sets the width, so nothing around it moves; VoiceOver reads the final text.",
+      "30 fps only while it decodes (0.7 s); under Reduce Motion the text simply appears."
+    ],
+    "dos": [],
+    "donts": [],
+    "anatomy": [],
+    "code": [
+      {
+        "name": "ScrambleText",
+        "file": "Sources/DesignComponents/Effects/ScrambleText.swift",
+        "doc": "Text that decodes itself when it appears and whenever it changes.",
+        "initialisers": [
+          "init(_ text: String)"
+        ],
+        "skeleton": null
+      }
+    ]
   }
 ]
