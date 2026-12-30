@@ -39,7 +39,7 @@ import DesignSupport
 /// shows a spinner and both buttons are disabled. With `dismissesOnAnswer` (the default) the
 /// sheet closes after either answer; without it, the app closes it. `detent` sets the sheet's
 /// height (`.medium` by default); pass `nil` when the app presents it its own way. A message too
-/// long for the sheet scrolls, and the two buttons stay at the bottom (vNext).
+/// long for the sheet scrolls, and the two buttons stay at the bottom (9.34.1).
 public struct PromptSheet: View {
     let systemImage: String
     let title: String
@@ -87,7 +87,7 @@ public struct PromptSheet: View {
     }
 
     /// As one screen where it fits. Where it does not (a long message on a small iPhone, a large
-    /// text size), the question scrolls and the answers stay in sight at the bottom (vNext).
+    /// text size), the question scrolls and the answers stay in sight at the bottom (9.34.1).
     private var content: some View {
         ViewThatFits(in: .vertical) {
             VStack(spacing: AppSpacing.lg) {

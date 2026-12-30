@@ -1418,7 +1418,7 @@ Anatomy:
 
 A score in a feed: grade and value with a mini gauge.
 
-Since 1.2.0 · Apps: Tenra
+Since 1.2.0 · Apps: none yet
 
 - `ScoreCard` in `Sources/DesignComponents/Cards/ScoreCard.swift`; skeleton `ScoreCardSkeleton`
   "Health score / Good / 72 / 100" with a 120 pt half-gauge on the right.
@@ -1469,7 +1469,7 @@ init(title: String, subtitle: String, value: Value, unit: String? = nil, trend: 
 
 A total in the insights grid with a change badge and a footer slot.
 
-Apps: Tenra
+Apps: none yet
 
 - `InsightsStatCard` in `Sources/DesignComponents/Cards/InsightsStatCard.swift`; skeleton `InsightsStatCardSkeleton`
   A compact card showing one labeled financial metric with an optional previous-period delta badge. Designed to tile in a 2-column grid.
@@ -1708,7 +1708,7 @@ Anatomy:
 
 A line over the one it is read against: this month over the last one day by day, or the money left until payday over “if nothing changes”. Press and drag to read any day.
 
-Since 9.34.0 · Apps: none yet
+Since 9.34.0 · Apps: Tenra
 
 - `OverlayLineChart` in `Sources/DesignComponents/Charts/OverlayLineChart.swift`; skeleton `OverlayLineChartSkeleton`
   A line drawn over a comparison, with a projected end, axis labels and marks beside its steps.
@@ -3275,7 +3275,7 @@ init(_ data: Data, maxRows: Int?, spacing: CGFloat = AppSpacing.sm, lineSpacing:
 
 A screen's content on an iPad or in a Mac window: a centred column of cards and text no wider than 720 pt, or a grid of cards side by side no wider than 1120 pt. On a phone nothing changes.
 
-Since 8.13.0 · Apps: Platina
+Since 8.13.0 · Apps: Platina, Tenra
 
 - `.readableWidth` in `Sources/DesignTokens/AppLayout.swift`
   Keeps a screen's content in a centred column no wider than `width` (8.13.0): on an iPad or in a Mac window the cards and text stay readable instead of running across the screen; on a phone, narrower than the column, nothing changes. Put it on the scroll view's content, after `.screenPadding()`; the column grows with the person's text size.
@@ -3745,7 +3745,7 @@ func sparkleBurst<Trigger: Equatable>(trigger: Trigger, tint: Color = AppColors.
 
 A band of light sweeps once across a shape: a card just added, a premium badge, an achievement unlocked.
 
-Since 2.2.0 · Apps: Tenra
+Since 2.2.0 · Apps: none yet
 
 - `.shine` in `Sources/DesignComponents/Effects/Shine.swift`
   A band of light sweeps across `shape` once each time `trigger` changes.
@@ -4008,7 +4008,7 @@ func rippleOnTap() -> some View
 
 A holographic foil: rainbow bands slide across the surface as your finger moves over it, with a sheen where the light falls. Drag over the medal and the card.
 
-Since 2.6.0 · Apps: Dalada, Tenra
+Since 2.6.0 · Apps: Dalada
 
 - `.holographic` in `Sources/DesignComponents/Effects/Holographic.swift`
   A holographic foil whose colours follow the finger.

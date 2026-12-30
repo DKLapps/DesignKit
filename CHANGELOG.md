@@ -17,6 +17,17 @@ Versions follow semantic versioning; apps pin an exact version. A PR declares it
 note in `.changes/`; at the merge the release bot gives it the next number and writes its section
 here (docs/releasing.md).
 
+## 9.34.1 - 2026-12-30
+
+A `PromptSheet` with a message longer than the sheet scrolls, so its buttons are always in sight.
+[#220](https://github.com/DKLapps/DesignKit/pull/220)
+
+### Fixed
+
+- `PromptSheet`: a message that does not fit (a long consent on a small iPhone, a large text size)
+  pushed the buttons off the sheet. Now the symbol, the title and the message scroll, and the two
+  buttons stay at the bottom. A sheet whose text fits looks as before.
+
 ## 9.34.0 - 2026-12-30
 
 A line chart over the line it is read against: this month over the last one day by day, or the money left until payday.

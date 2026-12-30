@@ -211,7 +211,7 @@ extension ComponentSnapshots {
             )
         }
 
-        /// vNext: a message too long for the sheet on the smallest iPhone (375 × 667 pt) scrolls,
+        /// 9.34.1: a message too long for the sheet on the smallest iPhone (375 × 667 pt) scrolls,
         /// the answers stay in sight.
         @Test func promptSheetLongMessage() async {
             await assertComponentSnapshot(

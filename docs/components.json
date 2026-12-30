@@ -2329,9 +2329,7 @@
     "section": "Cards: Progress & Stats",
     "summary": "A score in a feed: grade and value with a mini gauge.",
     "since": "1.2.0",
-    "apps": [
-      "Tenra"
-    ],
+    "apps": [],
     "styles": [],
     "notes": [
       "decodesScore (2.7.0): the score decodes itself as it appears and when it changes. Leave it off in a lazy feed."
@@ -2419,9 +2417,7 @@
     "section": "Cards: Progress & Stats",
     "summary": "A total in the insights grid with a change badge and a footer slot.",
     "since": null,
-    "apps": [
-      "Tenra"
-    ],
+    "apps": [],
     "styles": [],
     "notes": [],
     "dos": [],
@@ -2805,7 +2801,9 @@
     "section": "Charts",
     "summary": "A line over the one it is read against: this month over the last one day by day, or the money left until payday over “if nothing changes”. Press and drag to read any day.",
     "since": "9.34.0",
-    "apps": [],
+    "apps": [
+      "Tenra"
+    ],
     "styles": [],
     "notes": [
       "Points are in X order; two points of one x make a vertical step, and a mark names it.",
@@ -5455,7 +5453,8 @@
     "summary": "A screen's content on an iPad or in a Mac window: a centred column of cards and text no wider than 720 pt, or a grid of cards side by side no wider than 1120 pt. On a phone nothing changes.",
     "since": "8.13.0",
     "apps": [
-      "Platina"
+      "Platina",
+      "Tenra"
     ],
     "styles": [],
     "notes": [
@@ -6240,9 +6239,7 @@
     "section": "Effects",
     "summary": "A band of light sweeps once across a shape: a card just added, a premium badge, an achievement unlocked.",
     "since": "2.2.0",
-    "apps": [
-      "Tenra"
-    ],
+    "apps": [],
     "styles": [],
     "notes": [
       "0.8 s; clipped to the shape you pass (the card's AppRadius.xl by default). Off under Reduce Motion."
@@ -6685,8 +6682,7 @@
     "summary": "A holographic foil: rainbow bands slide across the surface as your finger moves over it, with a sheen where the light falls. Drag over the medal and the card.",
     "since": "2.6.0",
     "apps": [
-      "Dalada",
-      "Tenra"
+      "Dalada"
     ],
     "styles": [],
     "notes": [
