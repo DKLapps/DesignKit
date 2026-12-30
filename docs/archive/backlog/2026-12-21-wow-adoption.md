@@ -1,6 +1,8 @@
 ---
 status: done
 type: feature
+priority: 3
+size: m
 created: 2026-12-21
 updated: 2026-12-30
 ---
