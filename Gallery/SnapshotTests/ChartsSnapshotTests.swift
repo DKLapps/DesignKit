@@ -53,6 +53,43 @@ extension ComponentSnapshots {
             )
         }
 
+        /// OverlayLineChart (vNext): a month over the last one, a day of it read, the way to payday
+        /// with a payment, and the same way run short.
+        @Test func overlayLineChart() async {
+            func month(_ days: Int, perDay: Double) -> [OverlayLineChart.Point] {
+                (1...days).map { day in
+                    let bigShop: Double = day > 6 ? 40_000 : 0
+                    return OverlayLineChart.Point(x: Double(day), y: Double(day) * perDay + bigShop)
+                }
+            }
+            func thisMonth(selection: Binding<Double?>?) -> OverlayLineChart {
+                OverlayLineChart(
+                    points: month(14, perDay: 11_000), comparison: month(31, perDay: 13_000),
+                    projectedEnd: .init(x: 31, y: 380_000), length: 1...31,
+                    axis: [.init(x: 1, text: "1"), .init(x: 8, text: "8"), .init(x: 14, text: "today", isCurrent: true),
+                           .init(x: 24, text: "24"), .init(x: 31, text: "31")],
+                    selection: selection,
+                    accessibilityLabel: "Spending this month", accessibilityValue: { "\($0)" }
+                )
+            }
+            func untilPayday(rent: Double, color: Color) -> OverlayLineChart {
+                OverlayLineChart(
+                    points: [.init(x: 0, y: 200_000), .init(x: 5, y: 160_000), .init(x: 5, y: 160_000 - rent),
+                             .init(x: 14, y: 110_000 - rent)],
+                    comparison: [.init(x: 0, y: 200_000), .init(x: 14, y: 80_000 - rent)],
+                    length: 0...14, color: color, comparisonStyle: .dashed,
+                    axis: [.init(x: 0, text: "today", isCurrent: true), .init(x: 14, text: "payday")],
+                    marks: [.init(x: 5, y: 160_000 - rent / 2, text: "rent")], showsZero: true,
+                    accessibilityLabel: "Money left until payday", accessibilityValue: { "\($0)" }
+                )
+            }
+            await assertComponentSnapshot(thisMonth(selection: nil), named: "month", appearances: [.light, .dark, .largeText])
+            await assertComponentSnapshot(thisMonth(selection: .constant(9)), named: "read")
+            await assertComponentSnapshot(untilPayday(rent: 60_000, color: AppColors.Status.positive), named: "payday",
+                                          appearances: [.light, .dark, .largeText])
+            await assertComponentSnapshot(untilPayday(rent: 140_000, color: AppColors.Status.negative), named: "short")
+        }
+
         @Test func sparklines() async {
             await assertComponentSnapshot(
                 VStack(spacing: AppSpacing.lg) {
@@ -300,6 +337,16 @@ extension ComponentSnapshots {
                         .frame(width: 120)
                 }
                 .frame(maxWidth: .infinity),
+                appearances: [.light, .dark, .largeText]
+            )
+        }
+
+        /// vNext: a few values as a small chart, a date under each wide bar.
+        @Test func miniBarsWide() async {
+            await assertComponentSnapshot(
+                MiniBars(values: [6_900, 7_400, 8_100, 6_800, 28_600], highlighted: 4, color: AppColors.Status.positive,
+                         labels: ["24 Nov", "28 Nov", "2 Dec", "7 Dec", "11 Dec"], height: 140, barWidth: 44)
+                    .frame(maxWidth: .infinity),
                 appearances: [.light, .dark, .largeText]
             )
         }
