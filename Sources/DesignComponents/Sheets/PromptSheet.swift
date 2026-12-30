@@ -38,7 +38,8 @@ import DesignSupport
 /// While `onPrimary` runs (a system alert is up, a request is on its way) the main button
 /// shows a spinner and both buttons are disabled. With `dismissesOnAnswer` (the default) the
 /// sheet closes after either answer; without it, the app closes it. `detent` sets the sheet's
-/// height (`.medium` by default); pass `nil` when the app presents it its own way.
+/// height (`.medium` by default); pass `nil` when the app presents it its own way. A message too
+/// long for the sheet scrolls, and the two buttons stay at the bottom (vNext).
 public struct PromptSheet: View {
     let systemImage: String
     let title: String
@@ -85,7 +86,35 @@ public struct PromptSheet: View {
             .modifier(PromptSheetDetent(detent: detent))
     }
 
+    /// As one screen where it fits. Where it does not (a long message on a small iPhone, a large
+    /// text size), the question scrolls and the answers stay in sight at the bottom (vNext).
     private var content: some View {
+        ViewThatFits(in: .vertical) {
+            VStack(spacing: AppSpacing.lg) {
+                question
+                Spacer(minLength: 0)
+                answers
+            }
+            // The text ends above the buttons, not under them: under the second one's glass it
+            // would show through.
+            VStack(spacing: 0) {
+                ScrollView {
+                    question
+                        .padding(.bottom, PromptSheetMetrics.fade)
+                }
+                .mask {
+                    VStack(spacing: 0) {
+                        Rectangle()
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                            .frame(height: PromptSheetMetrics.fade)
+                    }
+                }
+                answers
+            }
+        }
+    }
+
+    private var question: some View {
         VStack(spacing: AppSpacing.lg) {
             HeroSymbol(systemImage: systemImage, size: PromptSheetMetrics.symbolSize)
                 .padding(.top, PromptSheetMetrics.topInset)
@@ -102,25 +131,26 @@ public struct PromptSheet: View {
                     .multilineTextAlignment(.center)
             }
             .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .screenPadding()
+    }
 
-            Spacer(minLength: 0)
-
-            VStack(spacing: AppSpacing.sm) {
-                DSButton(primaryTitle, fullWidth: true, isLoading: isWorking) {
-                    isWorking = true
-                    Task {
-                        await onPrimary()
-                        isWorking = false
-                        if dismissesOnAnswer { dismiss() }
-                    }
-                }
-                DSButton(secondaryTitle, appearance: .secondary, fullWidth: true, isDisabled: isWorking) {
-                    onSecondary()
+    private var answers: some View {
+        VStack(spacing: AppSpacing.sm) {
+            DSButton(primaryTitle, fullWidth: true, isLoading: isWorking) {
+                isWorking = true
+                Task {
+                    await onPrimary()
+                    isWorking = false
                     if dismissesOnAnswer { dismiss() }
                 }
             }
+            DSButton(secondaryTitle, appearance: .secondary, fullWidth: true, isDisabled: isWorking) {
+                onSecondary()
+                if dismissesOnAnswer { dismiss() }
+            }
         }
-        .frame(maxWidth: .infinity)
         .screenPadding()
         .padding(.bottom, AppSpacing.lg)
     }
@@ -131,6 +161,8 @@ enum PromptSheetMetrics {
     static let symbolSize: CGFloat = 104
     /// Above the symbol: the sheet's top edge and grabber get room (5.2.0, twice `xxl`).
     static let topInset: CGFloat = AppSpacing.xxl * 2
+    /// The text's fade above the buttons, where it scrolls.
+    static let fade: CGFloat = AppSpacing.xl
 }
 
 private struct PromptSheetDetent: ViewModifier {

@@ -243,6 +243,7 @@ private struct OverlayLineChartPage: View {
             name: "OverlayLineChart",
             summary: "A line over the one it is read against: this month over the last one day by day, or the money left until payday over “if nothing changes”. Press and drag to read any day.",
             since: "9.34.0",
+            apps: [.tenra],
             notes: [
                 "Points are in X order; two points of one x make a vertical step, and a mark names it.",
                 "Press and hold, then drag: a ruler and a dot on each line follow the finger, each whole position ticks and goes to selection:, and it is nil again when the finger lifts. A swipe still scrolls the page.",
